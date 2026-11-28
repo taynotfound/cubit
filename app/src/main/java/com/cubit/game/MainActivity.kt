@@ -2855,17 +2855,36 @@ class MainActivity : Activity(), GameView.Listener {
         // Top: departure-board strip.
         val strip = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
         strip.add(iconButton(Glyph.CLOSE, "Leave level") { askLeave() }, 0, dp(48), dp(48))
-        val levelFlap = flap(if (freeRoam || dailyDay != null) 5 else 4, 24f)
+        // The strip (close, level, time, power-up button) must always fit the screen. The flaps shrink to fit the
+        // narrower side of the display (so rotating never pushes the power-up button off the edge), and the labels
+        // shrink with them.
+        val lvlCells = if (freeRoam || dailyDay != null) 5 else 4
+        val stripSp: Float = run {
+            val dm = resources.displayMetrics
+            val widthDp = minOf(dm.widthPixels, dm.heightPixels) / dm.density
+            val fontScale = dm.scaledDensity / dm.density
+            // Fixed parts in dp: strip padding 20, close 48, power-up button 48, box paddings 14 + 12, a minimum gap of 12 in the middle.
+            val fixedDp = 20f + 48f + 48f + 14f + 12f + 12f
+            val gapsDp = (lvlCells - 1 + 4) * 2.5f
+            ((widthDp - fixedDp - gapsDp) / ((lvlCells + 5) * 0.64f * fontScale)).coerceIn(13f, 24f)
+        }
+        val labelSp = (stripSp * 13f / 24f).coerceIn(9f, 13f)
+        fun stripLabel(t: String) = label(t).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, labelSp); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+        val levelFlap = flap(lvlCells, stripSp)
         val lvlBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        lvlBox.add(label(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (freeRoam) "Free roam" else "Level")); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
+        lvlBox.add(stripLabel(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (freeRoam) "Free roam" else "Level")); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
         strip.add(lvlBox, 0, WRAP_CONTENT)
         strip.space(0, 1f)
-        val timerFlap = flap(5, 24f, right = true).apply { haptics = false; sound = false; maxFlips = 1 }
+        val timerFlap = flap(5, stripSp, right = true).apply { haptics = false; sound = false; maxFlips = 1 }
         val tBox = column().apply { gravity = Gravity.END; setPadding(0, 0, dp(12), 0) }
-        tBox.add(label(if (diff.secPerArrow > 0) "Time left" else "Time"), 0, WRAP_CONTENT); tBox.add(timerFlap, 4, WRAP_CONTENT)
+        tBox.add(stripLabel(if (diff.secPerArrow > 0) "Time left" else "Time"), 0, WRAP_CONTENT); tBox.add(timerFlap, 4, WRAP_CONTENT)
         strip.add(tBox, 0, WRAP_CONTENT)
         // Hint and powerups live in a tray behind one button, so the cube gets the screen.
-        val tray = row().apply { setPadding(dp(16), dp(10), dp(16), 0); visibility = View.GONE }
+        val tray = row().apply {
+            setPadding(dp(12), dp(8), dp(12), dp(8)); visibility = View.GONE
+            background = rect(th.panel, 14, th.hairline); minimumHeight = dp(68)
+            contentDescription = "Power-up tray"
+        }
         val boost = iconButton(Glyph.BOLT, "Hints and powerups") {
             tray.visibility = if (tray.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
@@ -2896,11 +2915,16 @@ class MainActivity : Activity(), GameView.Listener {
         powerupBtns.clear(); usedPowerups.clear(); shield = false
         Powerup.entries.filter { prefs.powerupOn(it) && it.appliesTo(diff) }.forEach { pu ->
             val b = iconButton(pu.glyph, "Use ${pu.label}: ${pu.blurb}") { usePowerup(pu); tray.visibility = View.GONE }
-            (b.getChildAt(0) as IconView).color = th.accent
-            tray.add(b, 0, dp(48), dp(48)).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
+            (b.getChildAt(0) as IconView).apply { color = th.accent; layoutParams = FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER) }
+            tray.add(b, 0, dp(56), dp(56)).let { (it.layoutParams as LinearLayout.LayoutParams).apply { marginStart = dp(6); marginEnd = dp(6) } }
             powerupBtns[pu] = b
         }
-        ui.add(tray)
+        // Scroll the tray so its right-most button can never fall off the edge of a narrow phone.
+        val trayScroll = android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false; clipToPadding = false
+            addView(tray, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        }
+        ui.add(trayScroll)
         if (tray.childCount == 0) boost.visibility = View.GONE
 
         ui.space(0, 1f)
