@@ -175,12 +175,13 @@ class MainActivity : Activity(), GameView.Listener {
         val ui = column()
         val strip = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
         strip.add(iconButton(Glyph.CLOSE, "Leave the World Cube") { closeWorld() }, 0, dp(48), dp(48))
+        val compactWorld = resources.configuration.screenWidthDp < 350 && resources.configuration.fontScale > 1.5f
         val tBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        tBox.add(label("World Cube")); tBox.add(flap(5, 24f).apply { setInstant("#%04d".format(id % 10000)) }, 4, WRAP_CONTENT)
+        tBox.add(hudLabel("World Cube", compactWorld)); tBox.add(flap(5, hudFlapSp(24f)).apply { setInstant("#%04d".format(id % 10000)) }, 4, WRAP_CONTENT)
         strip.add(tBox, 0, WRAP_CONTENT); strip.space(0, 1f)
-        val leftFlap = flap(5, 24f, right = true).apply { haptics = false; sound = false; setInstant("%5d".format(first.left)) }
+        val leftFlap = flap(5, hudFlapSp(24f), right = true).apply { haptics = false; sound = false; setInstant("%5d".format(first.left)) }
         val lBox = column().apply { gravity = Gravity.END; setPadding(0, 0, dp(6), 0) }
-        lBox.add(label("Arrows left"), 0, WRAP_CONTENT); lBox.add(leftFlap, 4, WRAP_CONTENT)
+        lBox.add(hudLabel("Arrows left", compactWorld), 0, WRAP_CONTENT); lBox.add(leftFlap, 4, WRAP_CONTENT)
         strip.add(lBox, 0, WRAP_CONTENT)
         ui.add(strip)
         val who = tv("", 14f, Fonts.body, th.muted).apply { setPadding(dp(16), dp(10), dp(16), 0) }
@@ -517,12 +518,25 @@ class MainActivity : Activity(), GameView.Listener {
         includeFontPadding = false
     }
     private fun display(s: String, sp: Float = 40f, color: Int = th.text) = tv(s, sp, Fonts.display, color, caps = true, track = 0.01f)
+
+    /** Keep a single-line label inside its plate at large font scales (auto-size is API 26+). */
+    private fun TextView.fitWidth(maxSp: Float): TextView {
+        val max = maxSp.toInt()
+        // Android rejects a min == max range; five tabs at 2× font scale deliberately reach that point.
+        if (android.os.Build.VERSION.SDK_INT >= 26 && max > 8)
+            setAutoSizeTextTypeUniformWithConfiguration(8, max, 1, TypedValue.COMPLEX_UNIT_SP)
+        else
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, (maxSp / resources.configuration.fontScale).coerceAtLeast(8f))
+        return this
+    }
     private fun headline(s: String) = tv(s, 30f, Fonts.display, caps = true)
     private fun title(s: String) = tv(s, 19f, Fonts.label, caps = true, track = 0.03f)
     private fun body(s: String, color: Int = th.text) = tv(s, 16f, Fonts.body, color).apply { setLineSpacing(0f, 1.3f) }
     private fun label(s: String, color: Int = th.muted) = tv(s, 13f, Fonts.label, color, caps = true, track = 0.08f)
+    /** HUD labels shrink on a narrow screen at large font scale, where the split-flaps need the width. */
+    private fun hudLabel(s: String, compact: Boolean) = tv(s, if (compact) 9f else 13f, Fonts.label, th.muted, caps = true, track = 0.08f)
 
-    private fun rect(color: Int, radius: Int = 10, stroke: Int = 0) = GradientDrawable().apply {
+    private fun rect(color: Int, radius: Int = 6, stroke: Int = 0) = GradientDrawable().apply {
         setColor(color); cornerRadius = dp(radius).toFloat()
         if (stroke != 0) setStroke(dp(1), stroke)
     }
@@ -580,15 +594,21 @@ class MainActivity : Activity(), GameView.Listener {
     /** Tabs in a strip. More than six don't fit a phone side by side, so then the strip scrolls sideways instead. */
     private fun segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit): View {
         val scrolls = options.size > 6
-        val r = row().apply { background = rect(th.panel, 12); setPadding(dp(4), dp(4), dp(4), dp(4)) }
-        val items = options.map { tv(it, if (options.size > 5) 13f else 15f, Fonts.label, caps = true, track = 0.04f).apply { gravity = Gravity.CENTER; minHeight = dp(44) } }
+        val r = row().apply { background = rect(th.panel); setPadding(dp(4), dp(4), dp(4), dp(4)) }
+        val baseSp = if (options.size > 5) 13f else 15f
+        // Five tabs share 360dp on a narrow phone. Keep their labels on one line at large font scales
+        // rather than wrapping mid-word; the physical size still stays at least the normal base.
+        val maxSp = (baseSp / maxOf(1f, if (options.size >= 5) resources.configuration.fontScale else 1f)).coerceAtLeast(8f)
+        val items = options.map { tv(it, maxSp, Fonts.label, caps = true, track = 0.04f).apply {
+            gravity = Gravity.CENTER; minHeight = dp(48); maxLines = 1; fitWidth(maxSp)
+        } }
         fun paint(sel: Int) = items.forEachIndexed { i, t ->
-            t.background = if (i == sel) rect(th.bg, 8) else null
-            t.setTextColor(if (i == sel) th.accent else th.muted)
+            t.background = if (i == sel) rect(th.accent) else null
+            t.setTextColor(if (i == sel) th.onAccent else th.muted)
+            t.contentDescription = options[i] + if (i == sel) ", selected" else ""
         }
         items.forEachIndexed { i, t ->
             t.setOnClickListener { Sfx.click(); Haptics.tick(); paint(i); onSelect(i) }
-            t.contentDescription = options[i]
             if (scrolls) { t.setPadding(dp(14), 0, dp(14), 0); r.addView(t, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)) }
             else r.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         }
@@ -644,6 +664,9 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun flap(cells: Int, sp: Float, right: Boolean = false) = FlapView(this, cells, sp, th.tile, th.text, right).apply { haptics = prefs.haptics }
 
+    /** HUD split-flaps keep their normal physical size at large font scales; their labels still scale. */
+    private fun hudFlapSp(sp: Float) = sp / maxOf(1f, resources.configuration.fontScale)
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     // ---------- shell ----------
@@ -678,12 +701,17 @@ class MainActivity : Activity(), GameView.Listener {
             val badge = if (t == Tab.SOCIAL && asks > 0) asks else 0
             val item = FrameLayout(this).apply {
                 contentDescription = t.label + (if (badge > 0) ", $badge new from friends" else "") + if (on) ", selected" else ""
+                minimumHeight = dp(48)
                 pressable { if (tab != t) { Sfx.click(); showTab(t) } }
             }
+            // A platform-edge rule over the open tab, so the bar reads as a departure strip, not a stock tab bar.
+            if (on) item.addView(View(this).apply { setBackgroundColor(th.accent) }, FrameLayout.LayoutParams(MATCH_PARENT, dp(2), Gravity.TOP))
             val inner = column().apply { gravity = Gravity.CENTER_HORIZONTAL }
             inner.add(IconView(this, t.glyph, color, 22), 0, WRAP_CONTENT)
-            inner.add(tv(t.label, 12f, Fonts.label, color, caps = true, track = 0.06f), 3, WRAP_CONTENT)
-            item.addView(inner, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+            inner.add(tv(t.label, 12f, Fonts.label, color, caps = true, track = 0.06f).apply {
+                gravity = Gravity.CENTER; maxLines = 1; setPadding(dp(2), 0, dp(2), 0); fitWidth(12f)
+            }, 3, MATCH_PARENT)
+            item.addView(inner, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
             if (badge > 0) item.addView(tv("$badge", 11f, Fonts.bodyMedium, th.bg).apply {
                 gravity = Gravity.CENTER; background = rect(Color.rgb(255, 61, 127), 9); minWidth = dp(18); setPadding(dp(4), 0, dp(4), 0)
             }, FrameLayout.LayoutParams(WRAP_CONTENT, dp(18), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = dp(4); leftMargin = dp(22) })
@@ -727,8 +755,19 @@ class MainActivity : Activity(), GameView.Listener {
         if (gameLayer == null) buildShell()
     }
 
+    private fun pageGap() = maxOf(dp(20), (resources.displayMetrics.widthPixels - dp(640)) / 2)
+
+    /** Largest split-flap text size whose [cells] tiles still fit the page at the current font scale. */
+    private fun fitFlapSp(cells: Int, maxSp: Float): Float {
+        val d = resources.displayMetrics
+        val available = (d.widthPixels - 2 * pageGap()).toFloat()
+        val gaps = FlapView.GAP_DP * d.density * (cells - 1)
+        val perCell = (available - gaps - 1f) / cells
+        return (perCell / (FlapView.CELL_RATIO * d.scaledDensity)).coerceAtMost(maxSp).coerceAtLeast(8f)
+    }
+
     private fun page(): Pair<ScrollView, LinearLayout> {
-        val gap = maxOf(dp(20), (resources.displayMetrics.widthPixels - dp(640)) / 2)
+        val gap = pageGap()
         val col = column().apply { setPadding(gap, dp(20), gap, dp(24)) }
         return ScrollView(this).apply { isFillViewport = true; addView(col) } to col
     }
@@ -737,6 +776,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** A bare icon with a 48dp touch target, for the quiet corners of the screen. */
     private fun plainIcon(glyph: Glyph, desc: String, color: Int = th.text, onClick: () -> Unit) = FrameLayout(this).apply {
+        minimumWidth = dp(48); minimumHeight = dp(48)
         addView(IconView(this@MainActivity, glyph, color, 26), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
         contentDescription = desc
         pressable(onClick)
@@ -745,33 +785,16 @@ class MainActivity : Activity(), GameView.Listener {
     /** Page title; the bottom bar is the way between pages. */
     private fun header(name: String): View = tv(name, 34f, Fonts.display, caps = true).apply { minHeight = dp(44); gravity = Gravity.CENTER_VERTICAL }
 
-    /** A chip: icon and caps label on a plate; [on] fills it with the accent. */
-    private fun chip(glyph: Glyph, text: String, desc: String, onClick: () -> Unit): Pair<LinearLayout, (Boolean) -> Unit> {
-        val icon = IconView(this, glyph, th.text, 20)
-        val lbl = tv(text, 16f, Fonts.label, th.text, caps = true, track = 0.05f).apply { setPadding(dp(8), 0, 0, 0) }
-        val c = row().apply {
-            gravity = Gravity.CENTER; minimumHeight = dp(52); setPadding(dp(10), 0, dp(10), 0)
-            addView(icon); addView(lbl); contentDescription = desc
-            pressable(onClick)
-        }
-        val paint: (Boolean) -> Unit = { on ->
-            c.background = if (on) rect(th.accent) else rect(th.panel, stroke = th.hairline)
-            icon.color = if (on) th.onAccent else th.text; lbl.setTextColor(if (on) th.onAccent else th.text)
-        }
-        paint(false)
-        return c to paint
-    }
-
     private fun playTab(): View {
         val (scroll, col) = page()
 
-        // Top: the wordmark, and you (level and XP) as a pill that opens your profile.
+        // Top: the wordmark, and you (level and XP) on a plate that opens your profile.
         val top = row()
         top.add(IconView(this, Glyph.CUBE, th.accent, 26), 0, WRAP_CONTENT)
         top.add(display("Cubit", 30f).apply { setPadding(dp(8), 0, 0, 0) }, 0, 0, WRAP_CONTENT, 1f)
         val (lvl, into, need) = playerLevel(prefs.xp)
         val me = row().apply {
-            background = rect(th.panel, 24, stroke = th.hairline); setPadding(dp(5), dp(5), dp(14), dp(5))
+            background = rect(th.panel, stroke = th.hairline); setPadding(dp(5), dp(5), dp(14), dp(5)); minimumHeight = dp(48)
             contentDescription = "${prefs.name}, level $lvl. Your profile and stats"; pressable { profileSheet() }
         }
         me.add(avatar(prefs.name, 34), 0, dp(34), dp(34))
@@ -788,13 +811,23 @@ class MainActivity : Activity(), GameView.Listener {
         val demo = GameView(this).apply { applyStyle(this); markTarget = prefs.markTarget; contentDescription = "Preview of level $level"; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         val cubeH = (resources.displayMetrics.heightPixels * 0.40f).toInt().coerceIn(dp(220), dp(420))
         col.add(demo, 6, MATCH_PARENT, cubeH)
-        col.add(tv(if (saved != null) "Saved level" else "Next up", 13f, Fonts.label, th.muted, caps = true, track = 0.1f).apply { gravity = Gravity.CENTER }, 2)
-        col.add(tv(if (saved != null) saved.optString("label") else "Level $level", 40f, Fonts.display, th.text, caps = true).apply { gravity = Gravity.CENTER; maxLines = 2 }, 2)
+        if (saved != null) col.add(label("Saved level").apply { gravity = Gravity.CENTER }, 2)
+        // The split-flap sign is Cubit's signature; the next level clatters into place like a departure board.
+        val sign = flap(9, fitFlapSp(9, 30f)).apply {
+            setInstant("         ")
+            contentDescription = if (saved != null) "Saved level" else "Level $level"
+        }
+        col.add(row().apply { gravity = Gravity.CENTER_HORIZONTAL; addView(sign) }, 2)
+        if (saved != null && saved.optString("label").isNotEmpty())
+            col.add(tv(saved.optString("label"), 18f, Fonts.label, th.text, caps = true, track = 0.03f).apply {
+                gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+            }, 4)
+        handler.postDelayed({ sign.text = if (saved != null) "SAVED RUN" else "LEVEL %03d".format(level % 1000) }, 200)
         val rules = tv("", 14f, Fonts.body, th.muted).apply { gravity = Gravity.CENTER }
         col.add(rules, 6)
         col.add(primary(if (saved != null) "Continue" else "Play") {
             if (saved != null) resumeRun(saved) else if (prefs.tutorialDone) startCampaign() else startTutorial()
-        }.apply { minimumHeight = dp(64); background = rect(th.accent, 14) }, 18)
+        }.apply { minimumHeight = dp(64) }, 18)
         var puzzle: Puzzle? = null
         fun describe() {
             if (saved != null) { rules.text = "${saved.optInt("left")} arrows left"; return }
@@ -812,20 +845,20 @@ class MainActivity : Activity(), GameView.Listener {
             handler.post { puzzle = pz; demo.load(pz); demo.inputEnabled = false; demo.autoSpin = true; demo.glass = prefs.difficulty == Difficulty.CLEAN; describe() }
         }
         if (saved != null) col.add(tv("Discard saved level", 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
-            gravity = Gravity.CENTER; minHeight = dp(40)
+            gravity = Gravity.CENTER; minHeight = dp(48)
             pressable { confirm("Discard saved level?", "Its progress is lost.", "Keep it", "Discard") { closeSheet(); prefs.savedRun = null; showTab(Tab.PLAY) } }
         }, 4)
 
         // How you play, one tap away: the mode, and Clean on its own.
-        val chips = pills()
+        val chips = plates()
         val clean = prefs.difficulty == Difficulty.CLEAN
-        chips.addView(pill("Mode · ${prefs.lastMode.label}", false, "Mode: ${prefs.lastMode.label}. Lives and timer") { modeSheet() }.apply { alpha = if (clean) 0.5f else 1f })
-        chips.addView(pill("Clean", clean, "Clean mode: just the cube, no lives, no timer") {
+        chips.addView(plate("Mode · ${prefs.lastMode.label}", false, "Mode: ${prefs.lastMode.label}. Lives and timer") { modeSheet() }.apply { alpha = if (clean) 0.5f else 1f })
+        chips.addView(plate("Clean", clean, "Clean mode: just the cube, no lives, no timer") {
             Sfx.click(); Haptics.tick()
             prefs.difficulty = if (clean) prefs.lastMode else Difficulty.CLEAN
             showTab(Tab.PLAY)
         })
-        if (prefs.fullClear) chips.addView(pill("Full clear", true, "Full clear is on. Change it in Modes") { showTab(Tab.MODES) })
+        if (prefs.fullClear) chips.addView(plate("Full clear", true, "Full clear is on. Change it in Modes") { showTab(Tab.MODES) })
         col.add(row().apply { gravity = Gravity.CENTER_HORIZONTAL; addView(chips, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)) }, 12)
 
         // Today's shared cubes sit right on the home screen, so nobody has to dig for them.
@@ -856,14 +889,14 @@ class MainActivity : Activity(), GameView.Listener {
         val (scroll, col) = page()
         col.add(header("Modes"))
         col.add(label("How you play · applies everywhere"), 14)
-        val chips = pills()
+        val chips = plates()
         Difficulty.entries.forEach { d ->
-            chips.addView(pill(d.label, d == prefs.difficulty, "${d.label}: ${d.blurb}") { prefs.difficulty = d; Sfx.click(); Haptics.tick(); showTab(Tab.MODES) })
+            chips.addView(plate(d.label, d == prefs.difficulty, "${d.label}: ${d.blurb}") { prefs.difficulty = d; Sfx.click(); Haptics.tick(); showTab(Tab.MODES) })
         }
         col.add(chips, 10)
         val d = prefs.difficulty
         col.add(tv("${d.blurb} · ×%.1f XP".format(d.xpMult), 13.5f, Fonts.body, th.muted), 10)
-        val fc = column().apply { background = rect(th.panel, 12); setPadding(dp(16), 0, dp(16), 0) }
+        val fc = column().apply { background = rect(th.panel); setPadding(dp(16), 0, dp(16), 0) }
         fc.add(switchRow("Full clear", "Clear every arrow; the pink one leaves last.", prefs.fullClear) { prefs.fullClear = it })
         col.add(fc, 12)
 
@@ -907,7 +940,7 @@ class MainActivity : Activity(), GameView.Listener {
             setPadding(dp(10), dp(12), dp(6), dp(12)); contentDescription = action; pressable(onAction)
         }, 0, WRAP_CONTENT)
         val x = plainIcon(Glyph.CLOSE, "Dismiss", th.muted) { onClose(); r.visibility = View.GONE }
-        r.add(x, 0, dp(44), dp(44))
+        r.add(x, 0, dp(48), dp(48))
         col.add(r, 10)
     }
 
@@ -997,24 +1030,21 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
-    /** A small heading over a group of cards. */
-    private fun group(c: LinearLayout, name: String, first: Boolean = false) = c.add(label(name), if (first) 18 else 24)
-
-    /** One way to play: icon, name, a line of where you stand, and a chevron. [highlight] marks what's waiting for you. */
-    /** A row card: an icon on its own plate, title and status, and an optional [action] button on the right. */
+    /** A row card: an icon on its own plate, title and status, and an optional [action] button on the right.
+     *  [highlight] marks what's waiting for you. */
     private fun card(c: LinearLayout, glyph: Glyph, name: String, status: String, highlight: Boolean = false, action: String? = null, top: Int = 10, onClick: () -> Unit) {
         val r = row().apply {
-            background = rect(th.panel, 12, stroke = if (highlight) th.accent else th.hairline)
+            background = rect(th.panel, stroke = if (highlight) th.accent else th.hairline)
             setPadding(dp(14), dp(12), dp(12), dp(12)); minimumHeight = dp(72); contentDescription = "$name. $status"
         }
         r.add(iconPlate(glyph, highlight), 0, dp(40), dp(40))
         val t = column().apply { setPadding(dp(14), 0, dp(10), 0) }
-        t.add(tv(name, 17f, Fonts.bodyMedium).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+        t.add(title(name).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
         t.add(tv(status, 13.5f, Fonts.body, th.muted).apply { maxLines = 2; setLineSpacing(0f, 1.15f) }, 2)
         r.add(t, 0, 0, WRAP_CONTENT, 1f)
         if (action != null) r.add(tv(action, 15f, Fonts.label, if (highlight) th.onAccent else th.text, caps = true, track = 0.05f).apply {
-            gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0); minHeight = dp(40)
-            background = if (highlight) rect(th.accent, 8) else rect(th.bg, 8, stroke = th.hairline)
+            gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0); minHeight = dp(48)
+            background = if (highlight) rect(th.accent) else rect(th.bg, stroke = th.hairline)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }, 0, WRAP_CONTENT)
         else r.add(IconView(this, Glyph.ARROW, th.muted, 18), 0, WRAP_CONTENT)
@@ -1022,9 +1052,9 @@ class MainActivity : Activity(), GameView.Listener {
         c.add(r, top)
     }
 
-    /** A glyph on a small rounded plate: accent when [lit]. */
+    /** A glyph on a small enamel plate: accent when [lit]. */
     private fun iconPlate(glyph: Glyph, lit: Boolean = false, size: Int = 22) = FrameLayout(this).apply {
-        background = rect(if (lit) th.accent else th.bg, 10)
+        background = rect(if (lit) th.accent else th.bg)
         addView(IconView(this@MainActivity, glyph, if (lit) th.onAccent else th.accent, size), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
@@ -1035,11 +1065,11 @@ class MainActivity : Activity(), GameView.Listener {
             val line = row().apply { gravity = Gravity.TOP }
             pair.forEachIndexed { j, (glyph, text, onClick) ->
                 val t = column().apply {
-                    background = rect(th.panel, 12, stroke = th.hairline); setPadding(dp(14), dp(14), dp(14), dp(14))
+                    background = rect(th.panel, stroke = th.hairline); setPadding(dp(14), dp(14), dp(14), dp(14))
                     minimumHeight = dp(116); contentDescription = "${text.first}. ${text.second}"
                 }
                 t.add(iconPlate(glyph, size = 20), 0, dp(36), dp(36))
-                t.add(tv(text.first, 16.5f, Fonts.bodyMedium).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, 12)
+                t.add(tv(text.first, 16.5f, Fonts.label, th.text, caps = true, track = 0.03f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, 12)
                 t.add(tv(text.second, 13f, Fonts.body, th.muted).apply { maxLines = 2; setLineSpacing(0f, 1.15f) }, 2)
                 t.pressable(onClick)
                 line.add(t, 0, 0, MATCH_PARENT, 1f).let { if (j > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
@@ -1049,15 +1079,15 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
-    /** A rounded pill for picking one of a few things; [on] is filled. */
-    private fun pill(text: String, on: Boolean, desc: String = text, onClick: () -> Unit) = tv(text, 15f, Fonts.label, if (on) th.onAccent else th.text, caps = true, track = 0.04f).apply {
-        gravity = Gravity.CENTER; minHeight = dp(42); setPadding(dp(16), 0, dp(16), 0)
-        background = if (on) rect(th.accent, 21) else rect(th.panel, 21, stroke = th.hairline)
+    /** An enamel plate for picking one of a few things; [on] fills it with the accent. */
+    private fun plate(text: String, on: Boolean, desc: String = text, onClick: () -> Unit) = tv(text, 15f, Fonts.label, if (on) th.onAccent else th.text, caps = true, track = 0.04f).apply {
+        gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(16), 0, dp(16), 0)
+        background = if (on) rect(th.accent) else rect(th.panel, stroke = th.hairline)
         contentDescription = desc + if (on) ", selected" else ""
         pressable(onClick)
     }
 
-    private fun pills(): FlowLayout = FlowLayout(this, dp(8), dp(8))
+    private fun plates(): FlowLayout = FlowLayout(this, dp(8), dp(8))
 
     /** A sheet opened from Modes: a way back, then the title. */
     private fun subSheet(name: String): LinearLayout {
@@ -1079,13 +1109,13 @@ class MainActivity : Activity(), GameView.Listener {
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
             r.add(tv(if (done >= pk.levels.size) "DONE" else "$done/${pk.levels.size}", 20f, Fonts.display, if (done >= pk.levels.size) th.accent else th.text).apply { setPadding(dp(10), 0, dp(6), 0) }, 0, WRAP_CONTENT)
             if (pk !in PACKS) {
-                r.add(plainIcon(Glyph.SHARE, "Share ${pk.name} as a link", th.muted) { sharePack(pk) }, 0, dp(44), dp(44))
+                r.add(plainIcon(Glyph.SHARE, "Share ${pk.name} as a link", th.muted) { sharePack(pk) }, 0, dp(48), dp(48))
                 r.add(plainIcon(Glyph.CLOSE, "Remove ${pk.name}", th.muted) {
                     confirm("Remove ${pk.name}?", "Its cubes and progress go. You can open its link again to get it back.", "Keep it", "Remove") {
                         if (pk.name == MY_PACK) prefs.myPack = emptyList() else prefs.sharedPacks = prefs.sharedPacks.filter { Links.parsePack(it)?.name != pk.name }
                         prefs.setPackSolved(pk, 0); closeSheet(); packsSheet()
                     }
-                }, 0, dp(44), dp(44))
+                }, 0, dp(48), dp(48))
             } else r.space(dp(10))
             r.pressable { closeSheet(); startPack(pk, if (done >= pk.levels.size) 0 else done) }
             c.add(r, 8)
@@ -1272,7 +1302,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun cubeCard(list: LinearLayout, cube: CommunityCube, reload: () -> Unit) {
         val testing = cube.mine && cube.state == "testing"
         val box = column().apply {
-            background = rect(th.tile, 10, stroke = if (testing || cube.featured) th.accent else if (cube.won) withAlpha(th.accent, 120) else th.hairline)
+            background = rect(th.tile, stroke = if (testing || cube.featured) th.accent else if (cube.won) withAlpha(th.accent, 120) else th.hairline)
             setPadding(dp(14), dp(12), dp(4), dp(12))
         }
         val r = row().apply {
@@ -1321,19 +1351,19 @@ class MainActivity : Activity(), GameView.Listener {
             } else confirm("Report ${cube.title}?", "If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.", "Cancel", "Report") {
                 closeSheet(); Net.reportCube(prefs, cube.id) { why -> toast(why ?: "Thanks, reported") }; reload()
             }
-        }, 0, dp(44), dp(44))
+        }, 0, dp(48), dp(48))
         r.pressable { closeSheet(); startCommunity(cube.spec, cube.title, playtest = testing) }
         box.add(r)
         // Cleared it: how hard was it? One tap, change it any time.
         if (cube.won && !cube.mine) {
             box.add(label("How hard was it?"), 10)
-            val opts = pills()
+            val opts = plates()
             var mineVote = cube.myRating
             val views = mutableListOf<View>()
             fun build() {
                 opts.removeAllViews(); views.clear()
                 listOf("Easy", "Just right", "Hard").forEachIndexed { i, name ->
-                    opts.addView(pill(name, mineVote == i + 1, "$name, rate ${cube.title}") {
+                    opts.addView(plate(name, mineVote == i + 1, "$name, rate ${cube.title}") {
                         val before = mineVote; mineVote = i + 1; build()
                         Net.rateCube(prefs, cube.id, i + 1) { why -> if (why != null) { mineVote = before; build(); toast(why) } }
                     })
@@ -1413,7 +1443,7 @@ class MainActivity : Activity(), GameView.Listener {
                 contentDescription = "${dailyDate(d)}: " + when { d in solved -> "solved on the day"; d in late -> "solved later"; open -> "not solved, tap to play"; else -> "not available" }
                 if (open) pressable { closeSheet(); if (d == today) startDaily() else startArchive(d) }
             }
-            r.addView(cell, LinearLayout.LayoutParams(0, dp(44), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
+            r.addView(cell, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
             if ((lead + d - first + 1) % 7 == 0) { c.add(r); r = row() }
         }
         if (r.childCount > 0) { repeat(7 - r.childCount) { r.space(0, 1f) }; c.add(r) }
@@ -1487,7 +1517,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun boardRow(list: LinearLayout, rank: Int, name: String, sub: String, value: String, unit: String, me: Boolean = false,
                          profile: Boolean = false, trailing: View? = null, top: Int = 8, dev: Boolean = false, onClick: (() -> Unit)? = null) {
         val r = row().apply {
-            background = rect(if (me) withAlpha(th.accent, 34) else th.tile, 8, stroke = if (me) th.accent else 0)
+            background = rect(if (me) withAlpha(th.accent, 34) else th.tile, stroke = if (me) th.accent else 0)
             setPadding(dp(12), dp(12), dp(12), dp(12)); minimumHeight = dp(68)
             contentDescription = "$rank. $name${if (me) ", you" else ""}, $value $unit. $sub" + if (profile) ". Has a profile" else ""
         }
@@ -1506,7 +1536,7 @@ class MainActivity : Activity(), GameView.Listener {
         val v = column().apply { gravity = Gravity.END }
         v.add(tv(value, 22f, Fonts.display), 0, WRAP_CONTENT); v.add(tv(unit, 11f, Fonts.label, th.muted, caps = true, track = 0.06f), 0, WRAP_CONTENT)
         r.add(v, 0, WRAP_CONTENT)
-        trailing?.let { r.add(it, 0, dp(44), dp(44)) }
+        trailing?.let { r.add(it, 0, dp(48), dp(48)) }
         onClick?.let { r.pressable(it) }
         list.add(r, top)
     }
@@ -1538,7 +1568,7 @@ class MainActivity : Activity(), GameView.Listener {
         for (i in intArrayOf(1, 0, 2)) {
             val (name, value, profile) = top[i]
             val col = column().apply {
-                gravity = Gravity.CENTER_HORIZONTAL; background = rect(th.tile, 8, stroke = medal(i + 1))
+                gravity = Gravity.CENTER_HORIZONTAL; background = rect(th.tile, stroke = medal(i + 1))
                 setPadding(dp(6), dp(14), dp(6), dp(if (i == 0) 22 else 12)); contentDescription = "${i + 1}. $name, $value $unit" + if (profile) ". Has a profile" else ""
                 pressable { onClick(i) }
             }
@@ -1616,7 +1646,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** Social's top card: you, your level and streak, a way into stats and badges, and your friend code to share. */
     private fun meCard(): View {
         val (lvl, _, _) = playerLevel(prefs.xp)
-        val c = column().apply { background = rect(th.face, 10); setPadding(dp(14), dp(14), dp(14), dp(14)) }
+        val c = column().apply { background = rect(th.face); setPadding(dp(14), dp(14), dp(14), dp(14)) }
         val top = row()
         top.add(avatar(prefs.name, 48), 0, dp(48), dp(48))
         val t = column().apply { setPadding(dp(12), 0, dp(8), 0) }
@@ -1624,22 +1654,22 @@ class MainActivity : Activity(), GameView.Listener {
         val streak = prefs.liveStreak(utcDay())
         t.add(tv("LV $lvl · ${prefs.xp} XP" + if (streak > 0) " · $streak-day streak" else "", 14f, Fonts.body, withAlpha(th.ink, 210)), 2)
         top.add(t, 0, 0, WRAP_CONTENT, 1f)
-        top.add(secondary("Stats") { profileSheet() }.apply { background = rect(th.bg, 10) }, 0, WRAP_CONTENT)
+        top.add(secondary("Stats") { profileSheet() }.apply { background = rect(th.bg) }, 0, WRAP_CONTENT)
         c.add(top)
         if (prefs.postOnline) {
             val bio = prefs.bio
             c.add(tv(bio.ifEmpty { "Add a bio" }, 15f, Fonts.body, if (bio.isEmpty()) withAlpha(th.ink, 180) else th.ink).apply {
-                setPadding(0, dp(10), 0, dp(4)); minHeight = dp(44); gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(10), 0, dp(4)); minHeight = dp(48); gravity = Gravity.CENTER_VERTICAL
                 contentDescription = if (bio.isEmpty()) "Add a bio" else "Your bio: $bio. Tap to edit"
                 pressable { bioSheet() }
             }, 4)
         }
         val code = prefs.friendCode
         if (prefs.postOnline && code != null) {
-            val r = row().apply { background = rect(withAlpha(Color.BLACK, 50), 8); setPadding(dp(12), dp(4), dp(4), dp(4)) }
+            val r = row().apply { background = rect(withAlpha(Color.BLACK, 50)); setPadding(dp(12), dp(4), dp(4), dp(4)) }
             r.add(label("Friend code", withAlpha(th.ink, 210)), 0, WRAP_CONTENT)
             r.add(tv(fmtCode(code), 20f, Fonts.display, th.ink).apply {
-                setPadding(dp(10), 0, 0, 0); minHeight = dp(44); gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(10), 0, 0, 0); minHeight = dp(48); gravity = Gravity.CENTER_VERTICAL
                 contentDescription = "Your friend code ${code.chunked(1).joinToString(" ")}. Tap to copy"
                 pressable {
                     (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Cubit friend code", fmtCode(code)))
@@ -1648,7 +1678,7 @@ class MainActivity : Activity(), GameView.Listener {
             }, 0, 0, WRAP_CONTENT, 1f)
             r.add(secondary("Share", th.onAccent, Glyph.SHARE) {
                 shareText("Add me on Cubit: my friend code is ${fmtCode(code)}. ${Links.WEB}?f=$code", "Share your friend code")
-            }.apply { background = rect(th.accent, 10); minimumHeight = dp(44) }, 0, WRAP_CONTENT)
+            }.apply { background = rect(th.accent); minimumHeight = dp(48) }, 0, WRAP_CONTENT)
             c.add(r, 12)
         }
         return c
@@ -1724,7 +1754,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (pl.bio.isNotEmpty()) {
             c.add(body(pl.bio), 12)
             c.add(tv("Report bio", 14f, Fonts.label, th.muted, caps = true, track = 0.05f).apply {
-                minHeight = dp(44); gravity = Gravity.CENTER_VERTICAL; contentDescription = "Report ${pl.name}'s bio"
+                minHeight = dp(48); gravity = Gravity.CENTER_VERTICAL; contentDescription = "Report ${pl.name}'s bio"
                 pressable {
                     confirm("Report ${pl.name}'s bio?", "A moderator will look at it. After a few reports it's hidden until they do.", "Cancel", "Report") {
                         closeSheet(); Net.report(prefs, pl.code) { why -> toast(why ?: "Reported. Thanks for keeping Cubit friendly.") }
@@ -1757,7 +1787,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** Road to 1,000: the board's player count toward the goal, what everyone gets there, and an invite to share. */
     private fun goalCard(): View {
-        val c = column().apply { background = rect(th.panel, 12); setPadding(dp(16), dp(14), dp(16), dp(14)) }
+        val c = column().apply { background = rect(th.panel); setPadding(dp(16), dp(14), dp(16), dp(14)) }
         val n = playerCount; val goal = playerGoal
         val head = row()
         head.add(label("Road to %,d".format(java.util.Locale.ENGLISH, goal), th.accent), 0, 0, WRAP_CONTENT, 1f)
@@ -1801,7 +1831,7 @@ class MainActivity : Activity(), GameView.Listener {
         /** Someone who added you: their name and level, Add back, and a cross to ignore them. */
         fun requestRow(q: FriendRequest, top: Int) {
             val r = row().apply {
-                background = rect(withAlpha(th.accent, 34), 8, stroke = th.accent)
+                background = rect(withAlpha(th.accent, 34), stroke = th.accent)
                 setPadding(dp(12), dp(10), dp(4), dp(10)); minimumHeight = dp(68)
                 contentDescription = "${q.name}, player level ${q.level}, added you as a friend"
             }
@@ -1811,7 +1841,7 @@ class MainActivity : Activity(), GameView.Listener {
             mid.add(tv("Player LV ${q.level} · added you", 13f, Fonts.body, th.muted), 3)
             r.add(mid, 0, 0, WRAP_CONTENT, 1f)
             r.add(secondary("Add back") { addFriend(q.code) { friendRows = null; render(); loadFriends() } }, 0, WRAP_CONTENT)
-            r.add(plainIcon(Glyph.CLOSE, "Ignore ${q.name}", th.muted) { ignoreRequest(q.code); render() }, 0, dp(44), dp(44))
+            r.add(plainIcon(Glyph.CLOSE, "Ignore ${q.name}", th.muted) { ignoreRequest(q.code); render() }, 0, dp(48), dp(48))
             list.add(r, top)
         }
 
@@ -1820,7 +1850,7 @@ class MainActivity : Activity(), GameView.Listener {
             val ch = n.challenge?.let { Links.parseChallenge(runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrDefault(it)) }
             val what = if (n.challenge != null) "challenged you" + (ch?.let { " · ${it.spec.n}×${it.spec.n} cube" } ?: "") else "“${QUICK_MESSAGES.getOrElse(n.msg) { "👋" }}”"
             val r = row().apply {
-                background = rect(th.tile, 8, stroke = if (n.challenge != null) th.accent else th.hairline)
+                background = rect(th.tile, stroke = if (n.challenge != null) th.accent else th.hairline)
                 setPadding(dp(12), dp(10), dp(4), dp(10)); minimumHeight = dp(64); contentDescription = "${n.name} $what, ${timeAgo(n.at, now)}"
             }
             r.add(avatar(n.name, 40), 0, dp(40), dp(40))
@@ -1832,7 +1862,7 @@ class MainActivity : Activity(), GameView.Listener {
             if (n.challenge != null) {
                 if (ch != null) r.add(secondary("Play") { clear(); startChallenge(ch) }, 0, WRAP_CONTENT)
             } else r.add(secondary("Reply") { friendSheet(GlobalPlayer(n.name, 0, 0, 0, n.from), null) }, 0, WRAP_CONTENT)
-            r.add(plainIcon(Glyph.CLOSE, "Clear", th.muted) { clear(); render() }, 0, dp(44), dp(44))
+            r.add(plainIcon(Glyph.CLOSE, "Clear", th.muted) { clear(); render() }, 0, dp(48), dp(48))
             list.add(r, top)
         }
 
@@ -2107,7 +2137,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** A settings group: a panel whose heading folds it open and shut. Returns the body to fill. */
     private fun section(col: LinearLayout, name: String, @Suppress("UNUSED_PARAMETER") glyph: Glyph, first: Boolean = false): LinearLayout {
         col.add(label(name), if (first) 16 else 26)
-        val p = column().apply { background = rect(th.panel, 12); setPadding(dp(16), dp(6), dp(16), dp(12)) }
+        val p = column().apply { background = rect(th.panel); setPadding(dp(16), dp(6), dp(16), dp(12)) }
         col.add(p, 8)
         return p
     }
@@ -2709,7 +2739,7 @@ class MainActivity : Activity(), GameView.Listener {
             val isDone = d in done; val isOpen = d <= open
             val cell = column().apply {
                 gravity = Gravity.CENTER; minimumHeight = dp(64)
-                background = rect(if (isDone) th.accent else th.tile, 8, stroke = if (d == open && !isDone) th.accent else if (isOpen) th.hairline else 0)
+                background = rect(if (isDone) th.accent else th.tile, stroke = if (d == open && !isDone) th.accent else if (isOpen) th.hairline else 0)
                 alpha = if (isOpen) 1f else 0.4f
                 contentDescription = "Door $d, " + if (isDone) "done" else if (isOpen) "open" else "opens on $d December"
             }
@@ -2852,17 +2882,19 @@ class MainActivity : Activity(), GameView.Listener {
         layer.addView(gv, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         val ui = column()
-        // Top: departure-board strip.
+        // Top: departure-board strip. The flaps keep their normal physical size at large font scales,
+        // so the level, clock and buttons still fit together; the labels above them scale normally.
         val strip = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
         strip.add(iconButton(Glyph.CLOSE, "Leave level") { askLeave() }, 0, dp(48), dp(48))
-        val levelFlap = flap(if (freeRoam || dailyDay != null) 5 else 4, 24f)
+        val compactHud = resources.configuration.screenWidthDp < 350 && resources.configuration.fontScale > 1.5f
+        val levelFlap = flap(if (freeRoam || dailyDay != null) 5 else 4, hudFlapSp(24f))
         val lvlBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        lvlBox.add(label(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (freeRoam) "Free roam" else "Level")); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
+        lvlBox.add(hudLabel(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (freeRoam) "Free roam" else "Level", compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
         strip.add(lvlBox, 0, WRAP_CONTENT)
         strip.space(0, 1f)
-        val timerFlap = flap(5, 24f, right = true).apply { haptics = false; sound = false; maxFlips = 1 }
-        val tBox = column().apply { gravity = Gravity.END; setPadding(0, 0, dp(12), 0) }
-        tBox.add(label(if (diff.secPerArrow > 0) "Time left" else "Time"), 0, WRAP_CONTENT); tBox.add(timerFlap, 4, WRAP_CONTENT)
+        val timerFlap = flap(5, hudFlapSp(24f), right = true).apply { haptics = false; sound = false; maxFlips = 1 }
+        val tBox = column().apply { gravity = Gravity.END; setPadding(dp(6), 0, dp(12), 0) }
+        tBox.add(hudLabel(if (diff.secPerArrow > 0) "Time left" else "Time", compactHud), 0, WRAP_CONTENT); tBox.add(timerFlap, 4, WRAP_CONTENT)
         strip.add(tBox, 0, WRAP_CONTENT)
         // Hint and powerups live in a tray behind one button, so the cube gets the screen.
         val tray = row().apply { setPadding(dp(16), dp(10), dp(16), 0); visibility = View.GONE }
@@ -2906,13 +2938,13 @@ class MainActivity : Activity(), GameView.Listener {
         ui.space(0, 1f)
 
         val bottom = row().apply { setPadding(dp(16), dp(10), dp(12), dp(16)) }
-        val goal = row()
+        val goal = row().apply { setPadding(0, 0, dp(10), 0) }
         goal.add(View(this).apply { background = rect(PINK, 2) }, 0, dp(12), dp(12))
         goal.add(tv(if (roundFull) "Clear all · pink last" else "Free the pink arrow", 17f, Fonts.label, caps = true, track = 0.03f).apply { setPadding(dp(10), 0, 0, 0) }, 0, WRAP_CONTENT)
         bottom.add(goal, 0, 0, WRAP_CONTENT, 1f)
-        val clearedFlap = flap(3, 20f, right = true)
+        val clearedFlap = flap(3, hudFlapSp(20f), right = true)
         val cBox = column().apply { gravity = Gravity.END; setPadding(0, 0, dp(12), 0) }
-        cBox.add(label("Left"), 0, WRAP_CONTENT); cBox.add(clearedFlap, 4, WRAP_CONTENT)
+        cBox.add(hudLabel("Left", compactHud), 0, WRAP_CONTENT); cBox.add(clearedFlap, 4, WRAP_CONTENT)
         bottom.add(cBox, 0, WRAP_CONTENT)
         if (diff == Difficulty.TWIST) {
             // Arm a twist: the next tap on the cube twists that face instead of tapping an arrow.

@@ -42,11 +42,11 @@ Sizes are in sp, so text follows the system font scale.
 - **Secondary button:** the panel colour with a 1dp hairline.
 - **Icons:** one stroke family on a 24-unit grid with 2-unit round strokes (`Glyph`). Never emoji.
 - **Touch targets:** at least 48dp.
-- **Navigation:** no tab bar. Play is home. Rankings and Settings open from quiet icons in the top right and have a back arrow.
-- **Play screen:** the wordmark and player (tap for profile) at the top; the cube filling the screen; one flap line (`LEVEL 001`) and one quiet rules line; Play; then three chips. **Clean** is the only setting on the screen itself, and toggling it previews the glass cube live. **Mode** opens a sheet with the difficulties and Full clear. **More** opens a sheet with the daily cube, free roam and level replay, and shows a flame and the count while a streak is alive.
+- **Navigation:** a bottom bar with Play, Modes, Social and Settings. The open tab carries an accent platform-edge rule. Play is home; each page has its own heading.
+- **Play screen:** the wordmark and player plate (tap for profile) at the top; the cube filling the screen; one split-flap line (`LEVEL 001`, or `SAVED RUN`) and one quiet rules line; Play; then Mode and Clean plates, with the daily and weekly cubes below. **Clean** is the only setting on the screen itself, and toggling it previews the glass cube live. **Mode** opens a sheet with the difficulties and Full clear. The bottom bar reaches the daily, weekly, community and free-roam ways to play.
 - **Sheets and confirms:** bottom sheets in the panel colour, closed by tapping outside or pressing back. Confirms make the safe choice the yellow button and the risky one a red secondary. No stock dialogs.
 - **In a level:** hints and powerups sit in a tray behind the bolt button. The counter shows arrows **left**. Leaving with progress asks first.
-- **Settings:** groups that fold open from their heading.
+- **Settings:** grouped panels (Profile, Look, Sound and touch, Progress), open rather than folded.
 - **Lives:** shown as indicator lamps (`LampsView`).
 
 ## Modes, powerups, touch

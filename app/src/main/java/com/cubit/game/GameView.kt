@@ -769,6 +769,8 @@ class GameView(ctx: Context) : View(ctx) {
     // ---- input ----
 
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+    /** Finger-sized margin for arrow taps. In dp, not raw pixels: 12 px is only 4 dp on a 3× screen. */
+    private val hitSlop = 12f * ctx.resources.displayMetrics.density
     private var downX = 0f; private var downY = 0f; private var lastX = 0f; private var lastY = 0f
     private var downTime = 0L
     private var moved = false
@@ -878,18 +880,31 @@ class GameView(ctx: Context) : View(ctx) {
         arrowAt(x, y).takeIf { it >= 0 }?.let { tapArrow(it) }
     }
 
-    /** The arrow under screen point (x, y), or -1: the nearest visible arrow cell within a finger's reach. */
-    private fun arrowAt(x: Float, y: Float): Int {
+    /** The on-screen width of one cell at the cube's mid-depth. */
+    private fun cellPx() = focal / camDist * 2f / puzzle.cube.n
+
+    /** How much each face counts for hit-testing, indexed by face. */
+    private fun faceWeights() = FloatArray(6) { faceWeight(facing(it), camDist) }
+
+    /** Calls [each] for every cell on a face the camera can see, with its projected screen position. */
+    private inline fun eachVisibleCell(each: (cell: Int, face: Int, x: Float, y: Float) -> Unit) {
         val cube = puzzle.cube; val n = cube.n.toFloat()
-        var best = -1; var bestD = Float.MAX_VALUE
         for (c in 0 until cube.size) {
-            if (occ[c] < 0 || !faceVisible(cube.face[c])) continue
+            val f = cube.face[c]
+            if (!faceVisible(f)) continue
             project(cube.px[c] / n, cube.py[c] / n, cube.pz[c] / n)
-            val d = hypot(tmp[0] - x, tmp[1] - y)
-            if (d < bestD) { bestD = d; best = c }
+            each(c, f, tmp[0], tmp[1])
         }
-        val cellPx = focal / camDist * 2f / cube.n
-        return if (best >= 0 && bestD < cellPx * 0.9f + 12f) occ[best] else -1
+    }
+
+    /** The arrow under screen point (x, y), or -1: the best nearby visible arrow cell. */
+    private fun arrowAt(x: Float, y: Float): Int {
+        val hits = ArrayList<HitCandidate>()
+        eachVisibleCell { c, f, sx, sy ->
+            val a = occ[c]
+            if (a >= 0) hits.add(HitCandidate(a, f, sx, sy))
+        }
+        return pickTarget(x, y, cellPx(), hitSlop, faceWeights(), hits)
     }
 
     // ---- wormholes ----
@@ -936,18 +951,11 @@ class GameView(ctx: Context) : View(ctx) {
         invalidate()
     }
 
-    /** The face under screen point (x, y), or -1. */
+    /** The face under screen point (x, y), or -1. Slivers weigh less, as they do for arrows. */
     private fun faceAt(x: Float, y: Float): Int {
-        val cube = puzzle.cube; val n = cube.n.toFloat()
-        var best = -1; var bestD = Float.MAX_VALUE
-        for (c in 0 until cube.size) {
-            if (!faceVisible(cube.face[c])) continue
-            project(cube.px[c] / n, cube.py[c] / n, cube.pz[c] / n)
-            val d = hypot(tmp[0] - x, tmp[1] - y)
-            if (d < bestD) { bestD = d; best = c }
-        }
-        val cellPx = focal / camDist * 2f / cube.n
-        return if (best >= 0 && bestD < cellPx * 1.5f + 12f) cube.face[best] else -1
+        val hits = ArrayList<HitCandidate>()
+        eachVisibleCell { _, f, sx, sy -> hits.add(HitCandidate(f, f, sx, sy)) }
+        return pickTarget(x, y, cellPx(), hitSlop, faceWeights(), hits, reachCells = 1.5f)
     }
 
     // ---- long-press preview ----

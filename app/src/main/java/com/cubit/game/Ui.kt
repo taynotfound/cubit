@@ -137,9 +137,9 @@ class FlapView(ctx: Context, private val cells: Int, textSp: Float, var tileColo
     var soundVolume = 0.11f
     private val d = resources.displayMetrics
     private val textPx = textSp * d.scaledDensity
-    private val cellW = textPx * 0.64f
+    private val cellW = textPx * CELL_RATIO
     private val cellH = textPx * 1.22f
-    private val gap = 2.5f * d.density
+    private val gap = GAP_DP * d.density
     private val cur = CharArray(cells) { ' ' }
     private val target = CharArray(cells) { ' ' }
     private val flipsLeft = IntArray(cells)
@@ -235,6 +235,9 @@ class FlapView(ctx: Context, private val cells: Int, textSp: Float, var tileColo
     private fun idx(ch: Char) = ABC.indexOf(ch).let { if (it < 0) 0 else it }
 
     companion object {
+        /** Tile width and gap, shared with the Play screen's fit-to-width calculation. */
+        const val CELL_RATIO = 0.64f
+        const val GAP_DP = 2.5f
         const val ABC = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-#×/+%∞"
         const val FLIP = 95L
     }

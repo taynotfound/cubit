@@ -530,16 +530,25 @@ cv.addEventListener("pointerup", up);
 cv.addEventListener("pointercancel", e => { pointers.delete(e.pointerId); downAt = null; });
 cv.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.max(0.6, Math.min(3.5, zoom * Math.exp(-e.deltaY * 0.0015))); resize(); }, { passive: false });
 
-/** The arrow under a tap: the nearest arrow cell in view within about a cell of it. */
+/** The arrow under a tap: the nearest arrow cell in view within about a cell of it. The sliver cost is
+ *  the same as the Android HitTest: it chooses between cells already under the finger, but cannot veto a
+ *  sliver the player deliberately tapped. */
 function pick(x, y) {
   if (!P) return;
   const r = cv.getBoundingClientRect(), sx = (x - r.left) * dpr, sy = (y - r.top) * dpr;
-  let best = -1, bestD = Infinity;
+  const weights = Array.from({ length: 6 }, (_, f) => {
+    const nz = rot([C.DX[f], C.DY[f], C.DZ[f]])[2];
+    return Math.max(0, Math.min(1, (D * nz - 1) / (D - 1)));
+  });
+  let best = -1, bestCost = Infinity;
   for (let c = 0; c < P.cube.size; c++) {
-    const a = occ[c];
-    if (a < 0 || !faceSeen(P.cube.face[c])) continue;
+    const a = occ[c], f = P.cube.face[c];
+    if (a < 0 || !faceSeen(f)) continue;
     const q = project(pos(c)), d = Math.hypot(q[0] - sx, q[1] - sy), cell = q[2] * 2 / P.cube.n;
-    if (d < cell * 0.95 && d < bestD) { bestD = d; best = a; }
+    if (d >= cell * 0.95) continue;
+    const sliver = Math.max(0, Math.min(1, (0.35 - weights[f]) / 0.35));
+    const cost = d + cell * 0.6 * sliver * sliver;
+    if (cost < bestCost) { bestCost = cost; best = a; }
   }
   if (best >= 0) tap(best);
 }

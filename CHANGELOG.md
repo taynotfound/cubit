@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0 (2026-12-02)
+
+- **Cubit's character is back**: the Play screen's split-flap level sign, square enamel controls and the Wayfinding look return, without losing the 1.8 bottom navigation or its new sections.
+- **Taps go where you meant**: if a tap lands between arrows, Cubit now finds the nearest visible one; edge-on slivers no longer steal the tap unless you hit them deliberately. The browser player uses the same rule.
+- **Admin on the move**: the admin dashboard now works on phones and tablets, with player cards, full-width filters, 44px controls and level bands that split the 60+ crowd.
+
 ## 1.9.1 (2026-11-27)
 
 - **Ranked runs count again**: since 1.8 a lot of honest runs were held for review or never got a rank. Starting a ranked run had to wait behind the app's other requests (friends, league, boards), so the board's clock started late and the run looked tampered with. Ranked runs now have their own connection.
