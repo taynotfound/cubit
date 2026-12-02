@@ -90,6 +90,6 @@ jobs:
           PELICAN_REMOTE_PATH: cubit-leaderboard
           CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
           CUBIT_BUILD: ${{ github.sha }}
-          CUBIT_BACKUP: "1"
+          CUBIT_BACKUP: "auto"
           CUBIT_BACKUP_KEEP: "7"
         run: go run ./cmd/pelican-deploy

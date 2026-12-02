@@ -39,7 +39,7 @@ type config struct {
 	remotePath string
 	healthURL  string
 	build      string
-	backup     bool
+	backupMode string
 	backupKeep int
 }
 
@@ -52,7 +52,7 @@ func loadConfig(allowNoToken bool) (config, error) {
 		remotePath: envOr("PELICAN_REMOTE_PATH", defaultBinary),
 		healthURL:  envOr("CUBIT_HEALTH_URL", defaultHealth),
 		build:      strings.TrimSpace(os.Getenv("CUBIT_BUILD")),
-		backup:     envBool("CUBIT_BACKUP"),
+		backupMode: strings.ToLower(strings.TrimSpace(os.Getenv("CUBIT_BACKUP"))),
 		backupKeep: envInt("CUBIT_BACKUP_KEEP", 7),
 	}
 	c.panelURL = strings.TrimRight(c.panelURL, "/")
@@ -77,6 +77,11 @@ func loadConfig(allowNoToken bool) (config, error) {
 	if c.healthURL == "" {
 		return c, errors.New("CUBIT_HEALTH_URL is empty")
 	}
+	switch c.backupMode {
+	case "", "off", "auto", "required":
+	default:
+		return c, fmt.Errorf("CUBIT_BACKUP must be off, auto or required, got %q", c.backupMode)
+	}
 	u, err = url.Parse(c.healthURL)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return c, fmt.Errorf("CUBIT_HEALTH_URL must be an http(s) URL, got %q", c.healthURL)
@@ -89,15 +94,6 @@ func envOr(key, fallback string) string {
 		return v
 	}
 	return fallback
-}
-
-func envBool(key string) bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
-	case "1", "true", "yes", "on":
-		return true
-	default:
-		return false
-	}
 }
 
 func envInt(key string, fallback int) int {
@@ -150,9 +146,12 @@ func (d *deployer) run(ctx context.Context) error {
 	backup := d.cfg.remotePath + ".previous"
 	log.Printf("deploying %s (%d bytes) to %s server %s as /%s",
 		d.cfg.binaryPath, len(data), d.cfg.panelURL, d.cfg.server, d.cfg.remotePath)
-	if d.cfg.backup {
+	if d.cfg.backupMode != "" && d.cfg.backupMode != "off" {
 		if err := d.backup(ctx); err != nil {
-			return fmt.Errorf("pre-deploy backup: %w", err)
+			if d.cfg.backupMode == "required" {
+				return fmt.Errorf("pre-deploy backup: %w", err)
+			}
+			log.Printf("warning: pre-deploy backup failed; continuing without a fresh snapshot: %v", err)
 		}
 	}
 
@@ -387,6 +386,9 @@ func (c *apiClient) request(ctx context.Context, method, rest string, body []byt
 		msg := strings.TrimSpace(string(out))
 		if msg == "" {
 			msg = http.StatusText(resp.StatusCode)
+		}
+		if len(msg) > 512 {
+			msg = msg[:512] + "…"
 		}
 		return nil, &apiError{StatusCode: resp.StatusCode, Body: msg}
 	}

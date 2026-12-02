@@ -30,6 +30,7 @@ type fakePelican struct {
 	backupStatus  int
 	backupUUID    string
 	backupName    string
+	signals       []string
 	calls         []string
 }
 
@@ -51,6 +52,7 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				http.Error(w, "bad power", http.StatusBadRequest)
 				return
 			}
+			f.signals = append(f.signals, body.Signal)
 			switch body.Signal {
 			case "stop":
 				f.state = "offline"
@@ -237,7 +239,7 @@ func TestDeployUploadsBeforeRestartAndKeepsOldServerRunning(t *testing.T) {
 	if writeAt < 0 || restartAt < 0 || writeAt > restartAt {
 		t.Fatalf("upload must reach the server before restart:\n%s", joined)
 	}
-	if strings.Contains(joined, " signal") || strings.Contains(joined, "stop") {
+	if strings.Contains(strings.Join(fake.signals, ","), "stop") || len(fake.signals) != 1 || fake.signals[0] != "restart" {
 		t.Fatalf("deploy should not stop the old process before the upload:\n%s", joined)
 	}
 }
@@ -245,7 +247,7 @@ func TestDeployUploadsBeforeRestartAndKeepsOldServerRunning(t *testing.T) {
 func TestDeployCreatesAndWaitsForBackupBeforeTouchingTheLiveBinary(t *testing.T) {
 	fake := &fakePelican{}
 	d, _ := newTestDeployer(t, fake, 0)
-	d.cfg.backup = true
+	d.cfg.backupMode = "required"
 	d.cfg.backupKeep = 0
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
@@ -266,7 +268,7 @@ func TestDeployCreatesAndWaitsForBackupBeforeTouchingTheLiveBinary(t *testing.T)
 func TestDeployLeavesServerUntouchedWhenBackupFails(t *testing.T) {
 	fake := &fakePelican{backupStatus: http.StatusForbidden}
 	d, _ := newTestDeployer(t, fake, 0)
-	d.cfg.backup = true
+	d.cfg.backupMode = "required"
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if err := d.run(ctx); err == nil || !strings.Contains(err.Error(), "pre-deploy backup") {
@@ -278,6 +280,20 @@ func TestDeployLeavesServerUntouchedWhenBackupFails(t *testing.T) {
 	joined := strings.Join(fake.calls, "\n")
 	if strings.Contains(joined, "/files/write") || strings.Contains(joined, "/power") {
 		t.Fatalf("failed backup must not upload or restart:\n%s", joined)
+	}
+}
+
+func TestDeployAutoBackupContinuesWhenThePanelHasNoBackupCapacity(t *testing.T) {
+	fake := &fakePelican{backupStatus: http.StatusBadRequest}
+	d, _ := newTestDeployer(t, fake, 0)
+	d.cfg.backupMode = "auto"
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err != nil {
+		t.Fatalf("auto backup should not block a deploy: %v", err)
+	}
+	if string(fake.currentData) != "new binary" {
+		t.Fatalf("new binary was not deployed: %q", fake.currentData)
 	}
 }
 
@@ -348,6 +364,10 @@ func TestLoadConfigRequiresToken(t *testing.T) {
 	}
 	if cfg, err := loadConfig(true); err != nil || cfg.build != "" {
 		t.Fatalf("unexpected build config: %+v %v", cfg, err)
+	}
+	t.Setenv("CUBIT_BACKUP", "sometimes")
+	if _, err := loadConfig(true); err == nil {
+		t.Fatal("expected invalid backup mode to be rejected")
 	}
 }
 
