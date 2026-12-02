@@ -1,0 +1,5 @@
+# Changes here can reach production credentials or the admin surface.
+/.github/ @taynotfound
+/server/cmd/pelican-deploy/ @taynotfound
+/server/admin.html @taynotfound
+/server/main.go @taynotfound

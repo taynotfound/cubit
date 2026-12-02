@@ -4,9 +4,14 @@ name: Server CI and deploy
 # uploads the built leaderboard to the Pelican server, restarts it and checks
 # https://cubit-lb-api.taymaerz.de/healthz.
 #
-# Required repository secret:
+# Required secret on the protected `pelican` environment:
 #   PELICAN_TOKEN  a Pelican Client API key with file write/update/delete and
 #                  power permissions for server ca71183a.
+#
+# The deploy job waits for a maintainer review before the environment secret is
+# made available. Keep the token in the environment, not in repository secrets
+# shared with every branch workflow. Rotate it immediately if it may have been
+# exposed.
 #
 # Optional repository variables:
 #   PELICAN_URL          default https://panel.taymaerz.de
@@ -35,8 +40,6 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    outputs:
-      deploy: ${{ steps.secret.outputs.present }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,27 +55,12 @@ jobs:
           go vet ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
 
-      - name: Check Pelican deploy secret
-        id: secret
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          PELICAN_TOKEN: ${{ secrets.PELICAN_TOKEN }}
-        run: |
-          if [ -n "$PELICAN_TOKEN" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Pelican deploy skipped::Add the PELICAN_TOKEN repository secret, then rerun this workflow."
-            {
-              echo "### Pelican deploy skipped"
-              echo
-              echo "Add the \`PELICAN_TOKEN\` repository secret, then rerun this workflow."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   deploy:
     needs: test
-    if: github.event_name != 'pull_request' && needs.test.outputs.deploy == 'true'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # The Pelican token is only available to this reviewed environment. A
+    # workflow on a branch (or a PR) cannot use it without maintainer approval.
+    environment: pelican
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -84,8 +72,11 @@ jobs:
 
       - name: Build leaderboard
         working-directory: server
+        env:
+          CUBIT_BUILD: ${{ github.sha }}
         run: |
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
+            -ldflags="-s -w -X main.buildID=$CUBIT_BUILD" -o cubit-leaderboard .
 
       - name: Deploy to Pelican
         working-directory: server
@@ -96,4 +87,5 @@ jobs:
           PELICAN_BINARY_PATH: cubit-leaderboard
           PELICAN_REMOTE_PATH: cubit-leaderboard
           CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
+          CUBIT_BUILD: ${{ github.sha }}
         run: go run ./cmd/pelican-deploy

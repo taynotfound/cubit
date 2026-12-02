@@ -28,6 +28,11 @@ import (
 
 const publicURL = "https://cubit-lb-api.taymaerz.de"
 
+// buildID is set by the release build (go build -ldflags "-X main.buildID=<commit>").
+// /healthz exposes it so a deploy can prove the new binary, not the old process,
+// is answering. Empty in local builds and tests.
+var buildID = ""
+
 type Run struct {
 	ID, Device, Label, Diff string
 	Spec                    LevelSpec
@@ -564,7 +569,13 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) routes() http.Handler {
 	m := http.NewServeMux()
-	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { send(w, 200, map[string]bool{"ok": true}) })
+	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		out := map[string]any{"ok": true}
+		if buildID != "" {
+			out["build"] = buildID
+		}
+		send(w, 200, out)
+	})
 	m.HandleFunc("GET /v1/whoami", func(w http.ResponseWriter, r *http.Request) {
 		ip, via := a.clientIP(r)
 		send(w, 200, map[string]any{"ip": ip, "viaProxy": via})

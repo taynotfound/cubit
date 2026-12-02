@@ -1,5 +1,6 @@
 // Command pelican-deploy uploads a built Cubit leaderboard binary to the Pelican
-// server, restarts it, and waits for the public health endpoint.
+// server, swaps it in, restarts the server, and waits for the public health
+// endpoint to report the new build.
 //
 // It is deliberately dependency-free so it can run from GitHub Actions with
 // only the Go toolchain and the PELICAN_TOKEN secret.
@@ -36,6 +37,7 @@ type config struct {
 	binaryPath string
 	remotePath string
 	healthURL  string
+	build      string
 }
 
 func loadConfig(allowNoToken bool) (config, error) {
@@ -46,6 +48,7 @@ func loadConfig(allowNoToken bool) (config, error) {
 		binaryPath: envOr("PELICAN_BINARY_PATH", defaultBinary),
 		remotePath: envOr("PELICAN_REMOTE_PATH", defaultBinary),
 		healthURL:  envOr("CUBIT_HEALTH_URL", defaultHealth),
+		build:      strings.TrimSpace(os.Getenv("CUBIT_BUILD")),
 	}
 	c.panelURL = strings.TrimRight(c.panelURL, "/")
 	if c.panelURL == "" {
@@ -69,6 +72,10 @@ func loadConfig(allowNoToken bool) (config, error) {
 	if c.healthURL == "" {
 		return c, errors.New("CUBIT_HEALTH_URL is empty")
 	}
+	u, err = url.Parse(c.healthURL)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return c, fmt.Errorf("CUBIT_HEALTH_URL must be an http(s) URL, got %q", c.healthURL)
+	}
 	return c, nil
 }
 
@@ -91,19 +98,24 @@ func cleanRemote(v string) (string, error) {
 }
 
 type deployer struct {
-	cfg    config
-	api    *apiClient
-	health *http.Client
+	cfg        config
+	api        *apiClient
+	health     *http.Client
+	healthWait time.Duration
 }
 
 func newDeployer(cfg config) *deployer {
 	return &deployer{
-		cfg:    cfg,
-		api:    newAPIClient(cfg),
-		health: &http.Client{Timeout: 8 * time.Second},
+		cfg:        cfg,
+		api:        newAPIClient(cfg),
+		health:     &http.Client{Timeout: 8 * time.Second},
+		healthWait: 120 * time.Second,
 	}
 }
 
+// run never stops the old process until the replacement has been uploaded and
+// made executable. The old binary is renamed aside only after that, and the
+// process is restarted once. That keeps upload time out of the downtime window.
 func (d *deployer) run(ctx context.Context) error {
 	data, err := os.ReadFile(d.cfg.binaryPath)
 	if err != nil {
@@ -112,105 +124,115 @@ func (d *deployer) run(ctx context.Context) error {
 	if len(data) == 0 {
 		return errors.New("local binary is empty")
 	}
+	staging := d.cfg.remotePath + ".new"
+	backup := d.cfg.remotePath + ".previous"
 	log.Printf("deploying %s (%d bytes) to %s server %s as /%s",
 		d.cfg.binaryPath, len(data), d.cfg.panelURL, d.cfg.server, d.cfg.remotePath)
 
-	if err := d.stop(ctx); err != nil {
-		return err
+	// Remove leftovers from an interrupted deploy. None of this touches the
+	// running server's binary.
+	if err := d.api.deleteFile(ctx, staging); err != nil && !isNotFound(err) {
+		return fmt.Errorf("remove stale staging file: %w", err)
 	}
-
-	backup := d.cfg.remotePath + ".previous"
-	hasBackup := false
-	// Clean up an old failed-deploy backup, then preserve the current binary.
 	if err := d.api.deleteFile(ctx, backup); err != nil && !isNotFound(err) {
 		return fmt.Errorf("remove old backup: %w", err)
 	}
+	defer func() {
+		// If the swap never happened, leave no half-written staging binary.
+		if err := d.api.deleteFile(context.Background(), staging); err != nil && !isNotFound(err) {
+			log.Printf("warning: could not remove staging file %s: %v", staging, err)
+		}
+	}()
+
+	// Upload and chmod while the old process is still serving traffic.
+	if err := d.api.writeFile(ctx, staging, data); err != nil {
+		return fmt.Errorf("upload binary: %w", err)
+	}
+	if err := d.api.chmodFile(ctx, staging, "755"); err != nil {
+		return fmt.Errorf("make binary executable: %w", err)
+	}
+
+	// Atomic swap: a running Linux process keeps the old inode, so the old
+	// server stays up until the restart signal below.
+	hasBackup := false
 	if err := d.api.renameFile(ctx, d.cfg.remotePath, backup); err == nil {
 		hasBackup = true
 	} else if !isNotFound(err) {
 		return fmt.Errorf("back up current binary: %w", err)
 	}
-
-	restore := func() {
-		if err := d.restore(ctx, hasBackup, backup); err != nil {
-			log.Printf("rollback failed: %v", err)
+	if err := d.api.renameFile(ctx, staging, d.cfg.remotePath); err != nil {
+		if hasBackup {
+			_ = d.api.renameFile(ctx, backup, d.cfg.remotePath)
 		}
+		return fmt.Errorf("swap in new binary: %w", err)
 	}
 
-	if err := d.api.writeFile(ctx, d.cfg.remotePath, data); err != nil {
-		restore()
-		return fmt.Errorf("upload binary: %w", err)
+	if err := d.api.power(ctx, "restart"); err != nil {
+		d.restore(ctx, hasBackup, backup)
+		return fmt.Errorf("restart server: %w", err)
 	}
-	if err := d.api.chmodFile(ctx, d.cfg.remotePath, "755"); err != nil {
-		restore()
-		return fmt.Errorf("make binary executable: %w", err)
-	}
-	if err := d.start(ctx); err != nil {
-		restore()
-		return fmt.Errorf("start server: %w", err)
-	}
-	if err := d.waitHealthy(ctx); err != nil {
-		restore()
+	if err := d.waitHealthy(ctx, d.cfg.build); err != nil {
+		d.restore(ctx, hasBackup, backup)
 		return fmt.Errorf("health check after deploy: %w", err)
 	}
 
 	if hasBackup {
 		if err := d.api.deleteFile(ctx, backup); err != nil {
-			// The deploy is already healthy; a stale backup is harmless and
-			// will be replaced on the next run.
+			// The deploy is healthy; a stale backup is harmless and will be
+			// replaced on the next run.
 			log.Printf("warning: could not remove backup %s: %v", backup, err)
 		}
 	}
-	log.Printf("deployed successfully; %s is healthy", d.cfg.healthURL)
+	log.Printf("deployed successfully; %s is healthy%s", d.cfg.healthURL, buildSuffix(d.cfg.build))
 	return nil
 }
 
-func (d *deployer) stop(ctx context.Context) error {
-	state, err := d.api.state(ctx)
-	if err != nil {
-		return fmt.Errorf("read server state: %w", err)
+func buildSuffix(build string) string {
+	if build == "" {
+		return ""
 	}
-	if state == "offline" || state == "stopped" {
-		return nil
-	}
-	if err := d.api.power(ctx, "stop"); err != nil {
-		return fmt.Errorf("send stop: %w", err)
-	}
-	if err := d.api.waitForState(ctx, 90*time.Second, "offline", "stopped"); err != nil {
-		return fmt.Errorf("wait for server to stop: %w", err)
-	}
-	return nil
+	return " (build " + build + ")"
 }
 
-func (d *deployer) start(ctx context.Context) error {
-	if err := d.api.power(ctx, "start"); err != nil {
-		return err
+// waitHealthy treats the application health endpoint as authoritative. Pelican
+// can leave current_state at "starting" even after the process is serving; the
+// old deployer treated that as a failure and rolled back a healthy deploy.
+func (d *deployer) waitHealthy(ctx context.Context, wantBuild string) error {
+	wait := d.healthWait
+	if wait <= 0 {
+		wait = 120 * time.Second
 	}
-	if err := d.api.waitForState(ctx, 120*time.Second, "running"); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (d *deployer) waitHealthy(ctx context.Context) error {
-	deadline := time.Now().Add(90 * time.Second)
-	var last error
+	deadline := time.Now().Add(wait)
+	var last string
 	for time.Now().Before(deadline) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, d.cfg.healthURL, nil)
 		if err != nil {
 			return err
 		}
 		req.Header.Set("User-Agent", "cubit-pelican-deploy")
+		req.Header.Set("Cache-Control", "no-cache")
 		resp, err := d.health.Do(req)
 		if err == nil {
-			body, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<10))
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
 			resp.Body.Close()
-			if resp.StatusCode == http.StatusOK && bytes.Contains(body, []byte(`"ok":true`)) {
-				return nil
+			if resp.StatusCode == http.StatusOK {
+				var h struct {
+					OK    bool   `json:"ok"`
+					Build string `json:"build"`
+				}
+				if json.Unmarshal(body, &h) == nil && h.OK {
+					if wantBuild == "" || h.Build == wantBuild {
+						return nil
+					}
+					last = fmt.Sprintf("healthy but build is %q; want %q", h.Build, wantBuild)
+				} else {
+					last = fmt.Sprintf("health returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+				}
+			} else {
+				last = fmt.Sprintf("health returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 			}
-			last = fmt.Errorf("health returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 		} else {
-			last = err
+			last = err.Error()
 		}
 		select {
 		case <-ctx.Done():
@@ -218,30 +240,39 @@ func (d *deployer) waitHealthy(ctx context.Context) error {
 		case <-time.After(2 * time.Second):
 		}
 	}
-	return fmt.Errorf("not healthy after 90s: %v", last)
+	return fmt.Errorf("not healthy after %s: %s", wait, last)
 }
 
-// restore tries to put the previous binary back and start the old server.
-// It is best effort: the caller reports the original deployment failure.
-func (d *deployer) restore(ctx context.Context, hasBackup bool, backup string) error {
+// restore puts the previous binary back and restarts it. It is best effort:
+// the caller reports the original deployment failure. A failed health check is
+// the only reason to roll back.
+func (d *deployer) restore(ctx context.Context, hasBackup bool, backup string) {
+	// Give Pelican a short chance to settle, but never let a stale state label
+	// turn rollback into another long wait.
 	_ = d.api.power(ctx, "stop")
-	_ = d.api.waitForState(ctx, 60*time.Second, "offline", "stopped")
+	_ = d.api.waitForState(ctx, 30*time.Second, "offline", "stopped")
 	if hasBackup {
 		_ = d.api.deleteFile(ctx, d.cfg.remotePath)
 		if err := d.api.renameFile(ctx, backup, d.cfg.remotePath); err != nil {
-			return fmt.Errorf("restore previous binary: %w", err)
+			log.Printf("rollback failed: restore previous binary: %v", err)
+			return
 		}
 		if err := d.api.chmodFile(ctx, d.cfg.remotePath, "755"); err != nil {
-			return fmt.Errorf("restore executable mode: %w", err)
+			log.Printf("rollback failed: restore executable mode: %v", err)
+			return
 		}
 	}
-	if err := d.start(ctx); err != nil {
-		return fmt.Errorf("restart after rollback: %w", err)
+	if err := d.api.power(ctx, "start"); err != nil {
+		log.Printf("rollback failed: restart: %v", err)
+		return
 	}
-	if err := d.waitHealthy(ctx); err != nil {
-		return fmt.Errorf("health check after rollback: %w", err)
+	// Do not require current_state == running here either: health is the
+	// signal that matters.
+	if err := d.waitHealthy(ctx, ""); err != nil {
+		log.Printf("rollback failed: health check: %v", err)
+		return
 	}
-	return nil
+	log.Printf("rolled back to the previous binary; server is healthy")
 }
 
 type apiClient struct {
@@ -387,7 +418,7 @@ func (c *apiClient) waitForState(ctx context.Context, timeout time.Duration, wan
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-time.After(1 * time.Second):
+		case <-time.After(time.Second):
 		}
 	}
 	return fmt.Errorf("server stayed %q; wanted %s", last, strings.Join(wanted, " or "))
@@ -405,8 +436,8 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		log.Printf("dry run ok: would deploy %s (%d bytes) to %s server %s as /%s",
-			cfg.binaryPath, info.Size(), cfg.panelURL, cfg.server, cfg.remotePath)
+		log.Printf("dry run ok: would deploy %s (%d bytes) to %s server %s as /%s%s",
+			cfg.binaryPath, info.Size(), cfg.panelURL, cfg.server, cfg.remotePath, buildSuffix(cfg.build))
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)

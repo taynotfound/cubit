@@ -15,13 +15,19 @@ import (
 )
 
 type fakePelican struct {
-	mu           sync.Mutex
-	state        string
-	remoteExists bool
-	backupExists bool
-	written      []byte
-	writeStatus  int
-	calls        []string
+	mu            sync.Mutex
+	state         string
+	remoteExists  bool
+	backupExists  bool
+	stagingExists bool
+	currentData   []byte
+	backupData    []byte
+	stagingData   []byte
+	writeStatus   int
+	healthy       bool
+	healthBuild   string
+	breakNewBuild bool
+	calls         []string
 }
 
 func (f *fakePelican) handler() http.HandlerFunc {
@@ -47,6 +53,16 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				f.state = "offline"
 			case "start":
 				f.state = "running"
+				f.healthy = true
+			case "restart":
+				f.state = "starting"
+				if f.breakNewBuild {
+					f.healthy = false
+					f.healthBuild = "old-build"
+				} else {
+					f.healthy = true
+					f.healthBuild = "test-build"
+				}
 			}
 			w.WriteHeader(http.StatusNoContent)
 		case strings.HasSuffix(r.URL.Path, "/files/rename"):
@@ -61,11 +77,17 @@ func (f *fakePelican) handler() http.HandlerFunc {
 			op := body.Files[0]
 			switch {
 			case op.From == "cubit-leaderboard" && op.To == "cubit-leaderboard.previous" && f.remoteExists:
+				f.backupData = append([]byte(nil), f.currentData...)
 				f.remoteExists = false
 				f.backupExists = true
 			case op.From == "cubit-leaderboard.previous" && op.To == "cubit-leaderboard" && f.backupExists:
-				f.backupExists = false
+				f.currentData = append([]byte(nil), f.backupData...)
 				f.remoteExists = true
+				f.backupExists = false
+			case op.From == "cubit-leaderboard.new" && op.To == "cubit-leaderboard" && f.stagingExists:
+				f.currentData = append([]byte(nil), f.stagingData...)
+				f.remoteExists = true
+				f.stagingExists = false
 			default:
 				http.Error(w, "missing file", http.StatusNotFound)
 				return
@@ -76,20 +98,25 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				http.Error(w, "disk full", f.writeStatus)
 				return
 			}
-			if r.URL.Query().Get("file") != "/cubit-leaderboard" {
+			data, _ := io.ReadAll(r.Body)
+			switch r.URL.Query().Get("file") {
+			case "/cubit-leaderboard.new":
+				f.stagingData = data
+				f.stagingExists = true
+			case "/cubit-leaderboard":
+				f.currentData = data
+				f.remoteExists = true
+			default:
 				http.Error(w, "wrong file", http.StatusBadRequest)
 				return
 			}
-			data, _ := io.ReadAll(r.Body)
-			f.written = data
-			f.remoteExists = true
 			w.WriteHeader(http.StatusNoContent)
 		case strings.HasSuffix(r.URL.Path, "/files/chmod"):
 			var body struct {
 				Root  string
 				Files []struct{ File, Mode string }
 			}
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || len(body.Files) != 1 || body.Files[0].Mode != "755" {
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Root != "/" || len(body.Files) != 1 || body.Files[0].Mode != "755" {
 				http.Error(w, "bad chmod", http.StatusBadRequest)
 				return
 			}
@@ -109,6 +136,8 @@ func (f *fakePelican) handler() http.HandlerFunc {
 					f.remoteExists = false
 				case "cubit-leaderboard.previous":
 					f.backupExists = false
+				case "cubit-leaderboard.new":
+					f.stagingExists = false
 				}
 			}
 			w.WriteHeader(http.StatusNoContent)
@@ -118,15 +147,25 @@ func (f *fakePelican) handler() http.HandlerFunc {
 	}
 }
 
-func newTestDeployer(t *testing.T, fake *fakePelican, writeStatus int) (*deployer, *httptest.Server, *httptest.Server) {
+func newTestDeployer(t *testing.T, fake *fakePelican, writeStatus int) (*deployer, *httptest.Server) {
 	t.Helper()
 	fake.state = "running"
 	fake.remoteExists = true
+	fake.currentData = []byte("old binary")
+	fake.healthy = true
+	fake.healthBuild = "test-build"
 	fake.writeStatus = writeStatus
 	panel := httptest.NewServer(fake.handler())
 	health := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fake.mu.Lock()
+		ok, build := fake.healthy, fake.healthBuild
+		fake.mu.Unlock()
+		if !ok {
+			http.Error(w, "not ready", http.StatusServiceUnavailable)
+			return
+		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"ok":true}`))
+		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "build": build})
 	}))
 	t.Cleanup(panel.Close)
 	t.Cleanup(health.Close)
@@ -141,46 +180,84 @@ func newTestDeployer(t *testing.T, fake *fakePelican, writeStatus int) (*deploye
 		binaryPath: binary,
 		remotePath: "cubit-leaderboard",
 		healthURL:  health.URL,
+		build:      "test-build",
 	}
-	return newDeployer(cfg), panel, health
+	d := newDeployer(cfg)
+	d.healthWait = 2 * time.Second
+	return d, panel
 }
 
-func TestDeployUploadsAndRestarts(t *testing.T) {
+func TestDeployUploadsBeforeRestartAndKeepsOldServerRunning(t *testing.T) {
 	fake := &fakePelican{}
-	d, _, _ := newTestDeployer(t, fake, 0)
+	d, _ := newTestDeployer(t, fake, 0)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if err := d.run(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if string(fake.written) != "new binary" {
-		t.Fatalf("uploaded %q", fake.written)
+	if string(fake.currentData) != "new binary" {
+		t.Fatalf("uploaded %q", fake.currentData)
 	}
-	if fake.state != "running" || !fake.remoteExists || fake.backupExists {
-		t.Fatalf("final state=%s remote=%v backup=%v", fake.state, fake.remoteExists, fake.backupExists)
+	if fake.state != "starting" || !fake.remoteExists || fake.backupExists || fake.stagingExists {
+		t.Fatalf("final state=%s remote=%v backup=%v staging=%v", fake.state, fake.remoteExists, fake.backupExists, fake.stagingExists)
 	}
 	joined := strings.Join(fake.calls, "\n")
-	for _, want := range []string{"POST /api/client/servers/test/power", "PUT /api/client/servers/test/files/rename", "POST /api/client/servers/test/files/write", "POST /api/client/servers/test/files/chmod", "POST /api/client/servers/test/files/delete"} {
-		if !strings.Contains(joined, want) {
-			t.Errorf("missing %s in calls:\n%s", want, joined)
-		}
+	writeAt := strings.Index(joined, "POST /api/client/servers/test/files/write")
+	restartAt := strings.Index(joined, "POST /api/client/servers/test/power")
+	if writeAt < 0 || restartAt < 0 || writeAt > restartAt {
+		t.Fatalf("upload must reach the server before restart:\n%s", joined)
+	}
+	if strings.Contains(joined, " signal") || strings.Contains(joined, "stop") {
+		t.Fatalf("deploy should not stop the old process before the upload:\n%s", joined)
 	}
 }
 
-func TestDeployRollsBackWhenUploadFails(t *testing.T) {
+func TestDeployAcceptsPelicanStartingStateWhenHealthy(t *testing.T) {
 	fake := &fakePelican{}
-	d, _, _ := newTestDeployer(t, fake, http.StatusInternalServerError)
+	d, _ := newTestDeployer(t, fake, 0)
+	fake.breakNewBuild = false
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err != nil {
+		t.Fatalf("healthy deploy failed: %v", err)
+	}
+	if fake.state != "starting" {
+		t.Fatalf("test did not preserve Pelican's starting state: %s", fake.state)
+	}
+}
+
+func TestDeployLeavesOldServerRunningWhenUploadFails(t *testing.T) {
+	fake := &fakePelican{}
+	d, _ := newTestDeployer(t, fake, http.StatusInternalServerError)
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if err := d.run(ctx); err == nil {
 		t.Fatal("expected upload failure")
 	}
-	if fake.state != "running" || !fake.remoteExists || fake.backupExists {
-		t.Fatalf("after rollback state=%s remote=%v backup=%v", fake.state, fake.remoteExists, fake.backupExists)
+	if string(fake.currentData) != "old binary" || !fake.remoteExists || fake.backupExists {
+		t.Fatalf("upload failure disturbed the live binary: current=%q remote=%v backup=%v", fake.currentData, fake.remoteExists, fake.backupExists)
 	}
-	joined := strings.Join(fake.calls, "\n")
-	if !strings.Contains(joined, "PUT /api/client/servers/test/files/rename") {
-		t.Fatalf("rollback did not rename the backup back:\n%s", joined)
+	if strings.Contains(strings.Join(fake.calls, "\n"), "/power") {
+		t.Fatalf("upload failure must not stop or restart the server:\n%s", strings.Join(fake.calls, "\n"))
+	}
+}
+
+func TestDeployRollsBackOnlyWhenNewBuildIsUnhealthy(t *testing.T) {
+	fake := &fakePelican{breakNewBuild: true}
+	d, _ := newTestDeployer(t, fake, 0)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err == nil {
+		t.Fatal("expected health failure")
+	}
+	if string(fake.currentData) != "old binary" {
+		t.Fatalf("rollback restored %q, want old binary", fake.currentData)
+	}
+	if !fake.remoteExists || fake.backupExists || fake.stagingExists {
+		t.Fatalf("after rollback remote=%v backup=%v staging=%v", fake.remoteExists, fake.backupExists, fake.stagingExists)
+	}
+	if !fake.healthy || fake.state != "running" {
+		t.Fatalf("rollback did not leave the old server healthy: state=%s healthy=%v", fake.state, fake.healthy)
 	}
 }
 
@@ -191,11 +268,15 @@ func TestLoadConfigRequiresToken(t *testing.T) {
 	t.Setenv("PELICAN_BINARY_PATH", "")
 	t.Setenv("PELICAN_REMOTE_PATH", "")
 	t.Setenv("CUBIT_HEALTH_URL", "")
+	t.Setenv("CUBIT_BUILD", "")
 	if _, err := loadConfig(false); err == nil {
 		t.Fatal("expected missing-token error")
 	}
 	if _, err := loadConfig(true); err != nil {
 		t.Fatalf("dry-run config without token: %v", err)
+	}
+	if cfg, err := loadConfig(true); err != nil || cfg.build != "" {
+		t.Fatalf("unexpected build config: %+v %v", cfg, err)
 	}
 }
 
