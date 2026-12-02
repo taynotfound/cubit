@@ -4,16 +4,16 @@ name: Server CI and deploy
 # uploads the built leaderboard to the Pelican server, restarts it and checks
 # https://cubit-lb-api.taymaerz.de/healthz.
 #
-# Required secret on the protected `pelican` environment:
+# Target secret on the protected `pelican` environment:
 #   PELICAN_TOKEN  a Pelican Client API key with file write/update/delete and
-#                  power permissions, plus backup create/read, for server
+#                  power permissions, plus backup create/read/delete, for server
 #                  ca71183a. Backup storage should be S3/off-host if you rely on
 #                  the deploy snapshot for disaster recovery.
 #
-# The deploy job waits for a maintainer review before the environment secret is
-# made available. Keep the token in the environment, not in repository secrets
-# shared with every branch workflow. Rotate it immediately if it may have been
-# exposed.
+# The deploy job waits for a maintainer review before environment secrets are
+# made available. A legacy repository-level PELICAN_TOKEN still exists; move
+# the value to the environment, delete the repository copy, and rotate the key.
+# Until then the environment is an approval gate, not a secret boundary.
 #
 # Optional repository variables:
 #   PELICAN_URL          default https://panel.taymaerz.de
@@ -22,9 +22,6 @@ name: Server CI and deploy
 
 on:
   pull_request:
-    paths:
-      - "server/**"
-      - ".github/workflows/server.yml"
   push:
     branches: [main]
     paths:
@@ -54,6 +51,7 @@ jobs:
         working-directory: server
         run: |
           go test ./...
+          go test -race ./...
           go vet ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
 
@@ -92,4 +90,5 @@ jobs:
           CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
           CUBIT_BUILD: ${{ github.sha }}
           CUBIT_BACKUP: "required"
+          CUBIT_BACKUP_KEEP: "7"
         run: go run ./cmd/pelican-deploy

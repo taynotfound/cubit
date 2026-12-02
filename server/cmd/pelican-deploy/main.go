@@ -21,6 +21,8 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -41,6 +43,7 @@ type config struct {
 	healthURL  string
 	build      string
 	backupMode string
+	backupKeep int
 	adminURL   string
 	adminSHA   string
 	statsURL   string
@@ -56,6 +59,7 @@ func loadConfig(allowNoToken bool) (config, error) {
 		healthURL:  envOr("CUBIT_HEALTH_URL", defaultHealth),
 		build:      strings.TrimSpace(os.Getenv("CUBIT_BUILD")),
 		backupMode: strings.ToLower(strings.TrimSpace(os.Getenv("CUBIT_BACKUP"))),
+		backupKeep: envInt("CUBIT_BACKUP_KEEP", 7),
 		adminURL:   strings.TrimSpace(os.Getenv("CUBIT_ADMIN_URL")),
 		adminSHA:   strings.ToLower(strings.TrimSpace(os.Getenv("CUBIT_ADMIN_SHA256"))),
 		statsURL:   strings.TrimSpace(os.Getenv("CUBIT_STATS_URL")),
@@ -114,6 +118,14 @@ func isHex(s string) bool {
 		}
 	}
 	return true
+}
+
+func envInt(key string, fallback int) int {
+	v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key)))
+	if err != nil || v < 0 {
+		return fallback
+	}
+	return v
 }
 
 func envOr(key, fallback string) string {
@@ -252,6 +264,11 @@ func (d *deployer) backup(ctx context.Context) error {
 		return fmt.Errorf("wait for server backup %s: %w", uuid, err)
 	}
 	log.Printf("pre-deploy backup %s is complete", uuid)
+	if d.cfg.backupKeep > 0 {
+		if err := d.api.pruneBackups(ctx, name, d.cfg.backupKeep); err != nil {
+			log.Printf("warning: could not prune old Pelican deploy backups: %v", err)
+		}
+	}
 	return nil
 }
 
@@ -373,28 +390,36 @@ func (d *deployer) get(ctx context.Context, target string, limit int64) ([]byte,
 // the only reason to roll back.
 func (d *deployer) restore(ctx context.Context, hasBackup bool, backup string) {
 	// Give Pelican a short chance to settle, but never let a stale state label
-	// turn rollback into another long wait.
-	_ = d.api.power(ctx, "stop")
-	_ = d.api.waitForState(ctx, 30*time.Second, "offline", "stopped")
+	// turn rollback into another long wait. A failed stop is logged but must not
+	// skip the start below: a rollback that leaves the process stopped is worse
+	// than the deploy failure it was handling.
+	if err := d.api.power(ctx, "stop"); err != nil {
+		log.Printf("rollback warning: stop: %v", err)
+	} else if err := d.api.waitForState(ctx, 30*time.Second, "offline", "stopped"); err != nil {
+		log.Printf("rollback warning: wait for stop: %v", err)
+	}
+	restoreErr := error(nil)
 	if hasBackup {
-		_ = d.api.deleteFile(ctx, d.cfg.remotePath)
-		if err := d.api.renameFile(ctx, backup, d.cfg.remotePath); err != nil {
-			log.Printf("rollback failed: restore previous binary: %v", err)
-			return
-		}
-		if err := d.api.chmodFile(ctx, d.cfg.remotePath, "755"); err != nil {
-			log.Printf("rollback failed: restore executable mode: %v", err)
-			return
+		if err := d.api.deleteFile(ctx, d.cfg.remotePath); err != nil && !isNotFound(err) {
+			restoreErr = fmt.Errorf("remove new binary: %w", err)
+		} else if err := d.api.renameFile(ctx, backup, d.cfg.remotePath); err != nil {
+			restoreErr = fmt.Errorf("restore previous binary: %w", err)
+		} else if err := d.api.chmodFile(ctx, d.cfg.remotePath, "755"); err != nil {
+			restoreErr = fmt.Errorf("restore executable mode: %w", err)
 		}
 	}
 	if err := d.api.power(ctx, "start"); err != nil {
-		log.Printf("rollback failed: restart: %v", err)
+		log.Printf("rollback failed: restart: %v (previous restore error: %v)", err, restoreErr)
 		return
 	}
 	// Do not require current_state == running here either: health is the
 	// signal that matters.
 	if err := d.waitHealthy(ctx, ""); err != nil {
-		log.Printf("rollback failed: health check: %v", err)
+		log.Printf("rollback failed: health check: %v (previous restore error: %v)", err, restoreErr)
+		return
+	}
+	if restoreErr != nil {
+		log.Printf("rollback incomplete: %v; server is responding but may still be the new binary", restoreErr)
 		return
 	}
 	log.Printf("rolled back to the previous binary; server is healthy")
@@ -511,6 +536,7 @@ func (c *apiClient) power(ctx context.Context, signal string) error {
 type backupAttributes struct {
 	UUID         string  `json:"uuid"`
 	Name         string  `json:"name"`
+	CreatedAt    string  `json:"created_at"`
 	IsSuccessful bool    `json:"is_successful"`
 	IsLocked     bool    `json:"is_locked"`
 	CompletedAt  *string `json:"completed_at"`
@@ -570,6 +596,58 @@ func (c *apiClient) waitBackup(ctx context.Context, uuid string, timeout time.Du
 		}
 	}
 	return fmt.Errorf("backup %s did not complete after %s (%s)", uuid, timeout, last)
+}
+
+type backupList struct {
+	Data []backupEnvelope `json:"data"`
+}
+
+// pruneBackups removes only old snapshots created by this deployer. It sorts
+// them itself instead of trusting the panel's list order, never removes the
+// just-created snapshot or a locked one, and retains keep total snapshots.
+func (c *apiClient) pruneBackups(ctx context.Context, current string, keep int) (err error) {
+	if keep <= 1 {
+		return nil
+	}
+	body, err := c.request(ctx, http.MethodGet, "backups?per_page=50", nil, "")
+	if err != nil {
+		return err
+	}
+	var list backupList
+	if err := json.Unmarshal(body, &list); err != nil {
+		return fmt.Errorf("decode backups: %w", err)
+	}
+	var candidates []backupAttributes
+	for _, entry := range list.Data {
+		b := entry.Attributes
+		if b.UUID == "" || b.Name == current || b.IsLocked || !strings.HasPrefix(b.Name, "cubit-deploy-") {
+			continue
+		}
+		candidates = append(candidates, b)
+	}
+	sort.SliceStable(candidates, func(i, j int) bool {
+		a, b := candidates[i], candidates[j]
+		ta, ea := time.Parse(time.RFC3339, a.CreatedAt)
+		tb, eb := time.Parse(time.RFC3339, b.CreatedAt)
+		if ea == nil && eb == nil && !ta.Equal(tb) {
+			return ta.After(tb)
+		}
+		return a.CreatedAt > b.CreatedAt
+	})
+	for i, b := range candidates {
+		if i < keep-1 {
+			continue
+		}
+		if err := c.deleteBackup(ctx, b.UUID); err != nil {
+			return fmt.Errorf("delete old backup %s: %w", b.UUID, err)
+		}
+	}
+	return nil
+}
+
+func (c *apiClient) deleteBackup(ctx context.Context, uuid string) error {
+	_, err := c.request(ctx, http.MethodDelete, "backups/"+url.PathEscape(uuid), nil, "")
+	return err
 }
 
 type resources struct {

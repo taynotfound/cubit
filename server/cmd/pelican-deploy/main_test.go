@@ -32,8 +32,12 @@ type fakePelican struct {
 	backupStatus  int
 	backupUUID    string
 	backupName    string
+	backupList    []map[string]any
+	deletedBackup []string
 	adminStatus   int
 	statsStatus   int
+	chmodStatus   int
+	failRestore   bool
 	signals       []string
 	calls         []string
 }
@@ -100,7 +104,10 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				"uuid": f.backupUUID, "name": f.backupName, "is_successful": true, "is_locked": false, "completed_at": "2026-12-02T00:00:00Z",
 			}})
 		case r.URL.Path == "/api/client/servers/test/backups" && r.Method == http.MethodGet:
-			_ = json.NewEncoder(w).Encode(map[string]any{"data": []any{}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"data": f.backupList})
+		case strings.HasPrefix(r.URL.Path, "/api/client/servers/test/backups/") && r.Method == http.MethodDelete:
+			f.deletedBackup = append(f.deletedBackup, strings.TrimPrefix(r.URL.Path, "/api/client/servers/test/backups/"))
+			w.WriteHeader(http.StatusNoContent)
 		case strings.HasSuffix(r.URL.Path, "/files/rename"):
 			var body struct {
 				Root  string
@@ -117,6 +124,10 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				f.remoteExists = false
 				f.backupExists = true
 			case op.From == "cubit-leaderboard.previous" && op.To == "cubit-leaderboard" && f.backupExists:
+				if f.failRestore {
+					http.Error(w, "restore denied", http.StatusInternalServerError)
+					return
+				}
 				f.currentData = append([]byte(nil), f.backupData...)
 				f.remoteExists = true
 				f.backupExists = false
@@ -148,6 +159,10 @@ func (f *fakePelican) handler() http.HandlerFunc {
 			}
 			w.WriteHeader(http.StatusNoContent)
 		case strings.HasSuffix(r.URL.Path, "/files/chmod"):
+			if f.chmodStatus != 0 {
+				http.Error(w, "chmod denied", f.chmodStatus)
+				return
+			}
 			var body struct {
 				Root  string
 				Files []struct{ File, Mode string }
@@ -310,6 +325,37 @@ func TestDeployLeavesServerUntouchedWhenBackupFails(t *testing.T) {
 	}
 }
 
+func TestBackupRetentionDeletesOldestCubitSnapshotsOnly(t *testing.T) {
+	fake := &fakePelican{}
+	for i := 1; i <= 9; i++ {
+		fake.backupList = append(fake.backupList, map[string]any{"attributes": map[string]any{
+			"uuid": "backup-" + string(rune('0'+i)), "name": "cubit-deploy-old-" + string(rune('0'+i)),
+			"created_at": time.Date(2026, 12, 1, 0, i, 0, 0, time.UTC).Format(time.RFC3339), "is_locked": false,
+		}})
+	}
+	// A user-created backup must never be pruned.
+	fake.backupList = append(fake.backupList, map[string]any{"attributes": map[string]any{
+		"uuid": "user-backup", "name": "before-release", "created_at": "2026-12-02T00:00:00Z", "is_locked": false,
+	}})
+	d, _ := newTestDeployer(t, fake, 0)
+	d.cfg.backupMode = "required"
+	d.cfg.backupKeep = 3
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err != nil {
+		t.Fatal(err)
+	}
+	deleted := strings.Join(fake.deletedBackup, ",")
+	for _, keep := range []string{"backup-8", "backup-9", "user-backup"} {
+		if strings.Contains(deleted, keep) {
+			t.Fatalf("pruned %s; deleted=%s", keep, deleted)
+		}
+	}
+	if !strings.Contains(deleted, "backup-1") || !strings.Contains(deleted, "backup-7") {
+		t.Fatalf("did not prune oldest snapshots: %s", deleted)
+	}
+}
+
 func TestDeployAutoBackupContinuesWhenThePanelHasNoBackupCapacity(t *testing.T) {
 	fake := &fakePelican{backupStatus: http.StatusBadRequest}
 	d, _ := newTestDeployer(t, fake, 0)
@@ -354,6 +400,22 @@ func TestDeployLeavesOldServerRunningWhenUploadFails(t *testing.T) {
 	}
 }
 
+func TestDeployLeavesOldServerRunningWhenChmodFails(t *testing.T) {
+	fake := &fakePelican{chmodStatus: http.StatusForbidden}
+	d, _ := newTestDeployer(t, fake, 0)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err == nil || !strings.Contains(err.Error(), "make binary executable") {
+		t.Fatalf("expected chmod failure, got %v", err)
+	}
+	if string(fake.currentData) != "old binary" || !fake.remoteExists || fake.backupExists || fake.stagingExists {
+		t.Fatalf("chmod failure disturbed the live binary: current=%q remote=%v backup=%v staging=%v", fake.currentData, fake.remoteExists, fake.backupExists, fake.stagingExists)
+	}
+	if len(fake.signals) != 0 {
+		t.Fatalf("chmod failure sent a power signal: %v", fake.signals)
+	}
+}
+
 func TestDeployRollsBackOnlyWhenNewBuildIsUnhealthy(t *testing.T) {
 	fake := &fakePelican{breakNewBuild: true}
 	d, _ := newTestDeployer(t, fake, 0)
@@ -383,6 +445,23 @@ func TestDeployRollsBackWhenTheAdminSmokeCheckFails(t *testing.T) {
 	}
 	if string(fake.currentData) != "old binary" || !fake.healthy {
 		t.Fatalf("smoke failure did not roll back to a healthy old binary: %q healthy=%v", fake.currentData, fake.healthy)
+	}
+}
+
+func TestRollbackStillStartsTheServerWhenRestoringTheOldBinaryFails(t *testing.T) {
+	fake := &fakePelican{breakNewBuild: true, failRestore: true}
+	d, _ := newTestDeployer(t, fake, 0)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err == nil || !strings.Contains(err.Error(), "health check") {
+		t.Fatalf("expected health failure, got %v", err)
+	}
+	if fake.state != "running" {
+		t.Fatalf("rollback left the server in state %q", fake.state)
+	}
+	joined := strings.Join(fake.signals, ",")
+	if !strings.Contains(joined, "stop") || !strings.Contains(joined, "start") {
+		t.Fatalf("rollback did not attempt stop then start: %s", joined)
 	}
 }
 
