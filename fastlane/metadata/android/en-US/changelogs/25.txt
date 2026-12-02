@@ -1,0 +1,3 @@
+- Cubit's character is back: the split-flap level sign, enamel controls and Wayfinding Play screen return without losing the new navigation
+- Taps go where you meant: between arrows, Cubit now picks the nearest visible one, and edge-on slivers no longer steal the tap
+- Admin on the move: the admin dashboard now works on phones and tablets
