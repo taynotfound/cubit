@@ -54,6 +54,9 @@ func TestWorldCubeIsShared(t *testing.T) {
 	if _, out := h.call("POST", "/v1/world/tap", ann, map[string]any{"id": id, "arrow": 0}); out["ok"] != false || out["why"] != "blocked" {
 		t.Fatalf("pink tap: %v", out)
 	}
+	// The next cube takes the deep seed waiting for it.
+	h.app.worldNext = make(chan int64, 1)
+	h.app.worldNext <- 4242
 	// Ann and Bob take turns clearing it, greedily, until the pink arrow goes.
 	moves := playOut(p, false)
 	var won map[string]any
@@ -91,7 +94,7 @@ func TestWorldCubeIsShared(t *testing.T) {
 		t.Fatalf("after the win: %d players credited with the cube, %d wins; want 2 and 1", cubes, wins)
 	}
 	_, st = h.call("GET", "/v1/world", "", nil)
-	if int(st["id"].(float64)) != id+1 || st["last"].(map[string]any)["players"] != float64(2) {
+	if int(st["id"].(float64)) != id+1 || st["last"].(map[string]any)["players"] != float64(2) || st["seed"] != "4242" {
 		t.Fatalf("after the win: %v", st)
 	}
 	// A new store counts World Cubes as they're freed, so the startup backfill must not count them again.
@@ -112,5 +115,15 @@ func TestWorldCubeIsShared(t *testing.T) {
 	_, again := h.call("GET", "/v1/world", "", nil)
 	if again["id"] != st["id"] || again["left"] != st["left"] {
 		t.Fatalf("rebuilt world differs: %v vs %v", again, st)
+	}
+}
+
+// New World Cubes are deeper than a random seed's ~25 arrows in the pink one's way.
+func TestDeepSeed(t *testing.T) {
+	if testing.Short() {
+		t.Skip("generates up to 32 big cubes")
+	}
+	if d := mustClear(generate(worldSpec(deepSeed()))); d < 25 { // 1 seed in 2.5 reaches 25, so this fails almost never
+		t.Fatalf("deep seed has only %d arrows in the way", d)
 	}
 }

@@ -14,6 +14,11 @@ import (
 const (
 	worldN      = 24
 	worldMaxLen = 12
+	// A new cube wants this many arrows between the pink one and the edge. Typical seeds give about 25, which one
+	// quick player cleared in ~35s, so the cube stopped being a shared effort. About 1 seed in 30 reaches 40;
+	// the best of 32 is usually 34 or more, and rarely under 30.
+	worldDepth = 40
+	worldTries = 32
 )
 
 type World struct {
@@ -49,17 +54,54 @@ type worldBoard struct {
 	left  int
 }
 
-func newWorld(id int, now int64) *World {
+func newWorld(id int, now int64, seed int64) *World {
+	return &World{ID: id, Seed: seed, Clears: map[string]int{}, Started: now}
+}
+
+func randomSeed() int64 {
 	var b [8]byte
 	rand.Read(b[:])
-	return &World{ID: id, Seed: int64(binary.BigEndian.Uint64(b[:])), Clears: map[string]int{}, Started: now}
+	return int64(binary.BigEndian.Uint64(b[:]))
+}
+
+// deepSeed tries up to worldTries seeds and keeps the first that reaches worldDepth, else the deepest. Each try is a
+// full generate (~140ms, so up to ~4.5s), so it runs off the store lock.
+func deepSeed() int64 {
+	best, bestDepth := int64(0), -1
+	for range worldTries {
+		s := randomSeed()
+		if d := mustClear(generate(worldSpec(s))); d > bestDepth {
+			best, bestDepth = s, d
+		}
+		if bestDepth >= worldDepth {
+			break
+		}
+	}
+	return best
+}
+
+// worldSeeds keeps one deep seed waiting for the next cube.
+func (a *App) worldSeeds() {
+	for {
+		a.worldNext <- deepSeed()
+	}
+}
+
+// nextSeed is a waiting deep seed, or a random one if none is ready (a cube cleared within seconds, or tests).
+func (a *App) nextSeed() int64 {
+	select {
+	case s := <-a.worldNext:
+		return s
+	default:
+		return randomSeed()
+	}
 }
 
 // board returns the live board, building it (and the world itself, the first time) when needed. Call with mu held.
 func (a *App) worldBoard() *worldBoard {
 	s := a.store
 	if s.db.World == nil {
-		s.db.World = newWorld(1, a.now().Unix())
+		s.db.World = newWorld(1, a.now().Unix(), a.nextSeed())
 		s.markDirty()
 	}
 	w := s.db.World
@@ -202,7 +244,7 @@ func (a *App) worldTap(w http.ResponseWriter, r *http.Request) {
 			hist = hist[len(hist)-50:]
 		}
 		log.Printf("world cube %d freed by %s after %d arrows from %d players", wd.ID, dev[:8], win.Arrows, win.Players)
-		next := newWorld(wd.ID+1, now)
+		next := newWorld(wd.ID+1, now, a.nextSeed())
 		next.History = hist
 		a.store.db.World = next
 		out["won"] = true

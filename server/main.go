@@ -57,7 +57,8 @@ type App struct {
 	mu   sync.Mutex
 	runs map[string]*Run
 
-	world *worldBoard // the World Cube's live board; guarded by store.mu
+	world     *worldBoard // the World Cube's live board; guarded by store.mu
+	worldNext chan int64  // deep seeds for the next World Cubes, found off the lock (nil in tests: random seeds)
 }
 
 // ---------- helpers ----------
@@ -743,6 +744,8 @@ func main() {
 	a := &App{store: store, limits: newLimiter(), adminToken: adminTokenFrom("admin.token"),
 		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), now: time.Now, runs: map[string]*Run{}}
 	go a.janitor()
+	a.worldNext = make(chan int64, 1)
+	go a.worldSeeds()
 
 	port := os.Getenv("SERVER_PORT")
 	if port == "" {
