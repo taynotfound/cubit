@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -30,6 +32,8 @@ type fakePelican struct {
 	backupStatus  int
 	backupUUID    string
 	backupName    string
+	adminStatus   int
+	statsStatus   int
 	signals       []string
 	calls         []string
 }
@@ -188,10 +192,30 @@ func newTestDeployer(t *testing.T, fake *fakePelican, writeStatus int) (*deploye
 	fake.healthBuild = "test-build"
 	fake.writeStatus = writeStatus
 	panel := httptest.NewServer(fake.handler())
-	health := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	health := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fake.mu.Lock()
-		ok, build := fake.healthy, fake.healthBuild
+		ok, build, adminStatus, statsStatus := fake.healthy, fake.healthBuild, fake.adminStatus, fake.statsStatus
 		fake.mu.Unlock()
+		switch r.URL.Path {
+		case "/admin":
+			if adminStatus != 0 {
+				http.Error(w, "admin broken", adminStatus)
+				return
+			}
+			_, _ = io.WriteString(w, "admin page")
+			return
+		case "/v1/stats":
+			if statsStatus != 0 {
+				http.Error(w, "stats broken", statsStatus)
+				return
+			}
+			_, _ = io.WriteString(w, `{"players":532,"registered":678}`)
+			return
+		case "/healthz":
+		default:
+			http.NotFound(w, r)
+			return
+		}
 		if !ok {
 			http.Error(w, "not ready", http.StatusServiceUnavailable)
 			return
@@ -205,14 +229,18 @@ func newTestDeployer(t *testing.T, fake *fakePelican, writeStatus int) (*deploye
 	if err := os.WriteFile(binary, []byte("new binary"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	adminSum := sha256.Sum256([]byte("admin page"))
 	cfg := config{
 		panelURL:   panel.URL,
 		token:      "test-token",
 		server:     "test",
 		binaryPath: binary,
 		remotePath: "cubit-leaderboard",
-		healthURL:  health.URL,
+		healthURL:  health.URL + "/healthz",
 		build:      "test-build",
+		adminURL:   health.URL + "/admin",
+		statsURL:   health.URL + "/v1/stats",
+		adminSHA:   hex.EncodeToString(adminSum[:]),
 	}
 	d := newDeployer(cfg)
 	d.healthWait = 2 * time.Second
@@ -248,7 +276,6 @@ func TestDeployCreatesAndWaitsForBackupBeforeTouchingTheLiveBinary(t *testing.T)
 	fake := &fakePelican{}
 	d, _ := newTestDeployer(t, fake, 0)
 	d.cfg.backupMode = "required"
-	d.cfg.backupKeep = 0
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	if err := d.run(ctx); err != nil {
@@ -343,6 +370,19 @@ func TestDeployRollsBackOnlyWhenNewBuildIsUnhealthy(t *testing.T) {
 	}
 	if !fake.healthy || fake.state != "running" {
 		t.Fatalf("rollback did not leave the old server healthy: state=%s healthy=%v", fake.state, fake.healthy)
+	}
+}
+
+func TestDeployRollsBackWhenTheAdminSmokeCheckFails(t *testing.T) {
+	fake := &fakePelican{adminStatus: http.StatusInternalServerError}
+	d, _ := newTestDeployer(t, fake, 0)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err == nil || !strings.Contains(err.Error(), "post-deploy smoke") {
+		t.Fatalf("expected smoke failure, got %v", err)
+	}
+	if string(fake.currentData) != "old binary" || !fake.healthy {
+		t.Fatalf("smoke failure did not roll back to a healthy old binary: %q healthy=%v", fake.currentData, fake.healthy)
 	}
 }
 

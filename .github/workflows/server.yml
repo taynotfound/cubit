@@ -6,7 +6,7 @@ name: Server CI and deploy
 #
 # Required secret on the protected `pelican` environment:
 #   PELICAN_TOKEN  a Pelican Client API key with file write/update/delete and
-#                  power permissions, plus backup create/read/delete, for server
+#                  power permissions, plus backup create/read, for server
 #                  ca71183a. Backup storage should be S3/off-host if you rely on
 #                  the deploy snapshot for disaster recovery.
 #
@@ -90,6 +90,6 @@ jobs:
           PELICAN_REMOTE_PATH: cubit-leaderboard
           CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
           CUBIT_BUILD: ${{ github.sha }}
-          CUBIT_BACKUP: "auto"
-          CUBIT_BACKUP_KEEP: "7"
+          CUBIT_BACKUP: "required"
+          CUBIT_ADMIN_SHA256: ${{ hashFiles('server/admin.html') }}
         run: go run ./cmd/pelican-deploy

@@ -15,7 +15,7 @@ There are no accounts, emails or analytics, and nothing at all is sent unless gl
 
 ## Deployment and admin credentials
 
-- `PELICAN_TOKEN` belongs in the protected **pelican** GitHub environment, not in repository secrets available to branch workflows. Deployments wait for a maintainer review before the value is released.
+- `PELICAN_TOKEN` belongs in the protected **pelican** GitHub environment, not in repository secrets available to branch workflows. Deployments wait for a maintainer review before the value is released. A legacy repository-level copy still exists and must be deleted after the environment copy is installed.
 - If the token may have been exposed, rotate it in Pelican immediately and replace the environment secret. Secret masking only hides logs; it cannot rescue a value someone already copied.
 - The admin token is created by the server as `admin.token` with mode `0600`, or supplied as `ADMIN_TOKEN` by the host. Never commit it. The admin page keeps it in the browser's local storage and sends it only to this origin; the page is served with a restrictive CSP and no external scripts.
-- Backups in `server/backups/` are local to the host. Copy them off the host as well (for example, a Pelican backup target backed by S3) before relying on them for disaster recovery. The deployer attempts a Pelican snapshot before each swap, but it cannot create one while the panel's backup limit is 0.
+- Backups in `server/backups/` are local to the host. Copy them off the host as well (for example, a Pelican backup target backed by S3) before relying on them for disaster recovery. The deployer requires a successful Pelican snapshot before each swap and verifies the admin page and stats API after it; it does not delete old backups.

@@ -9,6 +9,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -19,7 +21,6 @@ import (
 	"net/url"
 	"os"
 	"path"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -40,7 +41,9 @@ type config struct {
 	healthURL  string
 	build      string
 	backupMode string
-	backupKeep int
+	adminURL   string
+	adminSHA   string
+	statsURL   string
 }
 
 func loadConfig(allowNoToken bool) (config, error) {
@@ -53,7 +56,9 @@ func loadConfig(allowNoToken bool) (config, error) {
 		healthURL:  envOr("CUBIT_HEALTH_URL", defaultHealth),
 		build:      strings.TrimSpace(os.Getenv("CUBIT_BUILD")),
 		backupMode: strings.ToLower(strings.TrimSpace(os.Getenv("CUBIT_BACKUP"))),
-		backupKeep: envInt("CUBIT_BACKUP_KEEP", 7),
+		adminURL:   strings.TrimSpace(os.Getenv("CUBIT_ADMIN_URL")),
+		adminSHA:   strings.ToLower(strings.TrimSpace(os.Getenv("CUBIT_ADMIN_SHA256"))),
+		statsURL:   strings.TrimSpace(os.Getenv("CUBIT_STATS_URL")),
 	}
 	c.panelURL = strings.TrimRight(c.panelURL, "/")
 	if c.panelURL == "" {
@@ -77,6 +82,19 @@ func loadConfig(allowNoToken bool) (config, error) {
 	if c.healthURL == "" {
 		return c, errors.New("CUBIT_HEALTH_URL is empty")
 	}
+	if c.adminURL == "" {
+		if base, ok := strings.CutSuffix(c.healthURL, "/healthz"); ok {
+			c.adminURL = base + "/admin"
+		}
+	}
+	if c.statsURL == "" {
+		if base, ok := strings.CutSuffix(c.healthURL, "/healthz"); ok {
+			c.statsURL = base + "/v1/stats"
+		}
+	}
+	if c.adminSHA != "" && (len(c.adminSHA) != 64 || !isHex(c.adminSHA)) {
+		return c, errors.New("CUBIT_ADMIN_SHA256 must be the 64-character hex SHA-256 of admin.html")
+	}
 	switch c.backupMode {
 	case "", "off", "auto", "required":
 	default:
@@ -89,19 +107,20 @@ func loadConfig(allowNoToken bool) (config, error) {
 	return c, nil
 }
 
+func isHex(s string) bool {
+	for _, r := range s {
+		if (r < '0' || r > '9') && (r < 'a' || r > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
 func envOr(key, fallback string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
 		return v
 	}
 	return fallback
-}
-
-func envInt(key string, fallback int) int {
-	v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key)))
-	if err != nil || v < 0 {
-		return fallback
-	}
-	return v
 }
 
 // cleanRemote keeps this deployer to a single file in the server root. The
@@ -201,6 +220,10 @@ func (d *deployer) run(ctx context.Context) error {
 		d.restore(ctx, hasBackup, backup)
 		return fmt.Errorf("health check after deploy: %w", err)
 	}
+	if err := d.smoke(ctx); err != nil {
+		d.restore(ctx, hasBackup, backup)
+		return fmt.Errorf("post-deploy smoke check: %w", err)
+	}
 
 	if hasBackup {
 		if err := d.api.deleteFile(ctx, backup); err != nil {
@@ -216,7 +239,8 @@ func (d *deployer) run(ctx context.Context) error {
 // backup asks Pelican to snapshot the whole server before the binary swap. The
 // panel's backup storage is the off-host copy when it is configured for S3;
 // otherwise it is still a separate, restorable archive from the daily local
-// cubit-db backups. A failed backup aborts before anything is changed.
+// cubit-db backups. In required mode a failure aborts before anything changes;
+// auto mode logs the failure and continues for an explicit emergency deploy.
 func (d *deployer) backup(ctx context.Context) error {
 	name := "cubit-deploy-" + time.Now().UTC().Format("20060102-150405")
 	uuid, err := d.api.createBackup(ctx, name)
@@ -228,13 +252,6 @@ func (d *deployer) backup(ctx context.Context) error {
 		return fmt.Errorf("wait for server backup %s: %w", uuid, err)
 	}
 	log.Printf("pre-deploy backup %s is complete", uuid)
-	if d.cfg.backupKeep > 0 {
-		if err := d.api.pruneBackups(ctx, name, d.cfg.backupKeep); err != nil {
-			// The new backup is valid. An old one may remain if the API key
-			// lacks delete permission; that is not a reason to skip the deploy.
-			log.Printf("warning: could not prune old Pelican backups: %v", err)
-		}
-	}
 	return nil
 }
 
@@ -292,6 +309,63 @@ func (d *deployer) waitHealthy(ctx context.Context, wantBuild string) error {
 		}
 	}
 	return fmt.Errorf("not healthy after %s: %s", wait, last)
+}
+
+// smoke checks the surfaces users actually depend on after the health endpoint
+// says the new process is up. A new binary that serves a stale admin page or a
+// broken stats API is not a successful deploy.
+func (d *deployer) smoke(ctx context.Context) error {
+	if d.cfg.adminURL != "" {
+		body, err := d.get(ctx, d.cfg.adminURL, 2<<20)
+		if err != nil {
+			return fmt.Errorf("GET admin page: %w", err)
+		}
+		if d.cfg.adminSHA != "" {
+			sum := sha256.Sum256(body)
+			got := hex.EncodeToString(sum[:])
+			if got != d.cfg.adminSHA {
+				return fmt.Errorf("admin page hash is %s; want %s", got, d.cfg.adminSHA)
+			}
+		}
+	}
+	if d.cfg.statsURL != "" {
+		body, err := d.get(ctx, d.cfg.statsURL, 64<<10)
+		if err != nil {
+			return fmt.Errorf("GET /v1/stats: %w", err)
+		}
+		var stats struct {
+			Players *int `json:"players"`
+		}
+		if err := json.Unmarshal(body, &stats); err != nil || stats.Players == nil {
+			return errors.New("/v1/stats did not return a players count")
+		}
+	}
+	return nil
+}
+
+func (d *deployer) get(ctx context.Context, target string, limit int64) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "cubit-pelican-deploy")
+	req.Header.Set("Cache-Control", "no-cache")
+	resp, err := d.health.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(body)) > limit {
+		return nil, fmt.Errorf("response larger than %d bytes", limit)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
+	}
+	return body, nil
 }
 
 // restore puts the previous binary back and restarts it. It is best effort:
@@ -496,42 +570,6 @@ func (c *apiClient) waitBackup(ctx context.Context, uuid string, timeout time.Du
 		}
 	}
 	return fmt.Errorf("backup %s did not complete after %s (%s)", uuid, timeout, last)
-}
-
-type backupList struct {
-	Data []backupEnvelope `json:"data"`
-}
-
-// pruneBackups deletes only old backups created by this deployer, never a
-// player/admin backup and never a locked one. Newest is kept first.
-func (c *apiClient) pruneBackups(ctx context.Context, newest string, keep int) error {
-	body, err := c.request(ctx, http.MethodGet, "backups?per_page=50", nil, "")
-	if err != nil {
-		return err
-	}
-	var list backupList
-	if err := json.Unmarshal(body, &list); err != nil {
-		return fmt.Errorf("decode backups: %w", err)
-	}
-	seen := 0
-	for _, b := range list.Data {
-		if b.Attributes.UUID == "" || b.Attributes.Name == newest || !strings.HasPrefix(b.Attributes.Name, "cubit-deploy-") || b.Attributes.IsLocked {
-			continue
-		}
-		seen++
-		if seen < keep {
-			continue
-		}
-		if err := c.deleteBackup(ctx, b.Attributes.UUID); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func (c *apiClient) deleteBackup(ctx context.Context, uuid string) error {
-	_, err := c.request(ctx, http.MethodDelete, "backups/"+url.PathEscape(uuid), nil, "")
-	return err
 }
 
 type resources struct {
