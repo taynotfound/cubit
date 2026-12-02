@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -38,6 +39,8 @@ type config struct {
 	remotePath string
 	healthURL  string
 	build      string
+	backup     bool
+	backupKeep int
 }
 
 func loadConfig(allowNoToken bool) (config, error) {
@@ -49,6 +52,8 @@ func loadConfig(allowNoToken bool) (config, error) {
 		remotePath: envOr("PELICAN_REMOTE_PATH", defaultBinary),
 		healthURL:  envOr("CUBIT_HEALTH_URL", defaultHealth),
 		build:      strings.TrimSpace(os.Getenv("CUBIT_BUILD")),
+		backup:     envBool("CUBIT_BACKUP"),
+		backupKeep: envInt("CUBIT_BACKUP_KEEP", 7),
 	}
 	c.panelURL = strings.TrimRight(c.panelURL, "/")
 	if c.panelURL == "" {
@@ -84,6 +89,23 @@ func envOr(key, fallback string) string {
 		return v
 	}
 	return fallback
+}
+
+func envBool(key string) bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(key))) {
+	case "1", "true", "yes", "on":
+		return true
+	default:
+		return false
+	}
+}
+
+func envInt(key string, fallback int) int {
+	v, err := strconv.Atoi(strings.TrimSpace(os.Getenv(key)))
+	if err != nil || v < 0 {
+		return fallback
+	}
+	return v
 }
 
 // cleanRemote keeps this deployer to a single file in the server root. The
@@ -128,6 +150,11 @@ func (d *deployer) run(ctx context.Context) error {
 	backup := d.cfg.remotePath + ".previous"
 	log.Printf("deploying %s (%d bytes) to %s server %s as /%s",
 		d.cfg.binaryPath, len(data), d.cfg.panelURL, d.cfg.server, d.cfg.remotePath)
+	if d.cfg.backup {
+		if err := d.backup(ctx); err != nil {
+			return fmt.Errorf("pre-deploy backup: %w", err)
+		}
+	}
 
 	// Remove leftovers from an interrupted deploy. None of this touches the
 	// running server's binary.
@@ -184,6 +211,31 @@ func (d *deployer) run(ctx context.Context) error {
 		}
 	}
 	log.Printf("deployed successfully; %s is healthy%s", d.cfg.healthURL, buildSuffix(d.cfg.build))
+	return nil
+}
+
+// backup asks Pelican to snapshot the whole server before the binary swap. The
+// panel's backup storage is the off-host copy when it is configured for S3;
+// otherwise it is still a separate, restorable archive from the daily local
+// cubit-db backups. A failed backup aborts before anything is changed.
+func (d *deployer) backup(ctx context.Context) error {
+	name := "cubit-deploy-" + time.Now().UTC().Format("20060102-150405")
+	uuid, err := d.api.createBackup(ctx, name)
+	if err != nil {
+		return fmt.Errorf("create server backup: %w", err)
+	}
+	log.Printf("created pre-deploy backup %s (%s); waiting for it to complete", name, uuid)
+	if err := d.api.waitBackup(ctx, uuid, 5*time.Minute); err != nil {
+		return fmt.Errorf("wait for server backup %s: %w", uuid, err)
+	}
+	log.Printf("pre-deploy backup %s is complete", uuid)
+	if d.cfg.backupKeep > 0 {
+		if err := d.api.pruneBackups(ctx, name, d.cfg.backupKeep); err != nil {
+			// The new backup is valid. An old one may remain if the API key
+			// lacks delete permission; that is not a reason to skip the deploy.
+			log.Printf("warning: could not prune old Pelican backups: %v", err)
+		}
+	}
 	return nil
 }
 
@@ -330,7 +382,7 @@ func (c *apiClient) request(ctx context.Context, method, rest string, body []byt
 		return nil, err
 	}
 	defer resp.Body.Close()
-	out, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<10))
+	out, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		msg := strings.TrimSpace(string(out))
 		if msg == "" {
@@ -377,6 +429,106 @@ func (c *apiClient) deleteFile(ctx context.Context, name string) error {
 func (c *apiClient) power(ctx context.Context, signal string) error {
 	body, _ := json.Marshal(map[string]string{"signal": signal})
 	_, err := c.request(ctx, http.MethodPost, "power", body, "application/json")
+	return err
+}
+
+type backupAttributes struct {
+	UUID         string  `json:"uuid"`
+	Name         string  `json:"name"`
+	IsSuccessful bool    `json:"is_successful"`
+	IsLocked     bool    `json:"is_locked"`
+	CompletedAt  *string `json:"completed_at"`
+}
+
+type backupEnvelope struct {
+	Attributes backupAttributes `json:"attributes"`
+}
+
+func (c *apiClient) createBackup(ctx context.Context, name string) (string, error) {
+	body, _ := json.Marshal(map[string]any{"name": name, "ignored": "", "is_locked": false})
+	out, err := c.request(ctx, http.MethodPost, "backups", body, "application/json")
+	if err != nil {
+		return "", err
+	}
+	var b backupEnvelope
+	if err := json.Unmarshal(out, &b); err != nil {
+		return "", fmt.Errorf("decode backup response: %w", err)
+	}
+	if b.Attributes.UUID == "" {
+		return "", errors.New("backup response has no uuid")
+	}
+	return b.Attributes.UUID, nil
+}
+
+func (c *apiClient) backupStatus(ctx context.Context, uuid string) (backupAttributes, error) {
+	body, err := c.request(ctx, http.MethodGet, "backups/"+url.PathEscape(uuid), nil, "")
+	if err != nil {
+		return backupAttributes{}, err
+	}
+	var b backupEnvelope
+	if err := json.Unmarshal(body, &b); err != nil {
+		return backupAttributes{}, fmt.Errorf("decode backup status: %w", err)
+	}
+	return b.Attributes, nil
+}
+
+func (c *apiClient) waitBackup(ctx context.Context, uuid string, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	var last string
+	for time.Now().Before(deadline) {
+		b, err := c.backupStatus(ctx, uuid)
+		if err != nil {
+			return err
+		}
+		last = fmt.Sprintf("successful=%v completed_at=%v", b.IsSuccessful, b.CompletedAt)
+		if b.IsSuccessful {
+			return nil
+		}
+		if b.CompletedAt != nil {
+			return fmt.Errorf("Pelican marked backup %s failed (%s)", uuid, last)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
+	return fmt.Errorf("backup %s did not complete after %s (%s)", uuid, timeout, last)
+}
+
+type backupList struct {
+	Data []backupEnvelope `json:"data"`
+}
+
+// pruneBackups deletes only old backups created by this deployer, never a
+// player/admin backup and never a locked one. Newest is kept first.
+func (c *apiClient) pruneBackups(ctx context.Context, newest string, keep int) error {
+	body, err := c.request(ctx, http.MethodGet, "backups?per_page=50", nil, "")
+	if err != nil {
+		return err
+	}
+	var list backupList
+	if err := json.Unmarshal(body, &list); err != nil {
+		return fmt.Errorf("decode backups: %w", err)
+	}
+	seen := 0
+	for _, b := range list.Data {
+		if b.Attributes.UUID == "" || b.Attributes.Name == newest || !strings.HasPrefix(b.Attributes.Name, "cubit-deploy-") || b.Attributes.IsLocked {
+			continue
+		}
+		seen++
+		if seen < keep {
+			continue
+		}
+		if err := c.deleteBackup(ctx, b.Attributes.UUID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (c *apiClient) deleteBackup(ctx context.Context, uuid string) error {
+	_, err := c.request(ctx, http.MethodDelete, "backups/"+url.PathEscape(uuid), nil, "")
 	return err
 }
 

@@ -27,6 +27,9 @@ type fakePelican struct {
 	healthy       bool
 	healthBuild   string
 	breakNewBuild bool
+	backupStatus  int
+	backupUUID    string
+	backupName    string
 	calls         []string
 }
 
@@ -65,6 +68,33 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				}
 			}
 			w.WriteHeader(http.StatusNoContent)
+		case r.URL.Path == "/api/client/servers/test/backups" && r.Method == http.MethodPost:
+			if f.backupStatus != 0 {
+				http.Error(w, "no backup permission", f.backupStatus)
+				return
+			}
+			var body struct {
+				Name     string `json:"name"`
+				IsLocked bool   `json:"is_locked"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				http.Error(w, "bad backup", http.StatusBadRequest)
+				return
+			}
+			f.backupUUID, f.backupName = "backup-1", body.Name
+			_ = json.NewEncoder(w).Encode(map[string]any{"attributes": map[string]any{
+				"uuid": f.backupUUID, "name": body.Name, "is_successful": false, "is_locked": body.IsLocked, "completed_at": nil,
+			}})
+		case r.URL.Path == "/api/client/servers/test/backups/backup-1" && r.Method == http.MethodGet:
+			if f.backupUUID == "" {
+				http.NotFound(w, r)
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"attributes": map[string]any{
+				"uuid": f.backupUUID, "name": f.backupName, "is_successful": true, "is_locked": false, "completed_at": "2026-12-02T00:00:00Z",
+			}})
+		case r.URL.Path == "/api/client/servers/test/backups" && r.Method == http.MethodGet:
+			_ = json.NewEncoder(w).Encode(map[string]any{"data": []any{}})
 		case strings.HasSuffix(r.URL.Path, "/files/rename"):
 			var body struct {
 				Root  string
@@ -212,6 +242,45 @@ func TestDeployUploadsBeforeRestartAndKeepsOldServerRunning(t *testing.T) {
 	}
 }
 
+func TestDeployCreatesAndWaitsForBackupBeforeTouchingTheLiveBinary(t *testing.T) {
+	fake := &fakePelican{}
+	d, _ := newTestDeployer(t, fake, 0)
+	d.cfg.backup = true
+	d.cfg.backupKeep = 0
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(fake.calls, "\n")
+	backupAt := strings.Index(joined, "POST /api/client/servers/test/backups")
+	writeAt := strings.Index(joined, "POST /api/client/servers/test/files/write")
+	if backupAt < 0 || writeAt < 0 || backupAt > writeAt {
+		t.Fatalf("backup must complete before the binary upload:\n%s", joined)
+	}
+	if fake.backupName == "" || !strings.HasPrefix(fake.backupName, "cubit-deploy-") {
+		t.Fatalf("unexpected backup name %q", fake.backupName)
+	}
+}
+
+func TestDeployLeavesServerUntouchedWhenBackupFails(t *testing.T) {
+	fake := &fakePelican{backupStatus: http.StatusForbidden}
+	d, _ := newTestDeployer(t, fake, 0)
+	d.cfg.backup = true
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err == nil || !strings.Contains(err.Error(), "pre-deploy backup") {
+		t.Fatalf("expected backup failure, got %v", err)
+	}
+	if string(fake.currentData) != "old binary" || !fake.remoteExists || fake.backupExists {
+		t.Fatalf("failed backup disturbed the live binary: current=%q remote=%v backup=%v", fake.currentData, fake.remoteExists, fake.backupExists)
+	}
+	joined := strings.Join(fake.calls, "\n")
+	if strings.Contains(joined, "/files/write") || strings.Contains(joined, "/power") {
+		t.Fatalf("failed backup must not upload or restart:\n%s", joined)
+	}
+}
+
 func TestDeployAcceptsPelicanStartingStateWhenHealthy(t *testing.T) {
 	fake := &fakePelican{}
 	d, _ := newTestDeployer(t, fake, 0)
@@ -269,6 +338,8 @@ func TestLoadConfigRequiresToken(t *testing.T) {
 	t.Setenv("PELICAN_REMOTE_PATH", "")
 	t.Setenv("CUBIT_HEALTH_URL", "")
 	t.Setenv("CUBIT_BUILD", "")
+	t.Setenv("CUBIT_BACKUP", "")
+	t.Setenv("CUBIT_BACKUP_KEEP", "")
 	if _, err := loadConfig(false); err == nil {
 		t.Fatal("expected missing-token error")
 	}
