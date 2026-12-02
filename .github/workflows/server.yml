@@ -1,0 +1,99 @@
+name: Server CI and deploy
+
+# Runs the Go tests/build for every server change. On main, the same workflow
+# uploads the built leaderboard to the Pelican server, restarts it and checks
+# https://cubit-lb-api.taymaerz.de/healthz.
+#
+# Required repository secret:
+#   PELICAN_TOKEN  a Pelican Client API key with file write/update/delete and
+#                  power permissions for server ca71183a.
+#
+# Optional repository variables:
+#   PELICAN_URL          default https://panel.taymaerz.de
+#   PELICAN_SERVER       default ca71183a (the short server id)
+#   CUBIT_HEALTH_URL     default https://cubit-lb-api.taymaerz.de/healthz
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/server.yml"
+  push:
+    branches: [main]
+    paths:
+      - "server/**"
+      - ".github/workflows/server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cubit-server
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.secret.outputs.present }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: server/go.mod
+
+      - name: Test, vet and build
+        working-directory: server
+        run: |
+          go test ./...
+          go vet ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
+
+      - name: Check Pelican deploy secret
+        id: secret
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          PELICAN_TOKEN: ${{ secrets.PELICAN_TOKEN }}
+        run: |
+          if [ -n "$PELICAN_TOKEN" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Pelican deploy skipped::Add the PELICAN_TOKEN repository secret, then rerun this workflow."
+            {
+              echo "### Pelican deploy skipped"
+              echo
+              echo "Add the \`PELICAN_TOKEN\` repository secret, then rerun this workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && needs.test.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: server/go.mod
+
+      - name: Build leaderboard
+        working-directory: server
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
+
+      - name: Deploy to Pelican
+        working-directory: server
+        env:
+          PELICAN_TOKEN: ${{ secrets.PELICAN_TOKEN }}
+          PELICAN_URL: ${{ vars.PELICAN_URL || 'https://panel.taymaerz.de' }}
+          PELICAN_SERVER: ${{ vars.PELICAN_SERVER || 'ca71183a' }}
+          PELICAN_BINARY_PATH: cubit-leaderboard
+          PELICAN_REMOTE_PATH: cubit-leaderboard
+          CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
+        run: go run ./cmd/pelican-deploy

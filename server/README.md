@@ -91,3 +91,10 @@ Names with slurs or the worst abuse are refused (`names.go`): a new player regis
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
 ```
 Upload the binary to the Pelican server and restart it. Data lives in `cubit-db.json`, with a `.bak` copy of the previous save. Requests that bypass the HTTPS proxy are refused. Set `CUBIT_ALLOW_DIRECT=1` only for local testing.
+
+GitHub Actions does this automatically on a push to `main` that changes `server/**` (or from a manual **Server CI and deploy** run). It builds the Linux binary, runs `cmd/pelican-deploy`, stops the Pelican server, keeps the old binary as `cubit-leaderboard.previous`, uploads and chmods the new one, restarts it and waits for `https://cubit-lb-api.taymaerz.de/healthz`. If the new binary fails to become healthy, the deployer stops it, restores the previous binary and restarts that.
+
+The repository needs a `PELICAN_TOKEN` Actions secret: a Pelican **Client API key** for the account that can access server `ca71183a`, with file write/update/delete and power permissions. Optional repository variables are `PELICAN_URL`, `PELICAN_SERVER` and `CUBIT_HEALTH_URL`. To test the deployer without a token:
+```
+cd server && go run ./cmd/pelican-deploy --dry-run
+```
