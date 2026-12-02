@@ -17,29 +17,30 @@ import (
 )
 
 type fakePelican struct {
-	mu            sync.Mutex
-	state         string
-	remoteExists  bool
-	backupExists  bool
-	stagingExists bool
-	currentData   []byte
-	backupData    []byte
-	stagingData   []byte
-	writeStatus   int
-	healthy       bool
-	healthBuild   string
-	breakNewBuild bool
-	backupStatus  int
-	backupUUID    string
-	backupName    string
-	backupList    []map[string]any
-	deletedBackup []string
-	adminStatus   int
-	statsStatus   int
-	chmodStatus   int
-	failRestore   bool
-	signals       []string
-	calls         []string
+	mu              sync.Mutex
+	state           string
+	remoteExists    bool
+	backupExists    bool
+	stagingExists   bool
+	currentData     []byte
+	backupData      []byte
+	stagingData     []byte
+	writeStatus     int
+	healthy         bool
+	healthBuild     string
+	breakNewBuild   bool
+	backupStatus    int
+	backupQuotaFull bool
+	backupUUID      string
+	backupName      string
+	backupList      []map[string]any
+	deletedBackup   []string
+	adminStatus     int
+	statsStatus     int
+	chmodStatus     int
+	failRestore     bool
+	signals         []string
+	calls           []string
 }
 
 func (f *fakePelican) handler() http.HandlerFunc {
@@ -83,6 +84,12 @@ func (f *fakePelican) handler() http.HandlerFunc {
 				http.Error(w, "no backup permission", f.backupStatus)
 				return
 			}
+			if f.backupQuotaFull {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusBadRequest)
+				_, _ = w.Write([]byte(`{"errors":[{"code":"TooManyBackupsException","detail":"Cannot create a new backup, this server has reached its limit of 3 backups."}]}`))
+				return
+			}
 			var body struct {
 				Name     string `json:"name"`
 				IsLocked bool   `json:"is_locked"`
@@ -107,6 +114,7 @@ func (f *fakePelican) handler() http.HandlerFunc {
 			_ = json.NewEncoder(w).Encode(map[string]any{"data": f.backupList})
 		case strings.HasPrefix(r.URL.Path, "/api/client/servers/test/backups/") && r.Method == http.MethodDelete:
 			f.deletedBackup = append(f.deletedBackup, strings.TrimPrefix(r.URL.Path, "/api/client/servers/test/backups/"))
+			f.backupQuotaFull = false
 			w.WriteHeader(http.StatusNoContent)
 		case strings.HasSuffix(r.URL.Path, "/files/rename"):
 			var body struct {
@@ -353,6 +361,66 @@ func TestBackupRetentionDeletesOldestCubitSnapshotsOnly(t *testing.T) {
 	}
 	if !strings.Contains(deleted, "backup-1") || !strings.Contains(deleted, "backup-7") {
 		t.Fatalf("did not prune oldest snapshots: %s", deleted)
+	}
+}
+
+func TestDeployFreesOldestDeploySnapshotWhenThePanelBackupQuotaIsFull(t *testing.T) {
+	fake := &fakePelican{backupQuotaFull: true}
+	for i := 1; i <= 2; i++ {
+		fake.backupList = append(fake.backupList, map[string]any{"attributes": map[string]any{
+			"uuid": "deploy-" + string(rune('0'+i)), "name": "cubit-deploy-old-" + string(rune('0'+i)),
+			"created_at": time.Date(2026, 12, 1, 0, i, 0, 0, time.UTC).Format(time.RFC3339),
+			"is_locked":  false, "is_successful": true,
+		}})
+	}
+	fake.backupList = append(fake.backupList, map[string]any{"attributes": map[string]any{
+		"uuid": "user-backup", "name": "before-release", "created_at": "2026-12-02T00:00:00Z",
+		"is_locked": false, "is_successful": true,
+	}})
+	d, _ := newTestDeployer(t, fake, 0)
+	d.cfg.backupMode = "required"
+	d.cfg.backupKeep = 7
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := d.run(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(fake.deletedBackup) != 1 || fake.deletedBackup[0] != "deploy-1" {
+		t.Fatalf("deleted %v; want only the oldest deploy snapshot deploy-1", fake.deletedBackup)
+	}
+	if fake.backupName == "" {
+		t.Fatal("no new backup was created after freeing a slot")
+	}
+	if string(fake.currentData) != "new binary" {
+		t.Fatalf("new binary was not deployed: %q", fake.currentData)
+	}
+}
+
+func TestDeployStopsWhenOnlyUserOrLockedBackupsFillTheQuota(t *testing.T) {
+	fake := &fakePelican{backupQuotaFull: true, backupList: []map[string]any{
+		{"attributes": map[string]any{
+			"uuid": "user-backup", "name": "before-release", "created_at": "2026-12-01T00:00:00Z",
+			"is_locked": false, "is_successful": true,
+		}},
+		{"attributes": map[string]any{
+			"uuid": "deploy-locked", "name": "cubit-deploy-locked", "created_at": "2026-12-01T00:01:00Z",
+			"is_locked": true, "is_successful": true,
+		}},
+	}}
+	d, _ := newTestDeployer(t, fake, 0)
+	d.cfg.backupMode = "required"
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	err := d.run(ctx)
+	if err == nil || !strings.Contains(err.Error(), "pre-deploy backup") {
+		t.Fatalf("expected the required backup to stop the deploy, got %v", err)
+	}
+	if len(fake.deletedBackup) != 0 {
+		t.Fatalf("deleted %v; must never delete a user or locked backup", fake.deletedBackup)
+	}
+	if string(fake.currentData) != "old binary" || !fake.remoteExists || fake.backupExists || fake.stagingExists {
+		t.Fatalf("failed backup disturbed the live server: current=%q remote=%v backup=%v staging=%v",
+			fake.currentData, fake.remoteExists, fake.backupExists, fake.stagingExists)
 	}
 }
 

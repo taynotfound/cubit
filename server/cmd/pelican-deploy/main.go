@@ -256,6 +256,17 @@ func (d *deployer) run(ctx context.Context) error {
 func (d *deployer) backup(ctx context.Context) error {
 	name := "cubit-deploy-" + time.Now().UTC().Format("20060102-150405")
 	uuid, err := d.api.createBackup(ctx, name)
+	if backupQuotaFull(err) {
+		// Panels cap backups per server, and that cap can be lower than the
+		// retention setting. Without making room, a full panel would deadlock
+		// every deploy. Free one snapshot this deployer made, never a user or
+		// locked backup, then retry the create once.
+		log.Printf("pre-deploy backup: Pelican is at its backup limit; removing the oldest finished deploy snapshot to make room")
+		if freeErr := d.api.freeBackupSlot(ctx); freeErr != nil {
+			return fmt.Errorf("create server backup: %w (could not free a backup slot: %v)", err, freeErr)
+		}
+		uuid, err = d.api.createBackup(ctx, name)
+	}
 	if err != nil {
 		return fmt.Errorf("create server backup: %w", err)
 	}
@@ -446,6 +457,17 @@ func isNotFound(err error) bool {
 	return errors.As(err, &ae) && ae.StatusCode == http.StatusNotFound
 }
 
+// backupQuotaFull reports whether Pelican refused a backup because the server
+// already holds its maximum number of backups.
+func backupQuotaFull(err error) bool {
+	var ae *apiError
+	if !errors.As(err, &ae) || ae.StatusCode != http.StatusBadRequest {
+		return false
+	}
+	return strings.Contains(ae.Body, "TooManyBackupsException") ||
+		strings.Contains(strings.ToLower(ae.Body), "reached its limit")
+}
+
 func newAPIClient(cfg config) *apiClient {
 	return &apiClient{
 		base:   cfg.panelURL,
@@ -602,31 +624,27 @@ type backupList struct {
 	Data []backupEnvelope `json:"data"`
 }
 
-// pruneBackups removes only old snapshots created by this deployer. It sorts
-// them itself instead of trusting the panel's list order, never removes the
-// just-created snapshot or a locked one, and retains keep total snapshots.
-func (c *apiClient) pruneBackups(ctx context.Context, current string, keep int) (err error) {
-	if keep <= 1 {
-		return nil
-	}
+// deployBackups lists the unlocked snapshots this deployer created, newest
+// first. The panel's list order is not trusted.
+func (c *apiClient) deployBackups(ctx context.Context) ([]backupAttributes, error) {
 	body, err := c.request(ctx, http.MethodGet, "backups?per_page=50", nil, "")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	var list backupList
 	if err := json.Unmarshal(body, &list); err != nil {
-		return fmt.Errorf("decode backups: %w", err)
+		return nil, fmt.Errorf("decode backups: %w", err)
 	}
-	var candidates []backupAttributes
+	var out []backupAttributes
 	for _, entry := range list.Data {
 		b := entry.Attributes
-		if b.UUID == "" || b.Name == current || b.IsLocked || !strings.HasPrefix(b.Name, "cubit-deploy-") {
+		if b.UUID == "" || b.IsLocked || !strings.HasPrefix(b.Name, "cubit-deploy-") {
 			continue
 		}
-		candidates = append(candidates, b)
+		out = append(out, b)
 	}
-	sort.SliceStable(candidates, func(i, j int) bool {
-		a, b := candidates[i], candidates[j]
+	sort.SliceStable(out, func(i, j int) bool {
+		a, b := out[i], out[j]
 		ta, ea := time.Parse(time.RFC3339, a.CreatedAt)
 		tb, eb := time.Parse(time.RFC3339, b.CreatedAt)
 		if ea == nil && eb == nil && !ta.Equal(tb) {
@@ -634,8 +652,27 @@ func (c *apiClient) pruneBackups(ctx context.Context, current string, keep int) 
 		}
 		return a.CreatedAt > b.CreatedAt
 	})
-	for i, b := range candidates {
-		if i < keep-1 {
+	return out, nil
+}
+
+// pruneBackups removes only old snapshots created by this deployer. It never
+// removes the just-created snapshot or a locked one, and retains keep total
+// snapshots.
+func (c *apiClient) pruneBackups(ctx context.Context, current string, keep int) error {
+	if keep <= 1 {
+		return nil
+	}
+	candidates, err := c.deployBackups(ctx)
+	if err != nil {
+		return err
+	}
+	kept := 0
+	for _, b := range candidates {
+		if b.UUID == current {
+			continue
+		}
+		if kept < keep-1 {
+			kept++
 			continue
 		}
 		if err := c.deleteBackup(ctx, b.UUID); err != nil {
@@ -643,6 +680,28 @@ func (c *apiClient) pruneBackups(ctx context.Context, current string, keep int) 
 		}
 	}
 	return nil
+}
+
+// freeBackupSlot deletes the oldest finished, unlocked snapshot this deployer
+// created, to make room when the panel's backup quota is already full. A
+// user-created or locked backup is never a candidate.
+func (c *apiClient) freeBackupSlot(ctx context.Context) error {
+	backups, err := c.deployBackups(ctx)
+	if err != nil {
+		return err
+	}
+	for i := len(backups) - 1; i >= 0; i-- {
+		b := backups[i]
+		if !b.IsSuccessful {
+			continue
+		}
+		if err := c.deleteBackup(ctx, b.UUID); err != nil {
+			return fmt.Errorf("delete old backup %s: %w", b.UUID, err)
+		}
+		log.Printf("deleted old deploy backup %s (%s) to free a backup slot", b.UUID, b.Name)
+		return nil
+	}
+	return errors.New("there is no finished, unlocked cubit-deploy-* snapshot to remove")
 }
 
 func (c *apiClient) deleteBackup(ctx context.Context, uuid string) error {
