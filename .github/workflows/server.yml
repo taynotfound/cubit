@@ -79,6 +79,7 @@ jobs:
         run: |
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath \
             -ldflags="-s -w -X main.buildID=$CUBIT_BUILD" -o cubit-leaderboard .
+          echo "CUBIT_ADMIN_SHA256=$(sha256sum admin.html | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: Deploy to Pelican
         working-directory: server
@@ -91,5 +92,4 @@ jobs:
           CUBIT_HEALTH_URL: ${{ vars.CUBIT_HEALTH_URL || 'https://cubit-lb-api.taymaerz.de/healthz' }}
           CUBIT_BUILD: ${{ github.sha }}
           CUBIT_BACKUP: "required"
-          CUBIT_ADMIN_SHA256: ${{ hashFiles('server/admin.html') }}
         run: go run ./cmd/pelican-deploy
