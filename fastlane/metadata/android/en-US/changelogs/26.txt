@@ -1,0 +1,1 @@
+- A new daily cube every day: since 1.7 the daily cube could stay the same for several days in a row (19 to 29 November were all one cube). From 4 December every day is its own cube again. Past dailies stay as they were

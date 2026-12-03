@@ -79,7 +79,7 @@ object Net {
                 val body = JSONObject().put("difficulty", difficulty).put("name", name).put("goal", if (fullClear) "all" else "pink")
                 if (endless != null) body.put("mode", "endless").put("endless", endless.id).put("lives", endless.lives).put("bonusSec", endless.bonusSec)
                 else if (week != null) body.put("mode", "weekly").put("week", week)
-                else if (dailyDay != null) body.put("mode", "daily").put("day", dailyDay)
+                else if (dailyDay != null) body.put("mode", "daily").put("day", dailyDay).put("seed", spec.seed) // 1.10.1+: says which daily cube (see dailySpec)
                 else if (campaignLevel != null) body.put("mode", "campaign").put("level", campaignLevel)
                 else body.put("mode", "free").put("n", spec.n).put("maxLen", spec.maxLen).put("seed", spec.seed)
                 if (spec.hasSpecial) body.put("special", true) // the server only plays special arrows where the app does

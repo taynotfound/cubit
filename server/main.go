@@ -231,9 +231,9 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 		Goal                   string // "" or "pink": free the pink arrow; "all": clear the cube, pink last
 		Level, N, MaxLen, Day  int
 		Week                   int
-		Seed                   int64
-		Special                bool // app 1.7+: special arrows on campaign, free and endless cubes; older apps never send it
-		NoLocks                bool // app 1.7.4+: those cubes come without locked arrows
+		Seed                   int64 // free cubes; daily cubes from app 1.10.1 (see legacyDailySpec)
+		Special                bool  // app 1.7+: special arrows on campaign, free and endless cubes; older apps never send it
+		NoLocks                bool  // app 1.7.4+: those cubes come without locked arrows
 		Endless                string
 		Lives, BonusSec        int
 	}
@@ -258,7 +258,11 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusBadRequest, "that daily cube is closed")
 			return
 		}
-		run.Spec, run.Label, run.Day = dailySpec(b.Day), "Daily "+time.Unix(int64(b.Day)*86400, 0).UTC().Format("2 Jan"), b.Day
+		spec := dailySpec(b.Day)
+		if b.Seed != spec.Seed { // app 1.10.1+ sends the daily's seed; older apps send none and build the legacy cube
+			spec = legacyDailySpec(b.Day)
+		}
+		run.Spec, run.Label, run.Day = spec, "Daily "+time.Unix(int64(b.Day)*86400, 0).UTC().Format("2 Jan"), b.Day
 	case "weekly":
 		// Around the week boundary the phone and server may disagree by a week; allow one either way.
 		if now := utcWeek(int(a.now().Unix() / 86400)); b.Week < now-1 || b.Week > now+1 {

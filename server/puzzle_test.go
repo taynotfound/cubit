@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"sort"
 	"testing"
 )
@@ -84,5 +85,24 @@ func TestSpecialsMatchApp(t *testing.T) {
 		if fingerprint(p) != fingerprint(generate(LevelSpec{N: s.N, MaxLen: s.MaxLen, Seed: s.Seed})) {
 			t.Errorf("spec %+v: special arrows changed the arrows", s)
 		}
+	}
+}
+
+// The daily cube used to repeat for days on end; from dailyV2 every day must be its own cube, and the days before it
+// must keep the cubes they had.
+func TestDailyCubesDontRepeat(t *testing.T) {
+	seen := map[string]int{}
+	for day := dailyV2; day < dailyV2+120; day++ {
+		f := fmt.Sprint(generate(dailySpec(day)).paths)
+		if prev, ok := seen[f]; ok {
+			t.Fatalf("days %d and %d are the same cube", prev, day)
+		}
+		seen[f] = day
+	}
+	if dailySpec(dailyV2-1) != legacyDailySpec(dailyV2-1) || dailySpec(dailyV2) == legacyDailySpec(dailyV2) {
+		t.Fatal("cutover in the wrong place")
+	}
+	if dailySpec(dailyV2).Seed != 27_022_249_896 { // pinned in PuzzleTest.kt too
+		t.Fatal("daily seed changed")
 	}
 }

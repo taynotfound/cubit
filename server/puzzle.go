@@ -262,7 +262,21 @@ func weekSpec(week int) LevelSpec {
 
 func utcWeek(day int) int { return (day + 3) / 7 }
 
+// dailyV2 (4 Dec 2026) is the first day whose seed steps by 1_299_709. Before it the seed stepped by 1_000_003, the same
+// stride generate rerolls by, so day D's k-th reroll was day D+k's first try and neighbouring days settled on the same
+// cube (19 to 29 November 2026 were all one cube). Earlier days keep their old seeds, so their cubes stay the same.
+const dailyV2 = 20791
+
 func dailySpec(day int) LevelSpec {
+	if day < dailyV2 {
+		return legacyDailySpec(day)
+	}
+	return LevelSpec{N: 12, MaxLen: 10, Seed: int64(day)*1_299_709 + 77}
+}
+
+// legacyDailySpec is the daily cube as apps before 1.10.1 build it, every day. They send no seed with a daily run, so
+// the server plays theirs on this cube; their runs still verify and still count on that day's board.
+func legacyDailySpec(day int) LevelSpec {
 	return LevelSpec{N: 12, MaxLen: 10, Seed: int64(day)*1_000_003 + 77}
 }
 
