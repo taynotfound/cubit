@@ -263,7 +263,12 @@ data class LevelSpec(val n: Int, val maxLen: Int, val seed: Long, val lap: Boole
 }
 
 /** One cube for everyone per UTC day (days since 1970). The server builds the same one (dailySpec in puzzle.go). */
-fun dailySpec(day: Int) = LevelSpec(12, 10, day * 1_000_003L + 77, special = false)
+fun dailySpec(day: Int) = LevelSpec(12, 10, if (day < DAILY_V2) day * 1_000_003L + 77 else day * 1_299_709L + 77, special = false)
+/**
+ * The first day (4 Dec 2026) whose seed steps by 1_299_709. Before it the seed stepped by 1_000_003, the stride [generate]
+ * rerolls by, so neighbouring days settled on the same cube. Earlier days keep their seeds. Mirrors dailyV2 in puzzle.go.
+ */
+const val DAILY_V2 = 20791
 /** The first daily cube (2 Nov 2026, Cubit 1.0.0); the archive starts here. */
 const val FIRST_DAILY = 20759
 fun utcDay() = (System.currentTimeMillis() / 86_400_000L).toInt()

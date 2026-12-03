@@ -202,7 +202,10 @@
   // The same specs as Puzzle.kt.
   const FIRST_DAILY = 20759;
   const utcDay = () => Math.floor(Date.now() / 86400000);
-  const dailySpec = day => ({ n: 12, maxLen: 10, seed: BigInt(day) * 1000003n + 77n, special: false });
+  // From DAILY_V2 (4 Dec 2026) the seed steps by 1299709: the old stride was generate's reroll stride, so neighbouring
+  // days settled on the same cube. Earlier days keep their seeds. Mirrors dailySpec in Puzzle.kt and puzzle.go.
+  const DAILY_V2 = 20791;
+  const dailySpec = day => ({ n: 12, maxLen: 10, seed: BigInt(day) * (day < DAILY_V2 ? 1000003n : 1299709n) + 77n, special: false });
   const weekSpec = week => ({ n: 16, maxLen: 12, seed: BigInt(week) * 7000003n + 5n, special: false });
   const utcWeek = (day = utcDay()) => Math.floor((day + 3) / 7);
   function nameSeed(name) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 (2026-12-03)
+
+- **A new daily cube every day**: since 1.7 the daily cube could stay the same for several days in a row (19 to 29 November were all one cube). When a cube's pink arrow wasn't buried deep enough, Cubit tried again with the next day's seed, so neighbouring days ended up on the same cube. From 4 December every day is its own cube. Past dailies in the archive stay exactly as they were, and older versions of the app still get their daily runs ranked. The browser player has the fix already.
+
 ## 1.10.0 (2026-12-02)
 
 - **Cubit's character is back**: the Play screen's split-flap level sign, square enamel controls and the Wayfinding look return, without losing the 1.8 bottom navigation or its new sections.

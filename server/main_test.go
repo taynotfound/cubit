@@ -305,7 +305,7 @@ func TestDailyAndRunDetails(t *testing.T) {
 	if code, _ := h.call("POST", "/v1/runs", tok, map[string]any{"mode": "daily", "day": today - 5, "difficulty": "Hard"}); code != 400 {
 		t.Fatalf("old daily accepted: %d", code)
 	}
-	_, st := h.call("POST", "/v1/runs", tok, map[string]any{"mode": "daily", "day": today, "difficulty": "Hard"})
+	_, st := h.call("POST", "/v1/runs", tok, map[string]any{"mode": "daily", "day": today, "seed": dailySpec(today).Seed, "difficulty": "Hard"})
 	moves := append([][2]int64{{puScan, 200}, {puFreeze, 300}}, solve(generate(dailySpec(today)), human)...)
 	h.now = h.now.Add(5 * time.Minute) // a full clear takes a while
 	if code, out := h.call("POST", "/v1/runs/"+st["run"].(string)+"/finish", tok, map[string]any{"moves": moves}); code != 200 || out["status"] != "accepted" {
@@ -422,5 +422,21 @@ func TestBackfilledCodesAreSaved(t *testing.T) {
 	again, _ := openStore(file)
 	if code == "" || again.db.Devices["d"].Code != code {
 		t.Fatalf("code changed across restart: %q then %q", code, again.db.Devices["d"].Code)
+	}
+}
+
+// Apps before 1.10.1 send no seed with a daily run and build the legacy cube; their runs still verify.
+func TestLegacyDailyStillVerifies(t *testing.T) {
+	h := newHarness(t)
+	_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Old"})
+	tok := reg["token"].(string)
+	today := int(h.now.Unix() / 86400)
+	if today < dailyV2 || dailySpec(today).Seed == legacyDailySpec(today).Seed {
+		t.Fatalf("test day %d should be past the cutover", today)
+	}
+	_, st := h.call("POST", "/v1/runs", tok, map[string]any{"mode": "daily", "day": today, "difficulty": "Hard"})
+	h.now = h.now.Add(5 * time.Minute)
+	if code, out := h.call("POST", "/v1/runs/"+st["run"].(string)+"/finish", tok, map[string]any{"moves": solve(generate(legacyDailySpec(today)), human)}); code != 200 || out["status"] != "accepted" {
+		t.Fatalf("legacy daily run: %d %v", code, out)
 	}
 }

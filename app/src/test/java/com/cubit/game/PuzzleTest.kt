@@ -131,6 +131,14 @@ class SpecialTest {
         assertTrue(!specForLevel(1).special) // 10×10: the first levels have none
     }
 
+    /** Neighbouring days used to settle on the same daily cube; from DAILY_V2 each day is its own. Seeds match puzzle.go. */
+    @Test fun dailyCubesDontRepeat() {
+        assertEquals(20790 * 1_000_003L + 77, dailySpec(DAILY_V2 - 1).seed) // earlier days keep their cubes
+        assertEquals(27_022_249_896L, dailySpec(DAILY_V2).seed)
+        val seen = HashSet<Long>()
+        for (day in DAILY_V2 until DAILY_V2 + 60) assertTrue("day $day repeats", seen.add(fingerprint(generate(dailySpec(day)))))
+    }
+
     /** Plays a cube out greedily under the full rules (locks, two-way, chain reactions) and returns the taps. */
     private fun playOut(p: Puzzle, preferBombs: Boolean): List<Int> {
         val occ = IntArray(p.cube.size) { -1 }
