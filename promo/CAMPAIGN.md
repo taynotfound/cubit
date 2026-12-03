@@ -25,7 +25,7 @@ fresh.
 
 ## Step 0: fix the daily cube before promoting it
 
-**The daily cube has been repeating.** Every daily from 19 to 29 November was the same cube (11 days), 30 November to
+**Fixed in 1.10.1.** **The daily cube had been repeating.** Every daily from 19 to 29 November was the same cube (11 days), 30 November to
 2 December were another one, and 3 and 4 December share a third. The Mastodon bot's posts show it too: three days of
 "124 arrows, par 12".
 
@@ -51,10 +51,10 @@ Every promotion below leads with "a new cube every day", so fix this first. The 
 
 | When | Where | What |
 |---|---|---|
-| Thu 4 Dec | the repo | Fix the daily repeat and release 1.10.1 |
+| Thu 4 Dec | the repo | Done: 1.10.1 fixes the daily repeat (approve the server deploy first) |
 | Fri 5 Dec | Mastodon (as a person) | Post A. Reply to everyone, follow #indiedev and #FDroid people, and boost the bot |
 | Sat 6 Dec | r/AndroidGaming | Post B, with `reel-bombs.mp4` uploaded natively |
-| Mon 8 Dec | Email | IzzyOnDroid + This Week in F-Droid (Post F) |
+| Mon 8 Dec | Email | This Week in F-Droid (Post F). Not IzzyOnDroid: its maintainer doesn't want AI-built apps |
 | Tue 9 Dec, 15:00 UTC | Hacker News | Post C (Show HN) |
 | Wed 10 Dec | r/fossdroid, Lemmy !opensource@lemmy.ml | The r/fossdroid text in LAUNCH.md plus one line about the advent calendar |
 | Thu 11 Dec | itch.io | A free web page that embeds play.html, tagged puzzle, daily, browser |
@@ -139,7 +139,7 @@ Attach `docs/img/reel-hook.mp4`.
 
 Take the real number from https://cubit-lb-api.taymaerz.de/v1/stats (`players`).
 
-### F. Email to IzzyOnDroid / This Week in F-Droid
+### F. Email to This Week in F-Droid
 
 > Subject: Cubit, a FOSS puzzle game with an advent calendar this month
 >
@@ -148,7 +148,7 @@ Take the real number from https://cubit-lb-api.taymaerz.de/v1/stats (`players`).
 > and community cubes, and there's a browser player for people who want to try it before installing:
 > https://taynotfound.github.io/cubit/play.html
 >
-> If it fits a TWIF issue or the Izzy repo, I'd be glad. Happy to answer anything.
+> If it fits a TWIF issue, I'd be glad. Happy to answer anything.
 
 ## Making the growth stick
 
