@@ -16,8 +16,8 @@ android {
         applicationId = "de.taymaerz.cubit"
         minSdk = 24
         targetSdk = 34
-        versionCode = 26
-        versionName = "1.10.1"
+        versionCode = 27
+        versionName = "1.10.2"
     }
     buildFeatures { buildConfig = true }
     // Two stores, one app: the GitHub build checks GitHub for new releases; the F-Droid build leaves updates to F-Droid.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.2 (2026-12-11)
+
+- **Long backups restore**: on Android 14 and newer the restore box stopped at 5,000 characters, and a backup with a full board of saved runs is far longer, so it could never be restored. The box now takes a code of any length, and if a code is cut short Cubit says so, with how much of it came through.
+- **Backup files**: Settings → Progress → **Save a backup file** saves everything to a file (Downloads, a cloud drive, or mail it to yourself). On the new phone, Restore a backup → **Open a backup file**. No copying and pasting a very long code.
+- **Taps near an edge stay on your face**: a thin, almost edge-on strip of the next face could catch a tap meant for an arrow near the edge. A tap now stays on the face under your finger, and an edge-on face only takes a tap that lands right on it, none at all while it's too thin to aim at. Arrows that cross the edge still work. The browser player has the same fix.
+
 ## 1.10.1 (2026-12-03)
 
 - **A new daily cube every day**: since 1.7 the daily cube could stay the same for several days in a row (19 to 29 November were all one cube). When a cube's pink arrow wasn't buried deep enough, Cubit tried again with the next day's seed, so neighbouring days ended up on the same cube. From 4 December every day is its own cube. Past dailies in the archive stay exactly as they were, and older versions of the app still get their daily runs ranked. The browser player has the fix already.

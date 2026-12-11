@@ -1,0 +1,3 @@
+- Long backups restore: on Android 14+ the restore box stopped at 5,000 characters. It now takes a code of any length, and says when a code is cut short
+- Backup files: Settings → Progress → Save a backup file, then Restore a backup → Open a backup file on the new phone
+- Taps near an edge stay on the face under your finger: an almost edge-on face beside it no longer catches the tap
