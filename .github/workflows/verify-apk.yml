@@ -45,7 +45,8 @@ jobs:
           ./gradlew --no-daemon assemblePlayRelease
           cp app/build/outputs/apk/play/release/app-play-release.apk Cubit-verification.apk
           # Fail if it isn't signed with the key the Play Console expects.
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs Cubit-verification.apk | tee certs.txt
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          "$apksigner" verify --print-certs Cubit-verification.apk | tee certs.txt
           grep -qi "SHA-256 digest: d57514d5da298d586ce62838750ec4d48dce13d7ea2e7e2d82ea1c7589eaa20d" certs.txt
 
       - uses: actions/upload-artifact@v4
