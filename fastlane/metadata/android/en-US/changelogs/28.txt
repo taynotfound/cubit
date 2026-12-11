@@ -1,0 +1,4 @@
+- Now on Google Play too: same game, same key as GitHub and F-Droid
+- Ready for Android 16: edge-to-edge screens and the new back gesture
+- Optional anonymous crash reports, only while rankings are on (switch in Settings)
+- Privacy policy and data deletion page, linked from Settings → About
