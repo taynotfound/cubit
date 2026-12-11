@@ -185,6 +185,8 @@ class Prefs(ctx: Context) {
     var autoUpdate: Boolean get() = sp.getBoolean("autoUpdate", true); set(v) = sp.edit().putBoolean("autoUpdate", v).apply()
     var updateCheckedDay: Int get() = sp.getInt("updDay", -1); set(v) = sp.edit().putInt("updDay", v).apply()
     var latestVersion: String? get() = sp.getString("updLatest", null); set(v) = sp.edit().putString("updLatest", v).apply()
+    /** The one-time "help Cubit onto Google Play" ask on the home screen (GitHub build only) was answered or closed. */
+    var testerAsked: Boolean get() = sp.getBoolean("testerAsked", false); set(v) = sp.edit().putBoolean("testerAsked", v).apply()
     var dismissedVersion: String? get() = sp.getString("updDismissed", null); set(v) = sp.edit().putString("updDismissed", v).apply()
     /** Evening reminder while a daily streak is alive and today's cube isn't done. Opt-in. */
     var reminderHour: Int get() = sp.getInt("remindHour", 19); set(v) = sp.edit().putInt("remindHour", v).apply()

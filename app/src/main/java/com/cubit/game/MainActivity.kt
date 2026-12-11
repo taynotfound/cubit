@@ -1007,6 +1007,15 @@ class MainActivity : Activity(), GameView.Listener {
             if (v != null) { prefs.latestVersion = v; prefs.updateCheckedDay = today }
             if (v != null && Net.newer(v, appVersion) && tab == Tab.PLAY && gameLayer == null) showTab(Tab.PLAY)
         }
+        // GitHub build only, once, after a few wins: Google Play needs testers before Cubit can be listed there.
+        // Never in the F-Droid build (no nudging towards a proprietary store) or the Play build itself.
+        if (BuildConfig.TESTER_ASK && !prefs.testerAsked && prefs.solved >= 5) {
+            notice(col, "Testers wanted", "Cubit needs 12 testers for 14 days to get onto Google Play. Got a minute?", "Help out", {
+                prefs.testerAsked = true
+                runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://taynotfound.github.io/cubit/#testers"))) }
+            }) { prefs.testerAsked = true }
+            return
+        }
         // Yesterday's daily: once, the morning after you played it.
         if (prefs.postOnline && prefs.dailyDone == today - 1 && prefs.summarySeen != today) {
             val holder = column(); col.add(holder)

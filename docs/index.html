@@ -219,6 +219,23 @@
     section { padding: 60px 0; }
   }
   @media (prefers-reduced-motion: reduce) { .cell.flip { animation: none; } html { scroll-behavior: auto; } }
+  /* Google Play testers: the section and the popup share the form. */
+  .tform { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .tform input { flex: 1 1 240px; min-height: 56px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--hair); background: var(--tile); color: var(--text); font: inherit; }
+  .tform input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .tform .btn { min-height: 56px; }
+  .tform[hidden] { display: none; }
+  .tmsg { margin-top: 10px; min-height: 1.5em; color: var(--muted); font-size: 15px; }
+  .tmsg.ok { color: var(--accent); } .tmsg.bad { color: var(--bad); }
+  .tbar { height: 10px; border-radius: 5px; background: var(--tile); overflow: hidden; margin-top: 16px; max-width: 420px; }
+  .tbar i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .6s; }
+  .tcount { margin-top: 8px; font: 600 14px/1 "Barlow Condensed"; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tsteps { margin: 16px 0 0; padding-left: 22px; color: var(--muted); } .tsteps li { margin: 6px 0; } .tsteps b { color: var(--text); }
+  dialog.tpop { max-width: 460px; width: calc(100% - 32px); border: 1px solid var(--hair); border-radius: 10px; background: var(--panel); color: var(--text); padding: 26px 24px 22px; }
+  dialog.tpop::backdrop { background: rgba(5, 10, 25, .7); }
+  dialog.tpop h2 { font-size: 34px; margin: 6px 0 12px; }
+  dialog.tpop .x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 26px; cursor: pointer; }
+  .small { font-size: 13px; color: var(--muted); margin-top: 12px; } .small a { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -424,11 +441,47 @@
   </div>
 </section>
 
+<section id="testers">
+  <div class="wrap">
+    <span class="label">Testers wanted</span>
+    <h2 style="margin-top:10px">Help Cubit onto <span class="pink">Google Play</span></h2>
+    <p class="lede">Before Google lists a new developer's app, <b>12 people</b> have to test it for <b>14 days</b>. Leave the email of the Google account on your phone and you're on the list.</p>
+    <ol class="tsteps">
+      <li><b>Sign up here.</b> Use the email you're signed in with on Google Play.</li>
+      <li><b>Wait for an email from Tay</b> with the link to join the test, then install Cubit from Google Play.</li>
+      <li><b>Keep it installed for 14 days.</b> Play a cube now and then. That's all.</li>
+    </ol>
+    <div class="tbar"><i data-tbar></i></div>
+    <p class="tcount" data-tcount></p>
+    <form class="tform" data-tform>
+        <input type="email" name="email" required autocomplete="email" placeholder="Your Google account email" aria-label="Your Google account email">
+        <button class="btn primary" type="submit">I'll test</button>
+      </form>
+      <p class="tmsg" data-tmsg role="status"></p>
+    <p class="small">Your address is used only to add you to the test and send you the link, and it's deleted when the test ends. See the <a href="privacy.html#testers">privacy policy</a>.</p>
+  </div>
+</section>
+
+<dialog class="tpop" data-tpop aria-labelledby="tpop-h">
+  <button class="x" type="button" data-tclose aria-label="Close">×</button>
+  <span class="label">Testers wanted</span>
+  <h2 id="tpop-h">Help Cubit onto <span class="pink">Google Play</span></h2>
+  <p>Google needs <b>12 testers</b> to keep Cubit installed for <b>14 days</b> before it can go on the Play Store. Leave the email of your Google account and you'll get the link to join.</p>
+  <div class="tbar"><i data-tbar></i></div>
+  <p class="tcount" data-tcount></p>
+  <form class="tform" data-tform>
+    <input type="email" name="email" required autocomplete="email" placeholder="Your Google account email" aria-label="Your Google account email">
+    <button class="btn primary" type="submit">I'll test</button>
+  </form>
+  <p class="tmsg" data-tmsg role="status"></p>
+  <p class="small">Used only for the test, deleted after. <a href="privacy.html#testers">Privacy policy</a></p>
+</dialog>
+
 <section id="install">
   <div class="wrap">
     <span class="label">Install</span>
     <h2 style="margin-top:10px">On your phone in a minute</h2>
-    <p class="lede">Cubit isn't on the Play Store, so you install the file yourself. Android asks once whether your browser may install apps.</p>
+    <p class="lede">Cubit is on its way to Google Play (<a href="#testers">help it get there</a>). Until then you install the file yourself. Android asks once whether your browser may install apps.</p>
     <ol class="install">
       <li><b>Download Cubit.apk</b> on your phone with the button on this page.</li>
       <li><b>Open it</b> from your downloads. If Android asks, allow your browser to install apps.</li>
@@ -683,6 +736,39 @@ function showNews(rel) {
   return true;
 }
 
+// Google Play testers: the section and a popup, once per visitor, a few seconds in (never on a first glance).
+(() => {
+  const API = "https://cubit-lb-api.taymaerz.de/v1/testers";
+  const pop = document.querySelector("[data-tpop]");
+  const seen = () => { try { return localStorage.getItem("cubit-testers"); } catch { return "1"; } };
+  const remember = v => { try { localStorage.setItem("cubit-testers", v); } catch {} };
+  const showCount = n => {
+    document.querySelectorAll("[data-tbar]").forEach(b => b.style.width = Math.min(100, n / 12 * 100) + "%");
+    document.querySelectorAll("[data-tcount]").forEach(c => c.textContent = n >= 12 ? `${n} testers signed up. More are welcome!` : `${n} of 12 testers signed up`);
+  };
+  fetch(API).then(r => r.ok ? r.json() : null).then(d => { if (d) showCount(d.count); }).catch(() => {});
+  document.querySelectorAll("[data-tform]").forEach(f => f.addEventListener("submit", e => {
+    e.preventDefault();
+    const msg = f.nextElementSibling, btn = f.querySelector("button"), email = f.email.value.trim();
+    btn.disabled = true; msg.className = "tmsg"; msg.textContent = "Signing you up…";
+    // text/plain keeps it a simple request: no CORS preflight needed.
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ email }) })
+      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (!ok) throw new Error(d && d.error || "Something went wrong");
+        remember("in"); showCount(d.count);
+        document.querySelectorAll("[data-tform]").forEach(x => x.hidden = true);
+        document.querySelectorAll("[data-tmsg]").forEach(m => { m.className = "tmsg ok"; m.textContent = "You're on the list, thank you! Watch your inbox for the link to join."; });
+      })
+      .catch(err => { msg.className = "tmsg bad"; msg.textContent = err.message === "Failed to fetch" ? "Couldn't reach the server. Try again in a moment." : err.message; })
+      .finally(() => { btn.disabled = false; });
+  }));
+  if (pop && pop.showModal && !seen() && location.hash !== "#testers") setTimeout(() => {
+    if (document.visibilityState === "visible") { pop.showModal(); remember("asked"); }
+  }, 8000);
+  pop && pop.querySelector("[data-tclose]").addEventListener("click", () => pop.close());
+  pop && pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
+})();
 </script>
 </body>
 </html>

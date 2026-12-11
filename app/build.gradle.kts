@@ -24,9 +24,9 @@ android {
     // to their store. Play also doesn't allow links to outside payments, so its build has no Ko-fi or Sponsors buttons.
     flavorDimensions += "store"
     productFlavors {
-        create("github") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "true"); buildConfigField("boolean", "DONATE", "true") }
-        create("fdroid") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "true") }
-        create("play") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "false") }
+        create("github") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "true"); buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "true") }
+        create("fdroid") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "false") }
+        create("play") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "false"); buildConfigField("boolean", "TESTER_ASK", "false") }
     }
     signingConfigs {
         if (keystore.isNotEmpty()) create("release") {

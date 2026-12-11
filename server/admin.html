@@ -576,6 +576,7 @@ const TABS = {
   clubs: { label: "Clubs" },
   players: { label: "Players" },
   crashes: { label: "Crashes" },
+  testers: { label: "Testers" },
 };
 const S = {
   tab: String(location.hash || "").replace(/^#/, "") || "overview",
@@ -1125,6 +1126,30 @@ views.crashes = async () => {
         el("button", { class: "btn ok sm", onclick: e => act(e.currentTarget, "DELETE", "/v1/admin/crashes/" + encodeURIComponent(c.id), null, "Crash cleared") }, icon("check", 14), "Fixed, clear it")))))];
 };
 
+views.testers = async () => {
+  const list = await api("GET", "/v1/admin/testers");
+  if (!list.length) return [emptyState("No testers yet", "People who sign up on the website to test Cubit on Google Play show up here.", "users")];
+  const all = list.map(t => t.email).join(",");
+  return [
+    el("div", { class: "acts", style: "margin-bottom:12px" },
+      chip(`${fmt(list.length)} of 12 needed`, list.length >= 12 ? "ok" : ""),
+      el("span", { class: "sp" }),
+      el("button", { class: "btn sm", onclick: async () => {
+        try { await navigator.clipboard.writeText(all); toast(`Copied ${list.length} emails for Play Console`, "ok"); } catch { toast("Couldn't copy", "bad"); }
+      } }, icon("check", 14), "Copy all (comma-separated)"),
+      el("button", { class: "btn danger sm", onclick: async e => {
+        const ok = await dialog({ title: "Delete every tester?", body: "Do this once the closed test is over: the addresses aren't needed after that.", okLabel: "Delete all", danger: true });
+        if (ok) act(e.currentTarget, "DELETE", "/v1/admin/testers/all", null, "Tester list cleared");
+      } }, icon("ban", 14), "Delete all")),
+    el("div", { class: "list" }, list.map(t =>
+      el("div", { class: "row" },
+        el("div", { class: "title" }, t.email),
+        el("div", { class: "meta" }, "signed up " + ago(t.at)),
+        el("div", { class: "acts" },
+          el("span", { class: "sp" }),
+          el("button", { class: "btn sm", onclick: e => act(e.currentTarget, "DELETE", "/v1/admin/testers/" + encodeURIComponent(t.email), null, "Tester removed") }, icon("ban", 14), "Remove")))))];
+};
+
 views.clubs = async () => {
   const list = await api("GET", "/v1/admin/clubs");
   if (!list.length) return [emptyState("No clubs yet", "Players can start a club from the app's Social screen.", "users")];
@@ -1332,8 +1357,8 @@ function boot() {
       if (s) { e.preventDefault(); s.focus(); }
     } else if (e.key === "r" || e.key === "R") {
       render();
-    } else if (/^[1-7]$/.test(e.key)) {
-      const keys = ["overview", "cubes", "runs", "bios", "clubs", "players", "crashes"];
+    } else if (/^[1-8]$/.test(e.key)) {
+      const keys = ["overview", "cubes", "runs", "bios", "clubs", "players", "crashes", "testers"];
       setTab(keys[Number(e.key) - 1]);
     }
   });

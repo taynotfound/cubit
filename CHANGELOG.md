@@ -3,7 +3,7 @@
 ## 1.10.3 (2026-12-11)
 
 - **Cubit is coming to Google Play**: a Play build joins the GitHub and F-Droid ones. Same game, same key, so you can switch between them without losing anything.
-- **Ready for Android 16**: Cubit now draws edge to edge, around the status bar, the navigation bar and any camera cutout,, and the back gesture works the new way.
+- **Ready for Android 16**: Cubit now draws edge to edge, around the status bar, the navigation bar and any camera cutout, and the back gesture works the new way.
 - **Crash reports** (optional): if Cubit crashes, it can send what went wrong to Cubit's own server next time it starts: the app and Android version, the phone model and the error, nothing that identifies you. Only while global rankings are on, and you can switch it off in Settings.
 - **Privacy policy**: Settings → About now links to it, and there's a page that explains how to have your rankings data deleted.
 
