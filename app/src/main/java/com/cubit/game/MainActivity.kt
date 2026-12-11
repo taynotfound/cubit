@@ -668,6 +668,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun hudFlapSp(sp: Float) = sp / maxOf(1f, resources.configuration.fontScale)
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+    private fun longToast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
     // ---------- shell ----------
 
@@ -2268,12 +2269,13 @@ class MainActivity : Activity(), GameView.Listener {
         val progress = section(col, "Progress", Glyph.REPLAY)
         progress.add(body("No ads, ever. Rankings only talk to the Cubit board when you turn them on.", th.muted), 8)
         progress.add(secondary("Run setup again", glyph = Glyph.SETTINGS) { showSetup() }, 14)
+        progress.add(secondary("Save a backup file", glyph = Glyph.SHARE) { saveBackupFile() }, 10)
         progress.add(secondary("Copy a backup code", glyph = Glyph.SHARE) {
             val code = prefs.backup()
             (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Cubit backup", code))
             toast("Backup code copied. Keep it private: it also moves your place on the board.")
         }, 10)
-        progress.add(secondary("Restore from a backup code", glyph = Glyph.REPLAY) { restoreSheet() }, 10)
+        progress.add(secondary("Restore a backup", glyph = Glyph.REPLAY) { restoreSheet() }, 10)
         progress.add(secondary("Reset progress", Color.rgb(255, 107, 94)) {
             confirm("Reset progress?", "Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.", "Cancel", "Reset") {
                 closeSheet(); prefs.resetProgress(); toast("Progress reset"); showTab(Tab.SETTINGS)
@@ -2332,20 +2334,87 @@ class MainActivity : Activity(), GameView.Listener {
         return scroll
     }
 
-    /** Paste a backup code from [Prefs.backup] (another phone, or before a reinstall) and replace everything here with it. */
+    /** Restore a [Prefs.backup] (another phone, or before a reinstall) from a backup file or a pasted code, and replace
+     *  everything here with it. */
     private fun restoreSheet() {
         val c = openSheet()
         c.add(display("Restore a backup", 30f))
         c.add(body("Everything on this phone (progress, settings and your place on the board) is replaced by the backup.", th.muted), 8)
-        val box = field("", "Paste the code (CUBIT1:…)")
+        c.add(primary("Open a backup file", Glyph.ARROW) { openBackupFile() }, 16)
+        c.add(label("Or paste a backup code"), 22)
+        val box = field("", "Paste the code ($BACKUP_PREFIX…)").apply {
+            // Not single-line: Android 14 and later cut a single-line field off at 5,000 characters, and a backup with
+            // a full board of saved runs is well over 100,000. No suggestions either, so the keyboard doesn't try to
+            // spell-check it.
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            filters = arrayOf()
+            maxLines = 4; gravity = Gravity.TOP or Gravity.START
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            if (android.os.Build.VERSION.SDK_INT >= 23) { breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE; hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE }
+        }
         (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip?.getItemAt(0)?.text?.toString()
-            ?.takeIf { it.startsWith("CUBIT1:") }?.let { box.setText(it) }
-        c.add(box, 16)
-        c.add(primary("Restore") {
-            if (prefs.restore(box.text.toString())) { toast("Restored"); closeSheet(); recreate() }
-            else toast("That code doesn't read. Copy it again, all of it.")
-        }, 16)
+            ?.takeIf { it.contains(BACKUP_PREFIX) }?.let { box.setText(it) }
+        c.add(box, 8)
+        c.add(secondary("Restore from the code") { restoreFrom(box.text.toString(), fromFile = false) }, 12)
         c.add(secondary("Cancel") { closeSheet() }, 10)
+    }
+
+    /** Restores [text] (a pasted code or a backup file's contents), or says what's wrong with it. */
+    private fun restoreFrom(text: String, fromFile: Boolean) {
+        when (prefs.restore(text)) {
+            Restored.DONE -> { toast("Restored"); closeSheet(); recreate() }
+            Restored.CUT_SHORT -> longToast(
+                if (fromFile) "That backup file stops part-way. Save a new one on the old phone."
+                else "That code stops part-way: only ${"%,d".format(text.trim().length)} characters of it came through. Copy all of it again, or use a backup file.")
+            Restored.UNREADABLE -> longToast(
+                if (fromFile) "That file isn't a Cubit backup. Use a file made with Save a backup file."
+                else "That code doesn't read. Copy it again, all of it, or use a backup file.")
+        }
+    }
+
+    /** Saves [Prefs.backup] to a file the player picks (Downloads, a cloud drive, …), for moving to a new phone. A file
+     *  carries a backup of any size, where a long code can trip up the clipboard or a mail app. */
+    private fun saveBackupFile() {
+        val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        val pick = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            .setType("text/plain").putExtra(android.content.Intent.EXTRA_TITLE, "Cubit backup $day.txt")
+        runCatching { startActivityForResult(pick, REQ_SAVE_BACKUP) }.onFailure { toast("No file app to save to here. Copy a backup code instead.") }
+    }
+
+    private fun openBackupFile() {
+        val pick = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            .setType("*/*").putExtra(android.content.Intent.EXTRA_MIME_TYPES, arrayOf("text/*", "application/octet-stream"))
+        runCatching { startActivityForResult(pick, REQ_OPEN_BACKUP) }.onFailure { toast("No file app to open from here. Paste the code instead.") }
+    }
+
+    @Deprecated("Activity's own result API; Cubit has no AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        // Off the main thread: a file on a cloud drive may have to download first.
+        when (requestCode) {
+            REQ_SAVE_BACKUP -> {
+                val code = prefs.backup()
+                Thread {
+                    // "wt" truncates; a few providers only take "w", which is as good for the new, empty file.
+                    val ok = runCatching { (runCatching { contentResolver.openOutputStream(uri, "wt") }.getOrNull() ?: contentResolver.openOutputStream(uri, "w"))!!
+                        .use { it.write(code.toByteArray()) } }.isSuccess
+                    runOnUiThread { if (ok) toast("Backup saved. Keep it private: it also moves your place on the board.") else longToast("Couldn't save the backup there. Try another place.") }
+                }.start()
+            }
+            REQ_OPEN_BACKUP -> Thread {
+                val text = runCatching { contentResolver.openInputStream(uri)!!.use { readCapped(it, MAX_BACKUP_BYTES) } }.getOrNull()
+                runOnUiThread { if (text == null) longToast("Couldn't open that file.") else restoreFrom(text, fromFile = true) }
+            }.start()
+        }
+    }
+
+    /** At most [max] bytes of [input] as text: a backup is a few hundred kilobytes, so anything far bigger isn't one. */
+    private fun readCapped(input: java.io.InputStream, max: Int): String {
+        val out = java.io.ByteArrayOutputStream(); val buf = ByteArray(16 * 1024)
+        while (out.size() < max) { val n = input.read(buf); if (n < 0) break; out.write(buf, 0, n) }
+        return out.toString("UTF-8")
     }
 
     /** Once after each update: this version's notes from the bundled changelog. */
@@ -3455,3 +3524,9 @@ class MainActivity : Activity(), GameView.Listener {
         rows.forEachIndexed { i, (_, fv) -> handler.postDelayed({ fv.first.text = fv.second }, 300L + i * 220L) }
     }
 }
+
+/** startActivityForResult codes for the backup file pickers. */
+private const val REQ_SAVE_BACKUP = 41
+private const val REQ_OPEN_BACKUP = 42
+/** A backup is a few hundred kilobytes at most; a file far bigger than this isn't one. */
+private const val MAX_BACKUP_BYTES = 16 * 1024 * 1024

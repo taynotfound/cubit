@@ -771,6 +771,8 @@ class GameView(ctx: Context) : View(ctx) {
     private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
     /** Finger-sized margin for arrow taps. In dp, not raw pixels: 12 px is only 4 dp on a 3× screen. */
     private val hitSlop = 12f * ctx.resources.displayMetrics.density
+    /** An edge-on face thinner than this on screen can't be aimed at with a finger, so it takes no taps. */
+    private val sliverMin = 24f * ctx.resources.displayMetrics.density
     private var downX = 0f; private var downY = 0f; private var lastX = 0f; private var lastY = 0f
     private var downTime = 0L
     private var moved = false
@@ -886,6 +888,26 @@ class GameView(ctx: Context) : View(ctx) {
     /** How much each face counts for hit-testing, indexed by face. */
     private fun faceWeights() = FloatArray(6) { faceWeight(facing(it), camDist) }
 
+    /** Each face the camera can see as its outline on screen (four corners in order), or null. */
+    private fun faceOutlines(): Array<FloatArray?> = Array(6) { f ->
+        if (!faceVisible(f)) return@Array null
+        val axis = f / 2; val sign = if (f % 2 == 0) 1f else -1f
+        val p = FloatArray(3); val out = FloatArray(8)
+        for (i in 0 until 4) {
+            p[axis] = sign; p[(axis + 1) % 3] = if (i < 2) 1f else -1f; p[(axis + 2) % 3] = if (i == 0 || i == 3) 1f else -1f
+            project(p[0], p[1], p[2]); out[2 * i] = tmp[0]; out[2 * i + 1] = tmp[1]
+        }
+        out
+    }
+
+    /** Picks among [hits] for a tap at ([x], [y]): the face under the finger comes first, and an edge-on sliver
+     *  only counts when it was tapped on purpose (HitTest.kt). */
+    private fun pick(x: Float, y: Float, hits: List<HitCandidate>, reachCells: Float = REACH_CELLS): Int {
+        val weights = faceWeights(); val outlines = faceOutlines()
+        val under = faceUnder(x, y, outlines)
+        return pickTarget(x, y, cellPx(), hitSlop, weights, hits, reachCells, under, tappableFaces(under, weights, outlines, sliverMin))
+    }
+
     /** Calls [each] for every cell on a face the camera can see, with its projected screen position. */
     private inline fun eachVisibleCell(each: (cell: Int, face: Int, x: Float, y: Float) -> Unit) {
         val cube = puzzle.cube; val n = cube.n.toFloat()
@@ -904,7 +926,7 @@ class GameView(ctx: Context) : View(ctx) {
             val a = occ[c]
             if (a >= 0) hits.add(HitCandidate(a, f, sx, sy))
         }
-        return pickTarget(x, y, cellPx(), hitSlop, faceWeights(), hits)
+        return pick(x, y, hits)
     }
 
     // ---- wormholes ----
@@ -951,11 +973,11 @@ class GameView(ctx: Context) : View(ctx) {
         invalidate()
     }
 
-    /** The face under screen point (x, y), or -1. Slivers weigh less, as they do for arrows. */
+    /** The face under screen point (x, y), or -1. Slivers follow the same rule as arrows. */
     private fun faceAt(x: Float, y: Float): Int {
         val hits = ArrayList<HitCandidate>()
         eachVisibleCell { _, f, sx, sy -> hits.add(HitCandidate(f, f, sx, sy)) }
-        return pickTarget(x, y, cellPx(), hitSlop, faceWeights(), hits, reachCells = 1.5f)
+        return pick(x, y, hits, reachCells = 1.5f)
     }
 
     // ---- long-press preview ----

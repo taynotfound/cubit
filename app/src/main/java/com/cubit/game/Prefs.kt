@@ -222,7 +222,8 @@ class Prefs(ctx: Context) {
 
     /**
      * Everything on this phone as one code, for moving to a new phone: every setting, all progress, and the rankings
-     * token (so the board still knows you). Gzipped JSON in URL-safe base64.
+     * token (so the board still knows you). Gzipped JSON in URL-safe base64. With a full board of saved runs it runs
+     * past 100,000 characters, so it also goes out as a file.
      */
     fun backup(): String {
         val o = JSONObject()
@@ -232,16 +233,20 @@ class Prefs(ctx: Context) {
             is Set<*> -> JSONArray().put("set").put(JSONArray(v.map { it.toString() })); else -> continue
         })
         val bytes = java.io.ByteArrayOutputStream().also { b -> java.util.zip.GZIPOutputStream(b).use { it.write(o.toString().toByteArray()) } }.toByteArray()
-        return "CUBIT1:" + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE)
+        return BACKUP_PREFIX + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE)
     }
 
-    /** Replaces everything with a [backup]. False (and nothing changed) if the code doesn't read. */
-    fun restore(code: String): Boolean {
-        val o = runCatching {
-            val raw = android.util.Base64.decode(code.trim().removePrefix("CUBIT1:"), android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE)
+    /** Replaces everything with a [backup]. Unless it says [Restored.DONE], nothing changed. */
+    fun restore(code: String): Restored {
+        val payload = backupPayload(code) ?: return Restored.UNREADABLE
+        val o = try {
+            val raw = android.util.Base64.decode(payload, android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE)
             JSONObject(java.util.zip.GZIPInputStream(raw.inputStream()).use { String(it.readBytes()) })
-        }.getOrNull() ?: return false
-        if (!code.trim().startsWith("CUBIT1:")) return false
+        } catch (e: java.io.EOFException) {
+            return Restored.CUT_SHORT // the data stops part-way: only the start of the code came through
+        } catch (e: Exception) {
+            return Restored.UNREADABLE
+        }
         val e = sp.edit().clear()
         for (k in o.keys()) {
             val a = o.optJSONArray(k) ?: continue
@@ -251,7 +256,7 @@ class Prefs(ctx: Context) {
                 "set" -> e.putStringSet(k, a.getJSONArray(1).let { s -> (0 until s.length()).map { s.getString(it) }.toHashSet() })
             }
         }
-        return e.commit()
+        return if (e.commit()) Restored.DONE else Restored.UNREADABLE
     }
 
     /** The version whose "What's new" was last shown (fresh installs start on theirs, so only updates show it). */
