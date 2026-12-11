@@ -110,6 +110,7 @@ type DB struct {
 	Clubs        map[string]*Club          `json:"clubs,omitempty"`       // by join code (clubs.go)
 	Cubes        map[string]*CommunityCube `json:"cubes,omitempty"`       // community cubes by id (community.go)
 	Settings     *Settings                 `json:"settings,omitempty"`    // the admin panel's switches (community.go)
+	Crashes      []Crash                   `json:"crashes,omitempty"`     // anonymous crash reports from the app (crash.go)
 }
 
 const maxScores = 5000

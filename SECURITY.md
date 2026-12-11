@@ -10,6 +10,7 @@ Found a way to post a score the server shouldn't accept, to crash or slow down t
 - Social (1.8): a bio if the player writes one (and reports of it, by who reported it), quick messages and challenges from friends until they're cleared (at most 50), the last 8 verified runs and level-ups for friends' feed, the current and last league week, and who invited the player.
 - Friends: the friend codes a player added, and the codes of players who added them and are waiting to be added back. A request shows the receiver only the sender's name, level and friend code.
 - Per ranked run: score, the level, mode, time, arrows cleared, mistakes, powerups used, and the taps (so the run can be verified and watched back).
+- Crash reports (1.10.3), only while rankings and "Send crash reports" are on: app version, Android version, phone make and model and the stack trace, with no token, code or name. The newest 200 distinct crashes are kept.
 
 There are no accounts, emails or analytics, and nothing at all is sent unless global rankings are turned on in the app. Cheating isn't a security issue, but if you find a cheat the server doesn't catch, a report through the link above is welcome too.
 

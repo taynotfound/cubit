@@ -360,6 +360,9 @@ object Net {
         }
     }
 
+    /** An anonymous crash report (CrashReports): no token, so it can't be tied to the player. */
+    fun crash(body: String, done: (Boolean) -> Unit) = io.execute { done(runCatching { request("POST", "/v1/crash", body, null) }.isSuccess) }
+
     private fun <T> call(f: () -> T): T? = runCatching(f).onSuccess { lastError = null; noNetwork = false }
         .onFailure { lastError = it.message ?: it.javaClass.simpleName; noNetwork = it is java.net.UnknownHostException }.getOrNull()
 

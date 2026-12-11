@@ -575,6 +575,7 @@ const TABS = {
   bios: { label: "Bios" },
   clubs: { label: "Clubs" },
   players: { label: "Players" },
+  crashes: { label: "Crashes" },
 };
 const S = {
   tab: String(location.hash || "").replace(/^#/, "") || "overview",
@@ -1110,6 +1111,20 @@ views.bios = async () => {
   }))];
 };
 
+views.crashes = async () => {
+  const list = await api("GET", "/v1/admin/crashes");
+  if (!list.length) return [emptyState("No crashes", "Crash reports from the app show up here: anonymous, with the version, phone and stack trace.", "check")];
+  return [el("div", { class: "list" }, list.map(c =>
+    el("div", { class: "row" },
+      el("div", { class: "title" }, (c.trace.split("\n")[0] || "Crash").slice(0, 140), chip(`${fmt(c.count)}×`, c.count > 1 ? "bad" : "")),
+      el("div", { class: "meta" }, c.version, el("span", { class: "sep" }, "·"), "Android " + c.android, el("span", { class: "sep" }, "·"),
+        c.model || "unknown phone", el("span", { class: "sep" }, "·"), "last " + ago(c.last), el("span", { class: "sep" }, "·"), "first " + ago(c.first)),
+      el("pre", { class: "quote", style: "white-space:pre-wrap;overflow-x:auto;font-size:12px;max-height:18em;overflow-y:auto" }, c.trace),
+      el("div", { class: "acts" },
+        el("span", { class: "sp" }),
+        el("button", { class: "btn ok sm", onclick: e => act(e.currentTarget, "DELETE", "/v1/admin/crashes/" + encodeURIComponent(c.id), null, "Crash cleared") }, icon("check", 14), "Fixed, clear it")))))];
+};
+
 views.clubs = async () => {
   const list = await api("GET", "/v1/admin/clubs");
   if (!list.length) return [emptyState("No clubs yet", "Players can start a club from the app's Social screen.", "users")];
@@ -1317,8 +1332,8 @@ function boot() {
       if (s) { e.preventDefault(); s.focus(); }
     } else if (e.key === "r" || e.key === "R") {
       render();
-    } else if (/^[1-6]$/.test(e.key)) {
-      const keys = ["overview", "cubes", "runs", "bios", "clubs", "players"];
+    } else if (/^[1-7]$/.test(e.key)) {
+      const keys = ["overview", "cubes", "runs", "bios", "clubs", "players", "crashes"];
       setTab(keys[Number(e.key) - 1]);
     }
   });

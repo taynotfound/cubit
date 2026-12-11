@@ -353,6 +353,8 @@ class Prefs(ctx: Context) {
     var solved: Int get() = sp.getInt("solved", 0); set(v) = sp.edit().putInt("solved", v).apply()
     /** Global rankings: off means nothing is posted or fetched. Asked once on first launch. */
     var postOnline: Boolean get() = sp.getBoolean("online", false); set(v) = sp.edit().putBoolean("online", v).apply()
+    /** Anonymous crash reports to Cubit's server, sent only while [postOnline] is on too (CrashReports). */
+    var crashReports: Boolean get() = sp.getBoolean("crashReports", true); set(v) = sp.edit().putBoolean("crashReports", v).apply()
     /** First-launch setup finished. Key bumped when the setup grew, so existing installs see the new one once. */
     var onboarded: Boolean get() = sp.getBoolean("setup2", false); set(v) = sp.edit().putBoolean("setup2", v).apply()
     /** Bearer token the leaderboard issued to this install ("<device>.<secret>"); null until first ranked run. */

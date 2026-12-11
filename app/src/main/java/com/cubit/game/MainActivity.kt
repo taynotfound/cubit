@@ -119,8 +119,10 @@ class MainActivity : Activity(), GameView.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashReports.install(this)
         Fonts.load(this)
         prefs = Prefs(this)
+        CrashReports.sendPending(this, prefs)
         Sfx.init(this); Sfx.enabled = prefs.sound
         Haptics.init(this); Haptics.enabled = prefs.haptics
         Music.init(this); Music.enabled = prefs.music; Music.level = prefs.musicVolume / 100f; Music.menu()
@@ -2216,6 +2218,9 @@ class MainActivity : Activity(), GameView.Listener {
         profile.add(switchRow("Global rankings", "Post your name, level and scores to the shared Cubit board. Off keeps everything on this phone.", prefs.postOnline) {
             prefs.postOnline = it
             if (!it && prefs.publicProfile) { prefs.publicProfile = false; Net.setProfile(prefs, false); showTab(Tab.SETTINGS) } // no board, no public page
+        }, 4)
+        profile.add(switchRow("Send crash reports", "If Cubit crashes, send what went wrong (app and Android version, phone model, the error) to Cubit's server, with nothing that identifies you. Only while global rankings are on.", prefs.crashReports) {
+            prefs.crashReports = it
         }, 4)
         profile.add(switchRow("Public profile", "A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.", prefs.publicProfile) { on ->
             prefs.publicProfile = on
