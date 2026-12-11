@@ -126,6 +126,9 @@ class MainActivity : Activity(), GameView.Listener {
         Music.init(this); Music.enabled = prefs.music; Music.level = prefs.musicVolume / 100f; Music.menu()
         root = FrameLayout(this)
         setContentView(root)
+        fitSystemBars()
+        if (android.os.Build.VERSION.SDK_INT >= 33)
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { handleBack() }
         buildShell()
         // Opening screen on a cold start (not on rotation or when Android brings the activity back).
         ReminderReceiver.schedule(this, prefs.streakReminder)
@@ -494,7 +497,10 @@ class MainActivity : Activity(), GameView.Listener {
     override fun onResume() { super.onResume(); if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }; Music.resume() }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
+    override fun onBackPressed() = handleBack()
+
+    /** Back, from the key or the gesture. Apps targeting Android 16 don't get onBackPressed, so the callback in onCreate calls this too. */
+    private fun handleBack() {
         when {
             root.findViewWithTag<View>("intro") != null || root.findViewWithTag<View>("loading") != null -> {}
             root.findViewWithTag<View>("welcome") != null -> {} // setup has to be finished once
@@ -504,7 +510,8 @@ class MainActivity : Activity(), GameView.Listener {
             worldLayer != null -> closeWorld()
             gameLayer != null -> askLeave()
             tab != Tab.PLAY -> showTab(Tab.PLAY)
-            else -> super.onBackPressed()
+            android.os.Build.VERSION.SDK_INT >= 33 -> if (isTaskRoot) moveTaskToBack(true) else finish()
+            else -> @Suppress("DEPRECATION") super.onBackPressed()
         }
     }
 
@@ -720,11 +727,50 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
+    private var barStatus = Color.BLACK
+    private var barNav = Color.BLACK
+    private var barInsets = android.graphics.Rect()
+
+    /**
+     * Android 15+ draws every app edge to edge and ignores the bar colours, so the screens sit inside the system bars
+     * (and any camera cutout) as padding, and the root paints the bars' strips itself: status colour on top and at the
+     * sides, the navigation colour along the bottom. Older versions get no insets here and keep using the bar colours.
+     */
+    private fun fitSystemBars() {
+        root.background = object : android.graphics.drawable.Drawable() {
+            private val paint = android.graphics.Paint()
+            override fun draw(canvas: android.graphics.Canvas) {
+                val b = bounds
+                paint.color = barStatus; canvas.drawRect(b, paint)
+                if (barInsets.bottom > 0) { paint.color = barNav; canvas.drawRect(b.left.toFloat(), (b.bottom - barInsets.bottom).toFloat(), b.right.toFloat(), b.bottom.toFloat(), paint) }
+            }
+            override fun setAlpha(alpha: Int) {}
+            override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
+            @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
+        }
+        if (android.os.Build.VERSION.SDK_INT < 30) return
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            barInsets = android.graphics.Rect(i.left, i.top, i.right, i.bottom)
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            v.background?.invalidateSelf()
+            android.view.WindowInsets.CONSUMED
+        }
+    }
+
     private fun systemBars(status: Int, nav: Int, light: Boolean) {
-        window.statusBarColor = status
-        window.navigationBarColor = nav
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (light) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0
+        barStatus = status; barNav = nav; root.background?.invalidateSelf()
+        @Suppress("DEPRECATION") run {
+            window.statusBarColor = status
+            window.navigationBarColor = nav
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            val both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (light) both else 0, both)
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = if (light) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0
+        }
     }
 
     private fun scrollOf(box: FrameLayout) = (box.getChildAt(0) as? ScrollView)?.scrollY ?: 0
@@ -2321,13 +2367,17 @@ class MainActivity : Activity(), GameView.Listener {
         about.add(secondary("Source code and licences", glyph = Glyph.ARROW) { open("https://github.com/taynotfound/cubit") }, 8)
         about.add(secondary("What's new in $appVersion", glyph = Glyph.BADGE) { whatsNewSheet() }, 8)
         about.add(secondary("Changelog", glyph = Glyph.ARROW) { open("https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md") }, 8)
-        about.add(label("Support Cubit"), 22)
-        about.add(body("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.", th.muted), 6)
-        val support = row()
-        support.add(secondary("Ko-fi", glyph = Glyph.FLAME) { open("https://ko-fi.com/taygotkofi") }, 0, 0, WRAP_CONTENT, 1f)
-        support.add(secondary("Sponsors", glyph = Glyph.BADGE) { open("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
-            .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
-        about.add(support, 10)
+        about.add(secondary("Privacy policy", glyph = Glyph.ARROW) { open("https://taynotfound.github.io/cubit/privacy.html") }, 8)
+        // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
+        if (BuildConfig.DONATE) {
+            about.add(label("Support Cubit"), 22)
+            about.add(body("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.", th.muted), 6)
+            val support = row()
+            support.add(secondary("Ko-fi", glyph = Glyph.FLAME) { open("https://ko-fi.com/taygotkofi") }, 0, 0, WRAP_CONTENT, 1f)
+            support.add(secondary("Sponsors", glyph = Glyph.BADGE) { open("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
+                .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
+            about.add(support, 10)
+        }
 
         // Always visible, even with every section folded.
         col.add(label("Cubit $appVersion · by Tay März · MIT").apply { gravity = Gravity.CENTER; contentDescription = "Cubit $appVersion by Tay März, taymaerz.de"; pressable { open("https://taymaerz.de") } }, 22)
@@ -2446,6 +2496,7 @@ class MainActivity : Activity(), GameView.Listener {
         }
         c.add(primary("Play") { closeSheet(); maybeCloudInvite() }, 22)
         // The nudge: one line and a small button, at the very end, after everything new.
+        if (!BuildConfig.DONATE) return
         c.add(body("Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.", th.muted), 22)
         c.add(secondary("Ko-fi", glyph = Glyph.FLAME) { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/taygotkofi"))) } }, 10)
     }
@@ -3443,7 +3494,7 @@ class MainActivity : Activity(), GameView.Listener {
         showSheet(if (endless > 0) "Cube $endless cleared" else if (roundFull) "Cube cleared" else "Pink arrow freed", rows, extra, nextText,
             onShare = { shareCard(shareLine, score, t, cleared, perfect, taps, mistakes) },
             // Once, on the 20th win: a single line about Ko-fi. Never again after that.
-            nudge = if (prefs.solved >= 20 && !prefs.koFiNudged && !tutorial) {
+            nudge = if (BuildConfig.DONATE && prefs.solved >= 20 && !prefs.koFiNudged && !tutorial) {
                 prefs.koFiNudged = true
                 "20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →" to { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/taygotkofi"))) }; Unit }
             } else null,

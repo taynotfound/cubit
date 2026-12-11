@@ -96,9 +96,11 @@ jobs:
         if: steps.ver.outputs.release == 'true'
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubRelease assembleFdroidRelease
+          ./gradlew --no-daemon testGithubDebugUnitTest assembleGithubRelease assembleFdroidRelease bundlePlayRelease
           cp app/build/outputs/apk/github/release/app-github-release.apk Cubit.apk
           cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk Cubit-fdroid.apk
+          # The Google Play build, signed with the same key (Play's upload key): upload it in the Play Console.
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab Cubit-play.aab
 
       - name: Write release notes
         if: steps.ver.outputs.release == 'true'
@@ -124,6 +126,7 @@ jobs:
             echo "SHA-256:"
             echo "- \`Cubit.apk\`: \`$(sha256sum Cubit.apk | cut -d' ' -f1)\`"
             echo "- \`Cubit-fdroid.apk\`: \`$(sha256sum Cubit-fdroid.apk | cut -d' ' -f1)\`"
+            echo "- \`Cubit-play.aab\` (for Google Play): \`$(sha256sum Cubit-play.aab | cut -d' ' -f1)\`"
           } >> notes.md
           cat notes.md
 
@@ -133,7 +136,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.ver.outputs.version }}
         run: |
-          gh release create "v$V" Cubit.apk Cubit-fdroid.apk \
+          gh release create "v$V" Cubit.apk Cubit-fdroid.apk Cubit-play.aab \
             --target "$GITHUB_SHA" --title "Cubit $V" --notes-file notes.md --latest
 
       - name: Clean up keystore

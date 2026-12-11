@@ -11,20 +11,22 @@ val keystore = Properties().apply { rootProject.file("keystore.properties").take
 
 android {
     namespace = "com.cubit.game"
-    compileSdk = 34
+    compileSdk = 36
     defaultConfig {
         applicationId = "de.taymaerz.cubit"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 27
         versionName = "1.10.2"
     }
     buildFeatures { buildConfig = true }
-    // Two stores, one app: the GitHub build checks GitHub for new releases; the F-Droid build leaves updates to F-Droid.
+    // Three stores, one app: the GitHub build checks GitHub for new releases; the F-Droid and Play builds leave updates
+    // to their store. Play also doesn't allow links to outside payments, so its build has no Ko-fi or Sponsors buttons.
     flavorDimensions += "store"
     productFlavors {
-        create("github") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "true") }
-        create("fdroid") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false") }
+        create("github") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "true"); buildConfigField("boolean", "DONATE", "true") }
+        create("fdroid") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "true") }
+        create("play") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "false") }
     }
     signingConfigs {
         if (keystore.isNotEmpty()) create("release") {
