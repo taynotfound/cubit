@@ -29,7 +29,7 @@
   "genre": "Puzzle",
   "operatingSystem": "Android 7.0 or newer",
   "gamePlatform": "Android",
-  "softwareVersion": "1.4.1",
+  "softwareVersion": "1.10.3",
   "downloadUrl": "https://github.com/taynotfound/cubit/releases/latest/download/Cubit.apk",
   "license": "https://github.com/taynotfound/cubit/blob/main/LICENSE",
   "author": { "@type": "Person", "name": "Tay März", "url": "https://taymaerz.de" },
@@ -66,6 +66,13 @@
   p { margin: 0; }
   .pink { color: var(--pink); }
 
+  /* Always on screen while the Google Play test runs. */
+  .tbanner { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; padding: 9px 16px;
+             background: var(--pink); color: #fff; text-decoration: none; font: 600 15px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .tbanner b { background: #fff; color: var(--pink); border-radius: 4px; padding: 3px 7px; font-weight: 700; }
+  .tbanner u { text-underline-offset: 3px; }
+  @media (max-width: 600px) { .tbanner { font-size: 14px; flex-wrap: nowrap; white-space: nowrap; } .tbanner u, .tbanner [data-tcount-short] { display: none; } .tbanner::after { content: "→"; } }
+  section[id], [id="support"] { scroll-margin-top: 44px; }
   nav { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
   nav .mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 26px/1 "Barlow Condensed"; text-transform: uppercase; }
   nav .mark img { width: 34px; height: 34px; }
@@ -73,16 +80,14 @@
   nav .links a { text-decoration: none; font: 600 15px/1 "Barlow Condensed"; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   nav .links a:hover { color: var(--text); }
   nav .links a.get { color: var(--on-accent); background: var(--accent); padding: 10px 14px; border-radius: 6px; }
-  nav .links a.playlink { color: var(--text); border: 1px solid var(--pink); padding: 9px 13px; border-radius: 6px; }
-  .btn.play { background: transparent; color: var(--text); border: 2px solid var(--pink); font-size: 18px; letter-spacing: .05em; }
+  .btn.play { background: transparent; color: var(--text); border: 1px solid var(--hair); font-size: 18px; letter-spacing: .05em; }
   .btn.play svg { color: var(--pink); width: 20px; height: 20px; }
-  .btn.play.lead { background: var(--pink); color: #fff; border-color: var(--pink); font-size: inherit; }
-  .btn.play.lead svg { color: #fff; }
   /* Today's cube: a drawing of the day's cube that turns into the real game (an iframe of play.html) on a click. */
   .trybox { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1; border-radius: 12px; overflow: hidden;
             background: radial-gradient(circle at 50% 55%, rgba(31, 79, 191, .35), transparent 65%); }
   .trybox canvas { display: block; width: 100%; height: 100%; }
   .trybox .go { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+  @media not ((min-width: 900px) and (pointer: fine)) { .trybox .go { display: none; } }
   .trybox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .trybox.playing { aspect-ratio: auto; height: min(720px, 86vh); max-width: none; background: var(--bg); border: 1px solid var(--hair); }
   .todaystats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
@@ -99,6 +104,13 @@
   @keyframes flip { 50% { transform: scaleY(.15); } }
   .headline { font: 700 clamp(30px, 4vw, 44px)/1.05 "Barlow Condensed"; text-transform: uppercase; }
   .sub { font-size: clamp(18px, 2vw, 21px); color: var(--muted); margin-top: 16px; max-width: 34ch; }
+  .qr { display: none; align-items: center; gap: 16px; margin-top: 18px; max-width: 420px; }
+  .qr img { flex: none; width: 96px; height: 96px; border-radius: 6px; background: #fff; }
+  .qr p { color: var(--muted); font-size: 15px; } .qr b { color: var(--text); font-weight: 500; }
+  @media (min-width: 900px) and (pointer: fine) { .qr { display: flex; } }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 20px 0 0; }
+  .chips li.live { border-color: var(--accent); color: var(--accent); }
+  .chips li { border: 1px solid var(--hair); border-radius: 6px; padding: 7px 10px; font: 600 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
   .btn { display: inline-flex; align-items: center; gap: 14px; min-height: 60px; padding: 0 22px; border-radius: 6px; text-decoration: none; cursor: pointer; border: 0;
          font: 700 22px/1 "Barlow Condensed"; text-transform: uppercase; letter-spacing: .02em; transition: transform .12s; }
@@ -119,7 +131,7 @@
 
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
   .phone { width: 260px; border-radius: 28px; border: 6px solid #050b1d; box-shadow: 0 30px 60px rgba(0,0,0,.45); background: #050b1d; overflow: hidden; }
-  .phone img { display: block; width: 100%; }
+  .phone img, .phone video { display: block; width: 100%; }
   .reels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
   .reels figure { margin: 0; }
   .reels .phone { width: 100%; max-width: 250px; margin: 0 auto; }
@@ -239,6 +251,7 @@
 </style>
 </head>
 <body>
+<a class="tbanner" href="#testers"><b>Testers wanted</b><span>Help Cubit onto Google Play<span data-tcount-short></span></span><u>Join the test →</u></a>
 <div class="wrap">
   <nav>
     <a class="mark" href="#"><img src="img/icon.svg" alt="">Cubit</a>
@@ -246,79 +259,39 @@
       <a class="opt" href="#modes">Modes</a>
       <a class="opt" href="#faq">FAQ</a>
       <a class="opt" href="https://github.com/taynotfound/cubit">GitHub</a>
-      <a class="playlink" href="play.html">Play</a>
       <a class="opt" href="#support">Support</a>
+      <a href="#today">Try it</a>
       <a class="get" href="#get">Get it</a>
     </div>
   </nav>
 
   <header class="hero">
     <div>
-      <a class="newpill" href="#new"><b>New</b><span data-newline>Friends</span> · <span data-newver>1.6.0</span></a>
+      <a class="newpill" href="#new"><b>New</b><span data-newline>Cubit is coming to Google Play</span> · <span data-newver>1.10.3</span></a>
       <h1 class="board" id="board" aria-label="Cubit"></h1>
       <p class="headline">Free the <span class="pink">pink</span> arrow.</p>
-      <p class="sub">Cubit is a cube covered in winding arrows. Tap one and it slides off the cube, unless another arrow is in its way. Dig the pink one out before your lives run out.</p>
+      <p class="sub">A cube wrapped in arrows. Tap one and it slides off, unless another is in its way. Somewhere underneath is the pink one. Dig it out before your lives run out.</p>
+      <ul class="chips"><li>Free</li><li>No ads</li><li>No account</li><li>Under 1 MB</li><li class="live" data-players-chip hidden></li></ul>
       <div class="cta">
         <a class="btn primary" href="https://github.com/taynotfound/cubit/releases/latest/download/Cubit.apk">Get Cubit for Android
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg></a>
         <a class="btn secondary" href="https://f-droid.org/en/packages/de.taymaerz.cubit/">Get it on F-Droid
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
-        <a class="btn play" href="play.html" data-playlead>Play now in your browser
+        <a class="btn play" href="play.html">Try a cube in your browser
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></a>
       </div>
-      <p class="fine" style="margin-top:12px"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522de.taymaerz.cubit%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Ftaynotfound%252Fcubit%2522%252C%2522author%2522%253A%2522taynotfound%2522%252C%2522name%2522%253A%2522Cubit%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522apkFilterRegEx%255C%2522%253A%2520%255C%2522%255ECubit%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D">Get it on Obtainium</a>, or get it from <a href="https://f-droid.org/en/packages/de.taymaerz.cubit/">F-Droid</a>: both keep it updated for you</p>
-      <p class="fine"><a class="ver" href="https://github.com/taynotfound/cubit/releases/latest">Version <span data-ver>1.6.0</span><span data-date></span></a> · free with no ads · under 1 MB · Android 7.0 or newer · <a href="#install">how to install</a><span data-players hidden></span></p>
+      <div class="qr" data-qr><img src="img/qr-get.svg" alt="" width="96" height="96"><p><b>On a computer?</b> Scan this with your Android phone to get Cubit there.</p></div>
+      <p class="fine">Or add it to <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522de.taymaerz.cubit%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Ftaynotfound%252Fcubit%2522%252C%2522author%2522%253A%2522taynotfound%2522%252C%2522name%2522%253A%2522Cubit%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522apkFilterRegEx%255C%2522%253A%2520%255C%2522%255ECubit%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D">Obtainium</a> for automatic updates.</p>
+      <p class="fine"><a class="ver" href="https://github.com/taynotfound/cubit/releases/latest">Version <span data-ver>1.10.3</span><span data-date></span></a> · Android 7.0 or newer · <a href="#install">how to install</a><span data-players hidden></span></p>
       <p class="fine" data-world hidden></p>
     </div>
 
     <div class="phones">
-      <div class="phone a"><img src="img/home.png" alt="Cubit home screen showing level 2, a blue cube covered in white arrows"></div>
+      <div class="phone a"><video data-reel src="img/hero-play.mp4" poster="img/hero-play.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Cubit being played on a phone: arrows slide off a 15 by 15 cube and a combo counts up"></video></div>
       <div class="phone b"><img src="img/game-clean.png" alt="Clean mode: a see-through glass cube of arrows with a single X to leave"></div>
     </div>
   </header>
 </div>
-
-<section id="today">
-  <div class="wrap split">
-    <div>
-      <span class="label">No download, no sign-up</span>
-      <h2 style="margin-top:10px">Play today's cube <span class="pink">right here</span></h2>
-      <p class="lede">Every day there's one new cube, the same for everyone. Free the pink arrow in as few taps as you can, then share your result and see who beats it.</p>
-      <div class="todaystats" aria-label="Today's cube">
-        <span><b data-t-num>#</b>daily cube</span><span><b data-t-par>–</b>par</span><span><b data-t-arrows>–</b>arrows</span>
-      </div>
-      <div class="cta">
-        <a class="btn primary" href="play.html" data-t-play>Play today's cube
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></a>
-      </div>
-      <p class="fine" style="margin-top:14px">Works on any phone, tablet or computer, iPhone included. The Android app adds levels that grow to 18×18, the weekly challenge, Endless, rankings and the World Cube.</p>
-    </div>
-    <div class="trybox" data-try>
-      <canvas data-t-cube role="img" aria-label="Today's cube: a blue cube covered in white arrows, with the pink one on the front face"></canvas>
-      <a class="btn primary go" href="play.html" data-t-go>Play it here
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></a>
-    </div>
-  </div>
-</section>
-
-<section id="new">
-  <div class="wrap">
-    <span class="label">What's new · version <span data-newver>1.6.0</span><span data-newdate></span></span>
-    <h2 style="margin-top:10px">New in Cubit <span data-newver>1.6.0</span></h2>
-    <!-- Filled from the latest GitHub release's notes when the page loads, so it always shows the newest version. This list is the fallback. -->
-    <ul class="news" id="news">
-      <li><span><b>Friends:</b> swap 8-character friend codes and see each other's level, XP and best run side by side.</span></li>
-      <li><span><b>Challenge a friend:</b> share a run as a link. Your friend gets the same cube with your run as a ghost to race.</span></li>
-      <li><span><b>My pack:</b> save cubes you've won and share them as a pack. Shared packs land in More → Puzzle packs.</span></li>
-      <li><span><b>Race your best:</b> replay a cube you've won and your best run comes along as a ghost.</span></li>
-      <li><span><b>Replay controls:</b> pause, 2× speed and a scrub bar.</span></li>
-      <li><span><b>Stats:</b> wins, losses and times per mode, and a calendar of daily solves.</span></li>
-      <li><span><b>Streak freezes:</b> finish a weekly challenge to earn one. It covers a missed daily cube.</span></li>
-      <li><span><b>High contrast:</b> a black-and-white colourway with line colours that stay distinct for colour-blind players.</span></li>
-    </ul>
-    <p class="fine" style="margin-top:22px"><a data-newlink href="https://github.com/taynotfound/cubit/releases/tag/v1.6.0">All changes in this version</a> · <a href="https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md">full changelog</a></p>
-  </div>
-</section>
 
 <section>
   <div class="wrap" style="text-align:center">
@@ -334,7 +307,7 @@
       <figure><div class="phone"><video data-reel src="img/reel-endless.mp4" poster="img/reel-endless.jpg" muted loop playsinline preload="none"
         aria-label="Endless: cube after cube, each a little bigger, lives carrying over"></video></div><figcaption>Endless</figcaption></figure>
     </div>
-    <p class="lede" style="margin:28px auto 0"><a href="play.html">Or skip the videos: play today's cube in your browser →</a></p>
+    <p class="lede" style="margin:28px auto 0">All of this is the Android app. <a href="#get">Get it free →</a></p>
   </div>
 </section>
 
@@ -367,8 +340,8 @@
       </ul>
     </div>
     <div class="pair">
-      <div class="phone"><img src="img/game.png" alt="A level in progress with lives, a timer and 107 arrows left"></div>
-      <div class="phone"><img src="img/more.png" alt="The More sheet with the daily cube, free roam and level replays"></div>
+      <div class="phone"><img src="img/game.png" alt="Level 16 in progress: a 15 by 15 cube with lives, a timer and 179 arrows left"></div>
+      <div class="phone"><img src="img/win.png" alt="Pink arrow freed: score, XP, time, taps against par and the next level"></div>
     </div>
   </div>
 </section>
@@ -435,8 +408,46 @@
       <figure><img src="img/game.png" alt="" loading="lazy"><figcaption>A level</figcaption></figure>
       <figure><img src="img/game-clean.png" alt="" loading="lazy"><figcaption>Clean mode</figcaption></figure>
       <figure><img src="img/mode.png" alt="" loading="lazy"><figcaption>Modes</figcaption></figure>
-      <figure><img src="img/more.png" alt="" loading="lazy"><figcaption>Daily and free roam</figcaption></figure>
+      <figure><img src="img/win.png" alt="" loading="lazy"><figcaption>Pink arrow freed</figcaption></figure>
       <figure><img src="img/setup.png" alt="" loading="lazy"><figcaption>First launch</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="new">
+  <div class="wrap">
+    <span class="label">What's new · version <span data-newver>1.10.3</span><span data-newdate></span></span>
+    <h2 style="margin-top:10px">New in Cubit <span data-newver>1.10.3</span></h2>
+    <!-- Filled from the latest GitHub release's notes when the page loads, so it always shows the newest version. This list is the fallback. -->
+    <ul class="news" id="news">
+      <li><span><b>Cubit is coming to Google Play:</b> a Play build joins the GitHub and F-Droid ones. Same game, same key.</span></li>
+      <li><span><b>Ready for Android 16:</b> Cubit draws edge to edge, around the status bar, the navigation bar and any camera cutout.</span></li>
+      <li><span><b>Crash reports (optional):</b> if Cubit crashes, it can send what went wrong next time it starts. Nothing that identifies you.</span></li>
+      <li><span><b>Privacy policy:</b> Settings → About now links to it.</span></li>
+    </ul>
+    <p class="fine" style="margin-top:22px"><a data-newlink href="https://github.com/taynotfound/cubit/releases/tag/v1.10.3">All changes in this version</a> · <a href="https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md">full changelog</a></p>
+  </div>
+</section>
+
+<section id="today">
+  <div class="wrap split">
+    <div>
+      <span class="label">Not on Android? Not sure yet?</span>
+      <h2 style="margin-top:10px">Try one cube <span class="pink">in your browser</span></h2>
+      <p class="lede">Today's daily cube plays right here, with no download. It's a taste: one cube a day, no levels, no modes, no powerups. Everything above is in the Android app.</p>
+      <div class="todaystats" aria-label="Today's cube">
+        <span><b data-t-num>#</b>daily cube</span><span><b data-t-par>–</b>par</span><span><b data-t-arrows>–</b>arrows</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#get">Get the full game</a>
+        <a class="btn play" href="play.html" data-t-play>Try today's cube
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></a>
+      </div>
+    </div>
+    <div class="trybox" data-try>
+      <canvas data-t-cube role="img" aria-label="Today's cube: a blue cube covered in white arrows, with the pink one on the front face"></canvas>
+      <a class="btn secondary go" href="play.html" data-t-go>Try it here
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></a>
     </div>
   </div>
 </section>
@@ -445,7 +456,7 @@
   <div class="wrap">
     <span class="label">Testers wanted</span>
     <h2 style="margin-top:10px">Help Cubit onto <span class="pink">Google Play</span></h2>
-    <p class="lede">Before Google lists a new developer's app, <b>12 people</b> have to test it for <b>14 days</b>. Leave the email of the Google account on your phone and you're on the list.</p>
+    <p class="lede">Before Google lists a new developer's app, <b>12 people</b> have to test it for <b>14 days</b>. I'm looking for <b>15</b>, so a few can drop out. Leave the email of the Google account on your phone and you're on the list.</p>
     <ol class="tsteps">
       <li><b>Sign up here.</b> Use the email you're signed in with on Google Play.</li>
       <li><b>Wait for an email from Tay</b> with the link to join the test, then install Cubit from Google Play.</li>
@@ -466,7 +477,7 @@
   <button class="x" type="button" data-tclose aria-label="Close">×</button>
   <span class="label">Testers wanted</span>
   <h2 id="tpop-h">Help Cubit onto <span class="pink">Google Play</span></h2>
-  <p>Google needs <b>12 testers</b> to keep Cubit installed for <b>14 days</b> before it can go on the Play Store. Leave the email of your Google account and you'll get the link to join.</p>
+  <p>Google needs <b>12 testers</b> to keep Cubit installed for <b>14 days</b> before it can go on the Play Store. I'm looking for <b>15</b>, so a few can drop out. Leave the email of your Google account and you'll get the link to join.</p>
   <div class="tbar"><i data-tbar></i></div>
   <p class="tcount" data-tcount></p>
   <form class="tform" data-tform>
@@ -498,7 +509,7 @@
     <span class="label">Say hi</span>
     <h2 style="margin-top:10px">Add the developer: <span class="pink">18B7-2243</span></h2>
     <p class="lede">I'm Tay, and I made Cubit. I'd love to have you as a friend in my own game: add my friend code in Social → Friends and we can race each other's runs, swap challenges and send a quick "nice!".</p>
-    <p><a class="btn secondary" href="open.html?f=18B72243">Add Tay in Cubit</a></p>
+    <div class="cta"><a class="btn secondary" href="open.html?f=18B72243">Add Tay in Cubit</a></div>
   </div>
 </section>
 
@@ -527,7 +538,7 @@
       <a class="btn primary" href="https://github.com/taynotfound/cubit/releases/latest/download/Cubit.apk">Get Cubit for Android
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 21h14"/></svg></a>
       <a class="btn secondary" href="https://f-droid.org/en/packages/de.taymaerz.cubit/">Get it on F-Droid</a>
-      <a class="btn play" href="play.html">Play in your browser
+      <a class="btn play" href="play.html">Try a cube in your browser
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></a>
     </div>
     <div class="support" id="support">
@@ -540,7 +551,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.3-9.2C1.5 8.5 3.6 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.5 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg></a>
       </div>
     </div>
-    <p class="fine">Version <span data-ver>1.6.0</span> · free with no ads · Android 7.0 or newer<span data-players hidden></span> · <a href="https://github.com/taynotfound/cubit/releases/latest">what's new</a></p>
+    <p class="fine">Version <span data-ver>1.10.3</span> · free with no ads · Android 7.0 or newer<span data-players hidden></span> · <a href="https://github.com/taynotfound/cubit/releases/latest">what's new</a></p>
   </div>
 </section>
 
@@ -602,7 +613,7 @@ function worldPaths(n, maxLen, seed) {
   return { paths: p.paths, dirs: p.dirs, px: c.px, py: c.py, pz: c.pz, fc: c.face };
 }
 
-// Today's cube: drawn from cubit-core, with its number and par; "Play it here" swaps the drawing for the real game on
+// Today's cube: drawn from cubit-core, with its number and par; "Try it here" swaps the drawing for the real game on
 // big screens with a mouse, and opens play.html on phones (where a game inside the page would fight with scrolling).
 (() => {
   const C = CubitCore, day = C.utcDay(), p = C.generate(C.dailySpec(day)), num = day - C.FIRST_DAILY + 1;
@@ -619,11 +630,6 @@ function worldPaths(n, maxLen, seed) {
     f.src = "play.html?embed&daily=" + day; f.title = "Cubit: today's cube"; f.allow = "clipboard-write; web-share";
     box.classList.add("playing"); box.replaceChildren(f); f.focus();
   });
-  // Off Android the app can't be installed, so playing in the browser is the main way in.
-  if (!/Android/i.test(navigator.userAgent)) {
-    document.querySelectorAll("[data-playlead]").forEach(b => { b.classList.add("lead"); b.parentNode.prepend(b); });
-    document.querySelectorAll(".hero .cta .btn.primary:not(.play)").forEach(b => { b.classList.remove("primary"); b.classList.add("secondary"); });
-  }
 })();
 
 let lastWorld = null, worldCube = null; // { id, paths, ... } for the cube drawn last, so a new one is only built when the id changes
@@ -699,6 +705,8 @@ addEventListener("resize", () => { if (lastWorld) try { drawWorld(lastWorld); } 
 // How many people are on the board, from the leaderboard server; the page reads fine without it.
 fetch("https://cubit-lb-api.taymaerz.de/v1/stats").then(r => r.ok ? r.json() : null).then(st => {
   if (!st || !(st.players > 0)) return;
+  const chip = document.querySelector("[data-players-chip]");
+  if (chip) { chip.textContent = st.players.toLocaleString("en-GB") + " players"; chip.hidden = false; }
   document.querySelectorAll("[data-players]").forEach(el => { el.textContent = " · " + st.players.toLocaleString("en-GB") + " players on the board"; el.hidden = false; });
 }).catch(() => {});
 
@@ -742,10 +750,15 @@ function showNews(rel) {
   const pop = document.querySelector("[data-tpop]");
   const seen = () => { try { return localStorage.getItem("cubit-testers"); } catch { return "1"; } };
   const remember = v => { try { localStorage.setItem("cubit-testers", v); } catch {} };
-  const showCount = n => {
-    document.querySelectorAll("[data-tbar]").forEach(b => b.style.width = Math.min(100, n / 12 * 100) + "%");
-    document.querySelectorAll("[data-tcount]").forEach(c => c.textContent = n >= 12 ? `${n} testers signed up. More are welcome!` : `${n} of 12 testers signed up`);
+  // Google needs 12; the goal is 15, so three can drop out. EARLY: people who signed up before this form existed.
+  const GOAL = 15, EARLY = 6;
+  const showCount = m => {
+    const n = m + EARLY;
+    document.querySelectorAll("[data-tbar]").forEach(b => b.style.width = Math.min(100, n / GOAL * 100) + "%");
+    document.querySelectorAll("[data-tcount-short]").forEach(c => c.textContent = n >= GOAL ? "" : ` · ${n} of ${GOAL} signed up`);
+    document.querySelectorAll("[data-tcount]").forEach(c => c.textContent = n >= GOAL ? `${n} testers signed up. More are welcome!` : `${n} of ${GOAL} testers signed up`);
   };
+  showCount(0);
   fetch(API).then(r => r.ok ? r.json() : null).then(d => { if (d) showCount(d.count); }).catch(() => {});
   document.querySelectorAll("[data-tform]").forEach(f => f.addEventListener("submit", e => {
     e.preventDefault();
@@ -766,6 +779,8 @@ function showNews(rel) {
   if (pop && pop.showModal && !seen() && location.hash !== "#testers") setTimeout(() => {
     if (document.visibilityState === "visible") { pop.showModal(); remember("asked"); }
   }, 8000);
+  const banner = document.querySelector(".tbanner");
+  if (banner && pop && pop.showModal) banner.addEventListener("click", e => { e.preventDefault(); pop.showModal(); remember("asked"); });
   pop && pop.querySelector("[data-tclose]").addEventListener("click", () => pop.close());
   pop && pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
 })();

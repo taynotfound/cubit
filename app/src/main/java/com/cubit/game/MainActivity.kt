@@ -198,7 +198,7 @@ class MainActivity : Activity(), GameView.Listener {
         ui.add(foot)
         layer.addView(ui, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(layer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        systemBars(th.bg, th.panel, th.isLight); Music.game()
+        systemBars(th.panel, th.bg, th.isLight); Music.game()
         fun describe(st: WorldState) {
             who.text = (if (st.players == 0) "Nobody has cleared an arrow on this cube yet. Be first." else "${st.players} player${if (st.players == 1) "" else "s"} on this cube") +
                 (st.top.takeIf { it.isNotEmpty() }?.joinToString(", ", " · most: ") { (n, k) -> "$n $k" } ?: "") +
@@ -684,7 +684,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun buildShell() {
         val y = if (::content.isInitialized) scrollOf(content) else 0
         root.removeAllViews()
-        root.setBackgroundColor(th.bg)
+        root.background?.invalidateSelf() // the root paints the theme behind the screens (see fitSystemBars)
         systemBars(th.bg, th.bg, th.isLight)
 
         shell = column()
@@ -743,13 +743,24 @@ class MainActivity : Activity(), GameView.Listener {
             private val paint = android.graphics.Paint()
             override fun draw(canvas: android.graphics.Canvas) {
                 val b = bounds
-                paint.color = barStatus; canvas.drawRect(b, paint)
-                if (barInsets.bottom > 0) { paint.color = barNav; canvas.drawRect(b.left.toFloat(), (b.bottom - barInsets.bottom).toFloat(), b.right.toFloat(), b.bottom.toFloat(), paint) }
+                val l = b.left.toFloat(); val t = b.top.toFloat(); val r = b.right.toFloat(); val bt = b.bottom.toFloat()
+                paint.color = th.bg; canvas.drawRect(b, paint)
+                paint.color = barStatus
+                canvas.drawRect(l, t, r, t + barInsets.top, paint)
+                canvas.drawRect(l, t, l + barInsets.left, bt, paint); canvas.drawRect(r - barInsets.right, t, r, bt, paint)
+                if (barInsets.bottom > 0) { paint.color = barNav; canvas.drawRect(l, bt - barInsets.bottom, r, bt, paint) }
+                // An open sheet dims the screen; the bar strips sit outside it, so they take the same shade here.
+                val dim = scrimAlpha(root, 2)
+                if (dim > 0) { paint.color = withAlpha(Color.BLACK, dim); canvas.drawRect(b, paint) }
+                // Before Android 15 the system draws the bars from the window colours, so those follow too.
+                if (dim != barDim) { barDim = dim; root.post { paintWindowBars() } }
             }
             override fun setAlpha(alpha: Int) {}
             override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
             @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.OPAQUE
         }
+        // A sheet opening or closing changes the layout; the bars re-check their shade then.
+        root.viewTreeObserver.addOnGlobalLayoutListener { root.background?.invalidateSelf() }
         if (android.os.Build.VERSION.SDK_INT < 30) return
         root.setOnApplyWindowInsetsListener { v, insets ->
             val i = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
@@ -760,12 +771,33 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
+    /** The strongest black scrim showing among [v]'s children, [depth] levels down (sheets sit on the root or a screen layer). */
+    private fun scrimAlpha(v: android.view.ViewGroup, depth: Int): Int {
+        var a = 0
+        for (i in 0 until v.childCount) {
+            val c = v.getChildAt(i)
+            if (c.visibility != View.VISIBLE) continue
+            val bg = c.background
+            if (bg is android.graphics.drawable.ColorDrawable && (bg.color and 0xFFFFFF) == 0) a = maxOf(a, Color.alpha(bg.color))
+            if (depth > 1 && c is android.view.ViewGroup) a = maxOf(a, scrimAlpha(c, depth - 1))
+        }
+        return a
+    }
+
+    private var barDim = 0
+
+    private fun paintWindowBars() {
+        val k = 1f - barDim / 255f // black over the colour at the scrim's alpha
+        fun shade(c: Int) = Color.rgb((Color.red(c) * k).toInt(), (Color.green(c) * k).toInt(), (Color.blue(c) * k).toInt())
+        @Suppress("DEPRECATION") run {
+            window.statusBarColor = shade(barStatus)
+            window.navigationBarColor = shade(barNav)
+        }
+    }
+
     private fun systemBars(status: Int, nav: Int, light: Boolean) {
         barStatus = status; barNav = nav; root.background?.invalidateSelf()
-        @Suppress("DEPRECATION") run {
-            window.statusBarColor = status
-            window.navigationBarColor = nav
-        }
+        paintWindowBars()
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             val both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
             window.insetsController?.setSystemBarsAppearance(if (light) both else 0, both)
@@ -818,7 +850,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun page(): Pair<ScrollView, LinearLayout> {
         val gap = pageGap()
         val col = column().apply { setPadding(gap, dp(20), gap, dp(24)) }
-        return ScrollView(this).apply { isFillViewport = true; addView(col) } to col
+        return ScrollView(this).apply { isFillViewport = true; isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(dp(28)); addView(col) } to col
     }
 
     // ---------- Play ----------
@@ -1010,7 +1042,7 @@ class MainActivity : Activity(), GameView.Listener {
         // GitHub build only, once, after a few wins: Google Play needs testers before Cubit can be listed there.
         // Never in the F-Droid build (no nudging towards a proprietary store) or the Play build itself.
         if (BuildConfig.TESTER_ASK && !prefs.testerAsked && prefs.solved >= 5) {
-            notice(col, "Testers wanted", "Cubit needs 12 testers for 14 days to get onto Google Play. Got a minute?", "Help out", {
+            notice(col, "Testers wanted", "Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute?", "Help out", {
                 prefs.testerAsked = true
                 runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://taynotfound.github.io/cubit/#testers"))) }
             }) { prefs.testerAsked = true }
@@ -1048,10 +1080,12 @@ class MainActivity : Activity(), GameView.Listener {
     private fun openSheet(): LinearLayout {
         closeSheet()
         val scrim = FrameLayout(this).apply { tag = "sheet"; setBackgroundColor(withAlpha(Color.BLACK, 150)); isClickable = true; setOnClickListener { closeSheet() } }
-        val c = column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)); isClickable = true }
-        scrim.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), dp(40), side(), dp(12)) })
+        val c = column().apply { setPadding(dp(22), dp(24), dp(22), dp(22)); isClickable = true }
+        // The panel is the scroll view, so a sheet taller than the screen keeps its rounded corners while it scrolls.
+        val sv = ScrollView(this).apply { background = rect(th.panel, 10); clipToOutline = true; addView(c) }
+        scrim.addView(sv, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), dp(40), side(), dp(12)) })
         root.addView(scrim, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        if (motionEnabled()) { c.translationY = dp(60).toFloat(); c.alpha = 0f; c.animate().translationY(0f).alpha(1f).setDuration(260).setInterpolator(DecelerateInterpolator(2.5f)).start() }
+        if (motionEnabled()) { sv.translationY = dp(60).toFloat(); sv.alpha = 0f; sv.animate().translationY(0f).alpha(1f).setDuration(260).setInterpolator(DecelerateInterpolator(2.5f)).start() }
         return c
     }
 
@@ -2146,7 +2180,22 @@ class MainActivity : Activity(), GameView.Listener {
             action.removeAllViews()
             if (!prefs.postOnline) {
                 boardStatus = "Global rankings are off. You're seeing this device only."
-                action.addView(secondary("Turn on global rankings", glyph = Glyph.RANKS) { prefs.postOnline = true; showTab(Tab.SOCIAL) })
+                val pitch = column()
+                listOf(
+                    Triple(Glyph.BADGE, "Friends", "Swap codes and race each other's best runs as ghosts."),
+                    Triple(Glyph.RANKS, "Daily and weekly boards", "The same cube for everyone. See where your taps and time land."),
+                    Triple(Glyph.CUBE, "The World Cube", "One giant cube every player clears together, live."),
+                ).forEachIndexed { i, (g, name, sub) ->
+                    val r = row()
+                    r.add(iconPlate(g), 0, dp(40), dp(40))
+                    val t = column().apply { setPadding(dp(14), 0, 0, 0) }
+                    t.add(title(name)); t.add(tv(sub, 14f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.2f) }, 2)
+                    r.add(t, 0, 0, WRAP_CONTENT, 1f)
+                    pitch.add(r, if (i == 0) 6 else 18)
+                }
+                pitch.add(body("Only your name, level and runs go to the board. No email, no account.", th.muted).apply { textSize = 14f }, 22)
+                pitch.add(secondary("Turn on global rankings", glyph = Glyph.RANKS) { prefs.postOnline = true; showTab(Tab.SOCIAL) }, 16)
+                action.addView(pitch)
                 render(); return
             }
             boardStatus = "Loading the board…"; status.text = boardStatus
@@ -2323,7 +2372,7 @@ class MainActivity : Activity(), GameView.Listener {
         feel.add(switchRow("Vibration", "Taps, slides, bumps, powerups and the win, felt as well as heard.", prefs.haptics) { prefs.haptics = it; Haptics.enabled = it })
 
         val play = section(col, "Powerups", Glyph.SHIELD)
-        play.add(body("One of each per level. Each only shows up where it helps: no Freeze without a timer.", th.muted), 8)
+        play.add(body("One of each per level. Each only shows up where it helps: no Freeze without a timer.", th.muted).apply { setPadding(0, 0, 0, dp(6)) }, 8)
         powerupSwitches(play)
 
         val progress = section(col, "Progress", Glyph.REPLAY)
@@ -3117,7 +3166,7 @@ class MainActivity : Activity(), GameView.Listener {
             }
             bar.add(x, 0, dp(48), dp(48))
             ui.add(bar)
-        } else systemBars(th.bg, th.panel, th.isLight)
+        } else systemBars(th.panel, th.bg, th.isLight)
         layer.addView(ui, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         val sheet = FrameLayout(this).apply { visibility = View.GONE; setBackgroundColor(withAlpha(Color.BLACK, 150)); isClickable = true }
