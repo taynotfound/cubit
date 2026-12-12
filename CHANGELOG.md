@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.4 (2026-12-12)
+
+- **Bars that match the screen**: the status and navigation bars now take the colour of the screen they touch, and darken with it when a sheet or a result card opens. On Android 15 and newer they had stopped following the screen at all.
+- **Tidier sheets and pages**: long sheets keep their rounded corners while you scroll them, pages fade out at the edges instead of cutting off, and the Powerups intro in Settings has room to breathe.
+- **Social, explained**: with global rankings off, the Social tab now says what you get by turning them on (friends and their ghosts, the daily and weekly boards, the World Cube) and what goes to the board.
+- **Testers wanted**: Cubit needs 15 people to keep the Google Play test installed for 14 days. Sign up on the website.
+
 ## 1.10.3 (2026-12-11)
 
 - **Cubit is coming to Google Play**: a Play build joins the GitHub and F-Droid ones. Same game, same key, so you can switch between them without losing anything.

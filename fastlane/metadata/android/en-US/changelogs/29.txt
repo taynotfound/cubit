@@ -1,0 +1,4 @@
+- Status and navigation bars match the screen and dim under open sheets
+- Long sheets keep their rounded corners; pages fade at the edges
+- Social tab explains what global rankings give you
+- Cubit needs 15 Google Play testers: sign up on the website
