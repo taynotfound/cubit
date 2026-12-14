@@ -186,12 +186,18 @@ func replay(p *Puzzle, d Difficulty, moves []Move, all bool) (Replay, error) {
 	return r, errors.New("pink arrow never freed")
 }
 
-// score mirrors MainActivity.win(); the time bonus uses the server's own clock so it can't be forged.
+// The phone stops its clock the moment the pink arrow leaves, but only sends the run after its 1.7s win animation,
+// so the server's clock runs about 2s long. Within this slack the phone's own time for that tap is trusted.
+const finishSlackMs = 3000
+
+// score mirrors MainActivity.win(); the time bonus is held to the server's own clock, less finishSlackMs, so a forged
+// clock gains at most that.
 func score(r Replay, spec LevelSpec, d Difficulty, free bool, timeLimit int, serverMs int64) (scoreV, xp int) {
 	perfect := r.Mistakes == 0
 	secsLeft := 0
 	if timeLimit > 0 {
-		secsLeft = max(0, timeLimit-int(serverMs/1000))
+		ms := max(r.LastMs, serverMs-finishSlackMs)
+		secsLeft = int(max(0, int64(timeLimit)*1000-ms) / 1000) // whole seconds left, rounded down like the phone
 	}
 	mult := d.XPMult
 	if free {
