@@ -42,7 +42,7 @@
   "@type": "FAQPage",
   "mainEntity": [
     { "@type": "Question", "name": "Is Cubit really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every level, mode and powerup is in the free download. There are no ads and nothing to buy." } },
-    { "@type": "Question", "name": "Is Cubit on Google Play?", "acceptedAnswer": { "@type": "Answer", "text": "Almost. Google lists a new developer's app only after 12 testers have kept it installed for 14 days, and that test is running now. Sign up as a tester on this page to help. Until it's listed, get Cubit from GitHub or F-Droid; updates install over the top and keep your progress." } },
+    { "@type": "Question", "name": "Is Cubit on Google Play?", "acceptedAnswer": { "@type": "Answer", "text": "Almost. Google lists a new developer's app only after 12 testers have kept it installed for 14 days, and that test is running now. Sign up as a tester on this page to help; the link to join comes by email from tay@taymaerz.de, so check your spam folder if you signed up and heard nothing. Until it's listed, get Cubit from GitHub or F-Droid; updates install over the top and keep your progress." } },
     { "@type": "Question", "name": "Can I play Cubit on an iPhone or a computer?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Today's cube plays in the browser on any phone, tablet or computer at https://taynotfound.github.io/cubit/play.html, and so do shared daily, weekly and name cubes. The full game is the Android app." } },
     { "@type": "Question", "name": "Is the APK safe to install?", "acceptedAnswer": { "@type": "Answer", "text": "The full source is on GitHub under the MIT licence, every release is signed with the same key, and each release lists the file's SHA-256 checksum so you can check the download." } },
     { "@type": "Question", "name": "Does it need the internet?", "acceptedAnswer": { "@type": "Answer", "text": "Only for the optional global rankings. Everything else works offline." } }
@@ -243,6 +243,9 @@
   .tbar i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .6s; }
   .tcount { margin-top: 8px; font: 600 14px/1 "Barlow Condensed"; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .tsteps { margin: 16px 0 0; padding-left: 22px; color: var(--muted); } .tsteps li { margin: 6px 0; } .tsteps b { color: var(--text); }
+  .tnote { margin-top: 22px; max-width: 640px; padding: 14px 16px; border: 1px solid var(--hair); border-left: 4px solid var(--pink); border-radius: 6px; background: var(--panel); scroll-margin-top: 70px; }
+  .tnote b { color: var(--text); } .tnote p { margin: 6px 0 0; color: var(--muted); } .tnote a { color: var(--text); }
+  .tnote .label { color: var(--pink); }
   dialog.tpop { max-width: 460px; width: calc(100% - 32px); border: 1px solid var(--hair); border-radius: 10px; background: var(--panel); color: var(--text); padding: 26px 24px 22px; }
   dialog.tpop::backdrop { background: rgba(5, 10, 25, .7); }
   dialog.tpop h2 { font-size: 34px; margin: 6px 0 12px; }
@@ -391,13 +394,13 @@
     <h2 style="margin-top:10px">Out of the way until you want it</h2>
     <div class="grid">
       <div class="feat"><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/></svg><h3>The World Cube</h3><p>One giant cube every player clears together, live. Each arrow you clear is gone for everyone, and whoever frees the pink one wins it and starts the next.</p></div>
-      <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M15 6l2.5-3M18 4.5l2 .5"/></svg><h3>Bombs and wormholes</h3><p>Bombs clear every arrow touching them and set off chain reactions. Two-way arrows leave either end, and wormholes send an arrow straight through the cube.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M15 6l2.5-3M18 4.5l2 .5"/></svg><h3>Bombs and wormholes</h3><p>Bombs clear every arrow touching them and set off chain reactions. Two-way arrows leave either end, and wormholes send an arrow straight through the cube. Hold any arrow to see its whole way out first.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg><h3>Endless and Twist</h3><p>Endless runs cube after cube, each a little bigger, with your lives carrying over. Twist mode lets you turn every arrowhead on a face to open a new way out.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><path d="M3 21v-7h6M9 21V8h6v13M15 12h6v9M2 21h20"/></svg><h3>Scores you can trust</h3><p>Rankings are optional. When they're on, the server replays your taps on the same cube and works out the score itself. You can watch any run on the board play back.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg><h3>Daily and weekly</h3><p>A 12×12 cube every day and a 16×16 challenge every week, the same for everyone, each with its own board. Share a link and a friend gets the same cube.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6.5l-1 8L19 10h-6.5z"/></svg><h3>Five powerups</h3><p>Scan lights up every free arrow. Shield, Freeze, Spare life and Undo save a bad moment. One of each per level, and you can switch any of them off.</p></div>
-      <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></svg><h3>Badges that pay off</h3><p>Twenty-two badges, from your first win to a win on Nightmare. Six colourways open as you earn them, and a daily streak keeps you coming back, with streak freezes from the weekly challenge.</p></div>
-      <div class="feat"><svg viewBox="0 0 24 24"><path d="M2.5 12Q12 3 21.5 12Q12 21 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Your colours</h3><p>Thirteen colourways, including a high-contrast one that works for colour-blind players, your own arrow colour and thickness, and a stripe on the pink arrow.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></svg><h3>Badges that pay off</h3><p>Twenty-three badges, from your first win to a win on Nightmare. Seven colourways open as you earn them, and a daily streak keeps you coming back, with streak freezes from the weekly challenge.</p></div>
+      <div class="feat"><svg viewBox="0 0 24 24"><path d="M2.5 12Q12 3 21.5 12Q12 21 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><h3>Your colours</h3><p>Fifteen colourways, including a high-contrast one that works for colour-blind players, your own arrow colour and thickness, and a stripe on the pink arrow.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M5 21c1-2 2-3 3.5-3S10 21 12 21s2-3 3.5-3 2.5 1 3.5 3"/></svg><h3>Race a ghost</h3><p>On the daily and weekly cubes you race the leader's run. Share a challenge link and a friend races yours, and any cube you've won brings back your own best.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg><h3>Packs and par</h3><p>Forty picked cubes in four packs, from tiny 5×5 puzzles to 18×18 monsters, plus your own pack to share. Every cube has a par: the arrows in the pink one's way, plus one. A well-placed bomb can beat it.</p></div>
       <div class="feat"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.8"/><path d="M2 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M14.5 14.6c.8-.4 1.6-.6 2.5-.6 2.5 0 4.4 1.7 5 4.5"/></svg><h3>Friends</h3><p>Swap friend codes and keep a board of just your friends: their level, XP and best run next to yours.</p></div>
@@ -460,7 +463,8 @@
     <p class="lede">Before Google lists a new developer's app, <b>12 people</b> have to test it for <b>14 days</b>. I'm looking for <b>15</b>, so a few can drop out. Leave the email of the Google account on your phone and you're on the list.</p>
     <ol class="tsteps">
       <li><b>Sign up here.</b> Use the email you're signed in with on Google Play.</li>
-      <li><b>Wait for an email from Tay</b> with the link to join the test, then install Cubit from Google Play.</li>
+      <li><b>Look for an email from tay@taymaerz.de</b> with the link to join the test. It often lands in <b>spam</b>, so look there too.</li>
+      <li><b>Open the link and tap “Become a tester”</b>, then install Cubit from Google Play. Only then do you count.</li>
       <li><b>Keep it installed for 14 days.</b> Play a cube now and then. That's all.</li>
     </ol>
     <div class="tbar"><i data-tbar></i></div>
@@ -470,6 +474,12 @@
         <button class="btn primary" type="submit">I'll test</button>
       </form>
       <p class="tmsg" data-tmsg role="status"></p>
+    <div class="tnote" id="joined">
+      <span class="label">Signed up already?</span>
+      <p><b>Check your spam folder.</b> A lot of people signed up and never joined, because the invitation never reached their inbox. It comes from <b>tay@taymaerz.de</b>: look in spam, junk and Gmail's Promotions tab, and mark it “not spam”.</p>
+      <p>Open the link in it with the Google account you signed up with, tap <b>“Become a tester”</b>, then install Cubit from Google Play. Until you've done that, Google doesn't count you.</p>
+      <p>Nothing there at all? Write to <a href="mailto:tay@taymaerz.de?subject=Cubit%20tester%20link">tay@taymaerz.de</a> and I'll send it again.</p>
+    </div>
     <p class="small">Your address is used only to add you to the test and send you the link, and it's deleted when the test ends. See the <a href="privacy.html#testers">privacy policy</a>.</p>
   </div>
 </section>
@@ -486,7 +496,7 @@
     <button class="btn primary" type="submit">I'll test</button>
   </form>
   <p class="tmsg" data-tmsg role="status"></p>
-  <p class="small">Used only for the test, deleted after. <a href="privacy.html#testers">Privacy policy</a></p>
+  <p class="small">The link comes by email from <b>tay@taymaerz.de</b>. If you don't see it, check your spam folder. Your address is used only for the test and deleted after. <a href="privacy.html#testers">Privacy policy</a></p>
 </dialog>
 
 <section id="install">
@@ -520,7 +530,7 @@
     <h2 style="margin-top:10px">Before you download</h2>
     <div class="faq">
       <details><summary>Is it really free?</summary><p>Yes. Every level, mode and powerup is in the free download. There are no ads and nothing to buy.</p></details>
-      <details><summary>Is Cubit on Google Play?</summary><p>Almost. Google lists a new developer's app only after 12 testers have kept it installed for 14 days, and that test is running now. <a href="#testers">Sign up as a tester</a> to help it get there. Until then, get Cubit here as an APK or from <a href="https://f-droid.org/en/packages/de.taymaerz.cubit/">F-Droid</a>; updates install over the top and keep your progress.</p></details>
+      <details><summary>Is Cubit on Google Play?</summary><p>Almost. Google lists a new developer's app only after 12 testers have kept it installed for 14 days, and that test is running now. <a href="#testers">Sign up as a tester</a> to help it get there; the link to join comes by email from tay@taymaerz.de, so check your spam folder if you signed up and heard nothing. Until then, get Cubit here as an APK or from <a href="https://f-droid.org/en/packages/de.taymaerz.cubit/">F-Droid</a>; updates install over the top and keep your progress.</p></details>
       <details><summary>Can I play on an iPhone or a computer?</summary><p>Yes: <a href="play.html">today's cube plays in your browser</a> on any phone, tablet or computer, and so does any daily, weekly or name cube a friend shares with you. The full game, with levels, Endless, rankings and the World Cube, is the Android app.</p></details>
       <details><summary>Is the APK safe?</summary><p>You can read every line of the source on GitHub, each release is signed with the same key, and the release page lists the file's SHA-256 checksum so you can check what you downloaded.</p></details>
       <details><summary>Does it need the internet?</summary><p>Only for the optional global rankings. You choose on first launch, and everything else works offline. On GrapheneOS, allow Cubit's Network permission if you want rankings.</p></details>
@@ -757,7 +767,7 @@ function showNews(rel) {
     const n = m + EARLY;
     document.querySelectorAll("[data-tbar]").forEach(b => b.style.width = Math.min(100, n / GOAL * 100) + "%");
     document.querySelectorAll("[data-tcount-short]").forEach(c => c.textContent = n >= GOAL ? "" : ` · ${n} of ${GOAL} signed up`);
-    document.querySelectorAll("[data-tcount]").forEach(c => c.textContent = n >= GOAL ? `${n} testers signed up. More are welcome!` : `${n} of ${GOAL} testers signed up`);
+    document.querySelectorAll("[data-tcount]").forEach(c => c.textContent = n >= GOAL ? `${n} signed up, but not everyone has joined yet. More are welcome!` : `${n} of ${GOAL} testers signed up`);
   };
   showCount(0);
   fetch(API).then(r => r.ok ? r.json() : null).then(d => { if (d) showCount(d.count); }).catch(() => {});
@@ -767,21 +777,29 @@ function showNews(rel) {
     btn.disabled = true; msg.className = "tmsg"; msg.textContent = "Signing you up…";
     // text/plain keeps it a simple request: no CORS preflight needed.
     fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ email }) })
-      .then(r => r.json().then(d => ({ ok: r.ok, d })))
+      .then(r => r.json().catch(() => null).then(d => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
-        if (!ok) throw new Error(d && d.error || "Something went wrong");
+        if (!ok || !d) throw new Error(d && d.error || "Something went wrong. Try again in a moment.");
         remember("in"); showCount(d.count);
         document.querySelectorAll("[data-tform]").forEach(x => x.hidden = true);
-        document.querySelectorAll("[data-tmsg]").forEach(m => { m.className = "tmsg ok"; m.textContent = "You're on the list, thank you! Watch your inbox for the link to join."; });
+        document.querySelectorAll("[data-tmsg]").forEach(m => { m.className = "tmsg ok"; m.textContent = "You're on the list, thank you! The link to join comes by email from tay@taymaerz.de. Not in your inbox? Check your spam folder."; });
+        signedUp();
       })
-      .catch(err => { msg.className = "tmsg bad"; msg.textContent = err.message === "Failed to fetch" ? "Couldn't reach the server. Try again in a moment." : err.message; })
+      .catch(err => { msg.className = "tmsg bad"; msg.textContent = err instanceof TypeError ? "Couldn't reach the server. Try again in a moment." : err.message; })
       .finally(() => { btn.disabled = false; });
   }));
   if (pop && pop.showModal && !seen() && location.hash !== "#testers") setTimeout(() => {
-    if (document.visibilityState === "visible") { pop.showModal(); remember("asked"); }
+    if (document.visibilityState === "visible" && !seen() && !pop.open) { pop.showModal(); remember("asked"); }
   }, 8000);
   const banner = document.querySelector(".tbanner");
-  if (banner && pop && pop.showModal) banner.addEventListener("click", e => { e.preventDefault(); pop.showModal(); remember("asked"); });
+  // Signed up on this device: the banner stops asking and says where the invitation is, since many never found it.
+  const signedUp = () => {
+    if (!banner) return;
+    banner.href = "#joined";
+    banner.innerHTML = "<b>Signed up?</b><span>Check your spam folder</span><u>The link to join comes from tay@taymaerz.de →</u>";
+  };
+  if (seen() === "in") signedUp();
+  if (banner && pop && pop.showModal) banner.addEventListener("click", e => { if (seen() === "in") return; e.preventDefault(); pop.showModal(); remember("asked"); });
   pop && pop.querySelector("[data-tclose]").addEventListener("click", () => pop.close());
   pop && pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
 })();

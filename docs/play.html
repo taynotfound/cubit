@@ -36,7 +36,7 @@
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
   canvas:active { cursor: grabbing; }
   #tip { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--hair); border-radius: 6px;
-         padding: 8px 14px; font-size: 15px; max-width: calc(100% - 32px); text-align: center; pointer-events: none; transition: opacity .3s; }
+         padding: 8px 14px; font-size: 15px; width: max-content; max-width: calc(100% - 32px); text-align: center; pointer-events: none; transition: opacity .3s; }
   button, .btn { font: 700 18px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .03em; border-radius: 6px; cursor: pointer;
          min-height: 48px; padding: 0 18px; border: 1px solid var(--hair); background: var(--panel); color: var(--text); text-decoration: none;
          display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; }
@@ -136,7 +136,7 @@ const WORDS = {
     canvas: "The cube. Drag to turn it, tap an arrow to slide it off. Free the pink arrow to win.",
     aFriend: "A friend", challenge: "{name}'s challenge", nameCube: "The cube of “{name}”", week: "Week of {d}",
     daily: "Daily cube #{num}", pastDaily: "Past daily #{num}", appOnly: "{name} shared a {what} run. That one needs the app.",
-    rival: "{name} won in {taps} taps. Can you do better? Free the pink arrow.", specials: "Orange dots are bombs; purple rings are wormholes.",
+    rival: "{name} won in {taps} taps. Can you do better? Free the pink arrow.", specials: "Orange dots are bombs. Purple rings are wormholes: arrows come out of the ring on the opposite side, heading the same way.",
     fullClear: "Full clear: the pink arrow has to go last.", freedIn: "freed in {taps} taps (par {par})", beat: "Beat {name} ({taps} taps) 🏆",
     leads: "{name} still leads with {taps} taps", parFreed: "Par! Freed.", freed: "Freed!",
     youFreed: "You freed the pink arrow in {taps} taps, {time}. Share it and see if your friends can do better." },
@@ -147,7 +147,7 @@ const WORDS = {
     canvas: "Der Würfel. Zum Drehen ziehen, Pfeil antippen, damit er hinausgleitet. Befreie den pinken Pfeil.",
     aFriend: "Jemand", challenge: "Challenge von {name}", nameCube: "Der Würfel „{name}“", week: "Woche ab {d}",
     daily: "Tageswürfel #{num}", pastDaily: "Früherer Tageswürfel #{num}", appOnly: "{name} hat einen {what}-Lauf geteilt. Dafür brauchst du die App.",
-    rival: "{name} hat es in {taps} Zügen geschafft. Schaffst du es besser? Befreie den pinken Pfeil.", specials: "Orange Punkte sind Bomben, lila Ringe Wurmlöcher.",
+    rival: "{name} hat es in {taps} Zügen geschafft. Schaffst du es besser? Befreie den pinken Pfeil.", specials: "Orange Punkte sind Bomben. Lila Ringe sind Wurmlöcher: Pfeile kommen am Ring gegenüber wieder heraus, in dieselbe Richtung.",
     fullClear: "Alles abräumen: Der pinke Pfeil muss als letzter gehen.", freedIn: "befreit in {taps} Zügen (Par {par})", beat: "{name} geschlagen ({taps} Züge) 🏆",
     leads: "{name} führt weiter mit {taps} Zügen", parFreed: "Par! Befreit.", freed: "Befreit!",
     youFreed: "Du hast den pinken Pfeil in {taps} Zügen befreit, in {time}. Teil es und schau, ob deine Freunde es besser können." },
@@ -158,7 +158,7 @@ const WORDS = {
     canvas: "El cubo. Arrastra para girarlo, toca una flecha para que salga. Libera la flecha rosa para ganar.",
     aFriend: "Alguien", challenge: "Reto de {name}", nameCube: "El cubo de «{name}»", week: "Semana del {d}",
     daily: "Cubo diario #{num}", pastDaily: "Cubo diario pasado #{num}", appOnly: "{name} compartió una partida {what}. Esa necesita la app.",
-    rival: "{name} ganó en {taps} toques. ¿Lo mejoras? Libera la flecha rosa.", specials: "Los puntos naranjas son bombas; los anillos morados, agujeros de gusano.",
+    rival: "{name} ganó en {taps} toques. ¿Lo mejoras? Libera la flecha rosa.", specials: "Los puntos naranjas son bombas. Los anillos morados son agujeros de gusano: las flechas salen por el anillo del lado opuesto, en la misma dirección.",
     fullClear: "Limpieza total: la flecha rosa tiene que salir la última.", freedIn: "liberada en {taps} toques (par {par})", beat: "Superé a {name} ({taps} toques) 🏆",
     leads: "{name} sigue en cabeza con {taps} toques", parFreed: "¡Par! Liberada.", freed: "¡Liberada!",
     youFreed: "Liberaste la flecha rosa en {taps} toques, {time}. Compártelo y a ver si tus amigos lo hacen mejor." },
@@ -169,7 +169,7 @@ const WORDS = {
     canvas: "Le cube. Glisse pour le tourner, touche une flèche pour la faire sortir. Libère la flèche rose pour gagner.",
     aFriend: "Quelqu'un", challenge: "Le défi de {name}", nameCube: "Le cube « {name} »", week: "Semaine du {d}",
     daily: "Cube du jour n° {num}", pastDaily: "Ancien cube du jour n° {num}", appOnly: "{name} a partagé une partie {what}. Celle-là demande l'appli.",
-    rival: "{name} a gagné en {taps} touches. Feras-tu mieux ? Libère la flèche rose.", specials: "Les points orange sont des bombes, les anneaux violets des trous de ver.",
+    rival: "{name} a gagné en {taps} touches. Feras-tu mieux ? Libère la flèche rose.", specials: "Les points orange sont des bombes. Les anneaux violets sont des trous de ver : les flèches ressortent par l'anneau d'en face, dans la même direction.",
     fullClear: "Nettoyage complet : la flèche rose doit sortir en dernier.", freedIn: "libérée en {taps} touches (par {par})", beat: "J'ai battu {name} ({taps} touches) 🏆",
     leads: "{name} mène toujours avec {taps} touches", parFreed: "Par ! Libérée.", freed: "Libérée !",
     youFreed: "Tu as libéré la flèche rose en {taps} touches, en {time}. Partage-le et vois si tes amis font mieux." },
@@ -180,7 +180,7 @@ const WORDS = {
     canvas: "O cubo. Arraste para girar, toque numa seta para ela sair. Liberte a seta rosa para vencer.",
     aFriend: "Alguém", challenge: "Desafio de {name}", nameCube: "O cubo “{name}”", week: "Semana de {d}",
     daily: "Cubo diário #{num}", pastDaily: "Cubo diário anterior #{num}", appOnly: "{name} compartilhou uma partida {what}. Essa precisa do app.",
-    rival: "{name} venceu em {taps} toques. Consegue fazer melhor? Liberte a seta rosa.", specials: "Pontos laranja são bombas; anéis roxos são buracos de minhoca.",
+    rival: "{name} venceu em {taps} toques. Consegue fazer melhor? Liberte a seta rosa.", specials: "Pontos laranja são bombas. Anéis roxos são buracos de minhoca: as setas saem pelo anel do lado oposto, na mesma direção.",
     fullClear: "Limpeza total: a seta rosa tem que sair por último.", freedIn: "libertada em {taps} toques (par {par})", beat: "Venci {name} ({taps} toques) 🏆",
     leads: "{name} continua na frente com {taps} toques", parFreed: "Par! Libertada.", freed: "Libertada!",
     youFreed: "Você libertou a seta rosa em {taps} toques, {time}. Compartilhe e veja se seus amigos fazem melhor." },
@@ -207,12 +207,13 @@ function setup() {
       const n = parseInt(f[1], 10), maxLen = parseInt(f[2], 10), mode = parseInt(f[5], 10);
       const seed = parseSeed36(f[3]);
       if (n >= 2 && n <= 18 && maxLen >= 2 && maxLen <= 24 && seed !== null) {
-        const name = decodeURIComponent(f.slice(7).join("_")).slice(0, 16) || t("aFriend");
+        const name = f.slice(7).join("_").slice(0, 16) || t("aFriend"); // q.get has decoded it already
         appLink = "cubit://challenge/" + encodeURIComponent(c);
         if (mode === 6 || mode === 7) return appOnly(mode === 6 ? "Nightmare" : "Twist", name);
         spec = { n, maxLen, seed, special: f[0] === "2" };
         full = f[4] === "1";
-        const taps = f[6].split("~").filter(Boolean).length;
+        // Arrows and twists count as taps, as in the app; powerups and undos (codes -1 to -9) don't.
+        const taps = f[6].split("~").filter(Boolean).map(m => parseInt(m, 36)).filter(a => a >= 0 || a <= -10).length;
         rival = { name, taps };
         label = t("challenge", { name }); shareLabel = "Cubit · " + label; pageLink = SITE + "?c=" + encodeURIComponent(c);
         return true;
@@ -440,7 +441,8 @@ function undo() {
   if (won || !history.length) return;
   const out = history.pop();
   for (const b of out) { gone[b] = false; P.paths[b].forEach(c => occ[c] = b); }
-  taps++; // an undo still counts as a tap, as in the app
+  // An arrow that was still on its way out is back: stop its animation (and the win it would have called).
+  for (let i = anims.length - 1; i >= 0; i--) if (anims[i].kind === "leave" && out.includes(anims[i].a)) anims.splice(i, 1);
   update(); draw();
 }
 function hint() {
@@ -453,7 +455,10 @@ function hint() {
     if (P.way(a, occ, gone) !== C.STUCK) { pick = a; break; }
     for (const b of P.blockers(a, occ)) if (!seen.has(b)) { seen.add(b); queue.push(b); }
   }
-  if (pick < 0) pick = P.paths.findIndex((_, a) => !gone[a] && P.way(a, occ, gone) !== C.STUCK);
+  // Clear all: the pink arrow goes last, so while others are left the hint is one of them.
+  const others = full && gone.filter(x => !x).length > 1;
+  if (others && pick === 0) pick = -1;
+  if (pick < 0) pick = P.paths.findIndex((_, a) => !gone[a] && !(others && a === 0) && P.way(a, occ, gone) !== C.STUCK);
   if (pick < 0) return;
   hints++;
   flash.set(pick, { until: performance.now() + 1600, color: COL.accent });
@@ -593,6 +598,8 @@ $("undo").onclick = undo;
 $("sh-share").onclick = share;
 $("sh-close").onclick = () => $("sheet").hidden = true;
 addEventListener("resize", resize);
+// The stage also changes size without the window doing so (the address bar sliding away, fonts loading, the sheet).
+if (window.ResizeObserver) new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.abs(r.width * dpr - W) > 1 || Math.abs(r.height * dpr - H) > 1) resize(); }).observe(cv);
 
 // ?card: a still for posts. ?embed: inside the homepage's iframe, where links open in the whole tab.
 const CARD = q.has("card"), EMBED = q.has("embed");
@@ -606,7 +613,8 @@ if (setup()) {
   if (CARD) {
     $("sheet").hidden = true; won = false;
     const [head, num] = label.split("#");
-    $("card-title").innerHTML = num ? `${head.trim()} <span>#${num}</span>` : label;
+    const title = $("card-title"); title.textContent = num ? head.trim() + " " : label; // never innerHTML: the label can come from the link
+    if (num) title.appendChild(Object.assign(document.createElement("span"), { textContent: "#" + num }));
     $("card-line").textContent = `Par ${C.parOf(P)} · ${P.paths.length} arrows · ${P.cube.n}×${P.cube.n} · the same cube for everyone`;
   }
 }

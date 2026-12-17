@@ -19,8 +19,9 @@ const specs = [level(1), level(7), level(30), { n: 2, maxLen: 2, seed: 123n }, {
 const want = [-7336180328909340747n, -3800580958801716592n, -1263255144737735575n, -2333106797818041265n, 1859335250571087320n, -7805004108394037706n, 2451205338930652789n];
 specs.forEach((s, i) => check(`fingerprint ${i}`, fingerprint(C.generate(s)), want[i]));
 
-const sspecs = [level(4), level(30), { n: 14, maxLen: 20, seed: -987654321n }, endless(BigInt(20800) * 3000017n + 9n, 6)];
-const swant = [-2168532955706612572n, 893908734425870072n, 8367443714046685816n, 776641724789738145n];
+// level(20) is a cube whose wormholes only come off under the pink-goes-last rule of solvable.
+const sspecs = [level(4), level(30), { n: 14, maxLen: 20, seed: -987654321n }, endless(BigInt(20800) * 3000017n + 9n, 6), level(20)];
+const swant = [-2168532955706612572n, 893908734425870072n, 8367443714046685816n, 776641724789738145n, -8699279945421698253n];
 sspecs.forEach((s, i) => {
   const p = C.generate({ ...s, special: true, locks: true });
   let h = 14695981039346656037n;

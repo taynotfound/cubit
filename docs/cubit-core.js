@@ -89,12 +89,13 @@
     return { cube, paths, dirs, bombs, keys, twoWay, warp, exit, tailDir, tailExit, way, blockers, blast, cleared };
   }
 
+  // The pink arrow (0) goes last, as in Puzzle.kt and puzzle.go: a wormhole may lead another arrow's way out through it.
   function solvable(p) {
     const occ = new Int32Array(p.cube.size).fill(-1); p.paths.forEach((path, i) => path.forEach(c => occ[c] = i));
     const gone = new Array(p.paths.length).fill(false); let left = p.paths.length;
     while (left > 0) {
       let moved = false;
-      for (let a = 0; a < p.paths.length; a++) if (!gone[a] && p.way(a, occ, gone) !== STUCK) { gone[a] = true; left--; moved = true; p.paths[a].forEach(c => occ[c] = -1); }
+      for (let a = 0; a < p.paths.length; a++) if (!gone[a] && (a !== 0 || left === 1) && p.way(a, occ, gone) !== STUCK) { gone[a] = true; left--; moved = true; p.paths[a].forEach(c => occ[c] = -1); }
       if (!moved) return false;
     }
     return true;
