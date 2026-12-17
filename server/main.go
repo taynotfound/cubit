@@ -290,9 +290,10 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusNotFound, "endless run not found")
 			return
 		}
-		// Lives carry over and one can be bought per cleared cube, as can 15 seconds: never more than that.
+		// Lives carry over. A cleared cube can add two (the +1 life pick after it, and a life powerup used on it)
+		// and 15 seconds: never more than that.
 		run.Spec, run.Free, run.Endless, run.K = spec, true, b.Endless, k
-		run.Lives, run.BonusSec = max(0, min(b.Lives, difficulties[b.Difficulty].Lives+k)), max(0, min(b.BonusSec, 15*k))
+		run.Lives, run.BonusSec = max(0, min(b.Lives, difficulties[b.Difficulty].Lives+2*k)), max(0, min(b.BonusSec, 15*k))
 		run.Label = fmt.Sprintf("Endless cube %d", k+1)
 		if e.Day > 0 {
 			run.Label = "Daily endless · cube " + strconv.Itoa(k+1)
@@ -326,9 +327,14 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 	}
 	if name, ok := cleanName(b.Name); ok && b.Name != "" {
 		a.store.mu.Lock()
-		d.Name = name
+		changed := !d.NameLocked && d.Name != name
+		if changed {
+			d.Name = name
+		}
 		a.store.mu.Unlock()
-		a.store.markDirty()
+		if changed {
+			a.store.markDirty()
+		}
 	}
 	a.mu.Lock()
 	// Keep at most 5 open runs per player: starting a sixth drops the oldest.
@@ -364,7 +370,7 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b struct{ Moves [][2]int64 }
-	if !decode(w, r, 32<<10, &b) {
+	if !decode(w, r, 96<<10, &b) {
 		return
 	}
 	a.mu.Lock()
@@ -408,6 +414,9 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 		if len(a.store.db.Held) < 1000 {
 			a.store.db.Held = append(a.store.db.Held, Held{entry, why})
 		}
+		if run.Endless != "" {
+			a.store.endlessCleared(run.Endless, run.K, d, dev, a.now().Unix(), true)
+		}
 		a.store.mu.Unlock()
 		a.store.markDirty()
 		log.Printf("hold %s run %s: %s", dev[:8], run.ID[:8], strings.Join(why, "; "))
@@ -419,7 +428,7 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	d.credit(entry)
 	a.store.afterRun(dev, d, entry, before, a.now())
 	if run.Endless != "" {
-		a.store.endlessCleared(run.Endless, run.K, d, dev, a.now().Unix())
+		a.store.endlessCleared(run.Endless, run.K, d, dev, a.now().Unix(), false)
 	}
 	rank := a.store.addScore(entry)
 	total := d.XP
@@ -564,7 +573,7 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 			fail(w, http.StatusBadRequest, "bad name")
 			return
 		}
-		d.Name = n
+		d.Name, d.NameLocked = n, true // an admin's rename sticks: the app sends its own name with every run
 	}
 	a.store.markDirty()
 	send(w, http.StatusOK, map[string]any{"name": d.Name, "banned": d.Banned, "dev": d.Dev})

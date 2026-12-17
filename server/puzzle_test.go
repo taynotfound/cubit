@@ -45,8 +45,9 @@ func TestLapFingerprintsMatchApp(t *testing.T) {
 // Special arrows, pinned against SpecialTest in PuzzleTest.kt: each bomb and its blast, each lock and its key, each
 // two-way arrow and its tail's way out.
 func TestSpecialsMatchApp(t *testing.T) {
-	specs := []LevelSpec{specForLevel(4), specForLevel(30), {N: 14, MaxLen: 20, Seed: -987654321}, endlessSpec(dailyEndlessSeed(20800), 6)}
-	want := []int64{-2168532955706612572, 893908734425870072, 8367443714046685816, 776641724789738145}
+	specs := []LevelSpec{specForLevel(4), specForLevel(30), {N: 14, MaxLen: 20, Seed: -987654321}, endlessSpec(dailyEndlessSeed(20800), 6),
+		specForLevel(20)} // a cube whose wormholes only come off because the pink arrow goes last in solvable
+	want := []int64{-2168532955706612572, 893908734425870072, 8367443714046685816, 776641724789738145, -8699279945421698253}
 	for i, s := range specs {
 		s.Special = true
 		p := generate(s)

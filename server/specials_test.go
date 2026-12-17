@@ -147,7 +147,7 @@ func TestEndlessRunCountsVerifiedCubes(t *testing.T) {
 			h.app.mu.Lock()
 			run := h.app.runs[st["run"].(string)]
 			h.app.mu.Unlock()
-			if run.K != k || run.Lives != 5+k { // lives are capped at the mode's plus one a cube
+			if run.K != k || run.Lives != 5+2*k { // lives are capped at the mode's plus two a cube
 				t.Fatalf("cube %d: k %d lives %d", k, run.K, run.Lives)
 			}
 			spec := endlessSpec(seed, k)

@@ -457,8 +457,7 @@ func mustClear(p *Puzzle) int {
 	for len(queue) > 0 {
 		a := queue[0]
 		queue = queue[1:]
-		path := p.paths[a]
-		for _, c := range p.cube.exit(path[len(path)-1], p.dirs[a], p.lap) {
+		for _, c := range p.exitOf(a) {
 			if b := occ[c]; b >= 0 && !seen[b] {
 				seen[b] = true
 				n++

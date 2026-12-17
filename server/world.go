@@ -156,7 +156,9 @@ func (a *App) worldState(w http.ResponseWriter, r *http.Request) {
 	out := map[string]any{"id": wd.ID, "seed": strconv.FormatInt(wd.Seed, 10), "n": worldN, "maxLen": worldMaxLen, "v": len(wd.Removed),
 		"removed": append([]int{}, removed...), "left": b.left, "arrows": len(b.p.paths), "players": len(wd.Clears), "top": a.worldTop(5)}
 	if len(wd.History) > 0 {
-		out["last"] = wd.History[len(wd.History)-1]
+		last := wd.History[len(wd.History)-1]
+		last.Code = "" // a friend code is the player's to hand out
+		out["last"] = last
 	}
 	a.store.mu.Unlock()
 	w.Header().Set("Cache-Control", "no-store")

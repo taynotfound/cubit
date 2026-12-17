@@ -18,10 +18,12 @@ type Device struct {
 	TokenHash string `json:"tokenHash"` // sha256 of the bearer secret; the secret itself is never stored
 	XP        int    `json:"xp"`        // only from verified runs
 	Banned    bool   `json:"banned,omitempty"`
-	Created   int64  `json:"created"`
-	Runs      int    `json:"runs"`
-	CleanRuns int    `json:"cleanRuns,omitempty"`
-	Code      string `json:"code,omitempty"` // public friend code: 8 hex digits, upper case
+	// NameLocked is set when an admin renames a player, so the name the app sends with its next run doesn't undo it.
+	NameLocked bool   `json:"nameLocked,omitempty"`
+	Created    int64  `json:"created"`
+	Runs       int    `json:"runs"`
+	CleanRuns  int    `json:"cleanRuns,omitempty"`
+	Code       string `json:"code,omitempty"` // public friend code: 8 hex digits, upper case
 	// EndlessBest is the most cubes in one (non-daily) endless run, counted by the server.
 	EndlessBest int      `json:"endlessBest,omitempty"`
 	Profile     *Profile `json:"profile,omitempty"` // opt-in public page; nil when off

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"net/http"
 	"sort"
 	"strings"
@@ -30,11 +31,14 @@ type Club struct {
 func (s *Store) newClubCode() string {
 	const abc = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 	for {
-		b := []byte(randID(clubCodeLength))
+		b := make([]byte, clubCodeLength)
+		if _, err := rand.Read(b); err != nil {
+			panic(err)
+		}
 		for i := range b {
 			b[i] = abc[int(b[i])%len(abc)]
 		}
-		if c := string(b[:clubCodeLength]); s.db.Clubs[c] == nil {
+		if c := string(b); s.db.Clubs[c] == nil {
 			return c
 		}
 	}

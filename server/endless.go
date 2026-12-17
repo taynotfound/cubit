@@ -16,6 +16,8 @@ type EndlessRun struct {
 	Day     int    `json:"day,omitempty"` // daily endless: days since 1970
 	Cleared int    `json:"cleared"`
 	Started int64  `json:"started"`
+	// Held: one of its cubes is waiting for review. The run goes on, but stays off the endless boards.
+	Held bool `json:"held,omitempty"`
 }
 
 // EndlessScore is a player's best daily endless run on one day.
@@ -81,13 +83,18 @@ func (a *App) startEndless(w http.ResponseWriter, r *http.Request) {
 }
 
 // endlessCleared books cube k of endless run id as cleared, if it is the next one. Call with the store's mu held.
-func (s *Store) endlessCleared(id string, k int, d *Device, dev string, now int64) {
+// A cube held for review still moves the run on (the app is already on the next cube, and every later one would
+// fail to verify against the old one), but from then on the run no longer counts for a best or a board.
+func (s *Store) endlessCleared(id string, k int, d *Device, dev string, now int64, held bool) {
 	e := s.db.Endless[id]
 	if e == nil || e.Device != dev || e.Cleared != k {
 		return
 	}
 	e.Cleared++
 	e.Started = now // pruning counts from the last cleared cube
+	if e.Held = e.Held || held; e.Held {
+		return
+	}
 	if e.Day == 0 && e.Cleared > d.EndlessBest {
 		d.EndlessBest = e.Cleared
 	}

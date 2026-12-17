@@ -207,30 +207,33 @@ func (a *App) publishCube(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusForbidden, "finish a ranked run first")
 		return
 	}
-	today, mine := 0, 0
-	for _, c := range a.store.db.Cubes {
-		if c.Author == dev {
-			mine++
-			if now.Unix()-c.Created < 86400 {
-				today++
+	// room says why this cube can't go up, or 0. Call with the store's mu held.
+	room := func() (int, string) {
+		today, mine := 0, 0
+		for _, c := range a.store.db.Cubes {
+			if c.Author == dev {
+				mine++
+				if now.Unix()-c.Created < 86400 {
+					today++
+				}
 			}
 		}
+		switch {
+		case a.store.cubeBySpec(spec) != nil:
+			return http.StatusConflict, "someone already published this exact cube"
+		case today >= cubesPerDay:
+			return http.StatusTooManyRequests, fmt.Sprintf("that's %d cubes today; publish more tomorrow", cubesPerDay)
+		case mine >= cubesPerPlayer:
+			return http.StatusConflict, fmt.Sprintf("you have %d cubes up; remove one first", cubesPerPlayer)
+		case len(a.store.db.Cubes) >= maxCubes:
+			return http.StatusServiceUnavailable, "the community board is full right now"
+		}
+		return 0, ""
 	}
-	dup := a.store.cubeBySpec(spec) != nil
-	full := len(a.store.db.Cubes) >= maxCubes
+	code, why := room()
 	a.store.mu.Unlock()
-	switch {
-	case dup:
-		fail(w, http.StatusConflict, "someone already published this exact cube")
-		return
-	case today >= cubesPerDay:
-		fail(w, http.StatusTooManyRequests, fmt.Sprintf("that's %d cubes today; publish more tomorrow", cubesPerDay))
-		return
-	case mine >= cubesPerPlayer:
-		fail(w, http.StatusConflict, fmt.Sprintf("you have %d cubes up; remove one first", cubesPerPlayer))
-		return
-	case full:
-		fail(w, http.StatusServiceUnavailable, "the community board is full right now")
+	if code != 0 {
+		fail(w, code, why)
 		return
 	}
 	// Build it outside the lock: big cubes take a moment. The arrow count and par show on the list.
@@ -238,6 +241,12 @@ func (a *App) publishCube(w http.ResponseWriter, r *http.Request) {
 	c := &CommunityCube{ID: randID(4), Title: title, Author: dev, Spec: spec, Arrows: len(p.paths), Par: mustClear(p) + 1, Created: now.Unix(),
 		State: stateTesting}
 	a.store.mu.Lock()
+	// Checked again: a second request for the same cube may have got in while this one was being built.
+	if code, why := room(); code != 0 {
+		a.store.mu.Unlock()
+		fail(w, code, why)
+		return
+	}
 	if a.store.db.Cubes == nil {
 		a.store.db.Cubes = map[string]*CommunityCube{}
 	}

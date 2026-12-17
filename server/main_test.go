@@ -440,3 +440,28 @@ func TestLegacyDailyStillVerifies(t *testing.T) {
 		t.Fatalf("legacy daily run: %d %v", code, out)
 	}
 }
+
+// An admin's rename sticks: the app sends its own name with every run, which used to put the old one straight back.
+func TestAdminRenameSticks(t *testing.T) {
+	h := newHarness(t)
+	_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Rude"})
+	tok := reg["token"].(string)
+	var id string
+	h.app.store.mu.Lock()
+	for k := range h.app.store.db.Devices {
+		id = k
+	}
+	h.app.store.mu.Unlock()
+	if code, out := h.call("POST", "/v1/admin/devices/"+id, h.app.adminToken, map[string]any{"name": "Player"}); code != 200 || out["name"] != "Player" {
+		t.Fatalf("rename: %d %v", code, out)
+	}
+	if code, st := h.call("POST", "/v1/runs", tok, map[string]any{"mode": "campaign", "level": 1, "difficulty": "Normal", "name": "Rude"}); code != 200 {
+		t.Fatalf("start: %d %v", code, st)
+	}
+	h.app.store.mu.Lock()
+	name := h.app.store.db.Devices[id].Name
+	h.app.store.mu.Unlock()
+	if name != "Player" {
+		t.Fatalf("the next run undid the rename: %q", name)
+	}
+}

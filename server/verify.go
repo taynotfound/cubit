@@ -25,7 +25,7 @@ var difficulties = map[string]Difficulty{
 	"Clean":     {0, 0, 0.5, false, 0}, // Zen rules with nothing on screen but the cube; tagged on the board
 	"Nightmare": {1, 2.5, 3.5, true, 0},
 	// Twists are unlimited (any twist can be undone, so a cube never gets stuck) but each is a move against par.
-	"Twist": {3, 4, 1.5, false, 200},
+	"Twist": {3, 4, 1.5, false, 1000},
 }
 
 // Powerup codes a run records as a negative arrow index (Powerup.code in Prefs.kt). Each works once per run.
@@ -75,7 +75,7 @@ func replay(p *Puzzle, d Difficulty, moves []Move, all bool) (Replay, error) {
 	if len(moves) == 0 {
 		return r, errors.New("no moves")
 	}
-	if len(moves) > n+250 {
+	if len(moves) > 2*n+1000 { // every arrow once, plus room for a long Zen or Twist run's bumps, undos and twists
 		return r, errors.New("too many moves")
 	}
 	occ := make([]int, p.cube.size)
