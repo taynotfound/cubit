@@ -135,7 +135,9 @@ class MainActivity : Activity(), GameView.Listener {
         // Opening screen on a cold start (not on rotation or when Android brings the activity back).
         ReminderReceiver.schedule(this, prefs.streakReminder)
         if (startDemo(intent)) return
-        if (savedInstanceState == null) showIntro { if (!prefs.onboarded) showSetup() else { handleLink(intent); maybeWhatsNew() } } else if (!prefs.onboarded) showSetup()
+        // Reopened from Recents, the intent is still the link that first started the app: don't follow it a second time.
+        val fromRecents = intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null) showIntro { if (!prefs.onboarded) showSetup() else { if (!fromRecents) handleLink(intent); maybeWhatsNew() } } else if (!prefs.onboarded) showSetup()
     }
 
     override fun onNewIntent(intent: android.content.Intent) { super.onNewIntent(intent); setIntent(intent); if (!startDemo(intent)) handleLink(intent) }
@@ -158,7 +160,8 @@ class MainActivity : Activity(), GameView.Listener {
         }
         val serial = ++worldSerial
         toast("Fetching the World Cube…")
-        Net.world(null, 0) { st -> if (serial == worldSerial) { if (st == null) toast("Couldn't reach the World Cube (${Net.lastError})") else showWorld(st) } }
+        // A level started while this was loading keeps the screen.
+        Net.world(null, 0) { st -> if (serial == worldSerial && gameLayer == null) { if (st == null) toast("Couldn't reach the World Cube (${Net.lastError})") else showWorld(st) } }
     }
 
     private fun closeWorld() {
@@ -304,7 +307,8 @@ class MainActivity : Activity(), GameView.Listener {
         i.data = null // handle once
         val n = arg.toIntOrNull()
         when (u.host) {
-            "daily" -> if (n == null) return else if (n == utcDay()) startDaily() else startFree(dailySpec(n), "Daily " + dailyDate(n))
+            // "today": the widget and the reminder, which may be tapped after midnight UTC and must not open yesterday's.
+            "daily" -> if (arg == "today" || n == utcDay()) startDaily() else if (n == null) return else startFree(dailySpec(n), "Daily " + dailyDate(n))
             "week" -> if (n == null) return else if (n == utcWeek()) startWeekly() else startFree(weekSpec(n), "Week of " + dailyDate(weekStart(n)))
             "challenge" -> Links.parseChallenge(arg)?.let { startChallenge(it) } ?: toast("That challenge link is broken")
             "pack" -> {
@@ -412,7 +416,7 @@ class MainActivity : Activity(), GameView.Listener {
             val n = r?.first ?: return@claimRewards
             if (n <= 0) return@claimRewards
             prefs.hints = prefs.hints + 2 * n
-            prefs.streakFreezes = prefs.streakFreezes + n
+            prefs.addFreezes(n, utcDay())
             toast("Invite reward: +${2 * n} hints and ${if (n == 1) "a streak freeze" else "$n streak freezes"}. Thanks for bringing a friend!")
         }
     }
@@ -495,8 +499,8 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     // The tick stops while we're in the background, or it would count that time and could end the level.
-    override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.pause(); TodayWidget.refresh(this); if (running && !tutorial && game?.let { it.remaining < it.total } == true) saveRun() } // nothing to keep before the first arrow goes
-    override fun onResume() { super.onResume(); if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }; Music.resume() }
+    override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.foreground = false; Music.pause(); TodayWidget.refresh(this); if (running && !tutorial && game?.let { it.remaining < it.total } == true) saveRun() } // nothing to keep before the first arrow goes
+    override fun onResume() { super.onResume(); if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }; Music.foreground = true; Music.resume() }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = handleBack()
@@ -683,7 +687,11 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun buildShell() {
         val y = if (::content.isInitialized) scrollOf(content) else 0
-        root.removeAllViews()
+        // Only the shell and any sheet over it are rebuilt. What sits on top (the World Cube, a replay, first-run setup,
+        // run details) stays: turning the phone used to take those off the screen while they carried on underneath.
+        val covered = ::shell.isInitialized && shell.visibility != View.VISIBLE
+        if (::shell.isInitialized) root.removeView(shell)
+        closeSheet()
         root.background?.invalidateSelf() // the root paints the theme behind the screens (see fitSystemBars)
         systemBars(th.bg, th.bg, th.isLight)
 
@@ -693,7 +701,8 @@ class MainActivity : Activity(), GameView.Listener {
         shell.add(View(this).apply { setBackgroundColor(th.hairline) }, 0, MATCH_PARENT, 1)
         navBar = row().apply { setBackgroundColor(th.bg) }
         shell.add(navBar, 0, MATCH_PARENT, WRAP_CONTENT)
-        root.addView(shell, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        root.addView(shell, 0, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        if (covered) shell.visibility = View.GONE
         showTab(tab, y)
         if (friendInbox == null) syncFriends()
     }
@@ -947,7 +956,7 @@ class MainActivity : Activity(), GameView.Listener {
         col.add(label("Today"), 24)
         val dailyDone = prefs.dailyDone == day
         card(col, Glyph.FLAME, "Daily cube #${day - FIRST_DAILY + 1}", when {
-            dailyDone -> "Done · $streak-day streak"
+            dailyDone -> "Done · $streak-day streak · next in ${untilNextDay()}"
             streak > 0 -> "Keep your $streak-day streak"
             else -> "Same 12×12 cube for everyone"
         }, highlight = !dailyDone, action = if (dailyDone) "Again" else "Play", top = 8) { startDaily() }
@@ -963,6 +972,12 @@ class MainActivity : Activity(), GameView.Listener {
             action = if (weekDone) "Again" else "Play") { startWeekly() }
         homeNotices(col)
         return scroll
+    }
+
+    /** How long until the next daily cube (midnight UTC), as "5h 12m" or "12m". */
+    private fun untilNextDay(): String {
+        val mins = ((86_400_000L - System.currentTimeMillis() % 86_400_000L) / 60_000L).toInt().coerceAtLeast(1)
+        return if (mins >= 60) "${mins / 60}h ${mins % 60}m" else "${mins}m"
     }
 
     /** Every way to play beyond the next level: how you play on top, then the modes, each saying where you stand. */
@@ -1000,6 +1015,7 @@ class MainActivity : Activity(), GameView.Listener {
             Triple(Glyph.ROAM, "Free roam" to "Any size, or replay a level") { freeRoamSheet() },
         ), top = 8)
         card(col, Glyph.HINT, "How to play", "The tutorial, again", top = 10) { startTutorial() }
+        card(col, Glyph.RECENTER, "Controls", "Every tap, hold and swipe on one page") { controlsSheet() }
         return scroll
     }
 
@@ -1042,10 +1058,19 @@ class MainActivity : Activity(), GameView.Listener {
         // GitHub build only, once, after a few wins: Google Play needs testers before Cubit can be listed there.
         // Never in the F-Droid build (no nudging towards a proprietary store) or the Play build itself.
         if (BuildConfig.TESTER_ASK && !prefs.testerAsked && prefs.solved >= 5) {
-            notice(col, "Testers wanted", "Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute?", "Help out", {
-                prefs.testerAsked = true
+            notice(col, "Testers wanted", "Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from $TESTER_MAIL.", "Help out", {
+                prefs.testerAsked = true; prefs.testerMailNoted = true
                 runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://taynotfound.github.io/cubit/#testers"))) }
-            }) { prefs.testerAsked = true }
+            }) { prefs.testerAsked = true; prefs.testerMailNoted = true }
+            return
+        }
+        // Once, for everyone who saw that ask before it said where the invitation comes from: many signed up and never
+        // joined, because the email with the link sat in their spam folder.
+        if (BuildConfig.TESTER_ASK && prefs.testerAsked && !prefs.testerMailNoted) {
+            notice(col, "Signed up to test?", "The link to join the Google Play test comes by email from $TESTER_MAIL. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.", "How", {
+                prefs.testerMailNoted = true
+                runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://taynotfound.github.io/cubit/#joined"))) }
+            }) { prefs.testerMailNoted = true }
             return
         }
         // Yesterday's daily: once, the morning after you played it.
@@ -1189,6 +1214,26 @@ class MainActivity : Activity(), GameView.Listener {
         head.add(display(name, 30f).apply { setPadding(dp(6), 0, 0, 0) }, 0, 0, WRAP_CONTENT, 1f)
         c.add(head)
         return c
+    }
+
+    /** Every gesture the cube knows. Most are found by accident otherwise, the hold above all. */
+    private fun controlsSheet() {
+        val c = subSheet("Controls")
+        listOf(
+            "Tap an arrow" to "It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.",
+            "Hold an arrow" to "Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.",
+            "Hold a wormhole" to "Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.",
+            "Drag" to "Turns the cube. Let go mid-swipe and it coasts.",
+            "Pinch" to "Zooms in and out. Two fingers together move the cube around.",
+            "Double-tap beside the cube" to "Flips it round, so you see the three sides that were hidden.",
+            "Two-finger tap" to "In Zen and Clean: takes back your last move.",
+            "The target button" to "Resets the camera. With six arrows or fewer left, it turns the cube to them instead.",
+        ).forEachIndexed { i, (what, how) ->
+            c.add(title(what), if (i == 0) 14 else 18)
+            c.add(body(how, th.muted), 4)
+        }
+        c.add(body("Settings → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge.", th.muted), 22)
+        c.add(primary("Got it") { closeSheet() }, 20)
     }
 
     private fun packsSheet() {
@@ -1359,7 +1404,7 @@ class MainActivity : Activity(), GameView.Listener {
         c.add(tv("Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.", 13f, Fonts.body, th.muted), 6)
         c.add(secondary("Send as a link", glyph = Glyph.SHARE) {
             val t = named() ?: "A cube for you"
-            shareText("I made a Cubit cube: $t. Can you clear it?\n${Links.WEB}?pack=${java.net.URLEncoder.encode(Links.packPayload(t, listOf(spec)), "UTF-8")}", "Share your cube")
+            shareText("I made a Cubit cube: $t. Can you clear it?\n${Links.WEB}?pack=${Links.packPayload(t, listOf(spec))}", "Share your cube")
         }, 8)
         rebuild()
     }
@@ -1825,7 +1870,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun challengeRun(): Pair<ScoreEntry, String>? {
         val e = prefs.scores().filter { it.spec != null && it.moves.isNotEmpty() }.maxByOrNull { it.time } ?: return null
         val mode = Difficulty.entries.firstOrNull { it.label == e.difficulty } ?: prefs.difficulty
-        val payload = Links.challengePayload(Challenge(e.spec!!, false, mode, prefs.name, e.moves))
+        val payload = Links.challengePayload(Challenge(e.spec!!, e.label.endsWith("full clear"), mode, prefs.name, e.moves))
         return if (payload.length <= 8000) e to payload else null
     }
 
@@ -2339,6 +2384,7 @@ class MainActivity : Activity(), GameView.Listener {
         look.add(slider(1, 14, prefs.thickness) { prefs.thickness = it; thick.text = "%02d".format(it) }, 4)
         look.add(switchRow("Lines per side", "Colour each face like a transit line so you always know which side you're on.", prefs.tintSides) { prefs.tintSides = it }, 4)
         look.add(switchRow("Side dots", "Faint dice dots on each face. Opposite sides add up to seven.", prefs.sideMarkers) { prefs.sideMarkers = it })
+        look.add(switchRow("Grid", "A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.", prefs.gridDots) { prefs.gridDots = it })
         look.add(switchRow("Plain cubes", "Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.", prefs.plainCubes) { prefs.plainCubes = it })
 
         val access = section(col, "Accessibility", Glyph.SCAN)
@@ -2877,7 +2923,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun applyStyle(g: GameView) {
         g.theme = th; g.tintSides = prefs.tintSides; g.sideMarkers = prefs.sideMarkers
-        g.arrowColor = prefs.arrowColor; g.thickness = prefs.thickness
+        g.arrowColor = prefs.arrowColor; g.thickness = prefs.thickness; g.gridDots = prefs.gridDots
     }
 
     /** Leaves endless and the archive behind: every way into a round but those two starts here. */
@@ -2894,13 +2940,19 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** Plays an advent door; the first time, its cube is picked from the candidates off the main thread. */
+    private var unwrapping = false
+
     private fun startAdvent(year: Int, door: Int) {
         val k = prefs.adventPick(year, door)
         if (k < 0) {
+            if (unwrapping) return // a second tap while the door is still being picked
+            unwrapping = true
+            val at = screenNo
             toast("Unwrapping door $door…")
             bg.execute {
                 val best = (0 until Advent.CANDIDATES).maxBy { Advent.depthScore(generate(Advent.candidate(year, door, it))) }
-                handler.post { prefs.setAdventPick(year, door, best); startAdvent(year, door) }
+                // Not over a level that was started in the meantime.
+                handler.post { unwrapping = false; prefs.setAdventPick(year, door, best); if (screenNo == at && gameLayer == null) startAdvent(year, door) }
             }
             return
         }
@@ -2969,7 +3021,9 @@ class MainActivity : Activity(), GameView.Listener {
         o.visibility = View.VISIBLE
     }
     private fun startArchive(d: Int) {
-        freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; endless = -1; archiveDay = d; communityRun = null; adventRun = null
+        // plainRound() also forgets the last endless run's id: with it still set, this cube was sent to the board as
+        // that run's next cube and never verified.
+        plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; archiveDay = d
         startRound(dailySpec(d), "Daily ${dailyDate(d)}")
     }
 
@@ -2991,6 +3045,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** Writes the level in progress so it survives leaving, app switches and the app being killed. */
     private fun saveRun() {
+        if (!running) return // won or lost already: nothing left to pick up
         val g = game ?: return
         val o = org.json.JSONObject()
             .put("n", spec.n).put("maxLen", spec.maxLen).put("seed", spec.seed).put("special", spec.special).put("locks", spec.locks).put("endless", endless).put("eseed", endlessSeed).put("eday", endlessDay ?: -1).put("eid", endlessId ?: "").put("archive", archiveDay ?: -1)
@@ -3020,7 +3075,12 @@ class MainActivity : Activity(), GameView.Listener {
     private fun dailyDate(day: Int) = java.text.SimpleDateFormat("d MMM", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(day * 86_400_000L))
 
     /** The X: leaving mid-level throws the cube away, so ask once there's progress to lose. */
+    /** The pink arrow is out and the result sheet is on its way ([onTargetFreed]): leaving now must not lose the win. */
+    private var winPending = false
+
     private fun askLeave() {
+        // X or Back while the cube is still celebrating: the win counts, so show it now.
+        if (winPending) { winPending = false; win(); return }
         val g = game
         if (!running || g == null || g.remaining == g.total || tutorial) { leaveGame(); return }
         val c = openSheet()
@@ -3046,9 +3106,11 @@ class MainActivity : Activity(), GameView.Listener {
         val mode = if (tutorial) Difficulty.ZEN else resume?.let { Difficulty.entries.getOrNull(it.optInt("diff")) } ?: challenge?.mode ?: prefs.difficulty
         // Nightmare plays the same level on a lap cube; every other mode on the normal one, whatever spec came in.
         // Plain cubes drops the special arrows and wormholes from new rounds; a saved level resumes as it was saved.
-        val s = base.copy(lap = mode == Difficulty.NIGHTMARE, special = base.special && (resume != null || communityRun != null || !prefs.plainCubes))
+        // A friend's challenge is played on the cube they played, special arrows and all.
+        val s = base.copy(lap = mode == Difficulty.NIGHTMARE, special = base.special && (resume != null || communityRun != null || challenge != null || !prefs.plainCubes))
         if (!PuzzleCache.has(s)) { whenBuilt(s) { startRound(s, label, resume) }; return }
         stopRound()
+        winPending = false
         screenNo++
         gameLayer?.let { root.removeView(it) }
         shell.visibility = View.GONE
@@ -3070,9 +3132,10 @@ class MainActivity : Activity(), GameView.Listener {
         val strip = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
         strip.add(iconButton(Glyph.CLOSE, "Leave level") { askLeave() }, 0, dp(48), dp(48))
         val compactHud = resources.configuration.screenWidthDp < 350 && resources.configuration.fontScale > 1.5f
-        val levelFlap = flap(if (freeRoam || dailyDay != null) 5 else 4, hudFlapSp(24f))
+        val sized = freeRoam || dailyDay != null || weekNo != null // the HUD shows the cube's size, not a campaign level
+        val levelFlap = flap(if (sized) 5 else 4, hudFlapSp(24f))
         val lvlBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        lvlBox.add(hudLabel(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (freeRoam) "Free roam" else "Level", compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
+        lvlBox.add(hudLabel(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (weekNo != null) "Weekly" else if (freeRoam) "Free roam" else "Level", compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
         strip.add(lvlBox, 0, WRAP_CONTENT)
         strip.space(0, 1f)
         val timerFlap = flap(5, hudFlapSp(24f), right = true).apply { haptics = false; sound = false; maxFlips = 1 }
@@ -3175,7 +3238,7 @@ class MainActivity : Activity(), GameView.Listener {
 
         hud = Hud(levelFlap, timerFlap, lamps, clearedFlap, hintCount, sheet)
         levelFlap.setInstant("     ")
-        handler.postDelayed({ levelFlap.text = if (freeRoam || dailyDay != null) "%02d×%02d".format(s.n, s.n) else "%04d".format(prefs.level % 10000) }, 200)
+        handler.postDelayed({ levelFlap.text = if (sized) "%02d×%02d".format(s.n, s.n) else "%04d".format(prefs.level % 10000) }, 200)
         clearedFlap.setInstant("   ")
         livesLeft = if (carryLives > 0) carryLives else diff.lives; mistakes = 0; carryLives = -1
         val bonus = carryBonus; carryBonus = 0; maxBlast = 0; maxChain = 0; combo = 0; bestCombo = 0
@@ -3225,6 +3288,7 @@ class MainActivity : Activity(), GameView.Listener {
             gv.applyInstant(moves)
             mistakes = resume.optInt("mistakes"); livesLeft = resume.optInt("lives", diff.lives)
             timeLimit = resume.optInt("limit", timeLimit); shield = resume.optBoolean("shield")
+            lamps?.let { it.total = maxOf(it.total, livesLeft) } // an endless run can carry more lives than the mode starts with
             runId = resume.optString("run").ifEmpty { null }
             val used = resume.optJSONArray("used") ?: org.json.JSONArray()
             for (i in 0 until used.length()) Powerup.entries.firstOrNull { it.name == used.getString(i) }?.let { pu ->
@@ -3239,7 +3303,7 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.start(); Music.game()
         handler.post(tick)
         if (demoOn) handler.postDelayed(demoStep, 1600) // the demo starts tapping once the cube has spun in
-        if (!demoOn && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it })) {
+        if (!demoOn && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
             prefs.bombSeen = true
             newArrowsSheet()
         }
@@ -3250,7 +3314,7 @@ class MainActivity : Activity(), GameView.Listener {
         pauseClock(); handler.removeCallbacks(tick); tipOpen = true
         val c = openSheet()
         c.add(display("New arrows", 30f))
-        c.add(body("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: a way out that reaches it carries on from the ring on the far side.", th.muted), 8)
+        c.add(body("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.", th.muted), 8)
         c.add(primary("Got it") { closeSheet() }, 20)
         // Any way out (button, tap outside, back) detaches the sheet, so restart the clock there.
         (c.parent.parent as View).addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
@@ -3314,7 +3378,9 @@ class MainActivity : Activity(), GameView.Listener {
     private fun useHint() {
         val g = game ?: return
         if (!running || diff == Difficulty.NIGHTMARE) return
-        if (prefs.hints <= 0) { toast("No hints left. You earn one every player level."); return }
+        // The last hint is still lit and still good: point at it again rather than charge for the same arrow.
+        if (g.hintShowing) { g.showHintAgain(); Sfx.hint(); return }
+        if (prefs.hints <= 0) { toast("No hints left. You earn them by levelling up, with perfect runs and on daily cubes."); return }
         if (g.showHint()) { prefs.hints = prefs.hints - 1; Sfx.hint() }
         updateHud()
     }
@@ -3405,13 +3471,14 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.win(); Haptics.win()
         game?.celebrate()
         val serial = roundSerial
-        handler.postDelayed({ if (serial == roundSerial) win() }, 1700) // let the pink arrow fly and the cube turn before the sheet
+        winPending = true
+        handler.postDelayed({ if (serial == roundSerial && winPending) { winPending = false; win() } }, 1700) // let the pink arrow fly and the cube turn before the sheet
     }
 
     override fun onMistake() {
         if (!running) return
         Sfx.bump(); Haptics.bump()
-        if (tutorial) coachSay("That one's blocked: something sits in its path, so it bounces back. Drag to turn the cube and look for a clear one.")
+        if (tutorial) coachSay("That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.")
         if (shield) {
             shield = false
             powerupBtns[Powerup.SHIELD]?.apply { background = rect(th.panel, stroke = th.hairline); alpha = 0.3f; isEnabled = false }
@@ -3429,11 +3496,13 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun win() {
         val g = game ?: return
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // the result sheet may sit there a while
         if (tutorial) {
             prefs.tutorialDone = true
             showSheet("You've got it", emptyList(), listOf(
                 "Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.",
                 "The ⚡ button has hints and powerups. When only a few arrows are left, the target button turns the cube to them.",
+                "Not sure an arrow can leave? Hold it to see its way out. Modes → Controls lists every gesture.",
             ), "Play level ${prefs.level}") { startCampaign() }
             return
         }
@@ -3473,6 +3542,7 @@ class MainActivity : Activity(), GameView.Listener {
                 else -> prefs.dailyStreak = 1
             }
             prefs.dailyDone = d
+            (getSystemService(NOTIFICATION_SERVICE) as? android.app.NotificationManager)?.cancel(1) // the reminder, if it's still up
             prefs.dailyDays = prefs.dailyDays + d
             prefs.bestStreak = prefs.bestStreak
         }
@@ -3481,7 +3551,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (dailyDay == null && weekNo == null && !freeRoam) prefs.level = prefs.level + 1
         // The first finish of each week's challenge earns a streak freeze.
         val freezeEarned = weekNo != null && prefs.weeklyDone != weekNo && prefs.streakFreezes < MAX_FREEZES
-        if (freezeEarned) prefs.streakFreezes = prefs.streakFreezes + 1
+        if (freezeEarned) prefs.addFreezes(1, utcDay())
         weekNo?.let { prefs.weeklyDone = it }
         prefs.recordRun(diff, true, mistakes, elapsedSec().toInt())
         packRun?.let { (pk, i) -> if (prefs.packSolved(pk) <= i) prefs.setPackSolved(pk, i + 1) }
@@ -3588,6 +3658,8 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun lose(reason: String) {
         pauseClock(); running = false
+        closeSheet() // time can run out behind "Leave this level?": that prompt no longer applies
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // the result sheet may sit there a while
         Sfx.lose(); Haptics.lose()
         game?.inputEnabled = false
         updateHud()
@@ -3639,6 +3711,8 @@ class MainActivity : Activity(), GameView.Listener {
     }
 }
 
+/** Where the invitation to the Google Play test comes from; spam filters like to catch it. */
+private const val TESTER_MAIL = "tay@taymaerz.de"
 /** startActivityForResult codes for the backup file pickers. */
 private const val REQ_SAVE_BACKUP = 41
 private const val REQ_OPEN_BACKUP = 42

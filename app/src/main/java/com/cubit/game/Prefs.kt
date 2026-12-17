@@ -169,6 +169,8 @@ class Prefs(ctx: Context) {
     var arrowColor: Int get() = sp.getInt("arrowColor", 0).coerceIn(ARROW_COLORS.indices); set(v) = sp.edit().putInt("arrowColor", v).apply()
     var tintSides: Boolean get() = sp.getBoolean("tint", false); set(v) = sp.edit().putBoolean("tint", v).apply()
     var sideMarkers: Boolean get() = sp.getBoolean("markers", false); set(v) = sp.edit().putBoolean("markers", v).apply()
+    /** A faint dot on every empty cell, to follow an arrow's way out by. */
+    var gridDots: Boolean get() = sp.getBoolean("gridDots", false); set(v) = sp.edit().putBoolean("gridDots", v).apply()
     var sound: Boolean get() = sp.getBoolean("sound", true); set(v) = sp.edit().putBoolean("sound", v).apply()
     /** Full clear: every arrow has to go and the pink one leaves last. Off: free the pink arrow. */
     var fullClear: Boolean get() = sp.getBoolean("fullClear", false); set(v) = sp.edit().putBoolean("fullClear", v).apply()
@@ -187,6 +189,8 @@ class Prefs(ctx: Context) {
     var latestVersion: String? get() = sp.getString("updLatest", null); set(v) = sp.edit().putString("updLatest", v).apply()
     /** The one-time "help Cubit onto Google Play" ask on the home screen (GitHub build only) was answered or closed. */
     var testerAsked: Boolean get() = sp.getBoolean("testerAsked", false); set(v) = sp.edit().putBoolean("testerAsked", v).apply()
+    /** The one-time "the tester invitation may be in your spam folder" card (GitHub build only) was read or closed. */
+    var testerMailNoted: Boolean get() = sp.getBoolean("testerMailNoted", false); set(v) = sp.edit().putBoolean("testerMailNoted", v).apply()
     var dismissedVersion: String? get() = sp.getString("updDismissed", null); set(v) = sp.edit().putString("updDismissed", v).apply()
     /** Evening reminder while a daily streak is alive and today's cube isn't done. Opt-in. */
     var reminderHour: Int get() = sp.getInt("remindHour", 19); set(v) = sp.edit().putInt("remindHour", v).apply()
@@ -286,6 +290,9 @@ class Prefs(ctx: Context) {
     var achievements: Set<String> get() = sp.getStringSet("ach", emptySet())!!; set(v) = sp.edit().putStringSet("ach", HashSet(v)).apply()
     /** Earned by finishing a weekly challenge; each one covers a missed day of the daily streak. Up to [MAX_FREEZES]. */
     var streakFreezes: Int get() = sp.getInt("freezes", 0); set(v) = sp.edit().putInt("freezes", v.coerceIn(0, MAX_FREEZES)).apply()
+    /** Freezes earned now cover days missed from now on: a streak that has already lapsed stays lapsed, where it used to
+     *  come back to life once a later freeze made up the difference. */
+    fun addFreezes(n: Int, today: Int) { if (liveStreak(today) == 0) dailyStreak = 0; streakFreezes = streakFreezes + n }
     /** The streak as it stands today: it lapses once more whole days pass without a daily solve than freezes cover. */
     fun liveStreak(today: Int) = if (today - 1 - dailyDone <= streakFreezes) dailyStreak else 0
     /** Best daily-cube score and the day it was set. */
@@ -398,7 +405,7 @@ class Prefs(ctx: Context) {
     fun resetProgress() = sp.edit().remove("level").remove("xp").remove("hints").remove("scores").remove("solved")
         .remove("dailyDone").remove("dailyStreak").remove("bestStreak").remove("totalArrows").remove("noPuStreak").remove("cleanSolved").remove("ach")
         .remove("weeklyDone").remove("parWins").remove("freezes").remove("dailyBest").remove("dailyBestDay").remove("dailyDays").remove("stats")
-        .remove("endlessBest").remove("archiveDays").remove("dEndBest").remove("dEndDay")
+        .remove("endlessBest").remove("archiveDays").remove("dEndBest").remove("dEndDay").remove("savedRun")
         .apply { allPacks().forEach { remove("pack_" + it.name) } }.apply()
 }
 

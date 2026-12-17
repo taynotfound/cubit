@@ -15,6 +15,8 @@ No ads, no accounts, no nonsense. Native Android.</p>
 
 <p align="center"><a href="https://taynotfound.github.io/cubit/#testers"><img src="docs/img/testers-banner.png" width="100%" alt="Testers wanted: help Cubit onto Google Play. 15 testers for 14 days. Sign up on the website."></a></p>
 
+<p align="center"><b>Signed up to test?</b> The link to join comes by email from <code>tay@taymaerz.de</code>. Check your spam folder: you only count once you've opened it and tapped “Become a tester”.</p>
+
 <p align="center"><a href="https://f-droid.org/en/packages/de.taymaerz.cubit/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="54" alt="Get it on F-Droid"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522de.taymaerz.cubit%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Ftaynotfound%252Fcubit%2522%252C%2522author%2522%253A%2522taynotfound%2522%252C%2522name%2522%253A%2522Cubit%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522apkFilterRegEx%255C%2522%253A%2520%255C%2522%255ECubit%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="54" alt="Get it on Obtainium"></a></p>
 
 <p align="center"><img src="docs/img/trailer.gif" width="300" alt="A Cubit level being played: arrows slide off the cube, combos count up"></p>
@@ -32,7 +34,7 @@ No ads, no accounts, no nonsense. Native Android.</p>
 
 Every face of the cube is covered in arrows. Tap one and it slides forward along its path and off the cube, if nothing is in the way. If something is, it bumps and bounces back, and on most modes that costs a life.
 
-One arrow is pink. **Clear a way out for it and tap it to win.** Drag to turn the cube, pinch to zoom, two fingers to pan.
+One arrow is pink. **Clear a way out for it and tap it to win.** Drag to turn the cube, pinch to zoom, two fingers to pan. Not sure an arrow can leave? **Hold it to see its way out**, through the cube and through wormholes, and double-tap beside the cube to flip it round.
 
 Levels start at 10×10 per side with about a hundred winding arrows and grow to 18×18. The pink arrow is always buried: the generator rerolls a level until enough arrows stand in its way, and that depth rises as you go.
 
@@ -50,9 +52,9 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 - **Powerups,** each switchable: Scan, Shield, Freeze, Spare life and Undo. Hints are earned for levelling up, perfect runs and daily cubes.
 - **Leaving is safe.** Leave a level and it's saved; continue it from the home screen.
 - **Global rankings** (optional). Every ranked run is verified on the server by replaying your taps, so scores can't simply be posted. There are boards for players, best runs and today's daily cube, and you can watch any run back.
-- **Badges, XP and a daily streak.** Six colourways are earned with badges, and an opt-in reminder warns you the evening before a streak would end.
-- **12 colourways** with arrow colour and weight options. Sound effects, a small synthesized soundtrack and real haptics.
-- **Accessibility:** a striped target that doesn't rely on colour, a left-handed layout and arrows up to weight 14. It follows the system's Remove animations setting.
+- **Badges, XP and a daily streak.** Seven colourways are earned with badges, and an opt-in reminder warns you the evening before a streak would end.
+- **15 colourways** with arrow colour and weight options. Sound effects, a small synthesized soundtrack and real haptics.
+- **Accessibility:** a striped target that doesn't rely on colour, a left-handed layout, arrows up to weight 14 and an optional grid of dots on the empty cells. It follows the system's Remove animations setting.
 - **A share card** for your best runs.
 
 ## Install

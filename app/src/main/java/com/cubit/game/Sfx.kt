@@ -107,6 +107,9 @@ object Music {
         }
     }
 
-    fun resume() { if (enabled) player?.takeIf { !it.isPlaying }?.start() }
+    /** False while the app is in the background: nothing that happens there (a World Cube update, a level that
+     *  finishes loading) may start the music. */
+    var foreground = true
+    fun resume() { if (enabled && foreground) player?.takeIf { !it.isPlaying }?.start() }
     fun pause() { player?.takeIf { it.isPlaying }?.pause() }
 }

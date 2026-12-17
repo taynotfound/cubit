@@ -113,6 +113,8 @@ class SpecialTest {
     @Test fun specialsMatchServer() {
         val expected = listOf(-2168532955706612572L, 893908734425870072L, 8367443714046685816L, 776641724789738145L)
         assertEquals(expected, specs.map { specialPrint(generate(it)) })
+        // A cube whose wormholes only come off because the pink arrow goes last in solvable.
+        assertEquals(-8699279945421698253L, specialPrint(generate(specForLevel(20).copy(locks = true))))
     }
 
     @Test fun specialsLeaveTheArrowsAlone() {

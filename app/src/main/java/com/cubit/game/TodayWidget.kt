@@ -40,7 +40,7 @@ class TodayWidget : AppWidgetProvider() {
                 setTextViewText(R.id.widget_title, title)
                 setTextViewText(R.id.widget_text, text)
                 setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(ctx, 2,
-                    Intent(Intent.ACTION_VIEW, Uri.parse("cubit://daily/$today"), ctx, MainActivity::class.java),
+                    Intent(Intent.ACTION_VIEW, Uri.parse("cubit://daily/today"), ctx, MainActivity::class.java),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             }
         }

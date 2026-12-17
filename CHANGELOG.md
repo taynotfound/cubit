@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.11.0 (2026-12-17)
+
+- **See an arrow's whole way out**: hold an arrow and its way lights up, green when it's clear and red when something is in the way. It now shows through the cube as well, follows a wormhole to the ring on the far side and carries on from there. It stays up while you turn the cube; tap anywhere to put it away.
+- **Wormholes you can read**: an arrow that goes into a ring now visibly comes out of its twin on the opposite face, heading the same way as before. Hold a ring to see which one it leads to, with a line through the cube between the two.
+- **Flip the cube**: double-tap beside the cube and it turns to show the far side.
+- **Grid**: Settings → Look → Grid puts a faint dot on every empty cell, so a way to the edge is easy to follow.
+- **Controls**: Modes → Controls lists every tap, hold and swipe on one page, and the tutorial now teaches holding an arrow.
+- **Next daily cube**: once today's cube is done, its card counts down to the next one.
+- **Signed up to test on Google Play?** The link to join comes by email from tay@taymaerz.de and often lands in spam. Cubit and the website now say so.
+- **A win is a win**: pressing Back or X while the pink arrow was still flying out threw the win away. It now counts.
+- **Turning the phone** no longer closes the World Cube, a replay or a setup page.
+- **Hints**: tapping Hint while one is still lit turns the cube to it instead of spending another.
+- **Challenges** keep their special arrows when Plain cubes is on, and a shared Clear all run stays Clear all.
+- **Streak freezes** earned after a streak had lapsed no longer bring the old streak back.
+- Also fixed: a past daily cube played after an endless run was sent to the board as that run's next cube; the "pink arrow is free" chime after a twist; the weekly cube's label; cube maker links with a space in the title; the reminder still showing after you'd played; music starting behind another app; the screen staying on after a round.
+- **Browser player**: builds the same wormholes as the app on every cube (a few differed), fits the screen again after the address bar moves, counts a rival's taps the way the app does, and opens challenge links from names with a % in them.
+- **Rankings server**: endless runs keep the extra life from a powerup, very long Zen and Twist runs verify, and a run held for review no longer stops the endless run it belongs to.
+
 ## 1.10.4 (2026-12-12)
 
 - **Bars that match the screen**: the status and navigation bars now take the colour of the screen they touch, and darken with it when a sheet or a result card opens. On Android 15 and newer they had stopped following the screen at all.

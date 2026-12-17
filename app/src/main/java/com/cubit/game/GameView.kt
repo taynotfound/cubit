@@ -57,6 +57,7 @@ class GameView(ctx: Context) : View(ctx) {
     var transparent = false
     /** Full-clear goal: the pink arrow only leaves once every other arrow is gone. */
     var pinkLast = false
+        set(v) { field = v; if (::puzzle.isInitialized) targetReady = wayOf(puzzle.target) != Puzzle.STUCK } // set after load()
     /** Accessibility: a white stripe down the pink arrow, so it doesn't rely on colour alone. */
     var markTarget = false
 
@@ -98,7 +99,11 @@ class GameView(ctx: Context) : View(ctx) {
     private var spinY = 0f
 
     /** One arrow's full route: its body, the straight run to the face edge (on Nightmare a lap of the cube first), then off into space. */
-    private class Track(val x: FloatArray, val y: FloatArray, val z: FloatArray, val t: FloatArray, val segFace: IntArray, val headT: Float, val headFace: Int, val rayCells: IntArray)
+    private class Track(val x: FloatArray, val y: FloatArray, val z: FloatArray, val t: FloatArray, val segFace: IntArray, val headT: Float, val headFace: Int, val rayCells: IntArray,
+                        /** Through a wormhole: where the way out carries on, from the far portal (t = 0) to that face's edge and off. */
+                        val out: Track? = null,
+                        /** Steps from the head to the far portal: the head is there once the arrow has slid this far. */
+                        val outAt: Int = 0)
 
     fun load(p: Puzzle) {
         puzzle = p
@@ -108,7 +113,7 @@ class GameView(ctx: Context) : View(ctx) {
         removed = BooleanArray(p.paths.size)
         remaining = p.paths.size
         targetReady = wayOf(p.target) != Puzzle.STUCK // a pink arrow that starts free gets no chime
-        anims.clear(); hintArrow = -1; scanUntil = 0L; history.clear(); blocker = -1
+        anims.clear(); hintArrow = -1; scanUntil = 0L; history.clear(); blocker = -1; clearPreview(); turnStart = 0L; lastMissAt = 0L
         ghostOcc = occ.copyOf(); ghostGone = BooleanArray(p.paths.size); ghostHist.clear(); ghostOn = false; ghostLeft = p.paths.size
         wormholes = (0 until cube.size).filter { p.warp[it] > it }
         tracks = Array(p.paths.size) { buildTrack(p.paths[it], p.dirs[it], p.exit(it)) }
@@ -178,13 +183,26 @@ class GameView(ctx: Context) : View(ctx) {
             val deep = 2 * cube.n
             add(cube.px[last] - DX[fl] * deep, cube.py[last] - DY[fl] * deep, cube.pz[last] - DZ[fl] * deep, lt + path.size + 8f, -1)
             return Track(xs.toFloatArray(), ys.toFloatArray(), zs.toFloatArray(), ts.toFloatArray(), fs.toIntArray(),
-                (path.size - 1).toFloat(), cube.face[path.last()], ray)
+                (path.size - 1).toFloat(), cube.face[path.last()], ray, outTrack(ray.copyOfRange(jump + 1, ray.size), dir, path.size), jump + 2)
         }
         add(cube.px[last] + DX[dir], cube.py[last] + DY[dir], cube.pz[last] + DZ[dir], lt + 0.5f, fl)
         val fly = path.size + 8
         add(cube.px[last] + DX[dir] * (1 + 2 * fly), cube.py[last] + DY[dir] * (1 + 2 * fly), cube.pz[last] + DZ[dir] * (1 + 2 * fly), lt + 0.5f + fly, -1)
         return Track(xs.toFloatArray(), ys.toFloatArray(), zs.toFloatArray(), ts.toFloatArray(), fs.toIntArray(),
             (path.size - 1).toFloat(), cube.face[path.last()], ray)
+    }
+
+    /** The far side of a wormhole: out of the portal ([cells] starts there), on in [dir], the way the arrow was
+     *  already going, to that face's edge and off into space. */
+    private fun outTrack(cells: IntArray, dir: Int, len: Int): Track {
+        val cube = puzzle.cube; val n = cube.n.toFloat(); val f = cube.face[cells[0]]; val k = cells.size + 2
+        val x = FloatArray(k); val y = FloatArray(k); val z = FloatArray(k); val t = FloatArray(k); val fs = IntArray(k) { f }
+        for (i in cells.indices) { x[i] = cube.px[cells[i]] / n; y[i] = cube.py[cells[i]] / n; z[i] = cube.pz[cells[i]] / n; t[i] = i.toFloat() }
+        val last = cells.last(); val m = cells.size - 1; val fly = len + 8
+        x[m + 1] = (cube.px[last] + DX[dir]) / n; y[m + 1] = (cube.py[last] + DY[dir]) / n; z[m + 1] = (cube.pz[last] + DZ[dir]) / n; t[m + 1] = m + 0.5f
+        x[m + 2] = (cube.px[last] + DX[dir] * (1 + 2 * fly)) / n; y[m + 2] = (cube.py[last] + DY[dir] * (1 + 2 * fly)) / n; z[m + 2] = (cube.pz[last] + DZ[dir] * (1 + 2 * fly)) / n
+        t[m + 2] = m + 0.5f + fly; fs[m + 2] = -1
+        return Track(x, y, z, t, fs, (len - 1).toFloat(), f, cells)
     }
 
     // ---- rules ----
@@ -215,6 +233,7 @@ class GameView(ctx: Context) : View(ctx) {
             val group = take(a, occ, removed)
             remaining -= group.size; history.add(group)
             if (hintArrow in group) hintArrow = -1
+            if (preview in group) preview = -1
             group.forEach { anims.add(Anim(it, true, now, 0f, rev = it == a && way == Puzzle.TAIL)) }
             // Out through a wormhole: a flash where it comes out, on the far side.
             (if (way == Puzzle.TAIL) revTracks[a]?.rayCells else tracks[a].rayCells)?.firstOrNull { puzzle.warp[it] >= 0 }?.let { pIn ->
@@ -243,6 +262,12 @@ class GameView(ctx: Context) : View(ctx) {
         }
         invalidate()
     }
+
+    /** The last hint is still on the cube and that arrow can still leave. */
+    val hintShowing get() = hintArrow >= 0 && !removed[hintArrow] && wayOf(hintArrow) != Puzzle.STUCK
+
+    /** The lit hint again: turns the cube to it if it's out of sight. */
+    fun showHintAgain() { if (hintShowing && !faceVisible(tracks[hintArrow].headFace)) demoLookAt(hintArrow) else invalidate() }
 
     /** Highlights a free arrow, preferring one on a face the player can see. */
     fun showHint(): Boolean {
@@ -294,6 +319,8 @@ class GameView(ctx: Context) : View(ctx) {
             val group = take(a, occ, removed)
             remaining -= group.size; history.add(group)
         }
+        // Where the saved level stood, so the "now!" chime doesn't sound for a way out that was already clear.
+        targetReady = !removed[puzzle.target] && wayOf(puzzle.target) != Puzzle.STUCK
         introStart = 0L
         invalidate()
     }
@@ -393,6 +420,7 @@ class GameView(ctx: Context) : View(ctx) {
 
         if (glass) { drawGlass(canvas, now, dt, shakeT); return }
         for (f in 0 until 6) if (faceVisible(f)) drawFace(canvas, f)
+        drawDots(canvas)
         drawWormholes(canvas, now)
 
         val w = 2f / puzzle.cube.n * (0.06f + thickness * 0.018f)
@@ -429,6 +457,7 @@ class GameView(ctx: Context) : View(ctx) {
 
         drawBlocker(canvas, now, w)
         drawPreview(canvas, w)
+        drawPortalPreview(canvas, now)
         drawAnims(canvas, now, w)
         finishFrame(canvas, now, dt, shakeT, scanning)
     }
@@ -441,11 +470,23 @@ class GameView(ctx: Context) : View(ctx) {
             if (an.escape) {
                 val off = 7f * e + 40f * e * e
                 val end = tr.t.last()
-                if (off > end - tr.headT - 1f) { it.remove(); continue }
+                val out = tr.out; val diving = off <= end - tr.headT - 1f
+                // Through a wormhole the arrow has two parts: the one sinking into the portal and the one coming out
+                // of the far side, the way it was already going.
+                val far = if (out != null) off - tr.outAt else -1f
+                if (!diving && (out == null || far > out.t.last() - out.headT - 1f)) { it.remove(); continue }
                 val beyond = (off + tr.headT - (tr.rayCells.size + tr.headT + 0.5f)).coerceAtLeast(0f)
                 val alpha = (255 * (1f - beyond / 10f)).toInt().coerceIn(0, 255)
                 val c = if (an.arrow == puzzle.target) targetColor else if (glass) (if (arrowColor == 0) theme.ink else ARROW_COLORS[arrowColor]) else theme.accent
-                drawSnake(canvas, tr, off, off + tr.headT, if (an.arrow == puzzle.target && !glass) w * 1.5f else w, withAlpha(c, alpha), if (glass) 0f else baseLift, !glass)
+                val aw = if (an.arrow == puzzle.target && !glass) w * 1.5f else w
+                if (diving) drawSnake(canvas, tr, off, off + tr.headT, aw, withAlpha(c, alpha), if (glass) 0f else baseLift, !glass)
+                if (out != null && far > 0.05f) {
+                    // Clean's cube is glass: an arrow coming out on the far side shows through it, fainter.
+                    val behind = glass && !faceVisible(out.headFace)
+                    if (behind) faceMode = HIDDEN
+                    drawSnake(canvas, out, (far - out.headT).coerceAtLeast(0f), far, aw, withAlpha(if (behind) mix(theme.bg, c, 0.4f) else c, alpha), if (glass) 0f else baseLift, !glass)
+                    faceMode = SEEN
+                }
             } else {
                 val dur = 0.22f + an.dist * 0.05f
                 if (e > dur) { it.remove(); continue }
@@ -462,13 +503,17 @@ class GameView(ctx: Context) : View(ctx) {
         drawParticles(canvas, dt)
 
         val pulsing = inputEnabled && !removed[puzzle.target]
-        if (pulsing || turning || preview >= 0 || showTaps && now - ringAt < 500 || particles.isNotEmpty() || shakeT < 320 || now - introStart < 700 || autoSpin || anims.isNotEmpty() || hintArrow >= 0 || scanning || blockerFlashing || spinX != 0f || spinY != 0f) postInvalidateOnAnimation()
+        if (pulsing || turning || preview >= 0 || previewPortal >= 0 || showTaps && now - ringAt < 500 || particles.isNotEmpty() || shakeT < 320 || now - introStart < 700 || autoSpin || anims.isNotEmpty() || hintArrow >= 0 || scanning || blockerFlashing || spinX != 0f || spinY != 0f) postInvalidateOnAnimation()
     }
 
     private val targetColor get() = PINK
 
     /** Restricts [buildRibbon] to one face (glass mode draws face by face, back to front, each with its own fade). */
     private var onlyFace = -1
+    /** Which faces [buildRibbon] draws on: the ones turned towards you ([SEEN], the usual), or only the ones turned away
+     *  ([HIDDEN]), for what shows through the cube: the hidden part of a way out, an arrow leaving the far side of glass. */
+    private var faceMode = SEEN
+    private fun drawsOn(f: Int) = if (onlyFace >= 0) f == onlyFace else faceVisible(f) == (faceMode == SEEN)
 
     private fun drawGlass(canvas: Canvas, now: Long, dt: Float, shakeT: Long) {
         val w = 2f / puzzle.cube.n * (0.06f + thickness * 0.018f) // same weight as the other modes
@@ -494,8 +539,11 @@ class GameView(ctx: Context) : View(ctx) {
             }
         }
         onlyFace = -1
+        drawDots(canvas)
         drawWormholes(canvas, now)
         drawBlocker(canvas, now, w)
+        drawPreview(canvas, w)
+        drawPortalPreview(canvas, now)
         drawAnims(canvas, now, w)
         finishFrame(canvas, now, dt, shakeT, false)
     }
@@ -674,7 +722,7 @@ class GameView(ctx: Context) : View(ctx) {
             val raw = tr.segFace[i]
             if (surfaceOnly && raw < 0) continue
             val f = segFace(tr, i)
-            if (if (onlyFace >= 0) f != onlyFace else !faceVisible(f)) { prevFace = -2; continue }
+            if (!drawsOn(f)) { prevFace = -2; continue }
             val ta = maxOf(t0, ts[i - 1]); val tb = min(t1, ts[i])
             pointAt3(tr, ta, w3a); pointAt3(tr, tb, w3b)
             val nx = DX[f].toFloat(); val ny = DY[f].toFloat(); val nz = DZ[f].toFloat()
@@ -713,7 +761,7 @@ class GameView(ctx: Context) : View(ctx) {
         val hi = pointAt3(tr, t1 + 0.4f, w3b)
         if (surfaceOnly && tr.segFace[hi] < 0) return
         val f = segFace(tr, hi)
-        if (if (onlyFace >= 0) f != onlyFace else !faceVisible(f)) return
+        if (!drawsOn(f)) return
         pointAt3(tr, t1 - 0.05f, w3a)
         val nx = DX[f].toFloat(); val ny = DY[f].toFloat(); val nz = DZ[f].toFloat()
         var ux = w3b[0] - w3a[0]; var uy = w3b[1] - w3a[1]; var uz = w3b[2] - w3a[2]
@@ -813,7 +861,8 @@ class GameView(ctx: Context) : View(ctx) {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = e.x; downY = e.y; lastX = cx; lastY = cy
-                caught = abs(spinX) + abs(spinY) > 0.6f
+                caught = abs(spinX) + abs(spinY) > 0.6f || turning
+                turnStart = 0L // a touch takes the cube over from a flip
                 downTime = e.eventTime; lastMoveTime = e.eventTime; moved = false; multi = false; dragging = true; spinX = 0f; spinY = 0f
                 removeCallbacks(longPress); postDelayed(longPress, 450)
             }
@@ -829,7 +878,8 @@ class GameView(ctx: Context) : View(ctx) {
             MotionEvent.ACTION_MOVE -> {
                 val dx = cx - lastX; val dy = cy - lastY
                 lastX = cx; lastY = cy
-                if (!moved && hypot(e.x - downX, e.y - downY) > slop) { moved = true; removeCallbacks(longPress); preview = -1 }
+                // A way out that's already showing stays while the cube turns, so you can follow it round the back.
+                if (!moved && hypot(e.x - downX, e.y - downY) > slop) { moved = true; removeCallbacks(longPress) }
                 if (!moved && !multi) return true
                 if (e.pointerCount >= 2) { panX += dx; panY += dy; clampPan() }
                 else if (!multi) {
@@ -847,14 +897,14 @@ class GameView(ctx: Context) : View(ctx) {
             }
             MotionEvent.ACTION_UP -> {
                 dragging = false
-                removeCallbacks(longPress); if (preview >= 0) { preview = -1; invalidate() }
+                removeCallbacks(longPress)
                 if (!moved && !multi && e.eventTime - downTime < 450) { spinX = 0f; spinY = 0f; if (!caught) tap(e.x, e.y) }
                 else if (multi && !moved && e.eventTime - downTime < 350 && inputEnabled) { spinX = 0f; spinY = 0f; listener?.onTwoFingerTap() }
                 // No coast after a pinch, or when the finger paused before lifting.
                 else if (multi || e.eventTime - lastMoveTime > 60 || abs(spinX) + abs(spinY) < 0.15f) { spinX = 0f; spinY = 0f }
                 invalidate()
             }
-            MotionEvent.ACTION_CANCEL -> { dragging = false; spinX = 0f; spinY = 0f; removeCallbacks(longPress); preview = -1 }
+            MotionEvent.ACTION_CANCEL -> { dragging = false; spinX = 0f; spinY = 0f; removeCallbacks(longPress) }
         }
         return true
     }
@@ -878,8 +928,26 @@ class GameView(ctx: Context) : View(ctx) {
 
     private fun tap(x: Float, y: Float) {
         if (!inputEnabled || !::puzzle.isInitialized) return
+        clearPreview() // any tap puts a held way out away
         if (twistArmed) { val f = faceAt(x, y); if (f >= 0) { twistArmed = false; listener?.onTwist(f) }; return }
-        arrowAt(x, y).takeIf { it >= 0 }?.let { tapArrow(it) }
+        val a = arrowAt(x, y)
+        if (a >= 0) { tapArrow(a); return }
+        // Two quick taps beside the cube flip it round to its far side.
+        if (faceUnder(x, y, faceOutlines()) >= 0) return
+        val now = SystemClock.uptimeMillis()
+        if (now - lastMissAt < DOUBLE_TAP_MS) { lastMissAt = 0L; flip() } else lastMissAt = now
+    }
+
+    private var lastMissAt = 0L
+
+    /** Turns the cube half way round, about the screen's upright axis: what was straight through the cube from a
+     *  spot is now where that spot was, mirrored left to right. */
+    fun flip() {
+        // Half a turn about y, as a quaternion product, so the cube always turns the same way round.
+        quat(rot, turnFrom)
+        turnTo[0] = -turnFrom[2]; turnTo[1] = turnFrom[3]; turnTo[2] = turnFrom[0]; turnTo[3] = -turnFrom[1]
+        turnStart = SystemClock.uptimeMillis(); spinX = 0f; spinY = 0f
+        invalidate()
     }
 
     /** The on-screen width of one cell at the cube's mid-depth. */
@@ -956,6 +1024,56 @@ class GameView(ctx: Context) : View(ctx) {
         }
     }
 
+    private val linkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+
+    private var linkDash = 0f
+
+    private fun drawPortalPreview(canvas: Canvas, now: Long) { if (previewPortal >= 0) drawLink(canvas, now, previewPortal) }
+
+    /** Where the wormhole at [c0] leads: both of its rings lit, the far one showing through the cube, and a line
+     *  straight through the cube between them. An arrow comes out of the far ring still heading the way it went in. */
+    private fun drawLink(canvas: Canvas, now: Long, c0: Int) {
+        val cube = puzzle.cube; val n = cube.n.toFloat(); val c1 = puzzle.warp[c0]
+        if (c1 < 0) return
+        val col = WORMHOLE_COLORS[wormholes.indexOf(minOf(c0, c1)).coerceAtLeast(0) % WORMHOLE_COLORS.size]
+        val beat = 0.5f + 0.5f * sin((now - previewAt) / 160f)
+        project(cube.px[c0] / n, cube.py[c0] / n, cube.pz[c0] / n, p1); project(cube.px[c1] / n, cube.py[c1] / n, cube.pz[c1] / n, p2)
+        linkPaint.color = withAlpha(col, 190); linkPaint.strokeWidth = maxOf(2f * dp, cellPx() * 0.14f)
+        val dash = cellPx() * 0.35f + 2f * dp
+        if (dash != linkDash) { linkDash = dash; linkPaint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(dash, dash + dp), 0f) }
+        canvas.drawLine(p1[0], p1[1], p2[0], p2[1], linkPaint)
+        for (c in intArrayOf(c0, c1)) {
+            val f = cube.face[c]; val ax = f / 2; val seen = faceVisible(f)
+            val k = (1.15f + 0.3f * beat) / n
+            val u = FloatArray(3).also { it[(ax + 1) % 3] = k }; val v = FloatArray(3).also { it[(ax + 2) % 3] = k }
+            val cx = cube.px[c] / n + DX[f] * 0.006f; val cy = cube.py[c] / n + DY[f] * 0.006f; val cz = cube.pz[c] / n + DZ[f] * 0.006f
+            shape.reset(); addDisc(cx, cy, cz, u[0], u[1], u[2], v[0], v[1], v[2])
+            ring.color = withAlpha(col, if (seen) 230 else 120)
+            canvas.drawPath(shape, ring)
+            shape.reset(); addDisc(cx, cy, cz, u[0] * 0.55f, u[1] * 0.55f, u[2] * 0.55f, v[0] * 0.55f, v[1] * 0.55f, v[2] * 0.55f)
+            ring.color = withAlpha(theme.bg, if (seen) 255 else 150)
+            canvas.drawPath(shape, ring)
+        }
+    }
+
+    // ---- grid dots ----
+
+    /** A faint dot on every empty cell (Settings → Look): the lanes arrows run along, so a way out is easy to follow. */
+    var gridDots = false
+    private var dotPts = FloatArray(0)
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+
+    private fun drawDots(canvas: Canvas) {
+        if (!gridDots) return
+        val cube = puzzle.cube
+        if (dotPts.size < cube.size * 2) dotPts = FloatArray(cube.size * 2)
+        var k = 0
+        eachVisibleCell { c, _, x, y -> if (occ[c] < 0 && puzzle.warp[c] < 0) { dotPts[k++] = x; dotPts[k++] = y } }
+        dotPaint.strokeWidth = maxOf(1.5f * dp, cellPx() * 0.17f)
+        dotPaint.color = withAlpha(if (glass) theme.text else theme.ink, if (glass) 60 else 64)
+        canvas.drawPoints(dotPts, 0, k, dotPaint)
+    }
+
     // ---- twist mode ----
 
     /** The next tap twists the face under the finger instead of tapping an arrow. */
@@ -966,9 +1084,14 @@ class GameView(ctx: Context) : View(ctx) {
     fun twist(f: Int, show: Boolean = true) {
         puzzle.turn(f)
         for (a in tracks.indices) if (puzzle.cube.face[puzzle.paths[a].last()] == f) tracks[a] = buildTrack(puzzle.paths[a], puzzle.dirs[a], puzzle.exit(a))
+        // A twist can open the pink arrow's way out, or shut it again.
+        val ready = !removed[puzzle.target] && wayOf(puzzle.target) != Puzzle.STUCK
+        val opened = ready && !targetReady
+        targetReady = ready
         if (show) {
             project(DX[f].toFloat(), DY[f].toFloat(), DZ[f].toFloat(), p1)
             burst(p1[0], p1[1], theme.accent, 28, 1.3f)
+            if (opened) listener?.onTargetReady()
         }
         invalidate()
     }
@@ -982,14 +1105,29 @@ class GameView(ctx: Context) : View(ctx) {
 
     // ---- long-press preview ----
 
-    /** Holding an arrow shows its way out (green when clear, red when not) without tapping it. */
+    /** Holding an arrow shows its way out (green when clear, red when not) without tapping it. It stays up after the
+     *  finger lifts, while the cube turns, until the next tap. */
     private var preview = -1
+    /** Holding a wormhole instead shows where it leads: this portal cell, or -1. */
+    private var previewPortal = -1
     private val longPress = Runnable {
         if (dragging && !moved && !multi && inputEnabled && ::puzzle.isInitialized) {
-            preview = arrowAt(downX, downY)
-            if (preview >= 0) { performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); invalidate() }
+            // Arrows and portals together: whichever the finger is nearest to.
+            val hits = ArrayList<HitCandidate>()
+            eachVisibleCell { c, f, sx, sy ->
+                val a = occ[c]
+                if (a >= 0) hits.add(HitCandidate(a, f, sx, sy)) else if (puzzle.warp[c] >= 0) hits.add(HitCandidate(PORTAL_HIT + c, f, sx, sy))
+            }
+            val hit = pick(downX, downY, hits)
+            preview = if (hit in 0 until PORTAL_HIT) hit else -1
+            previewPortal = if (hit >= PORTAL_HIT) hit - PORTAL_HIT else -1
+            previewAt = SystemClock.uptimeMillis()
+            if (hit >= 0) performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            invalidate()
         }
     }
+    private var previewAt = 0L
+    private fun clearPreview() { preview = -1; previewPortal = -1 }
 
     private fun drawBlocker(canvas: Canvas, now: Long, w: Float) {
         val b = blocker
@@ -999,16 +1137,33 @@ class GameView(ctx: Context) : View(ctx) {
         drawSnake(canvas, tr, 0f, tr.headT, w * 3.2f, withAlpha(BUMP_RED, (150 * k).toInt()), lift = 0f, shadow = false)
     }
 
+    /**
+     * The held arrow's way out, the way it would really leave (a two-way arrow tail first when only that's clear): to
+     * the face edge, round the cube on Nightmare, and through a wormhole out of the far side. The part on faces turned
+     * away shows through the cube, fainter, so you see where it goes without turning the cube; it stays while you do.
+     */
     private fun drawPreview(canvas: Canvas, w: Float) {
         val a = preview
         if (a < 0 || removed[a]) return
-        val tr = tracks[a]; val free = wayOf(a) != Puzzle.STUCK
+        val way = wayOf(a); val free = way != Puzzle.STUCK
+        val tr = (if (way == Puzzle.TAIL) revTracks[a] else null) ?: tracks[a]
+        val lift = if (glass) 0f else baseLift
         // Blocked: outline what's in the way, too.
         if (!free) blockerOf(a).takeIf { it >= 0 }?.let { b -> drawSnake(canvas, tracks[b], 0f, tracks[b].headT, w * 2.6f, withAlpha(BUMP_RED, 120), lift = 0f, shadow = false) }
-        val c = if (free) Color.rgb(80, 220, 140) else BUMP_RED
-        drawSnake(canvas, tr, 0f, tr.headT, w * 2.6f, withAlpha(c, 70), lift = 0f, shadow = false)
-        // The way out: from the head to the face edge (on Nightmare, round the cube first).
-        drawSnake(canvas, tr, tr.headT, tr.headT + tr.rayCells.size + 0.5f, w * 0.7f, withAlpha(c, 170), lift = baseLift, shadow = false)
+        val c = if (free) CLEAR_GREEN else BUMP_RED
+        drawSnake(canvas, tracks[a], 0f, tracks[a].headT, w * 2.6f, withAlpha(c, 70), lift = 0f, shadow = false)
+        val out = tr.out
+        // Up to the face edge, or to the portal it dives into.
+        val end = if (out != null) tr.headT + tr.outAt - 1 else tr.headT + tr.rayCells.size + 0.5f
+        for (mode in intArrayOf(HIDDEN, SEEN)) {
+            faceMode = mode
+            val line = withAlpha(c, if (mode == SEEN) 170 else 105)
+            drawSnake(canvas, tr, tr.headT, end, w * 0.7f, line, lift = lift, shadow = false, head = out == null)
+            if (out != null) drawSnake(canvas, out, 0f, out.rayCells.size - 0.5f, w * 0.7f, line, lift = lift, shadow = false)
+        }
+        faceMode = SEEN
+        // Through a wormhole: the two rings it passes, joined straight through the cube.
+        if (out != null) drawLink(canvas, SystemClock.uptimeMillis(), tr.rayCells[tr.outAt - 2])
     }
 
     // ---- demo autoplay (debug builds only, for recording footage) ----
@@ -1063,7 +1218,7 @@ class GameView(ctx: Context) : View(ctx) {
         val t = e.coerceAtMost(1f).let { it * it * (3f - 2f * it) } // ease in and out
         val q = FloatArray(4)
         var d = (0 until 4).sumOf { (turnFrom[it] * turnTo[it]).toDouble() }.toFloat()
-        val to = turnTo.copyOf(); if (d < 0f) { d = -d; for (i in 0 until 4) to[i] = -to[i] } // the short way round
+        val to = turnTo.copyOf(); if (d < -1e-4f) { d = -d; for (i in 0 until 4) to[i] = -to[i] } // the short way round (a half turn has none)
         if (d > 0.9995f) for (i in 0 until 4) q[i] = lerp(turnFrom[i], to[i], t)
         else { val th = kotlin.math.acos(d); val sn = sin(th); val a = sin((1 - t) * th) / sn; val b = sin(t * th) / sn; for (i in 0 until 4) q[i] = a * turnFrom[i] + b * to[i] }
         val l = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); for (i in 0 until 4) q[i] /= l
@@ -1125,6 +1280,13 @@ private const val TURN_GAIN = 1.4f
 /** A bump: the arrow that bounced, and the glow on whatever stopped it. */
 private const val BUMP_RED = 0xFFEB283C.toInt()
 private const val BLOCKER_MS = 700L
+private const val SEEN = 0
+private const val HIDDEN = 1
+/** Holding an arrow: its way out in green when it's clear. */
+private const val CLEAR_GREEN = 0xFF50DC8C.toInt()
+/** Long-press targets from this up are portal cells, below it arrows. */
+private const val PORTAL_HIT = 1 shl 20
+private const val DOUBLE_TAP_MS = 320L
 const val PINK = 0xFFFF3D7F.toInt()
 /** Bomb arrows' core and blast. */
 const val BOMB = 0xFFFF8A1F.toInt()

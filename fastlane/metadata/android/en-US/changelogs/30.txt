@@ -1,0 +1,8 @@
+- Hold an arrow to see its whole way out, through the cube and through wormholes; it stays while you turn the cube
+- Arrows visibly come out of the far wormhole; hold a ring to see its twin
+- Double-tap beside the cube to flip it
+- Optional grid of dots on empty cells (Settings → Look)
+- Modes → Controls lists every gesture
+- The daily card counts down to the next cube
+- A win no longer gets lost if you press Back as the pink arrow leaves
+- Many smaller fixes
