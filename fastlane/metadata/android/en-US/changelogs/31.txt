@@ -1,0 +1,1 @@
+- Smoother on older phones: Lighter effects (Settings → Look) drops shadows, pulsing and most sparks. On by default for weaker phones

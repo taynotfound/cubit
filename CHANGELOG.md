@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 (2026-12-20)
+
+- **Smoother on older phones**: a new Lighter effects setting (Settings → Look) drops arrow shadows, keeps the pink arrow's glow still instead of beating, and uses fewer sparks and less confetti, so the cube only redraws while something moves. It's on by default for phones with little memory, four cores or fewer, or system animations turned off.
+
 ## 1.11.0 (2026-12-17)
 
 - **See an arrow's whole way out**: hold an arrow and its way lights up, green when it's clear and red when something is in the way. It now shows through the cube as well, follows a wormhole to the ring on the far side and carries on from there. It stays up while you turn the cube; tap anywhere to put it away.
