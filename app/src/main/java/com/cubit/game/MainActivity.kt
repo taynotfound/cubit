@@ -2385,6 +2385,7 @@ class MainActivity : Activity(), GameView.Listener {
         look.add(switchRow("Lines per side", "Colour each face like a transit line so you always know which side you're on.", prefs.tintSides) { prefs.tintSides = it }, 4)
         look.add(switchRow("Side dots", "Faint dice dots on each face. Opposite sides add up to seven.", prefs.sideMarkers) { prefs.sideMarkers = it })
         look.add(switchRow("Grid", "A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.", prefs.gridDots) { prefs.gridDots = it })
+        look.add(switchRow("Lighter effects", "Fewer shadows, sparks and pulses, so the game runs smoother on older phones.", prefs.liteEffects) { prefs.liteEffects = it })
         look.add(switchRow("Plain cubes", "Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.", prefs.plainCubes) { prefs.plainCubes = it })
 
         val access = section(col, "Accessibility", Glyph.SCAN)
@@ -2923,7 +2924,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun applyStyle(g: GameView) {
         g.theme = th; g.tintSides = prefs.tintSides; g.sideMarkers = prefs.sideMarkers
-        g.arrowColor = prefs.arrowColor; g.thickness = prefs.thickness; g.gridDots = prefs.gridDots
+        g.arrowColor = prefs.arrowColor; g.thickness = prefs.thickness; g.gridDots = prefs.gridDots; g.lite = prefs.liteEffects
     }
 
     /** Leaves endless and the archive behind: every way into a round but those two starts here. */

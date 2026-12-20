@@ -60,6 +60,9 @@ class GameView(ctx: Context) : View(ctx) {
         set(v) { field = v; if (::puzzle.isInitialized) targetReady = wayOf(puzzle.target) != Puzzle.STUCK } // set after load()
     /** Accessibility: a white stripe down the pink arrow, so it doesn't rely on colour alone. */
     var markTarget = false
+    /** Older phones: no arrow shadows, a still glow on the pink arrow instead of a beat, fewer particles.
+     *  Mostly it lets the view stop redrawing once nothing moves, instead of 60 frames a second all round. */
+    var lite = false
 
     private lateinit var puzzle: Puzzle
     private lateinit var occ: IntArray
@@ -447,7 +450,7 @@ class GameView(ctx: Context) : View(ctx) {
         if (!removed[tg] && tg !in busy) {
             // Once its way out is clear the pink arrow beats faster and brighter: "now!".
             val ready = inputEnabled && wayOf(tg) != Puzzle.STUCK
-            val beat = 0.5f + 0.5f * sin(now / (if (ready) 110f else 260f))
+            val beat = if (lite) (if (ready) 1f else 0.5f) else 0.5f + 0.5f * sin(now / (if (ready) 110f else 260f))
             if (ready) drawSnake(canvas, tracks[tg], 0f, tracks[tg].headT, w * (4.6f + 1.6f * beat), withAlpha(PINK, (40 + 50 * beat).toInt()), lift = 0f, shadow = false)
             drawSnake(canvas, tracks[tg], 0f, tracks[tg].headT, w * (3.2f + 1.2f * beat), withAlpha(PINK, (30 + 40 * beat).toInt()), lift = 0f, shadow = false)
             drawSnake(canvas, tracks[tg], 0f, tracks[tg].headT, w * 2.3f, theme.bg)
@@ -502,7 +505,7 @@ class GameView(ctx: Context) : View(ctx) {
         if (shakeT < 260) canvas.drawColor(withAlpha(Color.rgb(255, 40, 60), (70 * (1f - shakeT / 260f)).toInt()))
         drawParticles(canvas, dt)
 
-        val pulsing = inputEnabled && !removed[puzzle.target]
+        val pulsing = !lite && inputEnabled && !removed[puzzle.target]
         if (pulsing || turning || preview >= 0 || previewPortal >= 0 || showTaps && now - ringAt < 500 || particles.isNotEmpty() || shakeT < 320 || now - introStart < 700 || autoSpin || anims.isNotEmpty() || hintArrow >= 0 || scanning || blockerFlashing || spinX != 0f || spinY != 0f) postInvalidateOnAnimation()
     }
 
@@ -569,6 +572,7 @@ class GameView(ctx: Context) : View(ctx) {
     private val dp = ctx.resources.displayMetrics.density
     private val bgPaint = Paint()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shadowAt = FloatArray(3)
     private var lastFrame = 0L
     private var shakeStart = 0L
 
@@ -578,7 +582,7 @@ class GameView(ctx: Context) : View(ctx) {
     private val rnd = kotlin.random.Random
 
     private fun burst(x: Float, y: Float, color: Int, count: Int, power: Float) {
-        repeat(count) {
+        repeat(if (lite) (count + 2) / 3 else count) {
             val ang = rnd.nextFloat() * 6.2832f
             val sp = (120f + rnd.nextFloat() * 380f) * power * dp / 2.5f
             particles.add(Particle(x, y, cos(ang) * sp, sin(ang) * sp, 0f, 0.45f + rnd.nextFloat() * 0.45f,
@@ -588,7 +592,7 @@ class GameView(ctx: Context) : View(ctx) {
 
     private fun confetti() {
         val colors = intArrayOf(PINK, theme.accent, Color.WHITE, LINE_COLORS[0], LINE_COLORS[1])
-        repeat(110) {
+        repeat(if (lite) 40 else 110) {
             particles.add(Particle(rnd.nextFloat() * width, -rnd.nextFloat() * height * 0.4f,
                 (rnd.nextFloat() - 0.5f) * 160f * dp / 2.5f, (80f + rnd.nextFloat() * 200f) * dp / 2.5f, 0f, 2.2f + rnd.nextFloat(),
                 colors[it % colors.size], (4f + rnd.nextFloat() * 4f) * dp, true, rnd.nextFloat() * 6f))
@@ -618,7 +622,11 @@ class GameView(ctx: Context) : View(ctx) {
     private fun drawShadow(canvas: Canvas) {
         val r = focal / camDist * 1.35f
         val cx = width / 2f + panX; val cy = height / 2f + panY + r * 1.08f
-        shadowPaint.shader = RadialGradient(cx, cy, r, withAlpha(Color.rgb(20, 30, 60), 70), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        // Rebuilt only when the cube moves on screen, not every frame.
+        if (cx != shadowAt[0] || cy != shadowAt[1] || r != shadowAt[2]) {
+            shadowAt[0] = cx; shadowAt[1] = cy; shadowAt[2] = r
+            shadowPaint.shader = RadialGradient(cx, cy, r, withAlpha(Color.rgb(20, 30, 60), 70), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        }
         canvas.save(); canvas.scale(1f, 0.22f, cx, cy)
         canvas.drawCircle(cx, cy, r, shadowPaint)
         canvas.restore()
@@ -802,7 +810,7 @@ class GameView(ctx: Context) : View(ctx) {
 
     private fun drawSnake(canvas: Canvas, tr: Track, t0: Float, t1: Float, w: Float, color: Int, lift: Float = baseLift, shadow: Boolean = true, head: Boolean = true) {
         val hw = w / 2f
-        if (shadow) {
+        if (shadow && !lite) {
             shape.reset(); shape.fillType = Path.FillType.WINDING
             buildRibbon(tr, t0, t1, hw * 1.08f, 0f, surfaceOnly = true, withHead = head)
             shadowPaint2.color = withAlpha(Color.BLACK, ((if (theme.isLight || Color.luminance(theme.face) > 0.5f) 60 else 90) * Color.alpha(color) / 255))

@@ -155,6 +155,9 @@ data class ScoreEntry(
 
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("cubit", Context.MODE_PRIVATE)
+    private val app = ctx.applicationContext
+    /** Lighter effects: no arrow shadows, no idle pulsing, fewer particles. On by default for older, weaker phones. */
+    var liteEffects: Boolean get() = sp.getBoolean("liteEffects", isLowEndDevice(app)); set(v) = sp.edit().putBoolean("liteEffects", v).apply()
 
     var level: Int get() = sp.getInt("level", 1); set(v) = sp.edit().putInt("level", v).apply()
     var xp: Int get() = sp.getInt("xp", 0); set(v) = sp.edit().putInt("xp", v).apply()
@@ -420,4 +423,12 @@ fun playerLevel(totalXp: Int): Triple<Int, Int, Int> {
     var k = 1; var rest = totalXp
     while (rest >= xpForLevel(k)) { rest -= xpForLevel(k); k++ }
     return Triple(k, rest, xpForLevel(k))
+}
+
+/** Older or weaker phones, or the system set to remove animations: those get [Prefs.liteEffects] unless the player turns it off. */
+fun isLowEndDevice(ctx: Context): Boolean {
+    val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+    val mem = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+    val noAnim = android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    return am.isLowRamDevice || mem.totalMem < 3L shl 30 || Runtime.getRuntime().availableProcessors() <= 4 || noAnim
 }
