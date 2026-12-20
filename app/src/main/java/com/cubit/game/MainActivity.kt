@@ -499,7 +499,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     // The tick stops while we're in the background, or it would count that time and could end the level.
-    override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.foreground = false; Music.pause(); TodayWidget.refresh(this); if (running && !tutorial && game?.let { it.remaining < it.total } == true) saveRun() } // nothing to keep before the first arrow goes
+    override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.foreground = false; Music.pause(); TodayWidget.refresh(this); if (worthSaving()) saveRun() }
     override fun onResume() { super.onResume(); if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }; Music.foreground = true; Music.resume() }
 
     @Deprecated("Deprecated in Java")
@@ -920,7 +920,7 @@ class MainActivity : Activity(), GameView.Listener {
         }.apply { minimumHeight = dp(64) }, 18)
         var puzzle: Puzzle? = null
         fun describe() {
-            if (saved != null) { rules.text = "${saved.optInt("left")} arrows left"; return }
+            if (saved != null) { rules.text = if (saved.optBoolean("shop")) saved.optInt("endless").let { "$it cube${if (it == 1) "" else "s"} cleared" } else "${saved.optInt("left")} arrows left"; return }
             val pz = puzzle ?: run { rules.text = "Building the cube…"; return }
             val d = prefs.difficulty; val n = pz.cube.n
             val t = d.timeLimitSec(pz.paths.size)
@@ -3007,17 +3007,19 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
-    /** Between endless cubes: pick one thing to take into the next. */
+    /** Between endless cubes: pick one thing to take into the next. Over the cube just cleared, or as a sheet of its
+     *  own when a run saved between cubes is picked up again. */
     private fun endlessShop() {
-        val o = hud?.sheet ?: return
-        o.removeAllViews()
-        val c = column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)) }
+        val o = hud?.sheet
+        val c = if (o == null) openSheet() else column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)) }
         c.add(display("Pick one for cube ${endless + 1}", 30f))
         c.add(body("It lasts for the next cube only, except the hint, which you keep.", th.muted), 8)
-        fun next() { startRound(endlessSpec(endlessSeed, endless), endlessLabel(endless)) }
+        fun next() { closeSheet(); startRound(endlessSpec(endlessSeed, endless), endlessLabel(endless)) }
         if (diff.lives > 0) c.add(primary("+1 life (${livesLeft + 1} in all)", Glyph.LIFE) { carryLives = livesLeft + 1; next() }, 18)
         if (diff.secPerArrow > 0) c.add(secondary("+15 seconds on the clock", glyph = Glyph.FREEZE) { carryLives = livesLeft; carryBonus = 15; next() }, 10)
         c.add(secondary("+1 hint (you have ${prefs.hints})", glyph = Glyph.HINT) { carryLives = livesLeft; prefs.hints = prefs.hints + 1; next() }, 10)
+        if (o == null) return
+        o.removeAllViews()
         o.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), 0, side(), dp(12)) })
         o.visibility = View.VISIBLE
     }
@@ -3044,7 +3046,14 @@ class MainActivity : Activity(), GameView.Listener {
         if (motionEnabled()) { c.alpha = 0f; c.translationY = -dp(8).toFloat(); c.animate().alpha(1f).translationY(0f).setDuration(220).start() }
     }
 
-    /** Writes the level in progress so it survives leaving, app switches and the app being killed. */
+    /** How many of [moves] the last [saveRun] wrote; the clock's tick saves again as soon as there are more. */
+    private var savedMoves = -1
+
+    /** There's something to pick up again: an arrow gone, or an endless run past its first cube (the run itself is
+     *  worth keeping before the next cube's first arrow). A level left untouched isn't kept. */
+    private fun worthSaving() = running && !tutorial && (endless > 0 || game?.let { it.remaining < it.total } == true)
+
+    /** Writes the level in progress so it survives leaving, app switches, updates, a flat battery and the app being killed. */
     private fun saveRun() {
         if (!running) return // won or lost already: nothing left to pick up
         val g = game ?: return
@@ -3057,6 +3066,7 @@ class MainActivity : Activity(), GameView.Listener {
             .apply { packRun?.let { (pk, i) -> put("pack", pk.name).put("packIdx", i) }; adventRun?.let { (y, d) -> put("advent", y * 100 + d) }; challenge?.let { put("challenge", Links.challengePayload(it)) } }
             .put("moves", org.json.JSONArray().apply { moves.forEach { put(org.json.JSONArray().put(it[0]).put(it[1])) } })
         prefs.savedRun = o.toString()
+        savedMoves = moves.size
     }
 
     private fun resumeRun(o: org.json.JSONObject) {
@@ -3067,6 +3077,11 @@ class MainActivity : Activity(), GameView.Listener {
         adventRun = o.optInt("advent", 0).takeIf { it > 0 }?.let { it / 100 to it % 100 }
         communityRun = o.optString("label").let { l ->
             if (l.startsWith("Playtest · ")) l.removePrefix("Playtest · ") to true else if (l.startsWith("Community · ")) l.removePrefix("Community · ") to false else null
+        }
+        if (o.optBoolean("shop")) {
+            // Saved between endless cubes: the pick for the next one comes first, as it would have.
+            diff = Difficulty.entries.getOrNull(o.optInt("diff")) ?: prefs.difficulty; roundFull = o.optBoolean("full"); livesLeft = o.optInt("lives")
+            endlessShop(); return
         }
         // Levels saved before 1.7.4 have no "locks": their special arrows included locked ones, and the board's copy of a
         // ranked run still has them, so they resume with them.
@@ -3082,8 +3097,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun askLeave() {
         // X or Back while the cube is still celebrating: the win counts, so show it now.
         if (winPending) { winPending = false; win(); return }
-        val g = game
-        if (!running || g == null || g.remaining == g.total || tutorial) { leaveGame(); return }
+        if (!worthSaving()) { leaveGame(); return } // an endless run asks from its second cube's first second: the run is the progress
         val c = openSheet()
         c.add(display("Leave this level?", 30f))
         c.add(body("Save it and pick up where you left off from the Play screen.", th.muted), 8)
@@ -3104,7 +3118,8 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     private fun startRound(base: LevelSpec, label: String, resume: org.json.JSONObject? = null) {
-        val mode = if (tutorial) Difficulty.ZEN else resume?.let { Difficulty.entries.getOrNull(it.optInt("diff")) } ?: challenge?.mode ?: prefs.difficulty
+        // An endless run keeps its mode and goal from cube to cube, also once it's picked up again from the Play screen.
+        val mode = if (tutorial) Difficulty.ZEN else resume?.let { Difficulty.entries.getOrNull(it.optInt("diff")) } ?: challenge?.mode ?: diff.takeIf { endless > 0 } ?: prefs.difficulty
         // Nightmare plays the same level on a lap cube; every other mode on the normal one, whatever spec came in.
         // Plain cubes drops the special arrows and wormholes from new rounds; a saved level resumes as it was saved.
         // A friend's challenge is played on the cube they played, special arrows and all.
@@ -3117,7 +3132,7 @@ class MainActivity : Activity(), GameView.Listener {
         shell.visibility = View.GONE
         if (resume == null && !tutorial) prefs.savedRun = null // a new level replaces any saved one
         diff = mode
-        roundFull = if (tutorial) false else resume?.optBoolean("full") ?: challenge?.full ?: prefs.fullClear
+        roundFull = if (tutorial) false else resume?.optBoolean("full") ?: challenge?.full ?: roundFull.takeIf { endless > 0 } ?: prefs.fullClear
         spec = s; baseLabel = label; roundLabel = if (roundFull) "$label · full clear" else label
         // Twist turns arrowheads, so it plays on its own copy and never on the cube the cache shares.
         val puzzle = PuzzleCache.get(s).let { if (mode == Difficulty.TWIST) it.forPlay() else it }
@@ -3250,7 +3265,7 @@ class MainActivity : Activity(), GameView.Listener {
         val eid = endlessId
         if (prefs.postOnline && !tutorial && resume == null && (endless < 0 || eid != null))
             Net.startRun(prefs, s, if (freeRoam || weekNo != null) null else prefs.level, dailyDay, diff.label, roundFull, weekNo,
-                eid?.let { EndlessCube(it, if (diff.lives > 0) livesLeft else 0, bonus) }) { id -> if (serial == roundSerial) runId = id }
+                eid?.let { EndlessCube(it, if (diff.lives > 0) livesLeft else 0, bonus) }) { id -> if (serial == roundSerial) { runId = id; if (worthSaving()) saveRun() } }
         timeLimit = diff.timeLimitSec(puzzle.paths.size) + (if (diff.secPerArrow > 0) bonus else 0)
         par = if (roundFull) puzzle.paths.size else mustClear(puzzle) + 1
         parBombs = puzzle.bombs.any { it }
@@ -3297,9 +3312,9 @@ class MainActivity : Activity(), GameView.Listener {
                 if (pu == Powerup.LIFE) lamps?.let { it.total = it.total + 1 }
                 powerupBtns[pu]?.apply { if (pu == Powerup.SHIELD && shield) background = rect(withAlpha(th.accent, 60), stroke = th.accent) else { alpha = 0.3f; isEnabled = false } }
             }
-            prefs.savedRun = null
         }
         elapsedMs = resume?.optLong("elapsed") ?: 0L; resumedAt = SystemClock.uptimeMillis(); running = true; lastCountdown = 0
+        savedMoves = -1; if (worthSaving()) saveRun() // a picked-up level stays saved, and an endless run is kept from its next cube's first second
         updateHud()
         Sfx.start(); Music.game()
         handler.post(tick)
@@ -3334,6 +3349,8 @@ class MainActivity : Activity(), GameView.Listener {
             if (!running) return
             advanceGhost()
             updateHud()
+            // Each move is on disk within a quarter of a second: a flat battery or a forced update costs a tap at most.
+            if (moves.size != savedMoves && worthSaving()) saveRun()
             // The last ten seconds count down: a soft flap and a tick you can feel, once a second.
             val left = timeLimit - elapsedSec().toInt()
             if (timeLimit > 0 && left in 1..10 && left != lastCountdown) { lastCountdown = left; Sfx.flap(0.22f); Haptics.tick() }
@@ -3514,6 +3531,11 @@ class MainActivity : Activity(), GameView.Listener {
             val d = endlessDay
             if (d == null) { if (endless > prefs.endlessBest) prefs.endlessBest = endless }
             else if (prefs.dailyEndlessDay != d || endless > prefs.dailyEndlessBest) { prefs.dailyEndlessDay = d; prefs.dailyEndlessBest = endless }
+            // The run stays saved while this sheet and the pick are up: leaving here, an update or a flat battery doesn't
+            // end it, and picking it up again opens the pick for the next cube.
+            prefs.savedRun = org.json.JSONObject().put("shop", true).put("free", true).put("endless", endless).put("eseed", endlessSeed)
+                .put("eday", d ?: -1).put("eid", endlessId ?: "").put("diff", diff.ordinal).put("full", roundFull).put("lives", livesLeft)
+                .put("label", endlessLabel(endless)).toString()
         }
         archiveDay?.let { prefs.archiveDays = prefs.archiveDays + it }
         val cleared = g.total - g.remaining

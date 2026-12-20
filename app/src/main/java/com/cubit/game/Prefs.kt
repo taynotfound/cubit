@@ -155,6 +155,8 @@ data class ScoreEntry(
 
 class Prefs(ctx: Context) {
     private val sp = ctx.getSharedPreferences("cubit", Context.MODE_PRIVATE)
+    /** The level in progress, in a small file of its own: it's rewritten after every move, and the main file carries every saved score. */
+    private val live = ctx.getSharedPreferences("cubit_run", Context.MODE_PRIVATE)
     private val app = ctx.applicationContext
     /** Lighter effects: no arrow shadows, no idle pulsing, fewer particles. On by default for older, weaker phones. */
     var liteEffects: Boolean get() = sp.getBoolean("liteEffects", isLowEndDevice(app)); set(v) = sp.edit().putBoolean("liteEffects", v).apply()
@@ -182,8 +184,11 @@ class Prefs(ctx: Context) {
     var leftHanded: Boolean get() = sp.getBoolean("leftHanded", false); set(v) = sp.edit().putBoolean("leftHanded", v).apply()
     /** Accessibility: a stripe down the pink arrow so it doesn't depend on colour. */
     var markTarget: Boolean get() = sp.getBoolean("markTarget", false); set(v) = sp.edit().putBoolean("markTarget", v).apply()
-    /** A level left mid-way (JSON written by MainActivity.saveRun), or null. */
-    var savedRun: String? get() = sp.getString("savedRun", null); set(v) = sp.edit().putString("savedRun", v).apply()
+    /** A level in progress or an endless run between cubes (JSON written by MainActivity), or null. Older versions kept it
+     *  in the main file, where it's still read until the next save moves it. */
+    var savedRun: String?
+        get() = live.getString("savedRun", null) ?: sp.getString("savedRun", null)
+        set(v) { live.edit().putString("savedRun", v).apply(); if (sp.contains("savedRun")) sp.edit().remove("savedRun").apply() }
     var weeklyDone: Int get() = sp.getInt("weeklyDone", -1); set(v) = sp.edit().putInt("weeklyDone", v).apply()
     var parWins: Int get() = sp.getInt("parWins", 0); set(v) = sp.edit().putInt("parWins", v).apply()
     /** Update check: on by default, once a day, against GitHub releases. */
@@ -265,7 +270,9 @@ class Prefs(ctx: Context) {
                 "set" -> e.putStringSet(k, a.getJSONArray(1).let { s -> (0 until s.length()).map { s.getString(it) }.toHashSet() })
             }
         }
-        return if (e.commit()) Restored.DONE else Restored.UNREADABLE
+        if (!e.commit()) return Restored.UNREADABLE
+        live.edit().clear().apply() // a level saved on this phone doesn't belong to the restored progress
+        return Restored.DONE
     }
 
     /** The version whose "What's new" was last shown (fresh installs start on theirs, so only updates show it). */
@@ -405,11 +412,14 @@ class Prefs(ctx: Context) {
         return all.indexOf(e) + 1
     }
 
-    fun resetProgress() = sp.edit().remove("level").remove("xp").remove("hints").remove("scores").remove("solved")
-        .remove("dailyDone").remove("dailyStreak").remove("bestStreak").remove("totalArrows").remove("noPuStreak").remove("cleanSolved").remove("ach")
-        .remove("weeklyDone").remove("parWins").remove("freezes").remove("dailyBest").remove("dailyBestDay").remove("dailyDays").remove("stats")
-        .remove("endlessBest").remove("archiveDays").remove("dEndBest").remove("dEndDay").remove("savedRun")
-        .apply { allPacks().forEach { remove("pack_" + it.name) } }.apply()
+    fun resetProgress() {
+        sp.edit().remove("level").remove("xp").remove("hints").remove("scores").remove("solved")
+            .remove("dailyDone").remove("dailyStreak").remove("bestStreak").remove("totalArrows").remove("noPuStreak").remove("cleanSolved").remove("ach")
+            .remove("weeklyDone").remove("parWins").remove("freezes").remove("dailyBest").remove("dailyBestDay").remove("dailyDays").remove("stats")
+            .remove("endlessBest").remove("archiveDays").remove("dEndBest").remove("dEndDay").remove("savedRun")
+            .apply { allPacks().forEach { remove("pack_" + it.name) } }.apply()
+        live.edit().clear().apply()
+    }
 }
 
 const val MAX_FREEZES = 2
