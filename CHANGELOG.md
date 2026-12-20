@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.2 (2026-12-20)
+
+- **Runs survive the app closing**: the level you're playing is now saved within a quarter of a second of every move, so an update, a crash, swiping the app away or a flat battery costs a tap or two at most. Endless runs are saved between cubes too, from the "Cube cleared" screen through the pick for the next cube. Continue on the Play screen picks the run up where it was.
+- Leaving with X at the start of an endless cube after the first now asks first (Save and leave, or Quit level) instead of ending the run.
+
 ## 1.11.1 (2026-12-20)
 
 - **Smoother on older phones**: a new Lighter effects setting (Settings → Look) drops arrow shadows, keeps the pink arrow's glow still instead of beating, and uses fewer sparks and less confetti, so the cube only redraws while something moves. It's on by default for phones with little memory, four cores or fewer, or system animations turned off.

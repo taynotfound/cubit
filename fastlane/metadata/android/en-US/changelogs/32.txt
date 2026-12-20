@@ -1,0 +1,2 @@
+- Runs survive the app closing: your level is saved after every move, and endless runs between cubes too, so an update, a crash or a flat battery no longer ends a run
+- X at the start of an endless cube asks before ending the run
