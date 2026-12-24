@@ -1185,6 +1185,10 @@ class MainActivity : Activity(), GameView.Listener {
             totals.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(8) })
         }
         c.add(totals, Gap.BLOCK)
+        // The earliest level that isn't gold yet: the next thing to go for.
+        (1 until next).firstOrNull { Medals.shown(marks, it, next) < Medals.GOLD }
+            ?.let { lv -> c.add(secondary(tr("Level {0} · go for gold", lv), glyph = Glyph.ARROW) { startLevelAgain(lv) }, Gap.ITEM) }
+            ?: c.add(body(tr("Every level is gold. Win the next one to add to them."), th.accent), Gap.ITEM)
         val cols = (resources.configuration.screenWidthDp - 40).let { if (it >= 560) 10 else if (it >= 296) 6 else 5 }
         for (st in Climb.sizes) {
             if (st.first >= next) break
@@ -1873,7 +1877,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** Your numbers, wins and times per mode, and a five-week calendar of daily solves. All from this phone. */
     private fun statsPage() = openPage(tr("Stats")) { c ->
         val today = utcDay(); val solved = prefs.dailyDays
-        listOf(tr("Cubes cleared") to "${prefs.solved}", tr("Arrows cleared") to "${prefs.totalArrows}", tr("Campaign level") to "${prefs.level}", tr("Full-size stars") to "${Climb.stars(prefs.level)}", tr("Monthly series finished") to "${prefs.seriesStamps.size}", tr("Days with all goals done") to "${prefs.goalDays}",
+        listOf(tr("Cubes cleared") to "${prefs.solved}", tr("Arrows cleared") to "${prefs.totalArrows}", tr("Campaign level") to "${prefs.level}", tr("Gold medals") to "${Medals.counts(prefs.medals, prefs.level)[2]}", tr("Full-size stars") to "${Climb.stars(prefs.level)}", tr("Monthly series finished") to "${prefs.seriesStamps.size}", tr("Days with all goals done") to "${prefs.goalDays}",
             tr("Wins on par") to "${prefs.parWins}", tr("Best daily streak") to "${prefs.bestStreak}").forEachIndexed { i, (k, v) ->
             val r = row().apply { minimumHeight = dp(44) }
             r.add(title(k).apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
@@ -3936,6 +3940,9 @@ class MainActivity : Activity(), GameView.Listener {
         // Beyond the next level: today's cube while it's still open, the reminder (offered once, after a first daily),
         // and keeping a cube you liked.
         val more = buildList {
+            // Short of gold: the same level again, straight from here.
+            if (medalLevel != null && medal != null && medal < Medals.GOLD)
+                add(SheetAction(if (medal == Medals.BRONZE) tr("Again for silver") else tr("Again for gold"), Glyph.REPLAY) { startLevelAgain(medalLevel) })
             // Easy got you through the first two sizes: time to hear about the clock. Offered once.
             if (arrived != null && arrived.level >= 6 && !prefs.stepUpAsked && (diff == Difficulty.EASY || diff == Difficulty.ZEN) && prefs.difficulty == diff) {
                 prefs.stepUpAsked = true

@@ -45,7 +45,7 @@ class RunFacts(val diff: Difficulty, val perfect: Boolean, val cleared: Int, val
 
 /** Colourways past the first six are earned: each one opens with a badge. */
 val THEME_UNLOCKS = mapOf(6 to Achievement.TEN, 7 to Achievement.PERFECT, 8 to Achievement.ARROWS_100, 9 to Achievement.DAILY, 10 to Achievement.PURIST, 11 to Achievement.PERFECT_EXPERT,
-    14 to Achievement.ADVENT)
+    14 to Achievement.ADVENT, 15 to Achievement.GOLDS, 16 to Achievement.SERIES)
 
 /** A named set of hand-picked cubes (seeds chosen offline for how deep the pink arrow sits). */
 class Pack(val name: String, private val blurbEn: String, val levels: List<LevelSpec>) {
@@ -145,6 +145,10 @@ val THEMES = listOf(
     Theme("Gold", Color.rgb(26, 20, 8), Color.rgb(201, 154, 38), Color.rgb(255, 248, 225), Color.rgb(255, 214, 102), Color.rgb(250, 240, 210), Color.rgb(42, 33, 14)),
     // The advent calendar's: holly green, a white cube and berry-red highlights. Earned with the ADVENT badge.
     Theme("Holly", Color.rgb(12, 40, 28), Color.rgb(246, 244, 238), Color.rgb(18, 52, 36), Color.rgb(226, 58, 62), Color.rgb(240, 246, 240), Color.rgb(20, 56, 40)),
+    // First class, for ten gold medals: a wine-red carriage, cream upholstery and brass fittings.
+    Theme("Velvet", Color.rgb(38, 10, 22), Color.rgb(244, 234, 216), Color.rgb(74, 18, 40), Color.rgb(226, 180, 86), Color.rgb(248, 238, 226), Color.rgb(58, 18, 34)),
+    // A finished monthly series: an old card ticket, cream on petrol blue with an orange punch mark.
+    Theme("Ticket", Color.rgb(14, 42, 50), Color.rgb(250, 240, 214), Color.rgb(16, 46, 56), Color.rgb(255, 128, 66), Color.rgb(244, 240, 226), Color.rgb(22, 58, 68)),
 )
 
 /** The colourway Road to 1,000 opens. */
