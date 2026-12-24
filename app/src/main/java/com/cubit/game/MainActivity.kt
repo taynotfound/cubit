@@ -526,6 +526,14 @@ class MainActivity : Activity(), GameView.Listener {
 
     private fun dp(v: Number) = (v.toFloat() * resources.displayMetrics.density).toInt()
 
+    /** The spacing scale, in dp: tight inside a group, generous between groups, and more above a heading than below it. */
+    private object Gap {
+        const val TIGHT = 4      // a title and its own line of detail
+        const val ITEM = 12      // siblings: card to card, button to button, a heading to what it heads
+        const val BLOCK = 20     // a page's opening paragraph to its first block
+        const val SECTION = 32   // above a section heading
+    }
+
     private fun tv(s: String, sp: Float, face: Typeface, color: Int = th.text, caps: Boolean = false, track: Float = 0f) = TextView(this).apply {
         text = if (caps) s.uppercase() else s
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); typeface = face; setTextColor(color); letterSpacing = track
@@ -545,7 +553,15 @@ class MainActivity : Activity(), GameView.Listener {
     }
     private fun headline(s: String) = tv(s, 30f, Fonts.display, caps = true)
     private fun title(s: String) = tv(s, 19f, Fonts.label, caps = true, track = 0.03f)
-    private fun body(s: String, color: Int = th.text) = tv(s, 16f, Fonts.body, color).apply { setLineSpacing(0f, 1.3f) }
+    private fun body(s: String, color: Int = th.text) = tv(s, 16f, Fonts.body, color).apply {
+        setLineSpacing(0f, 1.35f); breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+    }
+    /** The line of detail under a title. Balanced breaks: two even lines rather than one long line and an orphan. */
+    private fun detail(s: String, lines: Int = 2) = tv(s, 13.5f, Fonts.body, th.muted).apply {
+        setLineSpacing(0f, 1.25f); maxLines = lines; ellipsize = android.text.TextUtils.TruncateAt.END
+        // Balancing suits a line or two; a longer note would turn into a narrow column beside its switch.
+        breakStrategy = if (lines <= 3) android.text.Layout.BREAK_STRATEGY_BALANCED else android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY
+    }
     private fun label(s: String, color: Int = th.muted) = tv(s, 13f, Fonts.label, color, caps = true, track = 0.08f)
     /** HUD labels shrink on a narrow screen at large font scale, where the split-flaps need the width. */
     private fun hudLabel(s: String, compact: Boolean) = tv(s, if (compact) 9f else 13f, Fonts.label, th.muted, caps = true, track = 0.08f)
@@ -613,8 +629,11 @@ class MainActivity : Activity(), GameView.Listener {
         // Five tabs share 360dp on a narrow phone. Keep their labels on one line at large font scales
         // rather than wrapping mid-word; the physical size still stays at least the normal base.
         val maxSp = (baseSp / maxOf(1f, if (options.size >= 5) resources.configuration.fontScale else 1f)).coerceAtLeast(8f)
-        val items = options.map { tv(it, maxSp, Fonts.label, caps = true, track = 0.04f).apply {
-            gravity = Gravity.CENTER; minHeight = dp(48); maxLines = 1; fitWidth(maxSp)
+        // Five labels of very different lengths (Best, Players): equal widths would leave the long ones touching.
+        // Each takes its own width and an equal share of the room left over.
+        val natural = options.size >= 5 && !scrolls
+        val items = options.map { tv(it, maxSp, Fonts.label, caps = true, track = if (natural) 0.03f else 0.04f).apply {
+            gravity = Gravity.CENTER; minHeight = dp(48); maxLines = 1; if (!natural) fitWidth(maxSp)
         } }
         fun paint(sel: Int) = items.forEachIndexed { i, t ->
             t.background = if (i == sel) rect(th.accent) else null
@@ -624,7 +643,7 @@ class MainActivity : Activity(), GameView.Listener {
         items.forEachIndexed { i, t ->
             t.setOnClickListener { Sfx.click(); Haptics.tick(); paint(i); onSelect(i) }
             if (scrolls) { t.setPadding(dp(14), 0, dp(14), 0); r.addView(t, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)) }
-            else r.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            else r.addView(t, LinearLayout.LayoutParams(if (natural) WRAP_CONTENT else 0, WRAP_CONTENT, 1f))
         }
         paint(selected)
         if (!scrolls) return r
@@ -655,12 +674,12 @@ class MainActivity : Activity(), GameView.Listener {
             setOnCheckedChangeListener { _, b -> onChange(b); Sfx.toggle(); Haptics.tick() }
             contentDescription = title
         }
-        val r = row().apply { minimumHeight = dp(60); setPadding(0, dp(10), 0, dp(10)) }
+        val r = row().apply { minimumHeight = dp(64); setPadding(0, dp(12), 0, dp(12)) }
         val texts = column()
         texts.add(tv(title, 16.5f, Fonts.bodyMedium))
-        if (sub.isNotEmpty()) texts.add(tv(sub, 13.5f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.2f) }, 2)
+        if (sub.isNotEmpty()) texts.add(detail(sub, 6), Gap.TIGHT)
         r.add(texts, 0, 0, WRAP_CONTENT, 1f)
-        r.add(sw, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
+        r.add(sw, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(16) }
         r.setOnClickListener { sw.toggle() }
         return r
     }
@@ -967,7 +986,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (saved == null) col.add(climbStrip(level), 2)
         col.add(primary(if (saved != null) "Continue" else "Play") {
             if (saved != null) resumeRun(saved) else if (prefs.tutorialDone) startCampaign() else startTutorial()
-        }.apply { minimumHeight = dp(64) }, if (saved != null) 16 else 6)
+        }.apply { minimumHeight = dp(64) }, if (saved != null) 16 else 8)
         var puzzle: Puzzle? = null
         fun describe() {
             if (saved != null) { rules.text = if (saved.optBoolean("shop")) saved.optInt("endless").let { "$it cube${if (it == 1) "" else "s"} cleared" } else "${saved.optInt("left")} arrows left"; return }
@@ -989,7 +1008,7 @@ class MainActivity : Activity(), GameView.Listener {
             pressable { confirm("Discard saved level?", "Its progress is lost.", "Keep it", "Discard") { closeSheet(); prefs.savedRun = null; showTab(Tab.PLAY) } }
         }, 4)
         // How you play, in one place: the mode (Clean included) and Full clear.
-        col.add(modePlate(), if (saved != null) 0 else 10)
+        col.add(modePlate(), if (saved != null) 0 else Gap.ITEM)
 
         todaySection(col)
         homeNotices(col)
@@ -1022,18 +1041,18 @@ class MainActivity : Activity(), GameView.Listener {
             head.add(IconView(this, Glyph.FLAME, th.accent, 16), 0, WRAP_CONTENT)
             head.add(label("$streak-day streak", th.accent).apply { setPadding(dp(5), 0, 0, 0) }, 0, WRAP_CONTENT)
         }
-        col.add(head, 24)
-        col.add(weekStrip(day), 10)
+        col.add(head, Gap.SECTION)
+        col.add(weekStrip(day), Gap.ITEM)
         val dailyDone = prefs.dailyDone == day
         card(col, Glyph.FLAME, "Daily cube #${day - FIRST_DAILY + 1}", when {
             dailyDone -> "Done · next in ${untilNextDay()}"
-            streak > 0 -> "Keep your $streak-day streak · ${untilNextDay()} left"
-            else -> "Same 12×12 cube for everyone"
-        }, highlight = !dailyDone, action = if (dailyDone) "Again" else "Play", top = 10) { startDaily() }
+            streak > 0 -> "Streak ends in ${untilNextDay()}"
+            else -> "One cube for everyone"
+        }, highlight = !dailyDone, action = if (dailyDone) "Again" else "Play") { startDaily() }
         val weekDone = prefs.weeklyDone == week
         card(col, Glyph.RANKS, "Weekly challenge", if (weekDone) "Done · resets Monday" else "16×16 · earns a streak freeze",
             action = if (weekDone) "Again" else "Play") { startWeekly() }
-        col.add(goalsPanel(day), 10)
+        col.add(goalsPanel(day), Gap.ITEM)
         Advent.season(day)?.let { (year, open) ->
             val done = prefs.adventDoors(year)
             card(col, Glyph.CALENDAR, "Advent calendar", Advent.status(open, done), highlight = open !in done) { adventPage() }
@@ -1046,7 +1065,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** Three small goals a day, the same for everyone: one for playing, one for playing well, one somewhere else. */
     private fun goalsPanel(day: Int): View {
         val goals = Goals.forDay(day); val p = prefs.goalProgress(day); val done = Goals.done(goals, p)
-        val c = column().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(14), dp(12), dp(10), dp(6)) }
+        val c = column().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(16), dp(12), dp(8)) }
         val head = row()
         head.add(label("Today's goals", th.text), 0, 0, WRAP_CONTENT, 1f)
         head.add(label(if (done == goals.size) "All done · +${Goals.HINTS} hint" else "$done of ${goals.size} · +${Goals.XP} XP each", if (done == goals.size) th.accent else th.muted).apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
@@ -1054,7 +1073,7 @@ class MainActivity : Activity(), GameView.Listener {
         goals.forEachIndexed { i, g ->
             val ok = p[i] >= g.target; val place = g.place?.takeIf { !ok }
             val r = row().apply {
-                minimumHeight = dp(if (place != null) 48 else 40)
+                minimumHeight = dp(48)
                 contentDescription = g.text + (if (ok) ", done" else if (g.target > 1) ", ${p[i]} of ${g.target}" else ", not done yet") + if (place != null) ". Opens it" else ""
             }
             r.add(if (ok) IconView(this, Glyph.CHECK, th.onAccent, 20).apply { background = rect(th.accent, 4) } else View(this).apply { background = rect(th.bg, 4, stroke = th.hairline) }, 0, dp(20), dp(20))
@@ -1063,7 +1082,7 @@ class MainActivity : Activity(), GameView.Listener {
             else if (g.target > 1) r.add(label("${p[i]} / ${g.target}").apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
             // A goal that lives somewhere else takes you there; the others the next cube does by itself.
             if (place != null) { r.add(IconView(this, Glyph.CHEVRON, th.muted, 18), 0, WRAP_CONTENT); r.pressable { openPlace(place) } }
-            c.add(r, if (i == 0) 4 else 0)
+            c.add(r, if (i == 0) 6 else 0)
         }
         return c
     }
@@ -1105,9 +1124,9 @@ class MainActivity : Activity(), GameView.Listener {
         box.add(display(next.name, 30f), 4)
         box.add(tv("$left level${if (left == 1) "" else "s"} away · ${next.reward}", 14f, Fonts.body, th.muted), 4)
         box.add(LegView(this, Climb.done(level), Climb.legLength(level), th.accent, th.hairline, th.text, th.panel), 12, WRAP_CONTENT)
-        c.add(box, 16)
-        c.add(primary("Play level $level") { startCampaign() }, 12)
-        c.add(label("Sizes"), 24)
+        c.add(box, Gap.BLOCK)
+        c.add(primary("Play level $level") { startCampaign() }, Gap.ITEM)
+        c.add(label("Sizes"), Gap.SECTION)
         sizes.forEachIndexed { i, st ->
             val reached = level >= st.first; val current = reached && (st.last == null || level <= st.last)
             val reward = if (i == 0) "where it starts" else Milestone(st.first - 1, st.size, 0, st.size == big || st.size == (small + big) / 2).reward
@@ -1123,7 +1142,7 @@ class MainActivity : Activity(), GameView.Listener {
             if (current) r.add(label("You are here", th.accent), 0, WRAP_CONTENT)
             c.add(r, if (i == 0) 6 else 0)
         }
-        c.add(label("Stars"), 24)
+        c.add(label("Stars"), Gap.SECTION)
         val stars = Climb.stars(level)
         c.add(body(when {
             level < Climb.full -> "Stars start at $big×$big: one for every ${Climb.STAR_LEG} levels you win there."
@@ -1161,21 +1180,23 @@ class MainActivity : Activity(), GameView.Listener {
         val (scroll, col) = page()
         col.add(header("Explore"))
         val day = utcDay()
-        col.add(label("Together"), 14)
-        card(col, Glyph.CUBE, "World Cube", "One giant cube everyone clears, live", action = "Join", top = 8) { openWorld() }
-        card(col, Glyph.PERSON, "Community cubes", "Cubes players made · play them, or make your own") { communityPage(0) }
+        col.add(label("Together"), Gap.BLOCK)
+        val together = board(col)
+        boardLine(together, Glyph.CUBE, "World Cube", "One giant cube, cleared by everyone", action = "Join") { openWorld() }
+        boardLine(together, Glyph.PERSON, "Community cubes", "Made by players. Make your own too") { communityPage(0) }
 
-        col.add(label("On your own"), 26)
+        col.add(label("On your own"), Gap.SECTION)
+        val solo = board(col)
         val best = maxOf(prefs.endlessBest, if (prefs.dailyEndlessDay == day) prefs.dailyEndlessBest else 0)
-        card(col, Glyph.BOLT, "Endless", "Cube after cube, each a little bigger" + if (best > 0) " · best $best" else "", top = 8) { endlessPage() }
+        boardLine(solo, Glyph.BOLT, "Endless", if (best > 0) "Cube after cube · best $best" else "Cube after cube, each a little bigger") { endlessPage() }
         val packs = prefs.allPacks(); val packsDone = packs.count { prefs.packSolved(it) >= it.levels.size }
-        card(col, Glyph.BADGE, "Puzzle packs", "${packs.size} packs of picked cubes" + if (packsDone > 0) " · $packsDone done" else "") { packsPage() }
+        boardLine(solo, Glyph.BADGE, "Puzzle packs", "${packs.size} packs of picked cubes" + if (packsDone > 0) " · $packsDone done" else "") { packsPage() }
         val missed = (maxOf(FIRST_DAILY, day - 30) until day).count { it !in prefs.dailyDays && it !in prefs.archiveDays }
-        card(col, Glyph.CALENDAR, "Past dailies", if (missed > 0) "$missed cubes from the last 30 days still open" else "All caught up") { archiveBack = 0; archivePage() }
-        card(col, Glyph.DICE, "Custom cube", "Any size, a cube from a name, or a level again") { customPage() }
+        boardLine(solo, Glyph.CALENDAR, "Past dailies", if (missed > 0) "$missed still open from the last 30 days" else "All caught up") { archiveBack = 0; archivePage() }
+        boardLine(solo, Glyph.DICE, "Custom cube", "Any size, from a name, or a level again") { customPage() }
 
-        col.add(label("Help"), 26)
-        card(col, Glyph.HINT, "How to play", "The tutorial, and every tap, hold and swipe", top = 8) { helpPage() }
+        col.add(label("Help"), Gap.SECTION)
+        boardLine(board(col), Glyph.HINT, "How to play", "The tutorial and every gesture") { helpPage() }
         return scroll
     }
 
@@ -1190,16 +1211,16 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** A slim card on the home screen; [onClose] dismisses it for good. */
     private fun notice(col: LinearLayout, head: String, text: String, action: String?, onAction: () -> Unit, onClose: () -> Unit) {
-        val r = row().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(10), dp(8), dp(10)) }
+        val r = row().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(14), dp(8), dp(14)) }
         val t = column()
-        t.add(label(head, th.accent)); t.add(tv(text, 15f, Fonts.body), 4)
+        t.add(label(head, th.accent)); t.add(tv(text, 15f, Fonts.body).apply { setLineSpacing(0f, 1.25f) }, 6)
         r.add(t, 0, 0, WRAP_CONTENT, 1f)
         if (action != null) r.add(tv(action, 16f, Fonts.label, th.accent, caps = true, track = 0.05f).apply {
             setPadding(dp(10), dp(12), dp(6), dp(12)); contentDescription = action; pressable(onAction)
         }, 0, WRAP_CONTENT)
         val x = plainIcon(Glyph.CLOSE, "Dismiss", th.muted) { onClose(); r.visibility = View.GONE }
         r.add(x, 0, dp(48), dp(48))
-        col.add(r, 10)
+        col.add(r, Gap.ITEM)
     }
 
     /** At most one quiet card on the home screen: a new version, or how yesterday's daily cube went. */
@@ -1265,7 +1286,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun openSheet(): LinearLayout {
         closeSheet()
         val scrim = FrameLayout(this).apply { tag = "sheet"; setBackgroundColor(withAlpha(Color.BLACK, 150)); isClickable = true; setOnClickListener { closeSheet() } }
-        val c = column().apply { setPadding(dp(22), dp(24), dp(22), dp(22)); isClickable = true }
+        val c = column().apply { setPadding(dp(24), dp(24), dp(24), dp(24)); isClickable = true }
         // The panel is the scroll view, so a sheet taller than the screen keeps its rounded corners while it scrolls.
         val sv = ScrollView(this).apply { background = rect(th.panel, 10); clipToOutline = true; addView(c) }
         scrim.addView(sv, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), dp(40), side(), dp(12)) })
@@ -1279,8 +1300,8 @@ class MainActivity : Activity(), GameView.Listener {
         val c = openSheet()
         c.add(display(title, 30f))
         c.add(body(msg, th.muted), 8)
-        c.add(primary(safe) { closeSheet() }, 20)
-        c.add(secondary(risky, Color.rgb(255, 107, 94)) { onRisky() }, 10)
+        c.add(primary(safe) { closeSheet() }, 24)
+        c.add(secondary(risky, Color.rgb(255, 107, 94)) { onRisky() }, Gap.ITEM)
     }
 
     private fun closeSheet() { root.findViewWithTag<View>("sheet")?.let { root.removeView(it) } }
@@ -1298,17 +1319,17 @@ class MainActivity : Activity(), GameView.Listener {
             val on = d == cur
             val r = column().apply {
                 background = rect(if (on) withAlpha(th.accent, 40) else th.tile, stroke = if (on) th.accent else th.hairline)
-                setPadding(dp(16), dp(10), dp(16), dp(10)); contentDescription = "${d.label}: ${d.blurb}" + if (on) ", selected" else ""
+                setPadding(dp(16), dp(12), dp(16), dp(12)); contentDescription = "${d.label}: ${d.blurb}" + if (on) ", selected" else ""
                 pressable { prefs.difficulty = d; closeSheet(); refresh() }
             }
             val head = row()
             head.add(title(d.label), 0, 0, WRAP_CONTENT, 1f)
             head.add(label("×%.1f XP".format(d.xpMult), if (on) th.accent else th.muted), 0, WRAP_CONTENT)
-            r.add(head); r.add(tv(d.blurb, 14f, Fonts.body, th.muted), 2)
-            c.add(r, 8)
+            r.add(head); r.add(detail(d.blurb), Gap.TIGHT)
+            c.add(r, if (d == Difficulty.ZEN) 16 else 8)
         }
         if (!nightmare) c.add(tv("Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.", 13.5f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.25f) }, 10)
-        c.add(label("Goal"), 20)
+        c.add(label("Goal"), 24)
         c.add(switchRow("Full clear", "Clear every arrow, not just the way out. The pink one has to leave last.", prefs.fullClear) {
             prefs.fullClear = it; handler.postDelayed({ if (tab == Tab.PLAY && pages.isEmpty() && gameLayer == null) showTab(Tab.PLAY) }, 200)
         }, 2)
@@ -1317,15 +1338,16 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** A row card: an icon on its own plate, title and status. With an [action] label it does that right away (Play
      *  starts the cube); without one it shows a chevron and opens a page. [highlight] marks what's waiting for you. */
-    private fun card(c: LinearLayout, glyph: Glyph, name: String, status: String, highlight: Boolean = false, action: String? = null, top: Int = 10, onClick: () -> Unit) {
+    private fun card(c: LinearLayout, glyph: Glyph, name: String, status: String, highlight: Boolean = false, action: String? = null, top: Int = Gap.ITEM, onClick: () -> Unit) {
         val r = row().apply {
             background = rect(th.panel, stroke = if (highlight) th.accent else th.hairline)
-            setPadding(dp(14), dp(12), dp(12), dp(12)); minimumHeight = dp(72); contentDescription = "$name. $status"
+            setPadding(dp(16), dp(16), dp(if (action != null) 12 else 14), dp(16)); minimumHeight = dp(80); contentDescription = "$name. $status"
         }
         r.add(iconPlate(glyph, highlight), 0, dp(40), dp(40))
-        val t = column().apply { setPadding(dp(14), 0, dp(10), 0) }
-        t.add(title(name).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-        t.add(tv(status, 13.5f, Fonts.body, th.muted).apply { maxLines = 2; setLineSpacing(0f, 1.15f) }, 2)
+        val t = column().apply { setPadding(dp(14), 0, dp(12), 0) }
+        // One line on any ordinary phone; a small screen at a large font size wraps rather than cuts "Daily cube #53" short.
+        t.add(title(name).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
+        t.add(detail(status, 3), Gap.TIGHT)
         r.add(t, 0, 0, WRAP_CONTENT, 1f)
         if (action != null) r.add(tv(action, 15f, Fonts.label, if (highlight) th.onAccent else th.text, caps = true, track = 0.05f).apply {
             gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0); minHeight = dp(48)
@@ -1335,6 +1357,38 @@ class MainActivity : Activity(), GameView.Listener {
         else r.add(IconView(this, Glyph.CHEVRON, th.muted, 18), 0, WRAP_CONTENT)
         r.pressable(onClick)
         c.add(r, top)
+    }
+
+    /**
+     * A directory board: rows that are all the same kind of thing (places to go, groups of settings) share one plate,
+     * with a hairline between them, instead of each sitting in a box of its own. Add rows with [boardLine].
+     */
+    private fun board(c: LinearLayout, top: Int = Gap.ITEM): LinearLayout {
+        val b = column().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(1), dp(1), dp(1), dp(1)) }
+        c.add(b, top)
+        return b
+    }
+
+    /** One line of a [board]: icon, name and a line of detail. A chevron and a page, or an [action] it does right away.
+     *  Without a [glyph] and [status] it is a plain link, one line tall. */
+    private fun boardLine(b: LinearLayout, glyph: Glyph?, name: String, status: String = "", action: String? = null, onClick: () -> Unit) {
+        if (b.childCount > 0) b.addView(View(this).apply { setBackgroundColor(th.hairline) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)).apply { marginStart = dp(if (glyph != null) 56 else 16); marginEnd = dp(16) })
+        val r = row().apply {
+            setPadding(dp(16), dp(14), dp(if (action != null) 12 else 14), dp(14)); minimumHeight = dp(if (status.isEmpty()) 56 else 72)
+            contentDescription = if (status.isEmpty()) name else "$name. $status"
+        }
+        if (glyph != null) r.add(IconView(this, glyph, th.accent, 24), 0, dp(24), dp(24))
+        val t = column().apply { setPadding(dp(if (glyph != null) 16 else 0), 0, dp(12), 0) }
+        t.add(title(name).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
+        if (status.isNotEmpty()) t.add(detail(status, 3), Gap.TIGHT)
+        r.add(t, 0, 0, WRAP_CONTENT, 1f)
+        if (action != null) r.add(tv(action, 15f, Fonts.label, th.text, caps = true, track = 0.05f).apply {
+            gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0); minHeight = dp(48); background = rect(th.bg, stroke = th.hairline)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, 0, WRAP_CONTENT)
+        else r.add(IconView(this, Glyph.CHEVRON, th.muted, 18), 0, WRAP_CONTENT)
+        r.pressable(onClick)
+        b.addView(r, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 
     /** A glyph on a small enamel plate: accent when [lit]. */
@@ -1357,8 +1411,8 @@ class MainActivity : Activity(), GameView.Listener {
     /** How to play: the tutorial again, and every gesture the cube knows. Most are found by accident otherwise, the hold above all. */
     private fun helpPage() = openPage("How to play") { c ->
         c.add(body("Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.", th.muted), 6)
-        c.add(primary("Play the tutorial") { startTutorial() }, 16)
-        c.add(label("Controls"), 28)
+        c.add(primary("Play the tutorial") { startTutorial() }, Gap.BLOCK)
+        c.add(label("Controls"), Gap.SECTION)
         listOf(
             "Tap an arrow" to "It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.",
             "Hold an arrow" to "Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.",
@@ -1382,18 +1436,18 @@ class MainActivity : Activity(), GameView.Listener {
             val done = prefs.packSolved(pk).coerceAtMost(pk.levels.size)
             val all = done >= pk.levels.size
             val r = row().apply {
-                background = rect(th.panel, stroke = th.hairline); setPadding(dp(14), dp(12), dp(12), dp(12)); minimumHeight = dp(72)
+                background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(16), dp(12), dp(16)); minimumHeight = dp(80)
                 contentDescription = "${pk.name}, $done of ${pk.levels.size} done. Play " + if (all) "it again" else "cube ${done + 1}"
             }
-            val t = column(); t.add(title(pk.name)); t.add(tv(pk.blurb, 13.5f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.15f) }, 3)
-            t.add(label(if (all) "All ${pk.levels.size} done" else "$done of ${pk.levels.size} done", if (all) th.accent else th.muted), 6)
+            val t = column(); t.add(title(pk.name)); t.add(detail(pk.blurb, 3), Gap.TIGHT)
+            t.add(label(if (all) "All ${pk.levels.size} done" else "$done of ${pk.levels.size} done", if (all) th.accent else th.muted), 10)
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
             r.add(tv(if (all) "Again" else "Play", 15f, Fonts.label, th.text, caps = true, track = 0.05f).apply {
                 gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0); minHeight = dp(48); background = rect(th.bg, stroke = th.hairline)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
+            }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
             r.pressable { startPack(pk, if (all) 0 else done) }
-            c.add(r, 10)
+            c.add(r, if (pk === prefs.allPacks().first()) Gap.BLOCK else Gap.ITEM)
             // Your own packs (saved cubes, or one a friend shared) can be passed on or removed.
             if (pk !in PACKS) {
                 val own = row()
@@ -1404,26 +1458,26 @@ class MainActivity : Activity(), GameView.Listener {
                         prefs.setPackSolved(pk, 0); closeSheet(); refresh()
                     }
                 }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
-                c.add(own, 6)
+                c.add(own, 8)
             }
         }
-        if (prefs.myPack.isEmpty()) c.add(body("Save any cube you've won into My pack from the win sheet, then share the pack as a link.", th.muted), 14)
+        if (prefs.myPack.isEmpty()) c.add(body("Save any cube you've won into My pack from the win sheet, then share the pack as a link.", th.muted), Gap.BLOCK)
     }
 
     /** Any cube you like: a size you pick, the cube a name makes, or a campaign level again. All free roam. */
     private fun customPage() = openPage("Custom cube") { c ->
         c.add(body("Any cube you like. It doesn't move your level and earns 60% XP.", th.muted), 6)
-        c.add(label("Pick a size"), 22)
+        c.add(label("Pick a size"), Gap.SECTION)
         val sizeFlap = flap(5, 22f).apply { setInstant("%02d×%02d".format(prefs.freeSize, prefs.freeSize)) }
         val lenFlap = flap(2, 22f).apply { setInstant("%02d".format(prefs.freeLen)) }
-        val r1 = row(); r1.add(tv("Cube size", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r1.add(sizeFlap, 0, WRAP_CONTENT); c.add(r1, 10)
+        val r1 = row(); r1.add(tv("Cube size", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r1.add(sizeFlap, 0, WRAP_CONTENT); c.add(r1, Gap.ITEM)
         c.add(slider(2, 18, prefs.freeSize) { prefs.freeSize = it; sizeFlap.text = "%02d×%02d".format(it, it) }.apply { contentDescription = "Cube size" }, 4)
         val r2 = row(); r2.add(tv("Longest arrow", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r2.add(lenFlap, 0, WRAP_CONTENT); c.add(r2, 10)
         c.add(slider(2, 20, prefs.freeLen) { prefs.freeLen = it; lenFlap.text = "%02d".format(it) }.apply { contentDescription = "Longest arrow" }, 4)
         c.add(primary("Play a random cube", Glyph.DICE) { startFree(LevelSpec(prefs.freeSize, prefs.freeLen, Random.nextLong())) }, 12)
 
-        c.add(label("From a name"), 30)
-        c.add(body("Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.", th.muted), 6)
+        c.add(label("From a name"), Gap.SECTION)
+        c.add(body("Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.", th.muted), 8)
         val nameBox = field("", "A name, like ${prefs.name}")
         fun typed() = nameBox.text.toString().trim().take(32).ifEmpty { null }
         c.add(nameBox, 10)
@@ -1434,8 +1488,8 @@ class MainActivity : Activity(), GameView.Listener {
         }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
         c.add(nr, 8)
 
-        c.add(label("A level again"), 30)
-        c.add(body("Any level you've reached, as free roam.", th.muted), 6)
+        c.add(label("A level again"), Gap.SECTION)
+        c.add(body("Any level you've reached, as free roam.", th.muted), 8)
         val lr = row()
         val num = field("", "Level 1 to ${prefs.level}", number = true)
         lr.add(num, 0, 0, WRAP_CONTENT, 1f)
@@ -1463,12 +1517,12 @@ class MainActivity : Activity(), GameView.Listener {
                 }
             }
         }
-        c.add(label("Today's run · the same cubes for everyone"), 22)
-        c.add(primary(if (todayBest > 0) "Today's run again" else "Play today's run", Glyph.BOLT) { startEndless(daily = true) }, 10)
+        c.add(label("Today's run · the same cubes for everyone"), Gap.SECTION)
+        c.add(primary(if (todayBest > 0) "Today's run again" else "Play today's run", Glyph.BOLT) { startEndless(daily = true) }, Gap.ITEM)
         if (todayBest > 0) c.add(body("Your best today: ${cubes(todayBest)}.", th.muted), 8)
         val todayList = column(); c.add(todayList, 4)
-        c.add(label("A run of your own · random cubes"), 30)
-        c.add(secondary("New endless run", glyph = Glyph.DICE) { startEndless() }, 10)
+        c.add(label("A run of your own · random cubes"), Gap.SECTION)
+        c.add(secondary("New endless run", glyph = Glyph.DICE) { startEndless() }, Gap.ITEM)
         if (prefs.endlessBest > 0) c.add(body("Your best: ${cubes(prefs.endlessBest)}.", th.muted), 8)
         val allList = column(); c.add(allList, 4)
         if (!prefs.postOnline) { todayList.add(body("With global rankings on (You → Rankings and privacy), today's board shows up here.", th.muted), 8); return@openPage }
@@ -1610,7 +1664,7 @@ class MainActivity : Activity(), GameView.Listener {
         communityView = view; communityAt = at
         openPage("Community cubes") { c ->
             c.add(body("Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.", th.muted), 6)
-            c.add(segmented(listOf("Top", "New", "Mine"), view) { communityPage(it) }, 12)
+            c.add(segmented(listOf("Top", "New", "Mine"), view) { communityPage(it) }, Gap.BLOCK)
             val status = tv("Loading…", 14f, Fonts.body, th.muted)
             c.add(status, 12)
             val list = column(); c.add(list, 4)
@@ -1730,7 +1784,7 @@ class MainActivity : Activity(), GameView.Listener {
         head.add(title(java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.ENGLISH).apply { timeZone = cal.timeZone }.format(cal.time)), 0, 0, WRAP_CONTENT, 1f)
         if (first > FIRST_DAILY) head.add(plainIcon(Glyph.CHEVRON, "Earlier month") { archiveBack++; refresh() }.apply { rotation = 180f }, 0, dp(48), dp(48))
         if (archiveBack > 0) head.add(plainIcon(Glyph.CHEVRON, "Later month") { archiveBack--; refresh() }, 0, dp(48), dp(48))
-        c.add(head, 14)
+        c.add(head, Gap.BLOCK)
         val solved = prefs.dailyDays; val late = prefs.archiveDays
         val names = row()
         listOf("M", "T", "W", "T", "F", "S", "S").forEach { names.add(label(it).apply { gravity = Gravity.CENTER }, 0, 0, WRAP_CONTENT, 1f) }
@@ -1765,7 +1819,7 @@ class MainActivity : Activity(), GameView.Listener {
             r.add(tv(v, 22f, Fonts.display), 0, WRAP_CONTENT)
             c.add(r, if (i == 0) 8 else 2)
         }
-        c.add(label("Daily cube · last five weeks"), 24)
+        c.add(label("Daily cube · last five weeks"), Gap.SECTION)
         val head = row()
         listOf("M", "T", "W", "T", "F", "S", "S").forEach { head.add(label(it).apply { gravity = Gravity.CENTER }, 0, 0, WRAP_CONTENT, 1f) }
         c.add(head, 8)
@@ -1784,7 +1838,7 @@ class MainActivity : Activity(), GameView.Listener {
         val streak = prefs.liveStreak(today)
         c.add(body("${solved.size} daily cube${if (solved.size == 1) "" else "s"} solved · $streak-day streak (best ${prefs.bestStreak}) · ${prefs.streakFreezes} streak freeze${if (prefs.streakFreezes == 1) "" else "s"}" +
             if (prefs.dailyBest > 0) " · best ${prefs.dailyBest} on ${dailyDate(prefs.dailyBestDay)}" else "", th.muted), 8)
-        c.add(label("By mode"), 24)
+        c.add(label("By mode"), Gap.SECTION)
         val played = Difficulty.entries.map { it to prefs.stats(it) }.filter { (_, s) -> s[0] + s[1] > 0 }
         if (played.isEmpty()) c.add(body("Finish a level and your record shows up here.", th.muted), 8)
         played.forEach { (d, s) ->
@@ -1928,11 +1982,11 @@ class MainActivity : Activity(), GameView.Listener {
                 c.add(r, 10)
             }
             if (pp.best.isNotEmpty()) {
-                c.add(label("Best runs"), 20)
+                c.add(label("Best runs"), 24)
                 pp.best.forEachIndexed { i, e -> boardRow(c, i + 1, e.label, "${modeName(e.difficulty)} · ${e.size}×${e.size} · ${e.arrows} arrows", "${e.score}", "points", top = if (i == 0) 8 else 6) { showRunDetails(e, i + 1) } }
             }
             if (pp.badges.isNotEmpty()) {
-                c.add(label("Badges · ${pp.badges.size}"), 20)
+                c.add(label("Badges · ${pp.badges.size}"), 24)
                 c.add(body(pp.badges.joinToString("  ·  ") { b -> if (b == "DEV") "Developer" else Achievement.entries.firstOrNull { it.name == b }?.title ?: b.lowercase().replace('_', ' ') }, th.text), 8)
             }
             val mine = code == prefs.friendCode
@@ -2086,7 +2140,7 @@ class MainActivity : Activity(), GameView.Listener {
                 else addFriend(c) { friendRows = null; render(); loadFriends() }
             }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
             list.add(addRow, 10)
-            list.add(label("Your friends" + if (prefs.friends.isNotEmpty()) " · ${prefs.friends.size}" else ""), 22)
+            list.add(label("Your friends" + if (prefs.friends.isNotEmpty()) " · ${prefs.friends.size}" else ""), Gap.SECTION)
             val rows = friendRows
             if (rows == null) { list.add(body("Loading your friends…", th.muted), 10); list.add(goalCard(), 22); return }
             if (prefs.friends.isEmpty()) { list.add(body("No friends yet. Share your code, or add theirs above.", th.muted), 8); devCard(list, 12) { friendRows = null; render(); loadFriends() }; list.add(goalCard(), 22); return }
@@ -2100,7 +2154,7 @@ class MainActivity : Activity(), GameView.Listener {
             devCard(list, 12) { friendRows = null; render(); loadFriends() }
             if (gone.isNotEmpty()) list.add(body("Not found: ${gone.joinToString { it.chunked(4).joinToString("-") }}. Check the code with your friend.", th.muted), 10)
             if (friendFeed.isNotEmpty()) {
-                list.add(label("This week"), 22)
+                list.add(label("This week"), Gap.SECTION)
                 val now = System.currentTimeMillis() / 1000
                 friendFeed.take(15).forEach { f ->
                     val r = row().apply { minimumHeight = dp(48); contentDescription = "${f.name} ${feedText(f)}, ${timeAgo(f.at, now)}" }
@@ -2212,7 +2266,7 @@ class MainActivity : Activity(), GameView.Listener {
                 2 -> {
                     status.text = "The same cubes for everyone" + if (prefs.postOnline) "" else " · this device"
                     val today = utcDay()
-                    if (prefs.dailyDone != today) card(list, Glyph.FLAME, "Today's cube is waiting", "Play it to get on today's board", highlight = true, action = "Play", top = 0) { startDaily() }
+                    if (prefs.dailyDone != today) card(list, Glyph.FLAME, "Today's cube", "Play it to get on the board", highlight = true, action = "Play", top = 0) { startDaily() }
                     renderBoard(2, "Daily cube · ${dailyDate(today)}", 10)
                     renderBoard(3, "Weekly challenge · week of ${dailyDate(weekStart(utcWeek()))}", 10)
                 }
@@ -2307,28 +2361,31 @@ class MainActivity : Activity(), GameView.Listener {
         top.add(t, 0, 0, WRAP_CONTENT, 1f)
         top.add(secondary("Rename") { renameSheet() }.apply { minimumHeight = dp(48) }, 0, WRAP_CONTENT)
         me.add(top)
-        me.add(xpBar(into.toFloat() / need), 14, MATCH_PARENT, dp(4))
-        me.add(label("$into / $need XP to level ${lvl + 1}"), 6)
+        me.add(xpBar(into.toFloat() / need), 16, MATCH_PARENT, dp(4))
+        me.add(label("$into / $need XP to level ${lvl + 1}"), 8)
         val tiles = row()
-        listOf("Daily streak" to prefs.liveStreak(utcDay()), "Cubes cleared" to prefs.solved, "Hints" to prefs.hints).forEachIndexed { i, (k, v) ->
-            val box = column().apply { background = rect(th.tile, 6); setPadding(dp(10), dp(10), dp(6), dp(10)); contentDescription = "$k: $v" }
-            box.add(label(k).apply { maxLines = 1 }); box.add(tv("$v", 22f, Fonts.display).apply { maxLines = 1 }, 4)
+        // Short names on the tiles (three share the row); the full ones are what a screen reader says.
+        listOf(Triple("Streak", "Daily streak", prefs.liveStreak(utcDay())), Triple("Cubes", "Cubes cleared", prefs.solved), Triple("Hints", "Hints", prefs.hints)).forEachIndexed { i, (k, full, v) ->
+            val box = column().apply { background = rect(th.tile, 6); setPadding(dp(12), dp(12), dp(8), dp(12)); contentDescription = "$full: $v" }
+            box.add(label(k).apply { maxLines = 1 }); box.add(tv("$v", 24f, Fonts.display).apply { maxLines = 1 }, 6)
             tiles.add(box, 0, 0, WRAP_CONTENT, 1f).let { if (i > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
         }
-        me.add(tiles, 14)
-        col.add(me, 12)
-        card(col, Glyph.RANKS, "Stats", "Wins and times per mode, and your daily calendar") { statsPage() }
-        card(col, Glyph.BADGE, "Badges", "${prefs.achievements.size} of ${Achievement.entries.size} earned") { badgesPage() }
+        me.add(tiles, 16)
+        col.add(me, Gap.ITEM)
+        val record = board(col)
+        boardLine(record, Glyph.RANKS, "Stats", "Wins, times and your daily calendar") { statsPage() }
+        boardLine(record, Glyph.BADGE, "Badges", "${prefs.achievements.size} of ${Achievement.entries.size} earned") { badgesPage() }
 
-        col.add(label("Settings"), 26)
-        card(col, Glyph.CUBE, "Look", "${th.name} colourway · arrows, grid, effects", top = 8) { lookPage() }
-        card(col, Glyph.BOLT, "Sound and touch", listOf("Sound" to prefs.sound, "music" to prefs.music, "vibration" to prefs.haptics)
+        col.add(label("Settings"), Gap.SECTION)
+        val settings = board(col)
+        boardLine(settings, Glyph.CUBE, "Look", "${th.name} colourway, arrows, grid") { lookPage() }
+        boardLine(settings, Glyph.BOLT, "Sound and touch", listOf("Sound" to prefs.sound, "music" to prefs.music, "vibration" to prefs.haptics)
             .joinToString(" · ") { (n, on) -> "$n ${if (on) "on" else "off"}" }) { soundPage() }
-        card(col, Glyph.BELL, "Daily reminder", if (prefs.streakReminder) "On · " + hourName(prefs.reminderHour) else "Off") { reminderPage() }
-        card(col, Glyph.SCAN, "Accessibility", "Pink arrow stripe, left-handed, high contrast") { accessPage() }
-        card(col, Glyph.SHIELD, "Rankings and privacy", if (prefs.postOnline) "Global rankings on" + (if (prefs.publicProfile) " · public profile" else "") else "Global rankings off · everything stays on this phone") { privacyPage() }
-        card(col, Glyph.REPLAY, "Backup and reset", "Move your progress to another phone") { backupPage() }
-        card(col, Glyph.MORE, "About", "Version $appVersion · what's new, links, licences") { aboutPage() }
+        boardLine(settings, Glyph.BELL, "Daily reminder", if (prefs.streakReminder) "On · " + hourName(prefs.reminderHour) else "Off") { reminderPage() }
+        boardLine(settings, Glyph.SCAN, "Accessibility", "Stripe, left-handed, high contrast") { accessPage() }
+        boardLine(settings, Glyph.SHIELD, "Rankings and privacy", if (prefs.postOnline) "Global rankings on" + (if (prefs.publicProfile) " · public profile" else "") else "Rankings off · all stays on this phone") { privacyPage() }
+        boardLine(settings, Glyph.REPLAY, "Backup and reset", "Move your progress to another phone") { backupPage() }
+        boardLine(settings, Glyph.MORE, "About", "Version $appVersion, what's new, links") { aboutPage() }
         col.add(label("Cubit $appVersion · by Tay März · MIT").apply { gravity = Gravity.CENTER; minHeight = dp(48); contentDescription = "Cubit $appVersion by Tay März, taymaerz.de"; pressable { openUrl("https://taymaerz.de") } }, 14)
         return scroll
     }
@@ -2373,7 +2430,7 @@ class MainActivity : Activity(), GameView.Listener {
         look.add(ways, 12)
         look.add(tv("Faded colourways open as you earn badges.", 13f, Fonts.body, th.muted), 8)
 
-        look.add(label("Arrow colour"), 22)
+        look.add(label("Arrow colour"), Gap.SECTION)
         val ar = row()
         ARROW_COLORS.forEachIndexed { i, ac ->
             val c = if (ac == 0) th.ink else ac
@@ -2442,12 +2499,12 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** What leaves this phone, all in one place, with the policy and the way to have it deleted. */
     private fun privacyPage() = openPage("Rankings and privacy") { c ->
-        c.add(body("Cubit works fully offline. Apart from a daily check for a new version (You → About, where it can be switched off), nothing leaves this phone unless you switch it on here. No account, no email, no ads, no trackers.", th.muted), 6)
+        c.add(body("Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.", th.muted), 6)
         c.add(switchRow("Global rankings", "Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.", prefs.postOnline) {
             prefs.postOnline = it
             if (!it && prefs.publicProfile) { prefs.publicProfile = false; Net.setProfile(prefs, false) } // no board, no public page
             handler.post { if (pages.lastOrNull()?.name == "Rankings and privacy") refresh() }
-        }, 10)
+        }, 8)
         c.add(switchRow("Public profile", "A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.", prefs.publicProfile) { on ->
             prefs.publicProfile = on
             if (on) prefs.postOnline = true
@@ -2461,22 +2518,23 @@ class MainActivity : Activity(), GameView.Listener {
         c.add(switchRow("Send crash reports", "If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.", prefs.crashReports) {
             prefs.crashReports = it
         }, 4)
-        c.add(label("Your data"), 26)
-        c.add(secondary("Privacy policy", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }, 10)
-        c.add(secondary("Delete my data from the board", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/delete.html") }, 8)
-        c.add(body("Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.", th.muted), 10)
+        c.add(body("One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.", th.muted), Gap.ITEM)
+        c.add(label("Your data"), Gap.SECTION)
+        c.add(secondary("Privacy policy", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }, Gap.ITEM)
+        c.add(secondary("Delete my data from the board", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/delete.html") }, Gap.ITEM)
+        c.add(body("Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.", th.muted), Gap.ITEM)
     }
 
     private fun backupPage() = openPage("Backup and reset") { c ->
         c.add(body("A backup holds your progress, settings and your place on the board. Keep it private.", th.muted), 6)
-        c.add(secondary("Save a backup file", glyph = Glyph.SHARE) { saveBackupFile() }, 14)
+        c.add(secondary("Save a backup file", glyph = Glyph.SHARE) { saveBackupFile() }, Gap.BLOCK)
         c.add(secondary("Copy a backup code", glyph = Glyph.SHARE) {
             val code = prefs.backup()
             (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Cubit backup", code))
             toast("Backup code copied. Keep it private: it also moves your place on the board.")
         }, 10)
         c.add(secondary("Restore a backup", glyph = Glyph.REPLAY) { restoreSheet() }, 10)
-        c.add(label("Start over"), 30)
+        c.add(label("Start over"), Gap.SECTION)
         c.add(secondary("Reset progress", Color.rgb(255, 107, 94)) {
             confirm("Reset progress?", "Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.", "Cancel", "Reset") {
                 closeSheet(); prefs.resetProgress(); toast("Progress reset"); showTab(Tab.YOU)
@@ -2491,7 +2549,7 @@ class MainActivity : Activity(), GameView.Listener {
         about.add(vr, 6)
         about.add(body("No ads, ever. Made by one person.", th.muted), 2)
         val updateBox = column()
-        about.add(updateBox, 10)
+        about.add(updateBox, Gap.BLOCK)
         fun checkButton() {
             updateBox.removeAllViews()
             updateBox.add(secondary("Check for updates", glyph = Glyph.REPLAY) {
@@ -2504,8 +2562,8 @@ class MainActivity : Activity(), GameView.Listener {
                         StoreUpdates.newer(latest, appVersion) -> {
                             prefs.latestVersion = latest
                             updateBox.add(body(StoreUpdates.detail(latest), th.text))
-                            updateBox.add(primary(StoreUpdates.button(latest), Glyph.ARROW) { StoreUpdates.open(this) }, 10)
-                            StoreUpdates.WHATS_NEW?.let { url -> updateBox.add(secondary("What's new") { openUrl(url) }, 8) }
+                            updateBox.add(primary(StoreUpdates.button(latest), Glyph.ARROW) { StoreUpdates.open(this) }, Gap.ITEM)
+                            StoreUpdates.WHATS_NEW?.let { url -> updateBox.add(secondary("What's new") { openUrl(url) }, Gap.ITEM) }
                         }
                         else -> { updateBox.add(body("You're on the latest version.", th.muted)); checkAgain(updateBox) { checkButton() } }
                     }
@@ -2514,25 +2572,27 @@ class MainActivity : Activity(), GameView.Listener {
         }
         checkButton()
         about.add(switchRow("Check automatically", "Once a day, ask ${StoreUpdates.STORE} for a newer version and show a small card on the Play screen.", prefs.autoUpdate) { prefs.autoUpdate = it }, 4)
-        about.add(secondary("What's new in $appVersion", glyph = Glyph.BADGE) { whatsNewSheet() }, 10)
-        about.add(secondary("Website", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/") }, 8)
-        about.add(secondary("Made by Tay März", glyph = Glyph.ARROW) { openUrl("https://taymaerz.de") }, 8)
+        about.add(label("Cubit"), Gap.SECTION)
+        val links = board(about)
+        boardLine(links, null, "What's new in $appVersion") { whatsNewSheet() }
+        boardLine(links, null, "Website") { openUrl("https://taynotfound.github.io/cubit/") }
+        boardLine(links, null, "Made by Tay März") { openUrl("https://taymaerz.de") }
         if (prefs.friendCode != DEV_CODE && DEV_CODE !in prefs.friends)
-            about.add(secondary("Add $DEV_NAME as a friend", glyph = Glyph.PERSON) { addFriend(DEV_CODE) { refresh() } }, 8)
-        about.add(secondary("Source code and licences", glyph = Glyph.ARROW) { openUrl("https://github.com/taynotfound/cubit") }, 8)
-        about.add(secondary("Changelog", glyph = Glyph.ARROW) { openUrl("https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md") }, 8)
-        about.add(secondary("Privacy policy", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }, 8)
+            boardLine(links, null, "Add $DEV_NAME as a friend") { addFriend(DEV_CODE) { refresh() } }
+        boardLine(links, null, "Source code and licences") { openUrl("https://github.com/taynotfound/cubit") }
+        boardLine(links, null, "Changelog") { openUrl("https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md") }
+        boardLine(links, null, "Privacy policy") { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
         // A store listing doesn't point at another store, so the Play build leaves F-Droid out.
-        if (BuildConfig.FLAVOR != "play") about.add(secondary("Cubit on F-Droid", glyph = Glyph.ARROW) { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }, 8)
+        if (BuildConfig.FLAVOR != "play") boardLine(links, null, "Cubit on F-Droid") { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }
         // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
         if (BuildConfig.DONATE) {
-            about.add(label("Support Cubit"), 26)
-            about.add(body("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.", th.muted), 6)
+            about.add(label("Support Cubit"), Gap.SECTION)
+            about.add(body("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.", th.muted), 8)
             val support = row()
             support.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl("https://ko-fi.com/taygotkofi") }, 0, 0, WRAP_CONTENT, 1f)
             support.add(secondary("Sponsors", glyph = Glyph.BADGE) { openUrl("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
-                .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
-            about.add(support, 10)
+                .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
+            about.add(support, Gap.ITEM)
         }
     }
 
@@ -2543,7 +2603,7 @@ class MainActivity : Activity(), GameView.Listener {
         c.add(display("Restore a backup", 30f))
         c.add(body("Everything on this phone (progress, settings and your place on the board) is replaced by the backup.", th.muted), 8)
         c.add(primary("Open a backup file", Glyph.ARROW) { openBackupFile() }, 16)
-        c.add(label("Or paste a backup code"), 22)
+        c.add(label("Or paste a backup code"), 24)
         val box = field("", "Paste the code ($BACKUP_PREFIX…)").apply {
             // Not single-line: Android 14 and later cut a single-line field off at 5,000 characters, and a backup with
             // a full board of saved runs is well over 100,000. No suggestions either, so the keyboard doesn't try to
@@ -2930,7 +2990,7 @@ class MainActivity : Activity(), GameView.Listener {
         openPage("Advent calendar") { c ->
             val done = prefs.adventDoors(year)
             c.add(body("One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.", th.muted), 6)
-            c.add(label("${done.size} of ${Advent.DOORS} done"), 14)
+            c.add(label("${done.size} of ${Advent.DOORS} done"), Gap.BLOCK)
             var line: LinearLayout? = null
             for (d in 1..Advent.DOORS) {
                 if ((d - 1) % 4 == 0) { line = row(); c.add(line, 8) }
@@ -3561,7 +3621,8 @@ class MainActivity : Activity(), GameView.Listener {
         val notes = buildList {
             goalNote(goalsDone)?.let { add(it) }
             unlocked.forEach { a ->
-                add("Badge earned · ${a.title}: ${a.blurb}" + (THEME_UNLOCKS.entries.firstOrNull { it.value == a }?.let { " It unlocks the ${THEMES[it.key].name} colourway (You → Look)." } ?: ""))
+                // The name is enough here; what it took is on the Badges page.
+                add("Badge earned · ${a.title}" + (THEME_UNLOCKS.entries.firstOrNull { it.value == a }?.let { " · unlocks the ${THEMES[it.key].name} colourway" } ?: ""))
             }
             if (firstDaily) add("Daily streak · ${prefs.dailyStreak} day${if (prefs.dailyStreak == 1) "" else "s"}" +
                 (if (freezesUsed > 0) " · a streak freeze covered $freezesUsed missed day${if (freezesUsed == 1) "" else "s"}" else "") + " · next cube in ${untilNextDay()}")
@@ -3737,24 +3798,29 @@ class MainActivity : Activity(), GameView.Listener {
                           below: View? = null, sign: View? = null, more: List<SheetAction> = emptyList(), nudge: Pair<String, () -> Unit>? = null, onPrimary: () -> Unit) {
         val o = hud?.sheet ?: return
         o.removeAllViews()
-        val c = column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)) }
+        val c = column().apply { background = rect(th.panel, 10); setPadding(dp(24), dp(24), dp(24), dp(24)) }
         c.add(display(title, 34f))
-        below?.let { c.add(it, 14) }
-        sign?.let { c.add(it, 14) }
+        below?.let { c.add(it, 16) }
+        sign?.let { c.add(it, 16) }
         rows.forEachIndexed { i, (name, fv) ->
             val r = row().apply { minimumHeight = dp(48) }
             r.add(title(name).apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
             r.add(fv.first, 0, WRAP_CONTENT)
-            c.add(r, if (i == 0) 14 else 6)
+            c.add(r, if (i == 0) 16 else 6)
         }
-        notes.forEachIndexed { i, n -> c.add(body(n, th.muted).apply { textSize = 15f }, if (i == 0) 14 else 6) }
-        nudge?.let { (text, act) -> c.add(tv(text, 15f, Fonts.bodyMedium, th.accent).apply { setLineSpacing(0f, 1.25f); contentDescription = text; pressable(act) }, 12) }
-        c.add(primary(primaryText) { onPrimary() }, 20)
+        // Each note is "What · the detail": what happened stands out, so the list scans as separate things.
+        notes.forEachIndexed { i, n ->
+            val cut = n.indexOf(" · ")
+            val text = android.text.SpannableString(n).apply { if (cut > 0) setSpan(android.text.style.ForegroundColorSpan(th.text), 0, cut, 0) }
+            c.add(tv("", 15f, Fonts.body, th.muted).apply { this.text = text; setLineSpacing(0f, 1.3f); breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY }, if (i == 0) 20 else 10)
+        }
+        nudge?.let { (text, act) -> c.add(tv(text, 15f, Fonts.bodyMedium, th.accent).apply { setLineSpacing(0f, 1.3f); contentDescription = text; pressable(act) }, 16) }
+        c.add(primary(primaryText) { onPrimary() }, 24)
         val btns = row()
         btns.add(secondary("Menu") { leaveGame() }, 0, 0, WRAP_CONTENT, 1f)
-        if (onShare != null) btns.add(secondary("Share", glyph = Glyph.SHARE) { onShare() }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
-        c.add(btns, 10)
-        more.forEach { a -> lateinit var b: View; b = secondary(a.text, glyph = a.glyph) { a.act(); if (!a.keep) { b.alpha = 0.4f; b.isEnabled = false } }; c.add(b, 10) }
+        if (onShare != null) btns.add(secondary("Share", glyph = Glyph.SHARE) { onShare() }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
+        c.add(btns, Gap.ITEM)
+        more.forEach { a -> lateinit var b: View; b = secondary(a.text, glyph = a.glyph) { a.act(); if (!a.keep) { b.alpha = 0.4f; b.isEnabled = false } }; c.add(b, Gap.ITEM)}
         o.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), 0, side(), dp(12)) })
         o.visibility = View.VISIBLE
         rows.forEach { it.second.first.setInstant("") }

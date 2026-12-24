@@ -28,8 +28,8 @@ class AdventTest {
     }
 
     @Test fun status() {
-        assertEquals("Door 3 is open · 2 more to catch up", Advent.status(3, emptySet()))
-        assertEquals("Door 3 done · the next one opens tomorrow", Advent.status(3, setOf(1, 2, 3)))
+        assertEquals("Door 3 is open · 2 to catch up", Advent.status(3, emptySet()))
+        assertEquals("Door 3 done · next one tomorrow", Advent.status(3, setOf(1, 2, 3)))
         assertEquals("1 door to catch up", Advent.status(3, setOf(1, 3)))
         assertEquals("All 24 doors done · Happy holidays!", Advent.status(24, (1..24).toSet()))
     }
