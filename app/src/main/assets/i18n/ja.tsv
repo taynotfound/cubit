@@ -1,0 +1,1122 @@
+# Cubit in Japanese. One text a line: the English as the code has it, a tab, the translation.
+# {0}, {1} and %d are filled in by the app and must stay. \n is a line break, \s a space at the start or end.
+# A text with no line here is shown in English. The test I18nTest checks this file against the code.
+Open F-Droid	F-Droidを開く
+Cubit {0} is on F-Droid.	Cubit {0}がF-Droidにあります。
+Version {0} is on F-Droid. Update it there, like any other app.	バージョン{0}がF-Droidにあります。ほかのアプリと同じように、F-Droidで更新してください。
+Get it	入手
+Cubit {0} is out.	Cubit {0}が出ました。
+Version {0} is out. It installs over this one and keeps your progress.	バージョン{0}が出ました。今のアプリに上書きされ、進行状況はそのまま残ります。
+Download {0}	{0}をダウンロード
+All {0} doors done · Happy holidays!	全{0}扉クリア · ハッピーホリデー！
+Door {0} done · next one tomorrow	扉{0}クリア · 次は明日
+Door {0} is open	扉{0}が開いています
+\s· {0} to catch up	\s· ほかに未クリア{0}個
+{0} door to catch up	未クリアの扉: {0}
+{0} doors to catch up	未クリアの扉: {0}
+Level {0}	レベル{0}
+Daily {0}	デイリー {0}
+Week of {0}	{0}の週
+Free {0}	フリー {0}
+Advent door {0}	アドベントの扉{0}
+{0} series {1}	{0}シリーズ {1}
+Daily endless {0}	デイリーエンドレス {0}
+Endless {0}	エンドレス {0}
+{0}'s challenge	{0}のチャレンジ
+Cube of {0}	{0}のキューブ
+Star {0}	スター{0}
++2 hints and a streak freeze	ヒント+2と連続記録フリーズ
++1 hint	ヒント+1
+Clear 60 arrows	矢印を60本消す
+Win 2 cubes	キューブを2個クリア
+Clear 120 arrows	矢印を120本消す
+Win a campaign level	メインレベルを1つクリア
+Win a cube without a bump	衝突なしでキューブをクリア
+Clear 8 arrows in one combo	1コンボで矢印を8本消す
+Win 2 cubes without a hint	ヒントなしでキューブを2個クリア
+Clear 30 arrows in one cube	1つのキューブで矢印を30本消す
+Clear 2 cubes in an endless run	エンドレス1回でキューブを2個クリア
+Win a puzzle pack cube	パズルパックのキューブをクリア
+Solve a past daily cube	過去のデイリーキューブをクリア
+Win a custom cube	カスタムキューブをクリア
+Bombs	ボム
+An orange core takes its neighbours along	オレンジの芯がまわりを巻き込む
+The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.	オレンジの芯がある矢印はボムです。送り出すと、触れている矢印もすべて一緒に出ていきます。
+Look for a bomb in a crowded spot: one tap can open up a whole side.	混み合った場所にあるボムを探しましょう。1タップで面がまるごと開けることもあります。
+A bomb clears every arrow touching it, and a bomb caught in the blast goes off too. They never take the pink arrow's win away: use them to open up a crowded side.	ボムは触れている矢印をすべて消し、爆発に巻き込まれたボムも爆発します。ピンクの矢印でのクリアを横取りすることはありません。混み合った面を開くのに使いましょう。
+Two-way arrows	両矢印
+Two heads: it leaves either way	先端が2つ: どちらからでも出られる
+An arrow with two heads can leave either way. If its front is blocked, it backs out tail first.	先端が2つある矢印は、どちらの向きにも出られます。前がふさがっていれば、後ろ向きに出ていきます。
+A two-way arrow only bumps when both of its ways are blocked.	両矢印が衝突するのは、両方の向きがふさがっているときだけです。
+A two-way arrow leaves head first if it can and tail first if it can't. Hold one to see which way it will go.	両矢印は、出られるなら前から、だめなら後ろから出ていきます。長押しすると、どちらへ進むか確認できます。
+Wormholes	ワームホール
+A ring leads straight through the cube	リングがキューブをまっすぐ貫く
+A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.	色付きのリングはワームホールです。そこに届いた矢印はキューブの中を通り抜け、反対側の同じ色のリングから出てきます。
+Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.	矢印を長押しすると、リングの先まで含めた出口までの道筋が見えます。リングを長押しすると、行き先が見えます。
+An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.	矢印はワームホールを通っても向きが変わらないので、行く手をふさぐものがキューブの反対側にあることもあります。矢印を長押しすると、道筋がキューブを透かして見えます。
+A friend	フレンド
+Shared pack	共有パック
+Shared with you · {0} cubes	あなたへの共有 · キューブ{0}個
+cleared	全消し
+freed	解放
+{0} 🟪 {1} in {2} tap (par {3})	{0} 🟪 {2}タップで{1} (パー{3})
+{0} 🟪 {1} in {2} taps (par {3})	{0} 🟪 {2}タップで{1} (パー{3})
+\s⭐ under par	\s⭐ アンダーパー
+💥 {0} bump	💥 衝突{0}回
+💥 {0} bumps	💥 衝突{0}回
+{0} pts	{0}点
+🔥 {0}-day streak	🔥 {0}日連続
+Add me on Cubit: {0}	Cubitでフレンドになろう: {0}
+Join the World Cube?	ワールドキューブに参加しますか？
+It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.	ワールドキューブはCubitのランキング上で行われるため、参加すると世界ランキングがオンになり、名前とレベルもランキングに載ります。
+Turn on and join	オンにして参加
+Not now	あとで
+Fetching the World Cube…	ワールドキューブを取得中…
+Couldn't reach the World Cube ({0})	ワールドキューブに接続できません ({0})
+Leave the World Cube	ワールドキューブを出る
+World Cube	ワールドキューブ
+Arrows left	残りの矢印
+Every arrow you clear is gone for everyone. Free the pink one to win the cube.	あなたが消した矢印は、全員のキューブから消えます。ピンクの矢印を解放した人が、そのキューブの勝者です。
+Reset camera, or find the last arrows	カメラをリセット、または残りの矢印を探す
+Nobody has cleared an arrow on this cube yet. Be first.	このキューブではまだ誰も矢印を消していません。最初の1人になりましょう。
+{0} player on this cube	このキューブに{0}人
+{0} players on this cube	このキューブに{0}人
+\s· most:\s	\s· 最多:\s
+\s· #{0} was freed by {1}	\s· #{0}は{1}が解放
+You freed World Cube #{0}! Your name is on it for good.	ワールドキューブ #{0}を解放しました！あなたの名前がずっと残ります。
+Someone just freed that one. Here's the new World Cube.	そのキューブはたった今、解放されました。新しいワールドキューブをどうぞ。
+World Cube #{0} was freed{1}. On to #{2}.	ワールドキューブ #{0}が{1}解放されました。次は #{2}です。
+\sby {0}	\s{0}によって
+That challenge link is broken	このチャレンジリンクは壊れています
+That pack link is broken	このパックリンクは壊れています
+You already have a pack called {0}	「{0}」という名前のパックがすでにあります
+{0} is in your puzzle packs	{0}をパズルパックに追加しました
+That look link is broken	このスタイルのリンクは壊れています
+That's your own code	これは自分のコードです
+Friend added. Turn on global rankings to see their runs.	フレンドを追加しました。世界ランキングをオンにすると、相手の記録が見られます。
+Friend added. They'll get your request once Cubit reaches the board.	フレンドを追加しました。Cubitがランキングに接続でき次第、相手に申請が届きます。
+No player has the code {0}. Check it with your friend.	コード{0}のプレイヤーはいません。フレンドに確認してください。
+You and {0} are friends now	{0}とフレンドになりました
+Added {0} · they'll get a request to add you back	{0}を追加 · 相手にフレンド申請が届きます
+Cubit reached {0} players! The {1} colourway is yours: You → Look	Cubitのプレイヤーが{0}人に到達！配色「{1}」を獲得しました: マイページ → 外観
+Invite reward: +{0} hints and {1}. Thanks for bringing a friend!	招待報酬: ヒント+{0}と{1}。フレンドを連れてきてくれてありがとう！
+a streak freeze	連続記録フリーズ1個
+{0} streak freezes	連続記録フリーズ{0}個
+A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}	Cubitのパズルパックをどうぞ: {0}、キューブ{1}個。 {2}?pack={3}
+Share {0}	{0}をシェア
+Cubit	Cubit
+Free the pink arrow	ピンクの矢印を解放
+Building a {0}×{1} cube	{0}×{1}のキューブを作成中
+LOADING	LOADING
+, selected	, 選択中
+, {0} friend request	, フレンド申請{0}件
+, {0} friend requests	, フレンド申請{0}件
+Back	戻る
+{0}, level {1}. Your stats, badges and settings	{0}、レベル{1}。統計、バッジ、設定
+LV {0}	LV {0}
+Preview of level {0}	レベル{0}のプレビュー
+Saved level	保存したレベル
+SAVED RUN	SAVED RUN
+LEVEL %03d	LEVEL %03d
+Continue	続ける
+Play	プレイ
+{0} cube cleared	キューブ{0}個クリア
+{0} cubes cleared	キューブ{0}個クリア
+{0} arrows left	残り矢印{0}本
+Building the cube…	キューブを作成中…
+{0} arrows	矢印{0}本
+par {0}	パー{0}
+no lives	ライフなし
+{0} life	ライフ{0}
+{0} lives	ライフ{0}
+Discard saved level	保存したレベルを破棄
+Discard saved level?	保存したレベルを破棄しますか？
+Its progress is lost.	進行状況は失われます。
+Keep it	残す
+Discard	破棄
+Mode: {0}	モード: {0}
+, full clear	, 全消し
+. {0}. Change it	. {0}。タップで変更します
+Mode	モード
+\s· Full clear	\s· 全消し
+Change	変更
+Today	今日
+{0}-day streak	{0}日連続
+Daily cube #{0}	デイリー #{0}
+Done · next in {0}	完了 · 次まで{0}
+Streak ends in {0}	連続記録終了まで{0}
+One cube for everyone	全員共通のキューブ
+Again	もう一度
+Weekly challenge	ウィークリーチャレンジ
+Done · resets Monday	完了 · 月曜にリセット
+16×16 · earns a streak freeze	16×16 · 連続記録フリーズ獲得
+Advent calendar	アドベントカレンダー
+{0} series	{0}シリーズ
+Your {0} in Cubit	Cubitでの{0}年
+Your year in numbers	数字で見るあなたの1年
+Your year is ready!	あなたの1年が届きました！
+Today's goals	今日の目標
+All done · +{0} hint	すべて達成 · ヒント+{0}
+{0} of {1} · +{2} XP each	{0}/{1} · 各+{2} XP
+, done	, 達成
+, {0} of {1}	, {0}/{1}
+, not done yet	, 未達成
+. Opens it	. タップで開きます
+Done	完了
+Win this for {0}	次のクリアで{0}
+{0} levels to {1}	{1}まであと{0}レベル
+Next star: {0}	次のスター: {0}
+Next cube size: {0}	次のキューブサイズ: {0}
+, {0} level away. It earns {1}. Opens cube sizes	, あと{0}レベル。報酬は{1}。キューブサイズを開きます
+, {0} levels away. It earns {1}. Opens cube sizes	, あと{0}レベル。報酬は{1}。キューブサイズを開きます
+Cube sizes	キューブサイズ
+The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.	キューブはクリアを重ねるごとに、{0}×{1}から{2}×{3}まで大きくなります。新しいサイズになるとヒントが1個、中間サイズと最大サイズではヒント2個と連続記録フリーズがもらえます。最大サイズでは、{4}レベルごとにスターを獲得します。
+Next: {0}, {1} level away, {2}	次: {0}、あと{1}レベル、{2}
+Next: {0}, {1} levels away, {2}	次: {0}、あと{1}レベル、{2}
+Next star	次のスター
+Next size	次のサイズ
+{0} level away · {1}	あと{0}レベル · {1}
+{0} levels away · {1}	あと{0}レベル · {1}
+Play level {0}	レベル{0}をプレイ
+Levels and medals	レベルとメダル
+{0} gold · {1} silver · {2} bronze	金{0} · 銀{1} · 銅{2}
+Sizes	サイズ
+where it starts	スタート地点
+{0} by {1},\s	{0}×{1},\s
+levels {0} to {1}	レベル{0}〜{1}
+from level {0}	レベル{0}から
+, you are here	, 現在地
+, reached	, 到達済み
+Levels {0}–{1}	レベル{0}–{1}
+From level {0}	レベル{0}から
+You are here	現在地
+Stars	スター
+Stars start at {0}×{1}: one for every {2} levels you win there.	スターは{0}×{1}から。そこで{2}レベルクリアするごとに1個もらえます。
+No stars yet. The first is {0} level away.	スターはまだありません。最初の1個まであと{0}レベルです。
+No stars yet. The first is {0} levels away.	スターはまだありません。最初の1個まであと{0}レベルです。
+{0} star so far. Every fourth one earns two hints and a streak freeze.	現在スター{0}個。4個目ごとに、ヒント2個と連続記録フリーズがもらえます。
+{0} stars so far. Every fourth one earns two hints and a streak freeze.	現在スター{0}個。4個目ごとに、ヒント2個と連続記録フリーズがもらえます。
+Levels	レベル
+Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one.	クリアしたレベルにはメダルが残ります。クリアで銅、衝突なしで銀、衝突もヒントもなくパー以内のタップ数なら金です。レベルをタップすると、上のメダルを目指してもう一度プレイできます。
+Win your first level and it shows up here.	最初のレベルをクリアすると、ここに表示されます。
+Gold	ゴールド
+Silver	シルバー
+Bronze	ブロンズ
+Level {0} · go for gold	レベル{0} · 金を目指す
+Every level is gold. Win the next one to add to them.	すべてのレベルが金です。次のレベルをクリアして増やしましょう。
+{0}×{1} · levels {2}–{3}	{0}×{1} · レベル{2}–{3}
+{0} of {1} gold	金 {0}/{1}
+Level {0},\s	レベル{0},\s
+gold medal	金メダル
+silver medal	銀メダル
+bronze medal	銅メダル
+. Plays it again	. もう一度プレイします
+This week: {0} of 7 daily cubes solved	今週: デイリーキューブ {0}/7 クリア
+MTWTFSS	月火水木金土日
+Explore	探索
+Together	みんなで
+One giant cube, cleared by everyone	巨大キューブをみんなでクリア
+Join	参加
+Community cubes	みんなのキューブ
+Made by players. Make your own too	プレイヤーの作品。自分でも作れます
+On your own	ひとりで
+Endless	エンドレス
+Cube after cube · best {0}	次々とキューブ · ベスト{0}
+Cube after cube, each a little bigger	次々と、少しずつ大きくなるキューブ
+Puzzle packs	パズルパック
+{0} packs of picked cubes	厳選キューブのパックが{0}個
+\s· {0} done	\s· {0}個完了
+Past dailies	過去のデイリー
+{0} still open from the last 30 days	過去30日分の未クリアが{0}個
+All caught up	すべてクリア済み
+Custom cube	カスタムキューブ
+Any size, from a name, or a level again	好きなサイズ、名前から、レベルに再挑戦
+Help	ヘルプ
+How to play	遊び方
+The tutorial and every gesture	チュートリアルと全ジェスチャー
+Dismiss	閉じる
+New version	新バージョン
+Testers wanted	テスター募集
+Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.	CubitをGoogle Playで公開するにはテスターが必要です。14日間インストールしたままにしてくれる人が15人。少しだけ協力してもらえませんか？参加用リンクは{0}からメールで届きます。
+Help out	協力する
+Signed up to test?	テスターに登録しましたか？
+The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.	Google Playテストの参加用リンクは{0}からメールで届きます。受信トレイにない場合は、迷惑メールを確認してください。そのリンクから参加して初めて、テスターとして数えられます。
+How	手順
+You finished #{0} of {1} on yesterday's cube.	昨日のキューブは{1}人中{0}位でした。
+{0} players solved yesterday's cube.	昨日のキューブを{0}人がクリアしました。
+Yesterday	昨日
+{0} Today's is waiting.	{0}今日のキューブが待っています。
+Friends	フレンド
+{0} added you as a friend.	{0}があなたをフレンドに追加しました。
+\s{0} more in Ranks → Friends.	\sほか{0}件はランキング → フレンドにあります。
+Add back	承認
+How many lives and how much time you get. It applies to every cube you start.	ライフの数と制限時間を決めます。これから始めるすべてのキューブに適用されます。
+×%.1f XP	×%.1f XP
+Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.	エキスパートでレベルを1つクリアすると、ナイトメアが開放されます。すべての矢印が、キューブを1周してから出ていきます。
+Goal	目標
+Full clear	全消し
+Clear every arrow, not just the way out. The pink one has to leave last.	出口までの道だけでなく、すべての矢印を消します。ピンクの矢印は最後に出します。
+Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.	矢印をタップすると、行く手に何もなければキューブから滑り出ていきます。ピンクの矢印の出口までの道を開き、タップすればクリアです。
+Play the tutorial	チュートリアルをプレイ
+Lessons · the special arrows	レッスン · 特殊な矢印
+\s· done	\s· 完了
+Controls	操作
+Tap an arrow	矢印をタップ
+It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.	出口までの道が空いていれば、キューブから滑り出ていきます。空いていなければ衝突し、じゃまをしているものが赤く光ります。
+Hold an arrow	矢印を長押し
+Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.	タップせずに、出口までの道筋を表示します。空いていれば緑、何かがじゃまなら赤です。キューブを透かして表示され、キューブを回しても、次にタップするまで残ります。
+Hold a wormhole	ワームホールを長押し
+Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.	キューブをまっすぐ貫いた先にある、出口のリングを表示します。矢印は入ったときと同じ向きのまま、そのリングから出てきます。
+Drag	ドラッグ
+Turns the cube. Let go mid-swipe and it coasts.	キューブを回します。スワイプの途中で指を離すと、惰性で回り続けます。
+Pinch	ピンチ
+Zooms in and out. Two fingers together move the cube around.	拡大・縮小します。2本指をそろえて動かすと、キューブを移動できます。
+Double-tap beside the cube	キューブの横をダブルタップ
+Flips it round, so you see the three sides that were hidden.	キューブを裏返して、隠れていた3つの面を表示します。
+Two-finger tap	2本指でタップ
+In Zen and Clean: takes back your last move.	ZenとCleanで: 直前の1手を取り消します。
+The lamp button	ランプボタン
+A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.	ヒントです。出られる矢印を光らせ、キューブをそちらへ回します。ヒントは、新しいキューブサイズ、レベルアップ、パーフェクト、デイリーキューブ、1日3つの目標の達成でもらえます。
+The target button	ターゲットボタン
+Resets the camera. With six arrows or fewer left, it turns the cube to them instead.	カメラをリセットします。残りの矢印が6本以下のときは、代わりにキューブをその矢印のほうへ回します。
+You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.	マイページ → 外観には「グリッド」があります。空いたマスすべてに点が付き、矢印が端まで進む道筋を追いやすくなります。マイページ → アクセシビリティには「慎重タップ」があります。1回目のタップで矢印の道筋を表示し、2回目で送り出します。
+Ten picked cubes each, easiest first, with the pink arrow buried deep.	厳選したキューブが10個ずつ。やさしい順に並び、ピンクの矢印は奥深くに埋まっています。
+{0}, {1} of {2} done. Play\s	{0}、{1}/{2}完了。次は\s
+it again	最初からもう一度
+cube {0}	キューブ{0}
+All {0} done	全{0}個完了
+{0} of {1} done	{0}/{1} 完了
+Share	シェア
+Remove	削除
+Remove {0}?	{0}を削除しますか？
+Its cubes and progress go. You can open its link again to get it back.	キューブと進行状況が消えます。リンクをもう一度開けば元に戻せます。
+Save any cube you've won into My pack from the win sheet, then share the pack as a link.	クリアしたキューブをクリア画面から「マイパック」に保存して、パックをリンクでシェアできます。
+Any cube you like. It doesn't move your level and earns 60% XP.	好きなキューブで遊べます。レベルは変わらず、もらえるXPは60%です。
+Pick a size	サイズを選ぶ
+Cube size	キューブサイズ
+Longest arrow	最長の矢印
+Play a random cube	ランダムなキューブをプレイ
+From a name	名前から作る
+Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.	どんな名前もキューブになります。同じ名前を入力すれば、誰でも同じキューブです。自分の名前で試して、フレンドに勝負を挑みましょう。
+A name, like {0}	名前（例: {0}）
+Type a name first	先に名前を入力してください
+Can you clear the Cubit cube made from "{0}"? {1}?n={2}	「{0}」から作ったCubitのキューブ、クリアできる？ {1}?n={2}
+Share this name cube	この名前のキューブをシェア
+A level again	レベルに再挑戦
+Any level you've reached, as free roam.	到達済みのレベルを、フリープレイで。
+Level 1 to {0}	レベル1〜{0}
+Pick a level from 1 to {0}	1〜{0}のレベルを選んでください
+Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.	次々と、少しずつ大きくなるキューブ。ライフは持ち越しで、キューブの合間にライフ1つ、15秒、ヒント1個のどれかを選べます。
+{0} cube	キューブ{0}個
+{0} cubes	キューブ{0}個
+Can't reach the board ({0}).	ランキングに接続できません ({0})。
+Player LV {0}	プレイヤーLV {0}
+cube	キューブ
+cubes	キューブ
+Today's run · the same cubes for everyone	今日のエンドレス · 全員同じキューブ
+Today's run again	今日のエンドレスをもう一度
+Play today's run	今日のエンドレスをプレイ
+Your best today: {0}.	今日のベスト: {0}。
+A run of your own · random cubes	自分だけのエンドレス · ランダムなキューブ
+New endless run	新しいエンドレス
+Your best: {0}.	自己ベスト: {0}。
+With global rankings on (You → Rankings and privacy), today's board shows up here.	世界ランキングをオンにすると（マイページ → ランキングと個人情報）、今日のランキングがここに表示されます。
+Loading today's board…	今日のランキングを読み込み中…
+Nobody has played today's run yet. Be first.	今日のエンドレスはまだ誰もプレイしていません。最初の1人になりましょう。
+Your {0}	あなたの{0}年
+Cubit Wrapped	Cubit Wrapped
+You were one of %,d players on the board. Thank you for playing!	あなたは、ランキングに参加した%,d人のプレイヤーの1人でした。遊んでくれてありがとう！
+Share my year	私の1年をシェア
+My {0}	私の{0}年
+Add me · {0}	フレンド追加 · {0}
+Share your year	あなたの1年をシェア
+Cube maker	キューブメーカー
+Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.	ルールを選び、気に入るまで作り直したら、全員に公開するかフレンドに送りましょう。
+Preview of your cube	作ったキューブのプレビュー
+Building…	作成中…
+{0}×{1}  ·  {2} arrows  ·  par {3}	{0}×{1}  ·  矢印{2}本  ·  パー{3}
+\s ·  special arrows	\s ·  特殊な矢印
+Special arrows	特殊な矢印
+Bombs, two-way arrows and wormholes.	ボム、両矢印、ワームホール。
+Reroll	作り直す
+Give it a title	タイトルを付ける
+Play it	プレイする
+Publish to Community cubes	みんなのキューブに公開
+Give it a title first (2 letters or more)	先にタイトルを付けてください（2文字以上）
+Publishing needs global rankings: You → Rankings and privacy	公開には世界ランキングが必要です: マイページ → ランキングと個人情報
+Now playtest {0}: clear it once and it goes live	次は{0}のテストプレイ: 1回クリアすると公開されます
+Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.	キューブを公開する前に、まず自分で1回クリアします。これがテストプレイです。あなたのタイムはキューブのカードに表示されます。
+Send as a link	リンクで送る
+A cube for you	あなたへのキューブ
+I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}	Cubitでキューブを作りました: {0}。クリアできる？\n{1}?pack={2}
+Share your cube	キューブをシェア
+Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.	プレイヤーがキューブメーカーで作ったキューブです。どれも作者が先にクリアしています。タップしてプレイしたら、難しさを教えてください。
+Top	人気
+New	新着
+Mine	自分の
+Loading…	読み込み中…
+Make a cube	キューブを作る
+Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish.	あなたのキューブはランキング上に置かれます。公開するには、世界ランキングをオンにしてください（マイページ → ランキングと個人情報）。
+Can't reach the board ({0}). Try again later.	ランキングに接続できません ({0})。あとでもう一度お試しください。
+You haven't published a cube yet.	まだキューブを公開していません。
+No cubes yet. Make the first one!	まだキューブがありません。最初の1個を作りましょう！
+\s· page {0} of {1}	\s· {0}/{1}ページ
+Previous	前へ
+More	次へ
+{0} by {1}, {2} by {3}, {4} likes	{0}、{1} 作、{2}×{3}、いいね{4}件
+, cleared	, クリア済み
+, needs your playtest	, テストプレイが必要
+★ Pick	★ おすすめ
+by {0}	{0} 作
+maker %d:%02d	作者 %d:%02d
+feels {0} ({1})	体感 {0} ({1})
+{0} cleared	クリア{0}回
+✓ you	✓ クリア済み
+Needs your playtest · tap to play it. It goes live once you clear it	テストプレイが必要 · タップしてプレイ。クリアすると公開されます
+Playtested · waiting for a moderator before it goes live	テストプレイ済み · 公開前にモデレーターの確認待ち
+Hidden after reports · a moderator will look	通報により非表示 · モデレーターが確認します
+Unlike	いいねを取り消す
+Like	いいね
+Likes need global rankings	いいねには世界ランキングが必要です
+Remove {0}	{0}を削除
+Report {0}	{0}を通報
+It leaves Community cubes for everyone.	みんなのキューブから、全員に対して削除されます。
+Report {0}?	{0}を通報しますか？
+If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.	タイトルが失礼だったり人を傷つけたりする場合、数件の通報で非表示になり、モデレーターが確認します。
+Cancel	キャンセル
+Report	通報
+Thanks, reported	通報ありがとうございます
+How hard was it?	難しさはどうでしたか？
+Easy	かんたん
+Just right	ちょうどいい
+Hard	むずかしい
+{0}, rate {1}	{1}を「{0}」と評価
+Tap a day to play its cube. Past ones don't touch your streak.	日付をタップすると、その日のキューブをプレイできます。過去のキューブは連続記録に影響しません。
+Earlier month	前の月
+Later month	次の月
+solved on the day	当日にクリア
+solved later	後日クリア
+not solved, tap to play	未クリア、タップでプレイ
+not available	プレイできません
+{0} solved this month	今月{0}個クリア
+\s· {0} missed, still open	\s· 未クリア{0}個、まだプレイ可
+\s· filled: on the day · ring: later	\s· 塗り: 当日 · リング: 後日
+Stats	統計
+Cubes cleared	クリアしたキューブ
+Arrows cleared	消した矢印
+Campaign level	メインレベル
+Gold medals	金メダル
+Full-size stars	最大サイズのスター
+Monthly series finished	完了した月間シリーズ
+Days with all goals done	目標を全達成した日
+Wins on par	パー達成クリア
+Best daily streak	デイリー最長連続
+Daily cube · last five weeks	デイリーキューブ · 過去5週間
+solved	クリア済み
+not yet	まだ
+not solved	未クリア
+{0} daily cube solved	デイリーキューブ{0}個クリア
+{0} daily cubes solved	デイリーキューブ{0}個クリア
+{0}-day streak (best {1})	{0}日連続 (最長{1})
+{0} streak freeze	連続記録フリーズ{0}個
+\s· best {0} on {1}	\s· ベスト{0} ({1})
+By mode	モード別
+Finish a level and your record shows up here.	レベルを終えると、ここに成績が表示されます。
+{0} won · {1} lost	{0}勝 · {1}敗
+best %d:%02d	ベスト %d:%02d
+avg %d:%02d	平均 %d:%02d
+%.1f bumps a win	1勝あたり衝突%.1f回
+Badges	バッジ
+, you	, 自分
+. Has a profile	. プロフィールあり
+{0} (you)	{0} (自分)
+Profile	プロフィール
+Dev	開発者
+Cubit's developer	Cubitの開発者
+Made Cubit	Cubitの作者
+Add the developer	開発者を追加
+{0} made Cubit and would love to be your friend · {1}	{0}はCubitの作者です。ぜひフレンドになってください · {1}
+Add	追加
+Loading the profile…	プロフィールを読み込み中…
+No profile	プロフィールなし
+This player hasn't made a public profile, or switched it off.	このプレイヤーは公開プロフィールを作っていないか、オフにしています。
+Player LV {0} · {1} XP	プレイヤーLV {0} · {1} XP
+\s· since\s	\s· 開始\s
+Ranked runs	ランクプレイ
+Levels won	クリアしたレベル
+Daily cubes	デイリーキューブ
+Daily streak	デイリー連続記録
+Endless best	エンドレスのベスト
+World Cubes cleared	クリアしたワールドキューブ
+World Cubes won	解放したワールドキューブ
+Clean runs	Cleanプレイ
+Best runs	ベスト記録
+{0} · {1}×{2} · {3} arrows	{0} · {1}×{2} · 矢印{3}本
+points	ポイント
+Badges · {0}	バッジ · {0}
+Developer	開発者
+Add as a friend	フレンドに追加
+Share this profile	このプロフィールをシェア
+{0} on Cubit: {1}?c={2}	Cubitの{0}: {1}?c={2}
+{0} of {1} badges. They live on this phone.	バッジ {0}/{1}。このスマホに保存されています。
+, earned	, 獲得済み
+, locked	, ロック中
+Open profile	プロフィールを開く
+Best run · {0} points	ベスト記録 · {0}点
+{0} has no runs on the board yet.	{0}の記録は、まだランキングにありません。
+Remove friend	フレンドを削除
+You can add them again with their code.	相手のコードがあれば、また追加できます。
+Keep	残す
+Road to %,d	%,d人への道
+We made it! The {0} colourway is open for everyone.	達成しました！配色「{0}」が全員に開放されました。
+At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.	プレイヤーが%,d人になると、全員に配色「{0}」が開放されます。フレンドを招待すると、2人ともヒント2個と連続記録フリーズがもらえます。
+Invite a friend	フレンドを招待
+Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}	一緒にCubitで遊ぼう！広告なしの無料パズルゲームです。フレンドコード{0}を追加すると、2人とも報酬がもらえます: {1}?f={2}
+Ranks	ランキング
+{0}, player level {1}, added you as a friend	{0}、プレイヤーレベル{1}が、あなたをフレンドに追加しました
+Player LV {0} · added you	プレイヤーLV {0} · あなたを追加
+Ignore {0}	{0}を無視
+Your friend code {0}. Tap to copy	あなたのフレンドコード{0}。タップでコピー
+Cubit friend code	Cubitフレンドコード
+Friend code copied	フレンドコードをコピーしました
+Your friend code · tap to copy	あなたのフレンドコード · タップでコピー
+Add me on Cubit: my friend code is {0}. {1}?f={2}	Cubitでフレンドになろう: 私のフレンドコードは{0}です。 {1}?f={2}
+Share your friend code	フレンドコードをシェア
+Friends need global rankings. Turn them on to swap codes.	フレンド機能には世界ランキングが必要です。オンにしてコードを交換しましょう。
+Couldn't get your friend code ({0}). Try again later.	フレンドコードを取得できません ({0})。あとでもう一度お試しください。
+Getting your friend code…	フレンドコードを取得中…
+Friend requests · {0}	フレンド申請 · {0}
+Friend's code, like AB12-CD34	フレンドのコード（例: AB12-CD34）
+A friend code is 8 letters and digits, like AB12-CD34	フレンドコードは英数字8文字です（例: AB12-CD34）
+Already in your friends	すでにフレンドです
+Your friends	フレンド一覧
+Loading your friends…	フレンドを読み込み中…
+No friends yet. Share your code, or add theirs above.	まだフレンドがいません。自分のコードをシェアするか、上に相手のコードを入力してください。
+Player LV {0} ·\s	プレイヤーLV {0} ·\s
+best {0} · {1}	ベスト{0} · {1}
+no runs yet	記録なし
+Not found: {0}. Check the code with your friend.	見つかりません: {0}。フレンドにコードを確認してください。
+This week	今週
+Leagues need global rankings. Turn them on to join one.	リーグには世界ランキングが必要です。オンにして参加しましょう。
+Loading your league…	リーグを読み込み中…
+{0} league · ends in {1}	{0}リーグ · 終了まで{1}
+Ends in {0}	終了まで{0}
+Last week you finished #{0} of {1}.	先週は{1}人中{0}位でした。
+{0} Promoted to {1}!	{0}{1}に昇格！
+the next league	次のリーグ
+{0} Down to {1}: win it back this week.	{0}{1}に降格：今週取り返しましょう。
+the league below	下のリーグ
+{0} You stay in {1}.	{0}{1}に残留です。
+your league	今のリーグ
+League	リーグ
+Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.	今週のランクプレイでXPを獲得しましょう。グループの上位{0}人は1つ上のリーグに昇格し、下位{1}人は降格します。1グループは最大20人です。
+You're not in a group yet. Finish any ranked run this week to join one.	まだグループに入っていません。今週ランクプレイを1回終えると参加できます。
+↑ Promotion zone above	↑ ここから上は昇格圏
+↓ Relegation zone below	↓ ここから下は降格圏
+\s· {0} clean run	\s· Cleanプレイ{0}回
+\s· {0} clean runs	\s· Cleanプレイ{0}回
+{0} XP	{0} XP
+Player LV {0} · this device	プレイヤーLV {0} · この端末
+Nobody has solved today's cube yet. Be first.	今日のキューブはまだ誰もクリアしていません。最初の1人になりましょう。
+Nobody has finished this week's challenge yet.	今週のチャレンジはまだ誰もクリアしていません。
+No runs on the board yet. Clear a level to be first.	ランキングにまだ記録がありません。レベルをクリアして、最初の1人になりましょう。
+The same cubes for everyone	全員同じキューブ
+\s· this device	\s· この端末
+Today's cube	今日のキューブ
+Play it to get on the board	プレイするとランキングに載ります
+Daily cube · {0}	デイリーキューブ · {0}
+Weekly challenge · week of {0}	ウィークリーチャレンジ · {0}の週
+Global rankings are off. You're seeing this device only.	世界ランキングはオフです。この端末の記録だけを表示しています。
+Daily and weekly boards	デイリー・週間ランキング
+The same cube for everyone. See where your taps and time land.	全員同じキューブ。自分のタップ数とタイムが何位か確かめましょう。
+Leagues and friends	リーグとフレンド
+A weekly league of 20 players, and friends to race as ghosts.	20人で競う週間リーグと、ゴーストとして競争できるフレンド。
+The World Cube	ワールドキューブ
+One giant cube every player clears together, live.	全プレイヤーがリアルタイムで一緒にクリアする、1つの巨大キューブ。
+Only your name, level and runs go to the board. No email, no account.	ランキングに送られるのは名前、レベル、記録だけです。メールもアカウントも不要です。
+Turn on global rankings	世界ランキングをオン
+Loading the board…	ランキングを読み込み中…
+Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.	Cubitがインターネットに接続できません。オンラインの場合は、アプリのネットワークアクセスがオフになっている可能性があります。GrapheneOSでは、Cubitにネットワーク権限を許可してください。今はこの端末の記録を表示しています。
+Open app permissions	アプリの権限を開く
+Retry	再試行
+Can't reach the board ({0}). Showing this device.	ランキングに接続できません ({0})。この端末の記録を表示しています。
+Global board · top {0} of {1} players	世界ランキング · {1}人中の上位{0}人
+Global board · {0} players	世界ランキング · {0}人
+Players	プレイヤー
+Best	ベスト
+You	マイページ
+Player level {0}	プレイヤーLV {0}
+Rename	名前を変更
+{0} / {1} XP to level {2}	{0} / {1} XP でレベル{2}
+Streak	連続記録
+Cubes	キューブ
+Hints	ヒント
+Wins, times and your daily calendar	クリア数、タイム、デイリーカレンダー
+{0} of {1} earned	{0}/{1} 獲得
+Settings	設定
+Look	外観
+My look, arrows, grid	マイスタイル、矢印、グリッド
+{0} colourway, arrows, grid	配色「{0}」、矢印、グリッド
+Sound and touch	サウンドと振動
+Sound	効果音
+music	BGM
+vibration	振動
+{0} on	{0}オン
+{0} off	{0}オフ
+Language	言語
+\s· follows the phone	\s· 端末に合わせる
+Daily reminder	毎日のリマインダー
+On ·\s	オン ·\s
+Off	オフ
+Accessibility	アクセシビリティ
+Stripe, left-handed, high contrast	ストライプ、左利き、ハイコントラスト
+Rankings and privacy	ランキングと個人情報
+Global rankings on	世界ランキング オン
+\s· public profile	\s· 公開プロフィール
+Rankings off · all stays on this phone	ランキング オフ · すべてこのスマホ内に保存
+Backup and reset	バックアップとリセット
+Move your progress to another phone	進行状況を別のスマホに移す
+About	アプリ情報
+Version {0}, what's new, links	バージョン{0}、新機能、リンク
+Cubit {0} · by Tay März · MIT	Cubit {0} · 作: Tay März · MIT
+Cubit {0} by Tay März, taymaerz.de	Cubit {0}、作: Tay März、taymaerz.de
+{0} am	午前{0}時
+noon	正午
+{0} pm	午後{0}時
+Your name	あなたの名前
+Up to 16 characters. It's the name on the boards when global rankings are on.	16文字まで。世界ランキングがオンのとき、ランキングに表示される名前です。
+Save	保存
+Colourway	配色
+{0} colourway	配色「{0}」
+{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.	配色「{0}」、ロック中。Cubitのプレイヤーが{1}人になると、全員に開放されます。
+Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!	{0}人への道：Cubitのプレイヤーが{2}人になると、{1}が全員に開放されます。ランキング → フレンドからフレンドを招待しましょう！
+{0} colourway, locked. Earn the {1} badge.	配色「{0}」、ロック中。バッジ「{1}」を獲得してください。
+Earn the "{0}" badge to unlock {1}: {2}	バッジ「{0}」を獲得すると{1}が開放されます: {2}
+Faded colourways open as you earn badges.	薄く表示された配色は、バッジを獲得すると開放されます。
+Build my own look	マイスタイルを作る
+Change my look	マイスタイルを変更
+Corners	角
+Sharp	四角
+Standard	標準
+Round	丸
+Lettering	書体
+Phone	端末
+Typewriter	等幅
+Serif	セリフ
+Arrow colour	矢印の色
+Colourway default	配色の標準色
+Arrow colour {0}	矢印の色 {0}
+Arrow weight	矢印の太さ
+Lines per side	面ごとの路線色
+Colour each face like a transit line so you always know which side you're on.	面ごとに路線のような色を付けて、今どの面にいるかがいつでもわかるようにします。
+Side dots	サイコロの目
+Faint dice dots on each face. Opposite sides add up to seven.	各面にサイコロの目を薄く表示します。向かい合う面の合計は7です。
+Grid	グリッド
+A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.	空いたマスすべてに薄い点を表示して、矢印が端まで進む道筋を追いやすくします。
+Lighter effects	エフェクト軽減
+Fewer shadows, sparks and pulses, so the game runs smoother on older phones.	影、火花、点滅を減らして、古いスマホでも動きをなめらかにします。
+Plain cubes	シンプルなキューブ
+Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.	矢印とキューブだけ。ボム、両矢印、ワームホールは出ません。ワールドキューブは全員共通なので、そのままです。
+Background	背景
+Cube	キューブ
+Arrows	矢印
+Accent	アクセント
+Text	文字
+Panels	パネル
+My look	マイスタイル
+Every colour is yours to pick. The corners and the lettering are on the Look page.	すべての色を自分で選べます。角と書体は「外観」ページにあります。
+Wear my look	マイスタイルを使う
+Off, the colourway you had before is back.	オフにすると、前の配色に戻ります。
+Shown a little lighter or darker than you picked, so everything stays readable: {0}.	読みやすさを保つため、選んだ色より少し明るく、または暗く表示しています：{0}。
+Start from a colourway	配色をもとに始める
+Pass it on	シェアする
+A look is a short code: colours, corners and lettering. Anyone with Cubit can wear yours.	スタイルは短いコードです：色、角、書体。Cubitがあれば誰でもあなたのスタイルを使えます。
+Share my look	マイスタイルをシェア
+My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:	私のCubitスタイル。Cubitが入ったスマホでリンクを開くか、マイページ → 外観 → マイスタイルに貼り付けてください:
+A look code or link	スタイルのコードまたはリンク
+Wear it	使う
+That isn't a look code	スタイルのコードではありません
+Colour as hex	16進数の色
+Colour picker. The field under it takes the colour as hex.	カラーピッカー。下の欄に16進数で色を入力できます。
+Use this colour	この色を使う
+Start from	もとにする配色
+Your look takes this colourway's colours. Your own are replaced.	この配色の色がマイスタイルになります。自分で選んだ色は置き換えられます。
+Wear this look?	このスタイルを使いますか？
+It takes the place of your own look. The colourways stay as they are.	今のマイスタイルと置き換わります。配色はそのままです。
+It becomes your own look. The colourways stay as they are.	あなたのマイスタイルになります。配色はそのままです。
+Sound effects	効果音
+Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.	風切り音、衝突音、パタパタ表示板の音、ピンクの矢印が出たときのファンファーレ。
+Music	BGM
+A quiet loop under the menus and a slightly busier one while you play.	メニューでは静かなループ、プレイ中は少しにぎやかなループが流れます。
+Music volume	BGMの音量
+Vibration	振動
+Taps, slides, bumps and the win, felt as well as heard.	タップ、スライド、衝突、クリアを、音だけでなく振動でも伝えます。
+The names of other players, their cubes and the changelog stay as they were written.	ほかのプレイヤーの名前やキューブ、更新履歴は、書かれたままの言語で表示されます。
+Follow the phone	端末に合わせる
+One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.	選んだ時刻に、1日1回だけ通知します。今日のキューブが未クリアのときだけで、連続記録があればそれも表示します。それ以外の通知は一切ありません。
+Remind me at	通知する時刻
+Remind me	通知する
+Your streak is {0} day right now.	現在の連続記録は{0}日です。
+Your streak is {0} days right now.	現在の連続記録は{0}日です。
+Mark the pink arrow	ピンクの矢印に目印
+A stripe down the target, so it stands out without relying on colour.	ターゲットにストライプを入れて、色に頼らずに見分けられるようにします。
+Left-handed	左利き
+Mirror the in-game controls: close on the right, the camera button on the left.	ゲーム中の操作ボタンを左右反転します。閉じるボタンが右、カメラボタンが左になります。
+Careful taps	慎重タップ
+The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.	矢印への1回目のタップでは、道筋を表示するだけです。もう一度タップすると送り出すので、指がすべってライフを失うことがありません。
+High contrast	ハイコントラスト
+The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.	配色「コントラスト」：白と黒に、色覚特性があっても見分けやすい路線色を組み合わせています。
+Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.	外観の「矢印の太さ」は、小さい画面向けに14まで上げられます。Cubitは、システムのフォントサイズと「アニメーションを無効化」の設定にも従います。
+Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.	Cubitは完全にオフラインで動作します。アカウントもメールも広告もトラッカーもありません。このスマホの外に出るのは、ここでオンにしたものだけです。
+Global rankings	世界ランキング
+Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.	名前、レベル、記録をCubitの共有ランキングに送信します。デイリーランキング、リーグ、フレンド、みんなのキューブ、ワールドキューブで使われます。
+Public profile	公開プロフィール
+A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.	リンクを知っている人なら誰でも見られるページです。名前、レベル、バッジ、連続記録、ベスト記録が載ります。オフにすると非公開になります。
+Couldn't reach the board ({0}). Try the switch again later.	ランキングに接続できません ({0})。あとでもう一度切り替えてください。
+Share my profile	私のプロフィールをシェア
+My Cubit profile: {0}?c={1}	私のCubitプロフィール: {0}?c={1}
+Share your profile	プロフィールをシェア
+Couldn't reach the board ({0})	ランキングに接続できません ({0})
+Send crash reports	クラッシュレポートを送信
+If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.	Cubitがクラッシュしたとき、何が起きたか（アプリとAndroidのバージョン、スマホの機種、エラー内容）を送信します。あなたを特定できる情報は含まれません。世界ランキングがオンの間だけ有効です。
+One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.	自動でネットワークに接続するものが1つだけあります。1日1回の新バージョンの確認です。あなたに関する情報は何も送信されず、マイページ → アプリ情報でオフにできます。
+Your data	あなたのデータ
+Privacy policy	プライバシーポリシー
+Delete my data from the board	ランキングから自分のデータを削除
+Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.	世界ランキングをオフにすると、新しいデータは送信されなくなります。すでにランキングにあるデータを削除してもらう方法は、削除ページに書かれています。
+A backup holds your progress, settings and your place on the board. Keep it private.	バックアップには、進行状況、設定、ランキングの登録情報が含まれます。他人に渡さないでください。
+Save a backup file	バックアップファイルを保存
+Copy a backup code	バックアップコードをコピー
+Cubit backup	Cubitバックアップ
+Backup code copied. Keep it private: it also moves your place on the board.	バックアップコードをコピーしました。他人に渡さないでください。ランキングの登録情報も一緒に移ります。
+Restore a backup	バックアップを復元
+Start over	最初からやり直す
+Reset progress	進行状況をリセット
+Reset progress?	進行状況をリセットしますか？
+Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.	レベル、XP、ヒント、バッジ、連続記録、この端末のスコアが消去されます。設定と世界ランキングの登録は残ります。
+Reset	リセット
+Progress reset	進行状況をリセットしました
+Version	バージョン
+No ads, ever. Made by one person.	広告は今後も一切なし。1人で作っています。
+Check for updates	アップデートを確認
+Checking {0}…	{0}を確認中…
+Couldn't reach {0}. Check your connection, or Cubit's Network permission.	{0}に接続できません。通信状況か、Cubitのネットワーク権限を確認してください。
+What's new	新機能
+You're on the latest version.	最新バージョンです。
+Check automatically	自動で確認
+Once a day, ask {0} for a newer version and show a small card on the Play screen.	1日1回、{0}に新しいバージョンがないか確認し、プレイ画面に小さなカードを表示します。
+What's new in {0}	{0}の新機能
+Website	ウェブサイト
+Made by Tay März	作者: Tay März
+Add {0} as a friend	{0}をフレンドに追加
+Source code and licences	ソースコードとライセンス
+Changelog	更新履歴
+Cubit on F-Droid	F-DroidのCubit
+This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.	これはクローンビルド（{0}）です。このスマホにある別のCubitとは別に進行状況を保存します。「バックアップとリセット」で、2つの間で進行状況を移せます。
+Support Cubit	Cubitを支援
+Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.	Cubitは無料で、広告もありません。気に入ったら、少し支援していただけるとうれしいです。ランキングサーバーの維持に使われます。
+Sponsors	スポンサー
+Everything on this phone (progress, settings and your place on the board) is replaced by the backup.	このスマホのすべて（進行状況、設定、ランキングの登録情報）が、バックアップの内容に置き換わります。
+Open a backup file	バックアップファイルを開く
+Or paste a backup code	またはバックアップコードを貼り付け
+Paste the code ({0}…)	コードを貼り付け ({0}…)
+Restore from the code	コードから復元
+Restored	復元しました
+That backup file stops part-way. Save a new one on the old phone.	このバックアップファイルは途中で切れています。前のスマホで新しく保存し直してください。
+That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.	このコードは途中で切れています。届いたのは{0}文字だけです。もう一度すべてコピーするか、バックアップファイルを使ってください。
+That file isn't a Cubit backup. Use a file made with Save a backup file.	このファイルはCubitのバックアップではありません。「バックアップファイルを保存」で作ったファイルを使ってください。
+That code doesn't read. Copy it again, all of it, or use a backup file.	このコードは読み取れません。もう一度すべてコピーするか、バックアップファイルを使ってください。
+Cubit backup {0}.txt	Cubitバックアップ {0}.txt
+No file app to save to here. Copy a backup code instead.	保存先にできるファイルアプリがありません。代わりにバックアップコードをコピーしてください。
+No file app to open from here. Paste the code instead.	ファイルを開けるアプリがありません。代わりにコードを貼り付けてください。
+Backup saved. Keep it private: it also moves your place on the board.	バックアップを保存しました。他人に渡さないでください。ランキングの登録情報も一緒に移ります。
+Couldn't save the backup there. Try another place.	そこにはバックアップを保存できませんでした。別の場所を試してください。
+Couldn't open that file.	そのファイルを開けませんでした。
+Cubit {0}	Cubit {0}
+In {0}	バージョン{0}
+Got it	OK
+Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubitは1人で作っていて、これからも無料・広告なしです。毎日が少し楽しくなったら、コーヒー1杯分の支援がランキングの維持につながります。
+Check again	もう一度確認
+What should we call you?	何と呼びましょうか？
+Join the global rankings?	世界ランキングに参加しますか？
+Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.	デイリーランキング、週間リーグ、フレンド、ワールドキューブ。名前、レベル、記録がCubitの共有ランキングに送信されます。アカウントもメールも不要で、マイページからいつでもオフにできます。
+Join rankings	ランキングに参加
+Play offline	オフラインでプレイ
+WELCOME	WELCOME
+Clean mode	Cleanモード
+Score	スコア
+Time	タイム
+Mistakes	ミス
+Powerups	パワーアップ
+Perfect run	パーフェクト
+This run was saved before Cubit kept run details.	この記録は、Cubitが詳細を保存するようになる前のものです。
+Watch replay	リプレイを見る
+No replay for this run. Runs keep their taps from this version on.	この記録のリプレイはありません。タップが記録されるのは、このバージョン以降です。
+{0}'s profile	{0}のプロフィール
+Close	閉じる
+Close replay	リプレイを閉じる
+Replay	リプレイ
+Share as a clip	動画でシェア
+A solve in Cubit · {0}\n{1}	Cubitでクリア · {0}\n{1}
+Watch again	もう一度見る
+Replay position	リプレイの位置
+Pause	一時停止
+PLAY	再生
+PAUSE	一時停止
+%02d:%02d · %d arrows	%02d:%02d · 矢印%d本
+Cubit daily #{0}	Cubit デイリー #{0}
+Cubit weekly #{0}	Cubit ウィークリー #{0}
+Cubit · {0}	Cubit · {0}
+Cubit run	Cubitの記録
+Share your run	記録をシェア
+Making the clip…	動画を作成中…
+Couldn't make the clip	動画を作成できませんでした
+Cubit solve	Cubitのクリア動画
+Share the clip	動画をシェア
+Unwrapping door {0}…	扉{0}を開けています…
+One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.	12月1日から24日まで、毎日1つのキューブ。Cubitが扉ごとに8個作った中から、ピンクの矢印がいちばん深く埋まったものを選びます。開けそびれた扉は1月6日まで開けられます。24個すべて開けると、バッジと配色「ヒイラギ」がもらえます。
+Door {0},\s	扉{0},\s
+done	完了
+open	開放中
+opens on {0} December	12月{0}日に開きます
+DONE	完了
+OPEN	開放中
+{0} DEC	12/{0}
+{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.	{0}。{1}キューブは10個で、3日ごとに1個ずつ増え、全員共通です。今月中に10個すべてクリアすると、{2}のスタンプ、ヒント2個、連続記録フリーズがもらえます。
+Cube {0}, {1} by {2},\s	キューブ{0}, {1}×{2},\s
+opens on {0} {1}	{1}{0}日に開きます
+Stamps	スタンプ
+No stamps yet. A finished month earns one, and the first earns the Full set badge.	スタンプはまだありません。1か月分をクリアすると1個もらえ、最初の1個でバッジ「コンプリート」を獲得します。
+{0} month finished so far.	これまでに{0}か月分をクリアしました。
+{0} months finished so far.	これまでに{0}か月分をクリアしました。
+Starting your endless run…	エンドレスを開始中…
+Pick one for cube {0}	キューブ{0}用に1つ選択
+It lasts for the next cube only, except the hint, which you keep.	効果は次のキューブだけです。ヒントだけは、そのまま手元に残ります。
++1 life ({0} in all)	ライフ+1 (合計{0})
++15 seconds on the clock	タイム+15秒
++1 hint (you have {0})	ヒント+1 (所持{0}個)
+Leave this level?	このレベルを出ますか？
+Save it and pick up where you left off from the Play screen.	保存しておけば、プレイ画面から続きを再開できます。
+Keep playing	プレイを続ける
+Save and leave	保存して出る
+Quit level	レベルをやめる
+Replace your saved level?	保存したレベルを置き換えますか？
+{0} is saved. Starting {1} throws it away.	{0}が保存されています。{1}を始めると破棄されます。
+A level	レベル
+Continue saved level	保存したレベルを続ける
+Start {0}	{0}を開始
+Leave level	レベルを出る
+Lesson	レッスン
+Challenge	チャレンジ
+Advent	アドベント
+Series	シリーズ
+Daily	デイリー
+Weekly	ウィークリー
+Free roam	フリープレイ
+Level	レベル
+Time left	残り時間
+Use a hint	ヒントを使う
+Lives	ライフ
+Zen · no lives	Zen · ライフなし
+Clear all · pink last	全消し · ピンクは最後
+Left	残り
+Take back the last move	直前の1手を取り消す
+Twist a face: then tap the face to turn its arrowheads	面をひねる: 次に面をタップすると、矢印の先の向きが変わります
+Tap a face to twist its arrowheads	面をタップして矢印の先の向きを変える
+Arrows slide forward along their path. Tap one whose way to the edge is clear.	矢印は道筋に沿って前へ滑ります。端までの道が空いている矢印をタップしましょう。
+Your best	自己ベスト
+New arrows	新しい矢印
+An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.	オレンジの芯はボムです。触れている矢印を一緒に連れていきます。\n\n先端が2つある矢印は、どちらの向きにも出られます。\n\n色付きのリングはワームホールです。そこに届いた矢印はキューブをまっすぐ通り抜け、同じ向きのまま、反対側の同じ色のリングから出てきます。\n\n矢印を長押しすると、キューブの中も含めた出口までの道筋が見えます。リングを長押しすると、行き先が見えます。\n\n探索 → 遊び方に、それぞれの短いレッスンがあります。
+Time's up	時間切れ
+{0} freed it at %d:%02d	{0}: %d:%02dに解放
+Ghost: your best	ゴースト: 自己ベスト
+Ghost: {0}	ゴースト: {0}
+Use a hint. You have {0}	ヒントを使う。残り{0}個
+No hints left. You earn them by levelling up, with perfect runs and on daily cubes.	ヒントがありません。レベルアップ、パーフェクト、デイリーキューブでもらえます。
+Now find the pink arrow. Clear its way out and tap it to win.	次はピンクの矢印を見つけましょう。出口までの道を開き、タップすればクリアです。
+That's it. Keep clearing. Drag to turn the cube, pinch to zoom.	その調子です。どんどん消しましょう。ドラッグでキューブを回し、ピンチで拡大・縮小できます。
+Combo {0}	コンボ {0}
+Chain reaction · {0} bombs, {1} arrows	連鎖 · ボム{0}個、矢印{1}本
+Nothing to take back	取り消せる手がありません
+That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	その矢印はふさがっています。タップする前に矢印を長押しすると、道筋を確認できます。緑なら通れ、赤ならふさがっています。
+That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	その矢印はふさがっています。行く手に何かがあるため、はね返されます。タップする前に矢印を長押しすると、道筋を確認できます。緑なら通れ、赤ならふさがっています。
+Out of lives	ライフ切れ
+Lesson done	レッスン完了
+Hint earned · you hold {0}	ヒント獲得 · 所持{0}個
+Next: {0}	次へ: {0}
+You've got it	ばっちりです
+Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.	ピンクの矢印を解放すればクリアです。衝突するとライフが減り、タイマーはモードによって変わります。
+Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.	行き詰まったら、時計の横のランプボタンがヒントです。出られる矢印を光らせます。
+Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.	矢印が出られるかわからないときは、長押しで道筋を確認しましょう。探索 → 遊び方に、全ジェスチャーの一覧があります。
+Taps / par	タップ / パー
+Global rank	世界順位
+Plus {0} XP. Player level {1}, {2} XP to the next level	XP +{0}。プレイヤーレベル{1}、次のレベルまで{2} XP
++{0} XP	+{0} XP
+\s· perfect run	\s· パーフェクト
+Level up · LV {0}	レベルアップ · LV {0}
+LV {0} · {1} XP to go	LV {0} · あと{1} XP
+Gold medal	金メダル
+Silver medal · gold takes {0} tap and no hint	銀メダル · 金は{0}タップ・ヒントなしで
+Silver medal · gold takes {0} taps and no hint	銀メダル · 金は{0}タップ・ヒントなしで
+Bronze medal · silver takes a win without a bump	銅メダル · 銀は衝突なしのクリアで
+Badge earned · {0}	バッジ獲得 · {0}
+\s· unlocks the {0} colourway	\s· 配色「{0}」を開放
+Daily streak · {0} day	デイリー連続記録 · {0}日
+Daily streak · {0} days	デイリー連続記録 · {0}日
+\s· a streak freeze covered {0} missed day	\s· 連続記録フリーズが休んだ{0}日分をカバー
+\s· a streak freeze covered {0} missed days	\s· 連続記録フリーズが休んだ{0}日分をカバー
+\s· next cube in {0}	\s· 次のキューブまで{0}
+Level up · you're now LV {0} · +{1} hint	レベルアップ · LV {0}になりました · ヒント+{1}
+Streak freeze earned · it covers one missed daily cube (you hold {0})	連続記録フリーズ獲得 · デイリーキューブを1日休んでもカバーします (所持{0}個)
+Daily endless	デイリーエンドレス
+\s· {0} cube cleared · your best is {1}	\s· キューブ{0}個クリア · 自己ベストは{1}
+\s· {0} cubes cleared · your best is {1}	\s· キューブ{0}個クリア · 自己ベストは{1}
+\s· {0} life carry over	\s· ライフ{0}を持ち越し
+\s· {0} lives carry over	\s· ライフ{0}を持ち越し
+Community cubes count with global rankings on	みんなのキューブは、世界ランキングがオンのとき記録されます
+Playtest done · {0} goes live once the board checks your run	テストプレイ完了 · ランキング側で記録が確認され次第、{0}が公開されます
+\s(not on Nightmare: play it on another mode)	\s(ナイトメアは対象外: ほかのモードでプレイしてください)
+Say how hard {0} was in Community cubes	みんなのキューブで、{0}の難しさを教えてください
+Advent · {0} of {1} doors done	アドベント · 扉 {0}/{1} クリア
+Series finished · the {0} stamp, 2 hints and a streak freeze	シリーズ完了 · {0}のスタンプ、ヒント2個、連続記録フリーズ
+Series · {0} of {1} cubes done	シリーズ · キューブ {0}/{1} クリア
+Marked solved in Past dailies	過去のデイリーでクリア済みになりました
+Your best daily score yet	デイリーの自己ベストスコアです
+Your best run was faster	自己ベストのほうが速いタイムでした
+Faster than your best run	自己ベストより速いタイムです
+{0} was faster this time	今回は{0}のほうが速いタイムでした
+You beat {0}'s run	{0}の記録に勝ちました
+{0} mistake · a run without one earns 25% more XP	ミス{0}回 · ミスなしならXPが25%増えます
+{0} mistakes · a run without one earns 25% more XP	ミス{0}回 · ミスなしならXPが25%増えます
++{0} hint for a perfect daily	デイリーをパーフェクトでヒント+{0}
++{0} hint for the daily cube	デイリーキューブでヒント+{0}
++{0} hint for a perfect run	パーフェクトでヒント+{0}
+Under par by {0} · a bomb cleared the way	{0}アンダー · ボムが道を開きました
+On par · a well-placed bomb can beat it	パー達成 · うまくボムを使えば、さらに縮められます
+On par · nobody can do it in fewer taps	パー達成 · これより少ないタップ数ではクリアできません
+Best combo ×{0}	最大コンボ ×{0}
+One more win for {0}	あと1回クリアで{0}
++{0} hint	ヒント+{0}
++{0} hints	ヒント+{0}
+\sand a streak freeze	\sと連続記録フリーズ
+{0} earned	{0}獲得
+The cube grows to {0}	キューブが{0}に成長
+Star earned	スター獲得
+Full size	最大サイズ
+The cube grows	キューブが成長
+{0} more levels at {1}×{2}	{1}×{2}であと{0}レベル
+From the next level	次のレベルから
+Next cube	次のキューブ
+Your cubes	自分のキューブ
+Next in {0}	{0}の次へ
+Another cube	別のキューブ
+Next level	次のレベル
+Again for silver	銀を目指してもう一度
+Again for gold	金を目指してもう一度
+Step up to Normal · ×{0} XP	「ふつう」に挑戦 · ×{0} XP
+Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.	次のレベルから「ふつう」になります。ライフ3、ゆるめのタイマーです。プレイ画面の「モード」で元に戻せます。
+Today's cube · {0}-day streak	今日のキューブ · {0}日連続
+Play today's cube	今日のキューブをプレイ
+Remind me tomorrow	明日通知する
+One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.	{0}に1日1回、キューブが未クリアのときだけ通知します。マイページ → 毎日のリマインダーで変更できます。
+My solve in Cubit · {0}\n{1}	Cubitでクリアしました · {0}\n{1}
+Save cube to {0}	キューブを{0}に保存
+Saved to {0} in Explore → Puzzle packs	探索 → パズルパックの{0}に保存しました
+Cube {0} cleared	キューブ{0}クリア
+Cube cleared	キューブクリア
+Pink arrow freed	矢印を解放！
+20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	20レベルクリア！Cubitは無料で、広告もありません。楽しんでいただけているなら、Ko-fiでコーヒー1杯分の支援をお願いします →
+HELD	保留
+Cleared	消した数
+Endless over	エンドレス終了
+{0} on cube {1}.	キューブ{1}で{0}。
+Your best endless run yet	エンドレスの自己ベストです
+Your best: {0} cube	自己ベスト: キューブ{0}個
+Your best: {0} cubes	自己ベスト: キューブ{0}個
+Try today's again	今日のをもう一度
+The cube isn't clear yet.	キューブにまだ矢印が残っています。
+The pink arrow is still stuck.	ピンクの矢印がまだ出られません。
+\sAn easier mode gives more lives and time.	\sやさしいモードなら、ライフと時間が増えます。
+Try again	もう一度
+Change mode	モードを変更
+Goal done ·\s	目標達成 ·\s
+Goals done ·\s	目標達成 ·\s
+\s· +{0} XP	\s· +{0} XP
+\s· all three today: +{0} hint	\s· 今日の3つを全達成: ヒント+{0}
+Menu	メニュー
+Zen	Zen
+No lives · no timer	ライフなし · タイマーなし
+5 lives · no timer	ライフ5 · タイマーなし
+Normal	ふつう
+3 lives · relaxed timer	ライフ3 · ゆるめのタイマー
+3 lives · tight timer	ライフ3 · 厳しめのタイマー
+Expert	エキスパート
+1 life · brutal timer	ライフ1 · 過酷なタイマー
+Clean	Clean
+Just the cube · no lives · no timer	キューブだけ · ライフなし · タイマーなし
+Nightmare	ナイトメア
+Arrows lap the whole cube before leaving · 1 life · no help	矢印がキューブを1周してから出ていく · ライフ1 · 補助なし
+Twist	Twist
+Twist a face to turn its arrowheads · 3 lives · relaxed timer	面をひねって矢印の先の向きを変える · ライフ3 · ゆるめのタイマー
+Scan	スキャン
+Shield	シールド
+Freeze	フリーズ
+Spare life	予備ライフ
+Undo	取り消し
+Pocket	ポケット
+Tiny 5×5 cubes with the pink arrow at the very bottom.	ピンクの矢印がいちばん底にある、小さな5×5のキューブ。
+Needlework	針仕事
+Short, stubby arrows packed tight on 9×9 faces.	9×9の面に、短くずんぐりした矢印がぎっしり。
+Long lines	ロングライン
+Few arrows, all of them long and winding round the cube.	矢印は少なめ。どれも長く、キューブをぐるりと巻いています。
+Monster	モンスター
+18×18 faces. The last one has 63 arrows in the pink one's way.	18×18の面。最後の1個では、ピンクの矢印の行く手を63本の矢印がふさぎます。
+First train out	始発列車
+Win your first level.	最初のレベルをクリアする。
+Regular	常連
+Win 10 levels.	レベルを10個クリアする。
+Season ticket	定期券
+Win 100 levels.	レベルを100個クリアする。
+Spotless	無事故
+Win without a single bump.	一度も衝突せずにクリアする。
+Signal master	信号の達人
+A perfect run on Expert.	エキスパートでパーフェクトを達成する。
+Night shift	夜勤
+Win a level on Nightmare.	ナイトメアでレベルを1つクリアする。
+Rush hour	ラッシュアワー
+Clear 100 arrows in total.	矢印を合計100本消す。
+Terminus	終着駅
+Clear 1,000 arrows in total.	矢印を合計1,000本消す。
+Express	特急
+Win with 20 or more arrows cleared in under 30 seconds.	30秒未満で、矢印を20本以上消してクリアする。
+Purist	こだわり派
+Win 10 levels in a row without a hint.	ヒントなしで10レベル連続クリアする。
+Quiet carriage	静かな車両
+Win 10 runs in Clean mode.	Cleanモードで10回クリアする。
+Commuter	通勤客
+Solve a daily cube.	デイリーキューブを1個クリアする。
+On fire	絶好調
+Solve the daily cube 7 days in a row.	デイリーキューブを7日連続でクリアする。
+Grand central	中央駅
+Win on a 14×14 cube or bigger.	14×14以上のキューブでクリアする。
+Long haul	長距離列車
+Reach player level 25.	プレイヤーレベル25に到達する。
+On par	定刻どおり
+Win in par or fewer taps.	パー以下のタップ数でクリアする。
+Weekender	週末パス
+Finish a weekly challenge.	ウィークリーチャレンジを1回クリアする。
+Collector	コレクター
+Finish every level in a puzzle pack.	パズルパック1つの全レベルをクリアする。
+Demolition	大爆破
+Clear 10 arrows with one bomb.	ボム1個で矢印を10本消す。
+Chain reaction	連鎖反応
+Set off 3 bombs in one chain.	1回の連鎖でボムを3個爆発させる。
+End of the line	終点
+Clear 10 cubes in one endless run.	エンドレス1回でキューブを10個クリアする。
+Every day this month	月間皆勤
+Solve every daily cube of a month, on the day or from the archive.	1か月分のデイリーキューブを、当日でも過去のデイリーからでも、すべてクリアする。
+Open all 24 doors of an advent calendar.	アドベントカレンダーの扉を24個すべて開ける。
+Full set	コンプリート
+Finish all ten cubes of a monthly series.	月間シリーズのキューブを10個すべてクリアする。
+First class	一等車
+Hold 10 gold medals on campaign levels.	メインレベルで金メダルを10個そろえる。
+Signal	シグナル
+Platform	プラットホーム
+Metro	メトロ
+Night line	ナイトライン
+Daylight	デイライト
+Arcade	アーケード
+Candy	キャンディ
+Lavender	ラベンダー
+Ocean	オーシャン
+Sunset	サンセット
+Forest	フォレスト
+Mono	モノクロ
+Contrast	コントラスト
+Holly	ヒイラギ
+Velvet	ベルベット
+Ticket	きっぷ
+Cubes you saved from the win sheet.	クリア画面から保存したキューブ。
+My pack	マイパック
+Your {0}-day streak ends tonight	{0}日連続の記録が今夜で途切れます
+Keep your {0}-day streak going	{0}日連続の記録を伸ばしましょう
+Today's daily cube is ready	今日のデイリーキューブが届きました
+Advent door {0} is open too.	アドベントの扉{0}も開いています。
+One cube, the same for everyone. A minute or two.	全員共通のキューブが1つ。1〜2分で遊べます。
+All {0} done · stamp earned	全{0}個完了 · スタンプ獲得
+Cube {0} done · more to come	キューブ{0}完了 · 続きをお楽しみに
+Cube {0} is open	キューブ{0}が開いています
+{0} cube to catch up	未クリアのキューブ: {0}
+{0} cubes to catch up	未クリアのキューブ: {0}
+Short hops	ひと駅
+Short, stubby arrows, packed tight.	短くずんぐりした矢印がぎっしり。
+Few arrows, each one winding half round the cube.	矢印は少なめ。どれもキューブを半周するほど長く巻いています。
+Full house	フルハウス
+Bombs, two-way arrows and wormholes from the first cube on.	最初のキューブから、ボム、両矢印、ワームホールが登場。
+Pocket cubes	ポケットキューブ
+Small cubes with the pink arrow buried deep.	ピンクの矢印が奥深くに埋まった、小さなキューブ。
+Giants	ジャイアント
+Big cubes. Take your time.	大きなキューブ。じっくりどうぞ。
+January	1月
+February	2月
+March	3月
+April	4月
+May	5月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
+Daily cube	デイリーキューブ
+Daily cube · solved today	デイリーキューブ · 今日はクリア済み
+just now	たった今
+{0} min ago	{0}分前
+{0} h ago	{0}時間前
+yesterday	昨日
+{0} days ago	{0}日前
+reached LV {0}	LV {0}に到達
+cleared {0}	{0}をクリア
+a cube	キューブ
+\sin %d:%02d	\s(%d:%02d)
+\s· %,d pts	\s· %,d点
+easy	かんたん
+just right	ちょうどいい
+hard	むずかしい
+day streak	日連続
+Daily done ✓	デイリー完了 ✓
+Advent door {0} is still open.	アドベントの扉{0}がまだ残っています。
+See you tomorrow for the next cube.	次のキューブは、また明日。
+Daily cube waiting	デイリーキューブが待っています
+Solve it to make it {0} days.	クリアすれば{0}日連続です。
+\sDoor {0} too.	\s扉{0}も。
+Today's daily cube	今日のデイリーキューブ
+And advent door {0}. Tap to play.	アドベントの扉{0}も。タップしてプレイ。
+Same cube for everyone. Tap to play.	全員同じキューブ。タップしてプレイ。
+Arrows freed	解放した矢印
+Best streak	最長連続記録
+{0} days	{0}日
+Player level	プレイヤーレベル
+Favourite mode	よく遊ぶモード
+Fastest win	最速クリア
+Top score	最高スコア
+Endless record	エンドレス記録
+Advent doors	アドベントの扉
+{0} of {1}	{0}/{1}
+Time solving	プレイ時間
+%dh %02dm	%d時間%02d分
+{0} min	{0}分
+My {0} in Cubit 🟪 {1} cubes cleared,\s	Cubitでの私の{0}年 🟪 キューブ{1}個クリア,\s
+{0} arrows freed	矢印{0}本を解放
+, best streak {0} days 🔥	, 最長{0}日連続 🔥
+. What was yours?\n#CubitWrapped\n{0}	. あなたは？\n#CubitWrapped\n{0}
+Update	更新
+A new version of Cubit is on Google Play.	Cubitの新しいバージョンがGoogle Playにあります。
+A new version is on Google Play. It installs over this one and keeps your progress.	新しいバージョンがGoogle Playにあります。今のアプリに上書きされ、進行状況はそのまま残ります。
+full clear	全消し
+Playtest	テストプレイ
+Community	みんなのキューブ
+Your cube	自分のキューブ
+Platinum	プラチナ
+Diamond	ダイヤモンド

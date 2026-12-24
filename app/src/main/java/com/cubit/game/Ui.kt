@@ -19,15 +19,27 @@ object Fonts {
     lateinit var label: Typeface     // Barlow Condensed SemiBold: labels, buttons
     lateinit var body: Typeface      // Barlow Regular
     lateinit var bodyMedium: Typeface
-    fun load(ctx: Context) {
-        if (::display.isInitialized) return
-        val a = ctx.assets
-        display = Typeface.createFromAsset(a, "fonts/BarlowCondensed-Bold.ttf")
-        label = Typeface.createFromAsset(a, "fonts/BarlowCondensed-SemiBold.ttf")
-        body = Typeface.createFromAsset(a, "fonts/Barlow-Regular.ttf")
-        bodyMedium = Typeface.createFromAsset(a, "fonts/Barlow-Medium.ttf")
+    /** Text set by the screens is this much smaller in a lettering wider than the house type, so lines still fit. */
+    var scale = 1f; private set
+    private var house: List<Typeface>? = null
+
+    fun load(ctx: Context) { if (!::display.isInitialized) use(ctx, 0) }
+
+    /** The lettering: 0 the house type (Barlow), 1 the phone's own, 2 typewriter, 3 serif. See Prefs.lettering. */
+    fun use(ctx: Context, choice: Int) {
+        val faces = when (choice) {
+            1 -> Typeface.create("sans-serif-condensed", Typeface.BOLD).let { listOf(it, it, Typeface.SANS_SERIF, Typeface.create("sans-serif-medium", Typeface.NORMAL)) }
+            2 -> Typeface.create(Typeface.MONOSPACE, Typeface.BOLD).let { listOf(it, it, Typeface.MONOSPACE, it) }
+            3 -> Typeface.create(Typeface.SERIF, Typeface.BOLD).let { listOf(it, it, Typeface.SERIF, it) }
+            else -> house ?: ctx.assets.let { a -> listOf("BarlowCondensed-Bold", "BarlowCondensed-SemiBold", "Barlow-Regular", "Barlow-Medium").map { Typeface.createFromAsset(a, "fonts/$it.ttf") } }.also { house = it }
+        }
+        display = faces[0]; label = faces[1]; body = faces[2]; bodyMedium = faces[3]
+        scale = when (choice) { 2 -> 0.78f; 3 -> 0.84f; 1 -> 0.94f; else -> 1f }
     }
 }
+
+/** How round corners are drawn: every radius is multiplied by [k] (0 sharp, 1 as designed, more is rounder). See Prefs.corners. */
+object Shape { var k = 1f }
 
 /** Vibration through the Vibrator service, so effects keep their strength regardless of the system "touch feedback" switch. */
 object Haptics {
@@ -162,7 +174,7 @@ class FlapView(ctx: Context, private val cells: Int, textSp: Float, var tileColo
     fun setInstant(v: String) { text = v; setTextInternal(v, false) }
 
     private fun setTextInternal(v: String, animate: Boolean) {
-        val s = v.uppercase().let { if (it.length > cells) it.take(cells) else if (alignRight) it.padStart(cells) else it.padEnd(cells) }
+        val s = v.caps().let { if (it.length > cells) it.take(cells) else if (alignRight) it.padStart(cells) else it.padEnd(cells) }
         val now = SystemClock.uptimeMillis()
         for (i in 0 until cells) {
             target[i] = s[i]
@@ -186,7 +198,7 @@ class FlapView(ctx: Context, private val cells: Int, textSp: Float, var tileColo
         for (i in 0 until cells) {
             val x = i * (cellW + gap)
             r.set(x, 0f, x + cellW, cellH)
-            c.drawRoundRect(r, 3 * d.density, 3 * d.density, tile)
+            c.drawRoundRect(r, 3 * d.density * Shape.k, 3 * d.density * Shape.k, tile)
             val mid = cellH / 2f
             if (flipsLeft[i] > 0 && now >= flipStart[i]) {
                 var p = (now - flipStart[i]) / FLIP.toFloat()
@@ -225,7 +237,7 @@ class FlapView(ctx: Context, private val cells: Int, textSp: Float, var tileColo
         c.save()
         val mid = cellH / 2f
         c.clipRect(x, if (top) 0f else mid, x + cellW, if (top) mid else cellH)
-        if (flap) { r.set(x, 0f, x + cellW, cellH); c.drawRoundRect(r, 3 * d.density, 3 * d.density, tile) }
+        if (flap) { r.set(x, 0f, x + cellW, cellH); c.drawRoundRect(r, 3 * d.density * Shape.k, 3 * d.density * Shape.k, tile) }
         glyph(c, x, ch)
         if (flap) { shade.color = withAlpha(0xFF000000.toInt(), 50); c.drawRect(x, 0f, x + cellW, cellH, shade) }
         c.restore()
@@ -299,8 +311,9 @@ class LevelCell(ctx: Context, private val level: Int, private val medal: Int, pr
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), (56 * dp).toInt())
     override fun onDraw(c: Canvas) {
         r.set(2 * dp, 2 * dp, width - 2 * dp, height - 2 * dp)
-        p.style = Paint.Style.FILL; p.color = tile; c.drawRoundRect(r, 6 * dp, 6 * dp, p)
-        if (medal == Medals.GOLD) { p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * dp; p.color = COLORS[2]; c.drawRoundRect(r, 6 * dp, 6 * dp, p); p.style = Paint.Style.FILL }
+        val rad = 6 * dp * Shape.k
+        p.style = Paint.Style.FILL; p.color = tile; c.drawRoundRect(r, rad, rad, p)
+        if (medal == Medals.GOLD) { p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * dp; p.color = COLORS[2]; c.drawRoundRect(r, rad, rad, p); p.style = Paint.Style.FILL }
         p.color = ink; p.typeface = Fonts.label; p.textAlign = Paint.Align.CENTER
         p.textSize = (if (level > 999) 15 else 18) * dp * resources.configuration.fontScale.coerceAtMost(1.15f)
         c.drawText("$level", width / 2f, 27 * dp, p)
@@ -357,5 +370,119 @@ class FlowLayout(ctx: Context, private val hGap: Int, private val vGap: Int) : a
             c.layout(paddingLeft + x, paddingTop + y, paddingLeft + x + c.measuredWidth, paddingTop + y + c.measuredHeight)
             x += c.measuredWidth + hGap; lineH = maxOf(lineH, c.measuredHeight)
         }
+    }
+}
+
+/** A colour picked by hand: how light and how strong on the square, the hue on the bar under it. */
+class ColorPicker(ctx: Context, start: Int, private val line: Int, private val onPick: (Int) -> Unit) : View(ctx) {
+    private val dp = resources.displayMetrics.density
+    private val hsv = FloatArray(3).also { android.graphics.Color.colorToHSV(start, it) }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
+    private val barH = 36 * dp
+    private val gap = 14 * dp
+    private var onBar = false
+    private var shadeFor = -1f
+    private var tint: android.graphics.Shader? = null
+    private var dark: android.graphics.Shader? = null
+    private var rainbow: android.graphics.Shader? = null
+    private val squareH get() = height - gap - barH
+
+    var color: Int
+        get() = android.graphics.Color.HSVToColor(hsv)
+        set(v) { android.graphics.Color.colorToHSV(v, hsv); invalidate() }
+
+    override fun onMeasure(w: Int, h: Int) {
+        val width = MeasureSpec.getSize(w)
+        setMeasuredDimension(width, (min(width * 0.55f, 200 * dp) + gap + barH).toInt())
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { shadeFor = -1f; rainbow = null }
+
+    override fun onDraw(c: Canvas) {
+        val w = width.toFloat(); val sq = squareH; val rad = 6 * dp * Shape.k
+        val clamp = android.graphics.Shader.TileMode.CLAMP
+        if (shadeFor != hsv[0]) {
+            shadeFor = hsv[0]
+            tint = android.graphics.LinearGradient(0f, 0f, w, 0f, -1, android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], 1f, 1f)), clamp)
+            dark = android.graphics.LinearGradient(0f, 0f, 0f, sq, 0, 0xFF000000.toInt(), clamp)
+        }
+        if (rainbow == null) rainbow = android.graphics.LinearGradient(0f, 0f, w, 0f, IntArray(7) { android.graphics.Color.HSVToColor(floatArrayOf(it * 60f % 360f, 1f, 1f)) }, null, clamp)
+        p.style = Paint.Style.FILL
+        r.set(0f, 0f, w, sq)
+        p.shader = tint; c.drawRoundRect(r, rad, rad, p)
+        p.shader = dark; c.drawRoundRect(r, rad, rad, p)
+        r.set(0f, sq + gap, w, sq + gap + barH)
+        p.shader = rainbow; c.drawRoundRect(r, rad, rad, p)
+        p.shader = null
+        knob(c, hsv[1] * w, (1 - hsv[2]) * sq, color)
+        knob(c, hsv[0] / 360f * w, sq + gap + barH / 2, android.graphics.Color.HSVToColor(floatArrayOf(hsv[0], 1f, 1f)))
+    }
+
+    private fun knob(c: Canvas, x: Float, y: Float, fill: Int) {
+        val cx = x.coerceIn(11 * dp, width - 11 * dp); val cy = if (y > squareH) y else y.coerceIn(11 * dp, squareH - 11 * dp)
+        p.style = Paint.Style.FILL; p.color = 0x66000000; c.drawCircle(cx, cy + dp, 12 * dp, p)
+        p.color = -1; c.drawCircle(cx, cy, 11 * dp, p)
+        p.color = fill; c.drawCircle(cx, cy, 8 * dp, p)
+    }
+
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { onBar = e.y > squareH + gap / 2; parent?.requestDisallowInterceptTouchEvent(true) }
+            android.view.MotionEvent.ACTION_MOVE -> {}
+            else -> return true
+        }
+        val x = (e.x / width).coerceIn(0f, 1f)
+        if (onBar) hsv[0] = x * 359.9f else { hsv[1] = x; hsv[2] = 1 - (e.y / squareH).coerceIn(0f, 1f) }
+        invalidate(); onPick(color)
+        return true
+    }
+}
+
+/** A look at a glance: the ground, a cube with arrows on it, a heading, a button and a panel, in its own colours. */
+class LookPreview(ctx: Context, colors: IntArray, private val heading: String, private val button: String, private val note: String) : View(ctx) {
+    var colors = colors; set(v) { field = v; invalidate() }
+    private val dp = resources.displayMetrics.density
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
+    private val path = Path()
+
+    private fun arrow(c: Canvas, x0: Float, y0: Float, x1: Float, y1: Float, color: Int) {
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2.6f * dp; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; p.color = color
+        val dx = x1 - x0; val dy = y1 - y0; val len = kotlin.math.hypot(dx, dy); val ux = dx / len; val uy = dy / len; val h = 5 * dp
+        path.rewind(); path.moveTo(x0, y0); path.lineTo(x1, y1)
+        path.moveTo(x1 - ux * h - uy * h, y1 - uy * h + ux * h); path.lineTo(x1, y1); path.lineTo(x1 - ux * h + uy * h, y1 - uy * h - ux * h)
+        c.drawPath(path, p); p.style = Paint.Style.FILL
+    }
+
+    override fun onDraw(c: Canvas) {
+        val s = Looks.shown(colors); val w = width.toFloat(); val h = height.toFloat(); val rad = 6 * dp * Shape.k; val pad = 14 * dp
+        val text = s[Looks.TEXT]; val bg = s[Looks.BG]
+        p.style = Paint.Style.FILL; p.color = bg; r.set(0f, 0f, w, h); c.drawRoundRect(r, rad, rad, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp; p.color = mix(text, bg, 0.82f); r.inset(dp / 2, dp / 2); c.drawRoundRect(r, rad, rad, p)
+        // The cube: one face, three arrows and the pink one.
+        val side = h - 2 * pad
+        p.style = Paint.Style.FILL; p.color = s[Looks.FACE]; r.set(pad, pad, pad + side, pad + side); c.drawRoundRect(r, rad * 0.5f, rad * 0.5f, p)
+        val u = side / 5
+        arrow(c, pad + u, pad + u * 4, pad + u, pad + u * 1.2f, s[Looks.INK])
+        arrow(c, pad + u * 2, pad + u, pad + u * 4, pad + u, s[Looks.INK])
+        arrow(c, pad + u * 4, pad + u * 4, pad + u * 4, pad + u * 2.2f, s[Looks.INK])
+        arrow(c, pad + u * 3.2f, pad + u * 3, pad + u * 2, pad + u * 3, PINK)
+        // Beside it: a heading, a line of quiet text, then a button and a panel.
+        val x = pad * 2 + side
+        p.style = Paint.Style.FILL; p.textAlign = Paint.Align.LEFT
+        p.typeface = Fonts.display; p.textSize = 22 * dp * Fonts.scale; p.color = text
+        c.drawText(heading.caps(), x, pad + 18 * dp, p)
+        p.typeface = Fonts.body; p.textSize = 13 * dp * Fonts.scale; p.color = mix(text, bg, 0.38f)
+        c.drawText(note, x, pad + 37 * dp, p)
+        val top = h - pad - 34 * dp; val half = (w - pad - x - 8 * dp) / 2
+        p.color = s[Looks.ACCENT]; r.set(x, top, x + half, top + 34 * dp); c.drawRoundRect(r, rad, rad, p)
+        p.typeface = Fonts.label; p.textSize = 15 * dp * Fonts.scale; p.textAlign = Paint.Align.CENTER
+        p.color = if (Looks.luminance(s[Looks.ACCENT]) > 0.45) 0xFF0E1B3D.toInt() else -1
+        c.drawText(button.caps(), x + half / 2, top + 22 * dp, p)
+        p.color = s[Looks.PANEL]; r.set(x + half + 8 * dp, top, w - pad, top + 34 * dp); c.drawRoundRect(r, rad, rad, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = dp; p.color = mix(text, bg, 0.82f); c.drawRoundRect(r, rad, rad, p)
+        p.style = Paint.Style.FILL; p.color = text; c.drawText("Aa", x + half + 8 * dp + half / 2, top + 22 * dp, p)
+        p.textAlign = Paint.Align.LEFT
     }
 }

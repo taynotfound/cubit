@@ -13,7 +13,19 @@ import java.util.Locale
  */
 object I18n {
     /** The languages Cubit speaks, by code, each under its own name. */
-    val LANGS = listOf("en" to "English", "de" to "Deutsch", "es" to "Español", "fr" to "Français", "pt" to "Português")
+    val LANGS = listOf("en" to "English", "de" to "Deutsch", "es" to "Español", "fr" to "Français", "pt" to "Português", "ru" to "Русский", "tr" to "Türkçe",
+        "ja" to "日本語", "ko" to "한국어", "zh" to "简体中文", "zh-TW" to "繁體中文")
+
+    /** Names that keep their plain capitals in Turkish, where an "i" otherwise becomes "İ". */
+    private val NAMES = listOf("Cubit", "Twist", "F-Droid", "GitHub", "Ko-fi", "Discord", "Android")
+
+    /** [s] in capitals the way the language writes them: Turkish has a dotted capital İ, which plain upper-casing loses. */
+    fun upper(s: String): String {
+        if (lang != "tr") return s.uppercase()
+        var out = s.uppercase(locale)
+        for (n in NAMES) out = out.replace(n.uppercase(locale), n.uppercase())
+        return out
+    }
     /** Where the choice is kept (in Cubit's settings file): a code, or nothing for the phone's language. */
     const val PREF = "lang"
 
@@ -131,3 +143,6 @@ fun tr(key: String, vararg args: Any?): String {
 
 /** A round's label ("Level 12 · full clear"), which is kept in English, in the player's language. */
 fun trLabel(label: String) = I18n.label(label)
+
+/** In capitals, the way the language in use writes them. */
+fun String.caps() = I18n.upper(this)

@@ -6,5 +6,6 @@
 - Share a solve as a looping clip
 - New players start on Easy, with no timer
 - Careful taps: tap twice to send an arrow
-- Removed: powerups, clubs, friend messages and profile bios
-- Now in German, Spanish, French and Portuguese
+- Removed: powerups, clubs, friend messages, bios
+- Your own look: every colour, corners, lettering
+- Now in 11 languages

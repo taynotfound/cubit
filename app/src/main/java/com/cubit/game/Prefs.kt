@@ -297,7 +297,7 @@ class Prefs(ctx: Context) {
         } catch (e: Exception) {
             return Restored.UNREADABLE
         }
-        val e = sp.edit().clear()
+        val e = sp.edit().clear(); mine = null
         for (k in o.keys()) {
             val a = o.optJSONArray(k) ?: continue
             when (a.optString(0)) {
@@ -427,7 +427,18 @@ class Prefs(ctx: Context) {
     /** Bearer token the leaderboard issued to this install ("<device>.<secret>"); null until first ranked run. */
     var lbToken: String? get() = sp.getString("lbToken", null); set(v) = sp.edit().putString("lbToken", v).apply()
 
-    val theme get() = THEMES[themeIndex]
+    val theme get() = if (ownLook) mine ?: (lookColors?.let { Looks.theme(it) }?.also { mine = it } ?: THEMES[themeIndex]) else THEMES[themeIndex]
+    private var mine: Theme? = null
+
+    /** The colours of the player's own look (see [Looks]), as they picked them; null until they build one. */
+    var lookColors: IntArray?
+        get() = sp.getString("look", null)?.let { Looks.decode(it)?.colors }
+        set(v) { sp.edit().apply { if (v == null) remove("look") else putString("look", Looks.encode(Look(v))) }.apply(); mine = null }
+    /** Whether the player's own look is on, in place of the colourway [themeIndex] names. */
+    var ownLook: Boolean get() = sp.getBoolean("look_on", false) && sp.contains("look"); set(v) = sp.edit().putBoolean("look_on", v).apply()
+    /** How round the corners are (an index into [Looks.CORNERS]) and the lettering (see [Fonts.use]); with any colourway. */
+    var corners: Int get() = sp.getInt("corners", 1).coerceIn(Looks.CORNERS.indices); set(v) = sp.edit().putInt("corners", v).apply()
+    var lettering: Int get() = sp.getInt("lettering", 0).coerceIn(0, Looks.FONTS - 1); set(v) = sp.edit().putInt("lettering", v).apply()
 
 
     fun scores(): List<ScoreEntry> {

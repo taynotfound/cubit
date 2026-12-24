@@ -1,0 +1,1122 @@
+# Cubit in Russian. One text a line: the English as the code has it, a tab, the translation.
+# {0}, {1} and %d are filled in by the app and must stay. \n is a line break, \s a space at the start or end.
+# A text with no line here is shown in English. The test I18nTest checks this file against the code.
+Open F-Droid	Открыть F-Droid
+Cubit {0} is on F-Droid.	Cubit {0} уже в F-Droid.
+Version {0} is on F-Droid. Update it there, like any other app.	Версия {0} уже в F-Droid. Обнови её там, как любое приложение.
+Get it	Скачать
+Cubit {0} is out.	Вышел Cubit {0}.
+Version {0} is out. It installs over this one and keeps your progress.	Вышла версия {0}. Она ставится поверх этой и сохраняет прогресс.
+Download {0}	Скачать {0}
+All {0} doors done · Happy holidays!	Все {0} окошка открыты · С праздниками!
+Door {0} done · next one tomorrow	Окошко {0} пройдено · следующее завтра
+Door {0} is open	Открыто окошко {0}
+\s· {0} to catch up	\s· пропущено: {0}
+{0} door to catch up	Пропущено {0} окошко
+{0} doors to catch up	Пропущено окошек: {0}
+Level {0}	Уровень {0}
+Daily {0}	Куб дня {0}
+Week of {0}	Неделя с {0}
+Free {0}	Свободный {0}
+Advent door {0}	Адвент, окошко {0}
+{0} series {1}	Цикл «{0}», куб {1}
+Daily endless {0}	Марафон дня, куб {0}
+Endless {0}	Марафон, куб {0}
+{0}'s challenge	Вызов от {0}
+Cube of {0}	Куб «{0}»
+Star {0}	Звезда {0}
++2 hints and a streak freeze	+2 подсказки и заморозка серии
++1 hint	+1 подсказка
+Clear 60 arrows	Убери 60 стрелок
+Win 2 cubes	Пройди 2 куба
+Clear 120 arrows	Убери 120 стрелок
+Win a campaign level	Пройди уровень кампании
+Win a cube without a bump	Пройди куб без ударов
+Clear 8 arrows in one combo	Убери 8 стрелок за одно комбо
+Win 2 cubes without a hint	Пройди 2 куба без подсказок
+Clear 30 arrows in one cube	Убери 30 стрелок на одном кубе
+Clear 2 cubes in an endless run	Пройди 2 куба за один марафон
+Win a puzzle pack cube	Пройди куб из набора
+Solve a past daily cube	Реши куб дня из архива
+Win a custom cube	Пройди свой куб
+Bombs	Бомбы
+An orange core takes its neighbours along	Оранжевое ядро уносит соседей
+The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.	Стрелки с оранжевым ядром — бомбы. Отправь такую с куба — и все стрелки, которых она касается, уйдут вместе с ней.
+Look for a bomb in a crowded spot: one tap can open up a whole side.	Ищи бомбу в тесном месте: одно нажатие может расчистить целую грань.
+A bomb clears every arrow touching it, and a bomb caught in the blast goes off too. They never take the pink arrow's win away: use them to open up a crowded side.	Бомба убирает все стрелки, которых касается, а бомба, задетая взрывом, взрывается тоже. Победу розовой стрелки они не отнимут: расчищай ими тесные грани.
+Two-way arrows	Двойные стрелки
+Two heads: it leaves either way	Два наконечника: уходит в любую сторону
+An arrow with two heads can leave either way. If its front is blocked, it backs out tail first.	Стрелка с двумя наконечниками может уйти в любую сторону. Если путь вперёд закрыт, она выезжает хвостом вперёд.
+A two-way arrow only bumps when both of its ways are blocked.	Двойная стрелка ударяется, только когда закрыты оба пути.
+A two-way arrow leaves head first if it can and tail first if it can't. Hold one to see which way it will go.	Двойная стрелка уходит вперёд, если может, а если нет — хвостом вперёд. Удержи её, чтобы увидеть, куда она пойдёт.
+Wormholes	Порталы
+A ring leads straight through the cube	Кольцо ведёт прямо сквозь куб
+A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.	Цветное кольцо — это портал. Стрелка, дойдя до него, ныряет сквозь куб и выходит из кольца того же цвета на другой стороне.
+Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.	Удержи стрелку, чтобы увидеть весь её путь — через кольцо и дальше. Удержи кольцо, чтобы увидеть, куда оно ведёт.
+An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.	В портале стрелка сохраняет направление, так что помеха может оказаться на другой стороне куба. Удержи стрелку — и её путь будет виден сквозь куб.
+A friend	Друг
+Shared pack	Набор от друга
+Shared with you · {0} cubes	Прислали тебе · кубов: {0}
+cleared	убрано всё
+freed	победа
+{0} 🟪 {1} in {2} tap (par {3})	{0} 🟪 {1} за {2} ход (норма {3})
+{0} 🟪 {1} in {2} taps (par {3})	{0} 🟪 {1}, ходов: {2} (норма {3})
+\s⭐ under par	\s⭐ лучше нормы
+💥 {0} bump	💥 {0} удар
+💥 {0} bumps	💥 Ударов: {0}
+{0} pts	очки: {0}
+🔥 {0}-day streak	🔥 Серия: {0} дн.
+Add me on Cubit: {0}	Добавь меня в Cubit: {0}
+Join the World Cube?	Войти в Куб мира?
+It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.	Он живёт в таблице Cubit, поэтому включится мировой рейтинг: твои имя и уровень тоже попадут в таблицу.
+Turn on and join	Да, включить
+Not now	Не сейчас
+Fetching the World Cube…	Загружаем Куб мира…
+Couldn't reach the World Cube ({0})	Куб мира недоступен ({0})
+Leave the World Cube	Выйти из Куба мира
+World Cube	Куб мира
+Arrows left	Осталось стрелок
+Every arrow you clear is gone for everyone. Free the pink one to win the cube.	Каждая убранная тобой стрелка исчезает у всех. Освободи розовую — и куб твой.
+Reset camera, or find the last arrows	Сбросить камеру или найти последние стрелки
+Nobody has cleared an arrow on this cube yet. Be first.	На этом кубе ещё никто не убрал ни одной стрелки. Открой счёт.
+{0} player on this cube	На этом кубе {0} игрок
+{0} players on this cube	Игроков на этом кубе: {0}
+\s· most:\s	\s· лидеры:\s
+\s· #{0} was freed by {1}	\s· победитель куба №{0}: {1}
+You freed World Cube #{0}! Your name is on it for good.	Куб мира №{0} — твой! Твоё имя останется на нём навсегда.
+Someone just freed that one. Here's the new World Cube.	Этот куб только что решили. Вот новый Куб мира.
+World Cube #{0} was freed{1}. On to #{2}.	Куб мира №{0} решён{1}. Теперь №{2}.
+\sby {0}	\sигроком {0}
+That challenge link is broken	Ссылка на вызов повреждена
+That pack link is broken	Ссылка на набор повреждена
+You already have a pack called {0}	Набор «{0}» у тебя уже есть
+{0} is in your puzzle packs	«{0}» теперь в твоих наборах
+That look link is broken	Ссылка на стиль повреждена
+That's your own code	Это твой собственный код
+Friend added. Turn on global rankings to see their runs.	Друг добавлен. Включи мировой рейтинг, чтобы видеть его игры.
+Friend added. They'll get your request once Cubit reaches the board.	Друг добавлен. Заявка уйдёт, как только Cubit свяжется с таблицей.
+No player has the code {0}. Check it with your friend.	Игрока с кодом {0} нет. Уточни код у друга.
+You and {0} are friends now	Вы с {0} теперь друзья
+Added {0} · they'll get a request to add you back	{0} в друзьях · ответная заявка отправлена
+Cubit reached {0} players! The {1} colourway is yours: You → Look	Игроков в Cubit уже {0}! Тема «{1}» твоя: Я → Вид
+Invite reward: +{0} hints and {1}. Thanks for bringing a friend!	Награда за приглашение: подсказки +{0} и {1}. Спасибо, что зовёшь друзей!
+a streak freeze	заморозка серии
+{0} streak freezes	заморозок серии: {0}
+A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}	Набор кубов Cubit для тебя: {0}, кубов: {1}. {2}?pack={3}
+Share {0}	Поделиться: {0}
+Cubit	Cubit
+Free the pink arrow	Освободи розовую стрелку
+Building a {0}×{1} cube	Строим куб {0}×{1}
+LOADING	LOADING
+, selected	, выбрано
+, {0} friend request	, {0} заявка в друзья
+, {0} friend requests	, заявок в друзья: {0}
+Back	Назад
+{0}, level {1}. Your stats, badges and settings	{0}, уровень {1}. Твоя статистика, значки и настройки
+LV {0}	LV {0}
+Preview of level {0}	Предпросмотр уровня {0}
+Saved level	Сохранённый уровень
+SAVED RUN	SAVED RUN
+LEVEL %03d	LEVEL %03d
+Continue	Продолжить
+Play	Играть
+{0} cube cleared	Пройден {0} куб
+{0} cubes cleared	Пройдено кубов: {0}
+{0} arrows left	Осталось стрелок: {0}
+Building the cube…	Строим куб…
+{0} arrows	стрелок: {0}
+par {0}	норма {0}
+no lives	без жизней
+{0} life	{0} жизнь
+{0} lives	жизней: {0}
+Discard saved level	Удалить сохранение
+Discard saved level?	Удалить сохранение?
+Its progress is lost.	Его прогресс пропадёт.
+Keep it	Оставить
+Discard	Удалить
+Mode: {0}	Режим: {0}
+, full clear	, убрать всё
+. {0}. Change it	. {0}. Сменить
+Mode	Режим
+\s· Full clear	\s· Всё
+Change	Выбор
+Today	Сегодня
+{0}-day streak	Серия: {0} дн.
+Daily cube #{0}	Куб дня №{0}
+Done · next in {0}	Готово · следующий через {0}
+Streak ends in {0}	Серия прервётся через {0}
+One cube for everyone	Один куб на всех
+Again	Ещё раз
+Weekly challenge	Вызов недели
+Done · resets Monday	Готово · новый в понедельник
+16×16 · earns a streak freeze	16×16 · даёт заморозку серии
+Advent calendar	Адвент-календарь
+{0} series	Цикл «{0}»
+Your {0} in Cubit	Твой {0}-й в Cubit
+Your year in numbers	Твой год в цифрах
+Your year is ready!	Итоги года готовы!
+Today's goals	Цели дня
+All done · +{0} hint	Готово · +{0} подсказка
+{0} of {1} · +{2} XP each	{0} из {1} · по +{2} XP
+, done	, выполнено
+, {0} of {1}	, {0} из {1}
+, not done yet	, ещё не выполнено
+. Opens it	. Открывает раздел
+Done	Готово
+Win this for {0}	Победа — и {0}
+{0} levels to {1}	{1} через {0} ур.
+Next star: {0}	Следующая звезда: {0}
+Next cube size: {0}	Следующий размер куба: {0}
+, {0} level away. It earns {1}. Opens cube sizes	, остался {0} уровень. Награда: {1}. Открывает размеры кубов
+, {0} levels away. It earns {1}. Opens cube sizes	, осталось уровней: {0}. Награда: {1}. Открывает размеры кубов
+Cube sizes	Размеры кубов
+The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.	С победами куб растёт: от {0}×{1} до {2}×{3}. Новый размер даёт подсказку, а средний и полный — две и заморозку серии. На полном размере каждые {4} уровней приносят звезду.
+Next: {0}, {1} level away, {2}	Далее: {0}, остался {1} уровень, {2}
+Next: {0}, {1} levels away, {2}	Далее: {0}, осталось уровней: {1}, {2}
+Next star	Следующая звезда
+Next size	Следующий размер
+{0} level away · {1}	Остался {0} уровень · {1}
+{0} levels away · {1}	Осталось уровней: {0} · {1}
+Play level {0}	На уровень {0}
+Levels and medals	Уровни и медали
+{0} gold · {1} silver · {2} bronze	Золото: {0} · серебро: {1} · бронза: {2}
+Sizes	Размеры
+where it starts	начало пути
+{0} by {1},\s	{0} на {1},\s
+levels {0} to {1}	уровни с {0} по {1}
+from level {0}	с уровня {0}
+, you are here	, ты здесь
+, reached	, пройдено
+Levels {0}–{1}	Уровни {0}–{1}
+From level {0}	С уровня {0}
+You are here	Ты здесь
+Stars	Звёзды
+Stars start at {0}×{1}: one for every {2} levels you win there.	Звёзды начинаются с {0}×{1}: по одной за каждые {2} побед на этом размере.
+No stars yet. The first is {0} level away.	Звёзд пока нет. До первой — {0} уровень.
+No stars yet. The first is {0} levels away.	Звёзд пока нет. Уровней до первой: {0}.
+{0} star so far. Every fourth one earns two hints and a streak freeze.	Пока {0} звезда. Каждая четвёртая даёт две подсказки и заморозку серии.
+{0} stars so far. Every fourth one earns two hints and a streak freeze.	Звёзд пока: {0}. Каждая четвёртая даёт две подсказки и заморозку серии.
+Levels	Уровни
+Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one.	За каждый пройденный уровень остаётся медаль: бронза — за победу, серебро — за победу без ударов, золото — без ударов и подсказок и в пределах нормы ходов. Нажми на уровень, чтобы сыграть его заново ради медали получше.
+Win your first level and it shows up here.	Пройди первый уровень — и он появится здесь.
+Gold	Золото
+Silver	Серебро
+Bronze	Бронза
+Level {0} · go for gold	Уровень {0} · за золотом
+Every level is gold. Win the next one to add to them.	Все уровни золотые. Выиграй следующий — будет ещё одна медаль.
+{0}×{1} · levels {2}–{3}	{0}×{1} · уровни {2}–{3}
+{0} of {1} gold	Золото: {0} из {1}
+Level {0},\s	Уровень {0},\s
+gold medal	золотая медаль
+silver medal	серебряная медаль
+bronze medal	бронзовая медаль
+. Plays it again	. Запускает заново
+This week: {0} of 7 daily cubes solved	На этой неделе решено кубов дня: {0} из 7
+MTWTFSS	ПВСЧПСВ
+Explore	Обзор
+Together	Вместе
+One giant cube, cleared by everyone	Один гигантский куб на всех
+Join	Войти
+Community cubes	Кубы сообщества
+Made by players. Make your own too	Созданы игроками. Создай и свой
+On your own	В одиночку
+Endless	Марафон
+Cube after cube · best {0}	Куб за кубом · рекорд: {0}
+Cube after cube, each a little bigger	Куб за кубом, каждый чуть больше
+Puzzle packs	Наборы кубов
+{0} packs of picked cubes	Наборов отборных кубов: {0}
+\s· {0} done	\s· пройдено: {0}
+Past dailies	Архив кубов дня
+{0} still open from the last 30 days	Не решено за последние 30 дней: {0}
+All caught up	Всё решено
+Custom cube	Свой куб
+Any size, from a name, or a level again	Любой размер, куб из имени или уровень заново
+Help	Помощь
+How to play	Как играть
+The tutorial and every gesture	Обучение и все жесты
+Dismiss	Скрыть
+New version	Новая версия
+Testers wanted	Нужны тестеры
+Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.	Чтобы попасть в Google Play, Cubit нужны тестеры: 15 человек, которые не удалят игру 14 дней. Есть минутка? Ссылка для участия придёт по почте с адреса {0}.
+Help out	Помочь
+Signed up to test?	Заявка на тест отправлена?
+The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.	Ссылка для участия в тесте Google Play придёт по почте с адреса {0}. Нет во входящих? Загляни в спам. Тестером ты считаешься только после входа по этой ссылке.
+How	Как
+You finished #{0} of {1} on yesterday's cube.	Вчера твоё место — {0} из {1}.
+{0} players solved yesterday's cube.	Игроков, решивших вчерашний куб: {0}.
+Yesterday	Вчера
+{0} Today's is waiting.	{0} Сегодняшний уже ждёт.
+Friends	Друзья
+{0} added you as a friend.	{0} зовёт тебя в друзья.
+\s{0} more in Ranks → Friends.	\sЕщё {0} — в разделе Рейтинг → Друзья.
+Add back	Принять
+How many lives and how much time you get. It applies to every cube you start.	Сколько у тебя жизней и времени. Действует на каждый новый куб.
+×%.1f XP	×%.1f XP
+Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.	Пройди уровень на «Эксперте» — и откроется «Кошмар»: каждая стрелка перед уходом делает полный круг по кубу.
+Goal	Цель
+Full clear	Убрать всё
+Clear every arrow, not just the way out. The pink one has to leave last.	Убери все стрелки, а не только те, что на пути. Розовая должна уйти последней.
+Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.	Нажми на стрелку — и она соскользнёт с куба, если ей ничто не мешает. Расчисти путь розовой, а потом нажми на неё, чтобы победить.
+Play the tutorial	Пройти обучение
+Lessons · the special arrows	Уроки · особые стрелки
+\s· done	\s· пройдено
+Controls	Управление
+Tap an arrow	Нажатие на стрелку
+It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.	Она соскальзывает с куба, если путь свободен. Если нет — ударяется, а то, что ей помешало, загорается красным.
+Hold an arrow	Удержание стрелки
+Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.	Показывает её путь без нажатия: зелёный — свободен, красный — что-то мешает. Путь виден сквозь куб и остаётся, пока ты вращаешь куб, до следующего нажатия.
+Hold a wormhole	Удержание портала
+Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.	Показывает кольцо, к которому он ведёт, прямо сквозь куб. Стрелка выходит из того кольца в том же направлении, в каком вошла.
+Drag	Перетаскивание
+Turns the cube. Let go mid-swipe and it coasts.	Вращает куб. Отпусти на ходу — и он докрутится сам.
+Pinch	Щипок
+Zooms in and out. Two fingers together move the cube around.	Приближает и отдаляет. Двумя пальцами вместе можно двигать куб.
+Double-tap beside the cube	Двойное нажатие рядом с кубом
+Flips it round, so you see the three sides that were hidden.	Переворачивает куб, чтобы показать три скрытые грани.
+Two-finger tap	Нажатие двумя пальцами
+In Zen and Clean: takes back your last move.	В Zen и Clean: отменяет последний ход.
+The lamp button	Кнопка с лампой
+A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.	Подсказка: подсвечивает стрелку, которая может уйти, и поворачивает к ней куб. Подсказки дают за каждый новый размер куба, за новый уровень игрока, за игры без ошибок, за кубы дня и за три цели дня.
+The target button	Кнопка с прицелом
+Resets the camera. With six arrows or fewer left, it turns the cube to them instead.	Сбрасывает камеру. Если осталось шесть стрелок или меньше, поворачивает куб к ним.
+You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.	В разделе Я → Вид есть «Сетка»: точка в каждой пустой клетке, чтобы проследить путь стрелки до края. В разделе Я → Доступность — «Осторожные нажатия»: первое нажатие показывает путь стрелки, второе отправляет её.
+Ten picked cubes each, easiest first, with the pink arrow buried deep.	В каждом десять отборных кубов, от простых к сложным; розовая стрелка спрятана глубоко.
+{0}, {1} of {2} done. Play\s	{0}, пройдено {1} из {2}. Запустить\s
+it again	заново
+cube {0}	куб {0}
+All {0} done	Пройдены все {0}
+{0} of {1} done	Пройдено: {0} из {1}
+Share	Делись
+Remove	Удалить
+Remove {0}?	Удалить {0}?
+Its cubes and progress go. You can open its link again to get it back.	Его кубы и прогресс пропадут. Вернуть набор можно, снова открыв его ссылку.
+Save any cube you've won into My pack from the win sheet, then share the pack as a link.	Сохраняй пройденные кубы в «Мой набор» с экрана победы, а потом делись набором по ссылке.
+Any cube you like. It doesn't move your level and earns 60% XP.	Любой куб на твой вкус. Уровень не меняется, XP — 60%.
+Pick a size	Выбери размер
+Cube size	Размер куба
+Longest arrow	Самая длинная стрелка
+Play a random cube	Случайный куб
+From a name	Из имени
+Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.	Из любого имени получается куб — один и тот же у всех, кто его введёт. Попробуй своё, а потом предложи другу тебя обыграть.
+A name, like {0}	Имя, например {0}
+Type a name first	Сначала введи имя
+Can you clear the Cubit cube made from "{0}"? {1}?n={2}	Сможешь пройти куб Cubit из имени «{0}»? {1}?n={2}
+Share this name cube	Поделиться кубом из имени
+A level again	Уровень заново
+Any level you've reached, as free roam.	Любой открытый уровень в свободной игре.
+Level 1 to {0}	Уровень от 1 до {0}
+Pick a level from 1 to {0}	Выбери уровень от 1 до {0}
+Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.	Куб за кубом, каждый чуть больше. Жизни переходят дальше, а между кубами ты выбираешь: жизнь, 15 секунд или подсказка.
+{0} cube	{0} куб
+{0} cubes	Кубов: {0}
+Can't reach the board ({0}).	Таблица недоступна ({0}).
+Player LV {0}	Игрок LV {0}
+cube	куб
+cubes	кубы
+Today's run · the same cubes for everyone	Забег дня · кубы одни для всех
+Today's run again	Забег дня снова
+Play today's run	Начать забег дня
+Your best today: {0}.	Твой рекорд сегодня. {0}.
+A run of your own · random cubes	Свой забег · случайные кубы
+New endless run	Новый марафон
+Your best: {0}.	Твой рекорд. {0}.
+With global rankings on (You → Rankings and privacy), today's board shows up here.	Включи мировой рейтинг (Я → Рейтинг и приватность) — и здесь появится таблица дня.
+Loading today's board…	Загружаем таблицу дня…
+Nobody has played today's run yet. Be first.	Забег дня ещё никто не начинал. Открой счёт.
+Your {0}	Твой {0}-й
+Cubit Wrapped	Cubit Wrapped
+You were one of %,d players on the board. Thank you for playing!	В таблице было игроков: %,d — и ты среди них. Спасибо за игру!
+Share my year	Поделиться годом
+My {0}	Мой {0}
+Add me · {0}	Добавь меня · {0}
+Share your year	Поделиться итогами года
+Cube maker	Конструктор кубов
+Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.	Задай правила, перебрасывай, пока не понравится, а потом опубликуй для всех или отправь другу.
+Preview of your cube	Предпросмотр твоего куба
+Building…	Строим…
+{0}×{1}  ·  {2} arrows  ·  par {3}	{0}×{1}  ·  стрелок: {2}  ·  норма {3}
+\s ·  special arrows	\s ·  особые стрелки
+Special arrows	Особые стрелки
+Bombs, two-way arrows and wormholes.	Бомбы, двойные стрелки и порталы.
+Reroll	Перебросить
+Give it a title	Дай ему название
+Play it	Сыграть
+Publish to Community cubes	Опубликовать для всех
+Give it a title first (2 letters or more)	Сначала дай название (от 2 букв)
+Publishing needs global rankings: You → Rankings and privacy	Для публикации нужен мировой рейтинг: Я → Рейтинг и приватность
+Now playtest {0}: clear it once and it goes live	Теперь проверь «{0}»: пройди его один раз — и он появится у всех
+Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.	Прежде чем куб появится у всех, пройди его один раз — это проверка. Твоё время будет на его карточке.
+Send as a link	Отправить ссылкой
+A cube for you	Куб для тебя
+I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}	Мой куб в Cubit: {0}. Сможешь пройти?\n{1}?pack={2}
+Share your cube	Поделиться кубом
+Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.	Кубы, которые игроки собрали в конструкторе; каждый сначала прошёл его автор. Нажми на куб, чтобы сыграть, а потом оцени сложность.
+Top	Топ
+New	Новые
+Mine	Мои
+Loading…	Загрузка…
+Make a cube	Создать куб
+Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish.	Твои кубы хранятся в таблице: для публикации включи мировой рейтинг (Я → Рейтинг и приватность).
+Can't reach the board ({0}). Try again later.	Таблица недоступна ({0}). Попробуй позже.
+You haven't published a cube yet.	У тебя пока нет опубликованных кубов.
+No cubes yet. Make the first one!	Кубов пока нет. Создай первый!
+\s· page {0} of {1}	\s· стр. {0} из {1}
+Previous	Назад
+More	Дальше
+{0} by {1}, {2} by {3}, {4} likes	«{0}», автор {1}, {2} на {3}, лайков: {4}
+, cleared	, пройден
+, needs your playtest	, ждёт твоей проверки
+★ Pick	★ Выбор
+by {0}	автор: {0}
+maker %d:%02d	автор %d:%02d
+feels {0} ({1})	оценка: {0} ({1})
+{0} cleared	прошли: {0}
+✓ you	✓ ты
+Needs your playtest · tap to play it. It goes live once you clear it	Ждёт твоей проверки · нажми, чтобы сыграть. Появится у всех, когда пройдёшь
+Playtested · waiting for a moderator before it goes live	Проверен · ждёт модератора перед публикацией
+Hidden after reports · a moderator will look	Скрыт из-за жалоб · модератор посмотрит
+Unlike	Убрать лайк
+Like	Поставить лайк
+Likes need global rankings	Для лайков нужен мировой рейтинг
+Remove {0}	Удалить {0}
+Report {0}	Пожаловаться на {0}
+It leaves Community cubes for everyone.	Он исчезнет из кубов сообщества у всех.
+Report {0}?	Пожаловаться на {0}?
+If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.	Если название грубое или обидное, после нескольких жалоб куб скроют, пока его не посмотрит модератор.
+Cancel	Отмена
+Report	Пожаловаться
+Thanks, reported	Спасибо, жалоба отправлена
+How hard was it?	Насколько он сложный?
+Easy	Лёгкий
+Just right	В самый раз
+Hard	Сложный
+{0}, rate {1}	{0}, оценить «{1}»
+Tap a day to play its cube. Past ones don't touch your streak.	Нажми на день, чтобы сыграть его куб. Прошлые дни на серию не влияют.
+Earlier month	Предыдущий месяц
+Later month	Следующий месяц
+solved on the day	решён в тот же день
+solved later	решён позже
+not solved, tap to play	не решён, нажми, чтобы сыграть
+not available	недоступен
+{0} solved this month	Решено за месяц: {0}
+\s· {0} missed, still open	\s· пропущено, но доступно: {0}
+\s· filled: on the day · ring: later	\s· заливка: в тот же день · кольцо: позже
+Stats	Статистика
+Cubes cleared	Кубов пройдено
+Arrows cleared	Стрелок убрано
+Campaign level	Уровень кампании
+Gold medals	Золотые медали
+Full-size stars	Звёзды
+Monthly series finished	Циклов пройдено
+Days with all goals done	Дней со всеми целями
+Wins on par	Побед в норму
+Best daily streak	Лучшая серия
+Daily cube · last five weeks	Куб дня · последние пять недель
+solved	решён
+not yet	ещё впереди
+not solved	не решён
+{0} daily cube solved	Решён {0} куб дня
+{0} daily cubes solved	Решено кубов дня: {0}
+{0}-day streak (best {1})	серия: {0} дн. (рекорд {1})
+{0} streak freeze	{0} заморозка серии
+\s· best {0} on {1}	\s· лучший счёт {0} ({1})
+By mode	По режимам
+Finish a level and your record shows up here.	Пройди уровень — и здесь появится твоя статистика.
+{0} won · {1} lost	Побед: {0} · поражений: {1}
+best %d:%02d	рекорд %d:%02d
+avg %d:%02d	в среднем %d:%02d
+%.1f bumps a win	ударов за победу: %.1f
+Badges	Значки
+, you	, ты
+. Has a profile	. Есть профиль
+{0} (you)	{0} (ты)
+Profile	Профиль
+Dev	Автор
+Cubit's developer	Разработчик Cubit
+Made Cubit	Автор Cubit
+Add the developer	Добавь разработчика
+{0} made Cubit and would love to be your friend · {1}	{0} — автор Cubit. Давай дружить · {1}
+Add	Добавить
+Loading the profile…	Загружаем профиль…
+No profile	Профиля нет
+This player hasn't made a public profile, or switched it off.	У этого игрока нет публичного профиля, или он выключен.
+Player LV {0} · {1} XP	Игрок LV {0} · {1} XP
+\s· since\s	\s· с\s
+Ranked runs	Игры в зачёт
+Levels won	Уровни
+Daily cubes	Кубы дня
+Daily streak	Серия дней
+Endless best	Лучший забег
+World Cubes cleared	Кубы мира
+World Cubes won	Победы в Кубе мира
+Clean runs	Игры в Clean
+Best runs	Лучшие игры
+{0} · {1}×{2} · {3} arrows	{0} · {1}×{2} · стрелок: {3}
+points	очки
+Badges · {0}	Значки · {0}
+Developer	Разработчик
+Add as a friend	В друзья
+Share this profile	Поделиться
+{0} on Cubit: {1}?c={2}	{0} в Cubit: {1}?c={2}
+{0} of {1} badges. They live on this phone.	Значков: {0} из {1}. Они хранятся на этом телефоне.
+, earned	, получен
+, locked	, закрыт
+Open profile	К профилю
+Best run · {0} points	Рекорд · очки: {0}
+{0} has no runs on the board yet.	У {0} пока нет игр в таблице.
+Remove friend	Удалить из друзей
+You can add them again with their code.	Вернуть в друзья можно по коду.
+Keep	Оставить
+Road to %,d	Путь к %,d
+We made it! The {0} colourway is open for everyone.	Получилось! Тема «{0}» открыта для всех.
+At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.	Когда игроков станет %,d, тема «{0}» откроется всем. Пригласи друга — и вы оба получите 2 подсказки и заморозку серии.
+Invite a friend	Пригласить друга
+Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}	Сыграй со мной в Cubit! Это бесплатная головоломка без рекламы. Добавь мой код друга {0} — и мы оба получим награду: {1}?f={2}
+Ranks	Рейтинг
+{0}, player level {1}, added you as a friend	{0}, уровень игрока {1}, зовёт тебя в друзья
+Player LV {0} · added you	Игрок LV {0} · зовёт в друзья
+Ignore {0}	Отклонить: {0}
+Your friend code {0}. Tap to copy	Твой код друга: {0}. Нажми, чтобы скопировать
+Cubit friend code	Код друга Cubit
+Friend code copied	Код друга скопирован
+Your friend code · tap to copy	Твой код · нажми и скопируй
+Add me on Cubit: my friend code is {0}. {1}?f={2}	Добавь меня в Cubit: мой код друга — {0}. {1}?f={2}
+Share your friend code	Поделиться кодом друга
+Friends need global rankings. Turn them on to swap codes.	Для друзей нужен мировой рейтинг. Включи его, чтобы обмениваться кодами.
+Couldn't get your friend code ({0}). Try again later.	Не удалось получить твой код друга ({0}). Попробуй позже.
+Getting your friend code…	Получаем твой код друга…
+Friend requests · {0}	Заявки в друзья · {0}
+Friend's code, like AB12-CD34	Код друга: AB12-CD34
+A friend code is 8 letters and digits, like AB12-CD34	Код друга — это 8 букв и цифр, например AB12-CD34
+Already in your friends	Уже у тебя в друзьях
+Your friends	Твои друзья
+Loading your friends…	Загружаем друзей…
+No friends yet. Share your code, or add theirs above.	Друзей пока нет. Поделись своим кодом или введи код друга выше.
+Player LV {0} ·\s	Игрок LV {0} ·\s
+best {0} · {1}	рекорд {0} · {1}
+no runs yet	игр пока нет
+Not found: {0}. Check the code with your friend.	Не найдено: {0}. Уточни код у друга.
+This week	Эта неделя
+Leagues need global rankings. Turn them on to join one.	Для лиг нужен мировой рейтинг. Включи его, чтобы попасть в лигу.
+Loading your league…	Загружаем твою лигу…
+{0} league · ends in {1}	Лига «{0}» · до конца {1}
+Ends in {0}	До конца {0}
+Last week you finished #{0} of {1}.	На прошлой неделе твоё место — {0} из {1}.
+{0} Promoted to {1}!	{0} Повышение: {1}!
+the next league	следующая лига
+{0} Down to {1}: win it back this week.	{0} Понижение: {1}. Отыграйся на этой неделе.
+the league below	лига ниже
+{0} You stay in {1}.	{0} Лига прежняя: {1}.
+your league	твоя лига
+League	Лига
+Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.	Зарабатывай XP в зачётных играх на этой неделе. Первые {0} в группе переходят в лигу выше, последние {1} — в лигу ниже. В группе до 20 игроков.
+You're not in a group yet. Finish any ranked run this week to join one.	Ты пока не в группе. Заверши любую зачётную игру на этой неделе, чтобы в неё попасть.
+↑ Promotion zone above	↑ Выше — зона повышения
+↓ Relegation zone below	↓ Ниже — зона вылета
+\s· {0} clean run	\s· {0} игра в Clean
+\s· {0} clean runs	\s· игр в Clean: {0}
+{0} XP	{0} XP
+Player LV {0} · this device	Игрок LV {0} · это устройство
+Nobody has solved today's cube yet. Be first.	Сегодняшний куб ещё никто не решил. Открой счёт.
+Nobody has finished this week's challenge yet.	Вызов этой недели ещё никто не прошёл.
+No runs on the board yet. Clear a level to be first.	В таблице пока нет игр. Пройди уровень и открой счёт.
+The same cubes for everyone	Кубы одни для всех
+\s· this device	\s· это устройство
+Today's cube	Куб дня
+Play it to get on the board	Сыграй, чтобы попасть в таблицу
+Daily cube · {0}	Куб дня · {0}
+Weekly challenge · week of {0}	Вызов недели · неделя с {0}
+Global rankings are off. You're seeing this device only.	Мировой рейтинг выключен. Здесь только это устройство.
+Daily and weekly boards	Таблицы дня и недели
+The same cube for everyone. See where your taps and time land.	Один куб на всех. Сравни свои ходы и время с другими.
+Leagues and friends	Лиги и друзья
+A weekly league of 20 players, and friends to race as ghosts.	Недельная лига на 20 игроков и друзья, с призраками которых можно соревноваться.
+The World Cube	Куб мира
+One giant cube every player clears together, live.	Один гигантский куб, который все игроки разбирают вместе, вживую.
+Only your name, level and runs go to the board. No email, no account.	В таблицу попадают только твои имя, уровень и игры. Без почты и аккаунта.
+Turn on global rankings	Включить рейтинг
+Loading the board…	Загружаем таблицу…
+Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.	Cubit не может выйти в интернет. Если ты в сети, то приложению, скорее всего, закрыт доступ: в GrapheneOS дай Cubit разрешение «Сеть». Пока показываем это устройство.
+Open app permissions	Открыть разрешения
+Retry	Повторить
+Can't reach the board ({0}). Showing this device.	Таблица недоступна ({0}). Показываем это устройство.
+Global board · top {0} of {1} players	Мировая таблица · топ-{0} из {1}
+Global board · {0} players	Мировая таблица · игроков: {0}
+Players	Игроки
+Best	Топ
+You	Я
+Player level {0}	Уровень игрока {0}
+Rename	Изменить
+{0} / {1} XP to level {2}	{0} / {1} XP до уровня {2}
+Streak	Серия
+Cubes	Кубы
+Hints	Подск.
+Wins, times and your daily calendar	Победы, время и календарь кубов дня
+{0} of {1} earned	Получено: {0} из {1}
+Settings	Настройки
+Look	Вид
+My look, arrows, grid	Мой стиль, стрелки, сетка
+{0} colourway, arrows, grid	Тема «{0}», стрелки, сетка
+Sound and touch	Звук и вибрация
+Sound	Звук
+music	музыка
+vibration	вибрация
+{0} on	{0}: вкл.
+{0} off	{0}: выкл.
+Language	Язык
+\s· follows the phone	\s· как в телефоне
+Daily reminder	Напоминание
+On ·\s	Вкл. ·\s
+Off	Выкл.
+Accessibility	Доступность
+Stripe, left-handed, high contrast	Полоска, для левшей, контраст
+Rankings and privacy	Рейтинг и приватность
+Global rankings on	Мировой рейтинг включён
+\s· public profile	\s· публичный профиль
+Rankings off · all stays on this phone	Рейтинг выключен · всё остаётся на телефоне
+Backup and reset	Копия и сброс
+Move your progress to another phone	Перенеси прогресс на другой телефон
+About	Об игре
+Version {0}, what's new, links	Версия {0}, что нового, ссылки
+Cubit {0} · by Tay März · MIT	Cubit {0} · автор Tay März · MIT
+Cubit {0} by Tay März, taymaerz.de	Cubit {0}, автор Tay März, taymaerz.de
+{0} am	{0} утра
+noon	полдень
+{0} pm	{0} после полудня
+Your name	Твоё имя
+Up to 16 characters. It's the name on the boards when global rankings are on.	До 16 символов. Это имя видно в таблицах, когда включён мировой рейтинг.
+Save	Сохранить
+Colourway	Тема
+{0} colourway	Тема «{0}»
+{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.	Тема «{0}», закрыта. Откроется всем, когда игроков в Cubit станет {1}.
+Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!	Путь к {0}: тема «{1}» откроется всем, когда игроков в Cubit станет {2}. Пригласи друга: Рейтинг → Друзья!
+{0} colourway, locked. Earn the {1} badge.	Тема «{0}», закрыта. Получи значок «{1}».
+Earn the "{0}" badge to unlock {1}: {2}	Получи значок «{0}», чтобы открыть тему «{1}»: {2}
+Faded colourways open as you earn badges.	Блёклые темы открываются за значки.
+Build my own look	Собрать свой стиль
+Change my look	Изменить мой стиль
+Corners	Углы
+Sharp	Острые
+Standard	Обычные
+Round	Круглые
+Lettering	Шрифт
+Phone	Система
+Typewriter	Моно
+Serif	Сериф
+Arrow colour	Цвет стрелок
+Colourway default	Как в теме
+Arrow colour {0}	Цвет стрелок {0}
+Arrow weight	Толщина стрелок
+Lines per side	Грани как линии
+Colour each face like a transit line so you always know which side you're on.	Каждая грань окрашена, как линия метро: всегда понятно, на какой ты стороне.
+Side dots	Точки на гранях
+Faint dice dots on each face. Opposite sides add up to seven.	Бледные точки, как на игральной кости, на каждой грани. На противоположных гранях в сумме семь.
+Grid	Сетка
+A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.	Бледная точка в каждой пустой клетке — так легче проследить путь стрелки до края.
+Lighter effects	Меньше эффектов
+Fewer shadows, sparks and pulses, so the game runs smoother on older phones.	Меньше теней, искр и пульсаций — игра идёт плавнее на старых телефонах.
+Plain cubes	Простые кубы
+Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.	Только стрелки и куб: без бомб, двойных стрелок и порталов. Куб мира остаётся одинаковым для всех.
+Background	Фон
+Cube	Куб
+Arrows	Стрелки
+Accent	Акцент
+Text	Текст
+Panels	Панели
+My look	Мой стиль
+Every colour is yours to pick. The corners and the lettering are on the Look page.	Каждый цвет выбираешь ты. Углы и шрифт — на странице «Вид».
+Wear my look	Включить мой стиль
+Off, the colourway you had before is back.	Если выключить, вернётся прежняя тема.
+Shown a little lighter or darker than you picked, so everything stays readable: {0}.	Показано чуть светлее или темнее, чем выбрано, чтобы всё читалось: {0}.
+Start from a colourway	Начать с темы
+Pass it on	Передай дальше
+A look is a short code: colours, corners and lettering. Anyone with Cubit can wear yours.	Стиль — это короткий код: цвета, углы и шрифт. Любой, у кого есть Cubit, может взять твой.
+Share my look	Поделиться стилем
+My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:	Мой стиль в Cubit. Открой ссылку на телефоне с Cubit или вставь её в Я → Вид → Мой стиль:
+A look code or link	Код или ссылка на стиль
+Wear it	Взять
+That isn't a look code	Это не код стиля
+Colour as hex	Цвет в формате hex
+Colour picker. The field under it takes the colour as hex.	Выбор цвета. В поле ниже цвет можно ввести в формате hex.
+Use this colour	Взять этот цвет
+Start from	Начать с
+Your look takes this colourway's colours. Your own are replaced.	Твой стиль возьмёт цвета этой темы. Свои цвета заменятся.
+Wear this look?	Взять этот стиль?
+It takes the place of your own look. The colourways stay as they are.	Он заменит твой стиль. Темы останутся как есть.
+It becomes your own look. The colourways stay as they are.	Он станет твоим стилем. Темы останутся как есть.
+Sound effects	Звуковые эффекты
+Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.	Свист стрелок, удары, шелест табло и фанфары, когда розовая стрелка выходит на свободу.
+Music	Музыка
+A quiet loop under the menus and a slightly busier one while you play.	Тихая мелодия в меню и чуть более живая во время игры.
+Music volume	Громкость музыки
+Vibration	Вибрация
+Taps, slides, bumps and the win, felt as well as heard.	Нажатия, скольжение, удары и победу можно не только слышать, но и чувствовать.
+The names of other players, their cubes and the changelog stay as they were written.	Имена других игроков, их кубы и список изменений остаются такими, как их написали.
+Follow the phone	Как в телефоне
+One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.	Одно уведомление в день в выбранное время — только если куб дня ещё не решён; если есть серия, покажем и её. И больше ничего, никогда.
+Remind me at	Время напоминания
+Remind me	Напоминать
+Your streak is {0} day right now.	Сейчас твоя серия: {0} день.
+Your streak is {0} days right now.	Сейчас твоя серия: {0} дн.
+Mark the pink arrow	Пометить розовую стрелку
+A stripe down the target, so it stands out without relying on colour.	Полоска вдоль цели — чтобы она выделялась не только цветом.
+Left-handed	Для левшей
+Mirror the in-game controls: close on the right, the camera button on the left.	Зеркалит кнопки в игре: закрытие справа, камера слева.
+Careful taps	Осторожные нажатия
+The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.	Первое нажатие на стрелку только показывает её путь. Нажми ещё раз, чтобы отправить её, — и случайное касание не будет стоить жизни.
+High contrast	Высокий контраст
+The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.	Тема «Контраст»: чёрно-белая, с цветами линий, которые различимы и при дальтонизме.
+Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.	Толщину стрелок в разделе «Вид» можно поднять до 14 для маленьких экранов. Cubit также учитывает системный размер шрифта и настройку «Удалить анимации».
+Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.	Cubit полностью работает офлайн: без аккаунта, почты, рекламы и трекеров. С телефона уходит только то, что ты включишь здесь.
+Global rankings	Мировой рейтинг
+Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.	Отправлять имя, уровень и игры в общую таблицу Cubit: таблицы дня, лиги, друзья, кубы сообщества и Куб мира.
+Public profile	Публичный профиль
+A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.	Страница, которую увидит любой, у кого есть ссылка: имя, уровень, значки, серия и лучшие игры. Выключишь — страница исчезнет.
+Couldn't reach the board ({0}). Try the switch again later.	Таблица недоступна ({0}). Попробуй переключить позже.
+Share my profile	Поделиться профилем
+My Cubit profile: {0}?c={1}	Мой профиль в Cubit: {0}?c={1}
+Share your profile	Поделиться профилем
+Couldn't reach the board ({0})	Таблица недоступна ({0})
+Send crash reports	Отчёты о сбоях
+If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.	Если Cubit даст сбой, отправить сведения о нём (версии приложения и Android, модель телефона, ошибка) — без данных, по которым тебя можно узнать. Только пока включён мировой рейтинг.
+One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.	Лишь одно обращается к сети само: ежедневная проверка новой версии. Она ничего о тебе не отправляет, а выключается в разделе Я → Об игре.
+Your data	Твои данные
+Privacy policy	Конфиденциальность
+Delete my data from the board	Удалить мои данные
+Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.	После выключения мирового рейтинга ничего нового не отправляется. На странице удаления описано, как убрать то, что уже есть в таблице.
+A backup holds your progress, settings and your place on the board. Keep it private.	В копии — твой прогресс, настройки и место в таблице. Никому её не показывай.
+Save a backup file	Сохранить в файл
+Copy a backup code	Скопировать код
+Cubit backup	Копия Cubit
+Backup code copied. Keep it private: it also moves your place on the board.	Код копии скопирован. Никому его не показывай: он переносит и твоё место в таблице.
+Restore a backup	Восстановить копию
+Start over	Начать заново
+Reset progress	Сбросить прогресс
+Reset progress?	Сбросить прогресс?
+Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.	Уровень, XP, подсказки, значки, серия и локальные результаты будут стёрты. Настройки и твоя запись в мировой таблице останутся.
+Reset	Сбросить
+Progress reset	Прогресс сброшен
+Version	Версия
+No ads, ever. Made by one person.	Без рекламы — навсегда. Сделано одним человеком.
+Check for updates	Искать обновления
+Checking {0}…	Проверяем {0}…
+Couldn't reach {0}. Check your connection, or Cubit's Network permission.	Не удалось связаться с {0}. Проверь соединение или разрешение «Сеть» для Cubit.
+What's new	Что нового
+You're on the latest version.	У тебя последняя версия.
+Check automatically	Проверять автоматически
+Once a day, ask {0} for a newer version and show a small card on the Play screen.	Раз в день спрашивать у {0}, нет ли новой версии, и показывать небольшую карточку на экране «Играть».
+What's new in {0}	Что нового в {0}
+Website	Сайт
+Made by Tay März	Автор: Tay März
+Add {0} as a friend	Добавить {0} в друзья
+Source code and licences	Исходный код и лицензии
+Changelog	Список изменений
+Cubit on F-Droid	Cubit в F-Droid
+This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.	Это сборка-клон ({0}). У неё свой прогресс рядом с другим Cubit на этом телефоне; перенести прогресс между ними можно через «Копия и сброс».
+Support Cubit	Поддержать Cubit
+Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.	Cubit бесплатный и без рекламы. Если игра нравится, можно её поддержать: это помогает содержать сервер рейтинга.
+Sponsors	GitHub
+Everything on this phone (progress, settings and your place on the board) is replaced by the backup.	Всё на этом телефоне (прогресс, настройки и твоё место в таблице) будет заменено копией.
+Open a backup file	Открыть файл
+Or paste a backup code	Или вставь код копии
+Paste the code ({0}…)	Вставь код ({0}…)
+Restore from the code	Восстановить
+Restored	Восстановлено
+That backup file stops part-way. Save a new one on the old phone.	Файл копии обрывается на середине. Сохрани новый на старом телефоне.
+That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.	Код обрывается на середине: дошло символов — {0}. Скопируй его заново целиком или используй файл копии.
+That file isn't a Cubit backup. Use a file made with Save a backup file.	Этот файл — не копия Cubit. Нужен файл, созданный кнопкой «Сохранить в файл».
+That code doesn't read. Copy it again, all of it, or use a backup file.	Код не читается. Скопируй его заново целиком или используй файл копии.
+Cubit backup {0}.txt	Копия Cubit {0}.txt
+No file app to save to here. Copy a backup code instead.	Здесь нет приложения, чтобы сохранить файл. Скопируй код копии.
+No file app to open from here. Paste the code instead.	Здесь нет приложения, чтобы открыть файл. Вставь код.
+Backup saved. Keep it private: it also moves your place on the board.	Копия сохранена. Никому её не показывай: она переносит и твоё место в таблице.
+Couldn't save the backup there. Try another place.	Не удалось сохранить копию туда. Попробуй другое место.
+Couldn't open that file.	Не удалось открыть этот файл.
+Cubit {0}	Cubit {0}
+In {0}	В {0}
+Got it	Понятно
+Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit делает один человек, и игра остаётся бесплатной и без рекламы. Если она радует тебя, чашка кофе поможет таблице работать.
+Check again	Проверить снова
+What should we call you?	Как тебя называть?
+Join the global rankings?	Войти в мировой рейтинг?
+Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.	Таблицы дня, недельная лига, друзья и Куб мира. Твои имя, уровень и игры попадут в общую таблицу Cubit. Без аккаунта и почты; выключить можно в любой момент в разделе «Я».
+Join rankings	Войти в рейтинг
+Play offline	Играть офлайн
+WELCOME	WELCOME
+Clean mode	Режим Clean
+Score	Счёт
+Time	Время
+Mistakes	Ошибки
+Powerups	Бонусы
+Perfect run	Без ошибок
+This run was saved before Cubit kept run details.	Эта игра сохранена до того, как Cubit начал хранить подробности.
+Watch replay	Смотреть повтор
+No replay for this run. Runs keep their taps from this version on.	У этой игры нет повтора. Ходы сохраняются начиная с этой версии.
+{0}'s profile	Профиль: {0}
+Close	Закрыть
+Close replay	Закрыть повтор
+Replay	Повтор
+Share as a clip	Поделиться клипом
+A solve in Cubit · {0}\n{1}	Решение в Cubit · {0}\n{1}
+Watch again	Смотреть снова
+Replay position	Позиция повтора
+Pause	Пауза
+PLAY	ПУСК
+PAUSE	ПАУЗА
+%02d:%02d · %d arrows	%02d:%02d · стрелок: %d
+Cubit daily #{0}	Cubit: куб дня №{0}
+Cubit weekly #{0}	Cubit: вызов недели №{0}
+Cubit · {0}	Cubit · {0}
+Cubit run	Игра в Cubit
+Share your run	Поделиться результатом
+Making the clip…	Создаём клип…
+Couldn't make the clip	Не удалось создать клип
+Cubit solve	Решение в Cubit
+Share the clip	Поделиться клипом
+Unwrapping door {0}…	Открываем окошко {0}…
+One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.	По кубу в день с 1 по 24 декабря. Для каждого окошка Cubit строит 8 кубов и берёт тот, где розовая стрелка спрятана глубже всего. Пропущенные окошки доступны до 6 января. Открой все 24 — и получишь значок и тему «Остролист».
+Door {0},\s	Окошко {0},\s
+done	готово
+open	можно играть
+opens on {0} December	откроется {0} декабря
+DONE	ГОТОВО
+OPEN	ИГРАЙ
+{0} DEC	{0} ДЕК
+{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.	{0}. {1} Десять кубов, новый — каждые три дня, одни и те же для всех. Пройди все десять за месяц — и получишь штамп «{2}», две подсказки и заморозку серии.
+Cube {0}, {1} by {2},\s	Куб {0}, {1} на {2},\s
+opens on {0} {1}	откроется {0}-го ({1})
+Stamps	Штампы
+No stamps yet. A finished month earns one, and the first earns the Full set badge.	Штампов пока нет. Пройденный месяц даёт штамп, а первый штамп — ещё и значок «Полный комплект».
+{0} month finished so far.	Пока завершён {0} месяц.
+{0} months finished so far.	Завершено месяцев: {0}.
+Starting your endless run…	Запускаем марафон…
+Pick one for cube {0}	Выбери бонус для куба {0}
+It lasts for the next cube only, except the hint, which you keep.	Действует только на следующий куб — кроме подсказки: она остаётся у тебя.
++1 life ({0} in all)	+1 жизнь (до {0})
++15 seconds on the clock	+15 секунд к таймеру
++1 hint (you have {0})	+1 подсказка (есть {0})
+Leave this level?	Выйти из уровня?
+Save it and pick up where you left off from the Play screen.	Сохрани его и продолжи с того же места с экрана «Играть».
+Keep playing	Играть дальше
+Save and leave	Сохранить и выйти
+Quit level	Бросить уровень
+Replace your saved level?	Заменить сохранение?
+{0} is saved. Starting {1} throws it away.	Сохранено: {0}. Если начать «{1}», сохранение пропадёт.
+A level	уровень
+Continue saved level	Продолжить
+Start {0}	Начать: {0}
+Leave level	Выйти из уровня
+Lesson	Урок
+Challenge	Вызов
+Advent	Адвент
+Series	Цикл
+Daily	Куб дня
+Weekly	Неделя
+Free roam	Свободно
+Level	Уровень
+Time left	Таймер
+Use a hint	Взять подсказку
+Lives	Жизни
+Zen · no lives	Zen · без жизней
+Clear all · pink last	Убери все · розовую в конце
+Left	Стрелки
+Take back the last move	Отменить последний ход
+Twist a face: then tap the face to turn its arrowheads	Поворот грани: затем нажми на грань, чтобы развернуть её наконечники
+Tap a face to twist its arrowheads	Нажми на грань, чтобы развернуть её наконечники
+Arrows slide forward along their path. Tap one whose way to the edge is clear.	Стрелки скользят вперёд по своему пути. Нажми на ту, у которой путь до края свободен.
+Your best	Твой рекорд
+New arrows	Новые стрелки
+An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.	Оранжевое ядро — это бомба: она уносит с собой стрелки, которых касается.\n\nДва наконечника — стрелка может уйти в любую сторону.\n\nЦветное кольцо — это портал: стрелка, дойдя до него, ныряет прямо сквозь куб и выходит из кольца того же цвета на противоположной стороне, сохраняя направление.\n\nУдержи стрелку, чтобы увидеть весь её путь, в том числе сквозь куб. Удержи кольцо, чтобы увидеть, куда оно ведёт.\n\nВ разделе Обзор → Как играть есть короткий урок по каждой.
+Time's up	Время вышло
+{0} freed it at %d:%02d	{0}: финиш на %d:%02d
+Ghost: your best	Призрак: твой рекорд
+Ghost: {0}	Призрак: {0}
+Use a hint. You have {0}	Взять подсказку. Осталось: {0}
+No hints left. You earn them by levelling up, with perfect runs and on daily cubes.	Подсказок не осталось. Их дают за новый уровень игрока, за игры без ошибок и за кубы дня.
+Now find the pink arrow. Clear its way out and tap it to win.	Теперь найди розовую стрелку. Расчисти ей путь и нажми на неё, чтобы победить.
+That's it. Keep clearing. Drag to turn the cube, pinch to zoom.	Вот так. Продолжай убирать стрелки. Проведи пальцем, чтобы вращать куб; сведи или разведи пальцы, чтобы менять масштаб.
+Combo {0}	Комбо {0}
+Chain reaction · {0} bombs, {1} arrows	Цепная реакция · бомб: {0}, стрелок: {1}
+Nothing to take back	Нечего отменять
+That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Эта заблокирована. Прежде чем нажимать, удержи стрелку, чтобы увидеть её путь: зелёный — свободен, красный — закрыт.
+That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Эта заблокирована: на её пути что-то стоит, и она отскакивает назад. Прежде чем нажимать, удержи стрелку, чтобы увидеть её путь: зелёный — свободен, красный — закрыт.
+Out of lives	Нет жизней
+Lesson done	Урок пройден
+Hint earned · you hold {0}	Получена подсказка · всего: {0}
+Next: {0}	Далее: {0}
+You've got it	Всё ясно
+Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.	Чтобы победить, освободи розовую стрелку. Удары стоят жизней, а таймер зависит от режима.
+Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.	Не получается? Кнопка с лампой возле таймера — это подсказка: она подсвечивает стрелку, которая может уйти.
+Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.	Сомневаешься, уйдёт ли стрелка? Удержи её, чтобы увидеть путь. Все жесты — в разделе Обзор → Как играть.
+Taps / par	Ходы / норма
+Global rank	Место в мире
+Plus {0} XP. Player level {1}, {2} XP to the next level	Плюс {0} XP. Уровень игрока {1}, до следующего уровня {2} XP
++{0} XP	+{0} XP
+\s· perfect run	\s· без ошибок
+Level up · LV {0}	Новый уровень · LV {0}
+LV {0} · {1} XP to go	LV {0} · ещё {1} XP
+Gold medal	Золотая медаль
+Silver medal · gold takes {0} tap and no hint	Серебро · золото — за норму ходов ({0}) без подсказок
+Silver medal · gold takes {0} taps and no hint	Серебро · золото — за норму ходов ({0}) без подсказок
+Bronze medal · silver takes a win without a bump	Бронза · серебро — за победу без ударов
+Badge earned · {0}	Получен значок · {0}
+\s· unlocks the {0} colourway	\s· открывает тему «{0}»
+Daily streak · {0} day	Серия · {0} день
+Daily streak · {0} days	Серия · {0} дн.
+\s· a streak freeze covered {0} missed day	\s· заморозка прикрыла {0} пропущенный день
+\s· a streak freeze covered {0} missed days	\s· заморозка прикрыла пропуски: {0} дн.
+\s· next cube in {0}	\s· следующий куб через {0}
+Level up · you're now LV {0} · +{1} hint	Новый уровень · теперь LV {0} · +{1} к подсказкам
+Streak freeze earned · it covers one missed daily cube (you hold {0})	Получена заморозка серии · она прикроет один пропущенный куб дня (всего: {0})
+Daily endless	Марафон дня
+\s· {0} cube cleared · your best is {1}	\s· пройден {0} куб · твой рекорд: {1}
+\s· {0} cubes cleared · your best is {1}	\s· пройдено кубов: {0} · твой рекорд: {1}
+\s· {0} life carry over	\s· в запасе {0} жизнь
+\s· {0} lives carry over	\s· жизней в запасе: {0}
+Community cubes count with global rankings on	Кубы сообщества идут в зачёт при включённом мировом рейтинге
+Playtest done · {0} goes live once the board checks your run	Проверка пройдена · «{0}» появится у всех, когда таблица проверит твою игру
+\s(not on Nightmare: play it on another mode)	\s(только не на «Кошмаре»: сыграй в другом режиме)
+Say how hard {0} was in Community cubes	Оцени сложность «{0}» в кубах сообщества
+Advent · {0} of {1} doors done	Адвент · открыто окошек: {0} из {1}
+Series finished · the {0} stamp, 2 hints and a streak freeze	Цикл пройден · штамп «{0}», 2 подсказки и заморозка серии
+Series · {0} of {1} cubes done	Цикл · пройдено кубов: {0} из {1}
+Marked solved in Past dailies	Отмечен решённым в архиве кубов дня
+Your best daily score yet	Твой лучший счёт за куб дня
+Your best run was faster	Твой рекорд был быстрее
+Faster than your best run	Быстрее твоего рекорда
+{0} was faster this time	На этот раз {0} быстрее
+You beat {0}'s run	Ты быстрее, чем {0}
+{0} mistake · a run without one earns 25% more XP	{0} ошибка · без ошибок XP на 25% больше
+{0} mistakes · a run without one earns 25% more XP	Ошибок: {0} · без ошибок XP на 25% больше
++{0} hint for a perfect daily	+{0} к подсказкам за куб дня без ошибок
++{0} hint for the daily cube	+{0} к подсказкам за куб дня
++{0} hint for a perfect run	+{0} к подсказкам за игру без ошибок
+Under par by {0} · a bomb cleared the way	На {0} меньше нормы · путь расчистила бомба
+On par · a well-placed bomb can beat it	В норму · удачная бомба может её побить
+On par · nobody can do it in fewer taps	В норму · меньше ходов не бывает
+Best combo ×{0}	Лучшее комбо ×{0}
+One more win for {0}	Ещё победа — и {0}
++{0} hint	+{0} подсказка
++{0} hints	подсказки: +{0}
+\sand a streak freeze	\sи заморозка серии
+{0} earned	Получено: {0}
+The cube grows to {0}	Куб вырастает до {0}
+Star earned	Получена звезда
+Full size	Полный размер
+The cube grows	Куб растёт
+{0} more levels at {1}×{2}	Ещё {0} уровней на {1}×{2}
+From the next level	Со следующего уровня
+Next cube	Следующий куб
+Your cubes	Твои кубы
+Next in {0}	Дальше: {0}
+Another cube	Ещё один куб
+Next level	Дальше
+Again for silver	Ещё раз — за серебро
+Again for gold	Ещё раз — за золото
+Step up to Normal · ×{0} XP	На «Средний» · ×{0} XP
+Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.	Со следующего уровня — «Средний»: 3 жизни и мягкий таймер. Вернуть можно кнопкой «Режим» на экране «Играть».
+Today's cube · {0}-day streak	Куб дня · серия: {0} дн.
+Play today's cube	Играть куб дня
+Remind me tomorrow	Напомнить завтра
+One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.	Одно напоминание в день в {0}, только если куб не решён. Изменить: Я → Напоминание.
+My solve in Cubit · {0}\n{1}	Моё решение в Cubit · {0}\n{1}
+Save cube to {0}	Сохранить куб в «{0}»
+Saved to {0} in Explore → Puzzle packs	Сохранено в «{0}»: Обзор → Наборы кубов
+Cube {0} cleared	Куб {0} пройден
+Cube cleared	Куб очищен
+Pink arrow freed	Свободна
+20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	20 уровней пройдено! Cubit бесплатный и без рекламы; если игра нравится, кофе на Ko-fi поможет →
+HELD	ЖДЁТ
+Cleared	Убрано
+Endless over	Финиш
+{0} on cube {1}.	{0}: куб {1}.
+Your best endless run yet	Твой лучший марафон
+Your best: {0} cube	Твой рекорд: {0} куб
+Your best: {0} cubes	Твой рекорд по кубам: {0}
+Try today's again	Забег дня снова
+The cube isn't clear yet.	Куб ещё не очищен.
+The pink arrow is still stuck.	Розовая стрелка всё ещё заперта.
+\sAn easier mode gives more lives and time.	\sВ режиме полегче больше жизней и времени.
+Try again	Ещё раз
+Change mode	Сменить режим
+Goal done ·\s	Цель выполнена ·\s
+Goals done ·\s	Цели выполнены ·\s
+\s· +{0} XP	\s· +{0} XP
+\s· all three today: +{0} hint	\s· все три за день: +{0} подсказка
+Menu	Меню
+Zen	Zen
+No lives · no timer	Без жизней · без таймера
+5 lives · no timer	5 жизней · без таймера
+Normal	Средний
+3 lives · relaxed timer	3 жизни · мягкий таймер
+3 lives · tight timer	3 жизни · жёсткий таймер
+Expert	Эксперт
+1 life · brutal timer	1 жизнь · суровый таймер
+Clean	Clean
+Just the cube · no lives · no timer	Только куб · без жизней · без таймера
+Nightmare	Кошмар
+Arrows lap the whole cube before leaving · 1 life · no help	Стрелки обходят весь куб перед уходом · 1 жизнь · без помощи
+Twist	Twist
+Twist a face to turn its arrowheads · 3 lives · relaxed timer	Поверни грань, чтобы развернуть её наконечники · 3 жизни · мягкий таймер
+Scan	Сканер
+Shield	Щит
+Freeze	Заморозка
+Spare life	Запасная жизнь
+Undo	Отмена
+Pocket	Карманные
+Tiny 5×5 cubes with the pink arrow at the very bottom.	Крошечные кубы 5×5 с розовой стрелкой на самом дне.
+Needlework	Вышивка
+Short, stubby arrows packed tight on 9×9 faces.	Короткие стрелки-коротышки, плотно уложенные на гранях 9×9.
+Long lines	Длинные линии
+Few arrows, all of them long and winding round the cube.	Стрелок мало, но все длинные и вьются вокруг куба.
+Monster	Монстр
+18×18 faces. The last one has 63 arrows in the pink one's way.	Грани 18×18. В последнем кубе на пути розовой — 63 стрелки.
+First train out	Первый поезд
+Win your first level.	Пройди первый уровень.
+Regular	Завсегдатай
+Win 10 levels.	Пройди 10 уровней.
+Season ticket	Проездной
+Win 100 levels.	Пройди 100 уровней.
+Spotless	Безупречно
+Win without a single bump.	Победи без единого удара.
+Signal master	Диспетчер
+A perfect run on Expert.	Игра без ошибок на «Эксперте».
+Night shift	Ночная смена
+Win a level on Nightmare.	Пройди уровень на «Кошмаре».
+Rush hour	Час пик
+Clear 100 arrows in total.	Убери всего 100 стрелок.
+Terminus	Конечная
+Clear 1,000 arrows in total.	Убери всего 1000 стрелок.
+Express	Экспресс
+Win with 20 or more arrows cleared in under 30 seconds.	Победи, убрав 20 или больше стрелок быстрее чем за 30 секунд.
+Purist	Пурист
+Win 10 levels in a row without a hint.	Пройди 10 уровней подряд без подсказок.
+Quiet carriage	Тихий вагон
+Win 10 runs in Clean mode.	Победи 10 раз в режиме Clean.
+Commuter	Пассажир
+Solve a daily cube.	Реши куб дня.
+On fire	На всех парах
+Solve the daily cube 7 days in a row.	Решай куб дня 7 дней подряд.
+Grand central	Главный вокзал
+Win on a 14×14 cube or bigger.	Победи на кубе 14×14 или больше.
+Long haul	Дальний рейс
+Reach player level 25.	Достигни 25-го уровня игрока.
+On par	В норме
+Win in par or fewer taps.	Победи, уложившись в норму ходов.
+Weekender	Тур выходного дня
+Finish a weekly challenge.	Пройди вызов недели.
+Collector	Коллекционер
+Finish every level in a puzzle pack.	Пройди все кубы одного набора.
+Demolition	Подрывник
+Clear 10 arrows with one bomb.	Убери 10 стрелок одной бомбой.
+Chain reaction	Цепная реакция
+Set off 3 bombs in one chain.	Взорви 3 бомбы одной цепочкой.
+End of the line	Поезд дальше не идёт
+Clear 10 cubes in one endless run.	Пройди 10 кубов за один марафон.
+Every day this month	Весь месяц
+Solve every daily cube of a month, on the day or from the archive.	Реши все кубы дня за месяц — в тот же день или из архива.
+Open all 24 doors of an advent calendar.	Открой все 24 окошка адвент-календаря.
+Full set	Полный комплект
+Finish all ten cubes of a monthly series.	Пройди все десять кубов месячного цикла.
+First class	Первый класс
+Hold 10 gold medals on campaign levels.	Собери 10 золотых медалей на уровнях кампании.
+Signal	Сигнал
+Platform	Перрон
+Metro	Метро
+Night line	Ночная линия
+Daylight	День
+Arcade	Аркада
+Candy	Карамель
+Lavender	Лаванда
+Ocean	Океан
+Sunset	Закат
+Forest	Лес
+Mono	Моно
+Contrast	Контраст
+Holly	Остролист
+Velvet	Бархат
+Ticket	Билет
+Cubes you saved from the win sheet.	Кубы, сохранённые с экрана победы.
+My pack	Мой набор
+Your {0}-day streak ends tonight	Серия ({0} дн.) сегодня прервётся
+Keep your {0}-day streak going	Продли серию: уже {0} дн.
+Today's daily cube is ready	Куб дня уже ждёт
+Advent door {0} is open too.	Окошко адвента {0} тоже открыто.
+One cube, the same for everyone. A minute or two.	Один куб на всех. Минута-другая.
+All {0} done · stamp earned	Пройдены все {0} · штамп получен
+Cube {0} done · more to come	Куб {0} пройден · будут ещё
+Cube {0} is open	Открыт куб {0}
+{0} cube to catch up	Пропущен {0} куб
+{0} cubes to catch up	Пропущено кубов: {0}
+Short hops	Короткие перегоны
+Short, stubby arrows, packed tight.	Короткие стрелки-коротышки, уложенные плотно.
+Few arrows, each one winding half round the cube.	Стрелок мало, и каждая огибает полкуба.
+Full house	Аншлаг
+Bombs, two-way arrows and wormholes from the first cube on.	Бомбы, двойные стрелки и порталы с первого же куба.
+Pocket cubes	Карманные кубы
+Small cubes with the pink arrow buried deep.	Маленькие кубы, в которых розовая стрелка спрятана глубоко.
+Giants	Гиганты
+Big cubes. Take your time.	Большие кубы. Не торопись.
+January	Январь
+February	Февраль
+March	Март
+April	Апрель
+May	Май
+June	Июнь
+July	Июль
+August	Август
+September	Сентябрь
+October	Октябрь
+November	Ноябрь
+December	Декабрь
+Daily cube	Куб дня
+Daily cube · solved today	Куб дня · сегодня решён
+just now	только что
+{0} min ago	{0} мин назад
+{0} h ago	{0} ч назад
+yesterday	вчера
+{0} days ago	{0} дн. назад
+reached LV {0}	теперь LV {0}
+cleared {0}	пройдено: {0}
+a cube	куб
+\sin %d:%02d	\sза %d:%02d
+\s· %,d pts	\s· очки: %,d
+easy	лёгкий
+just right	в самый раз
+hard	сложный
+day streak	дн. подряд
+Daily done ✓	Куб дня решён ✓
+Advent door {0} is still open.	Окошко адвента {0} ещё ждёт.
+See you tomorrow for the next cube.	До завтра — будет новый куб.
+Daily cube waiting	Куб дня ждёт
+Solve it to make it {0} days.	Реши его — и в серии будет {0} дн.
+\sDoor {0} too.	\sИ окошко {0} тоже.
+Today's daily cube	Куб дня на сегодня
+And advent door {0}. Tap to play.	И окошко адвента {0}. Нажми, чтобы играть.
+Same cube for everyone. Tap to play.	Один куб на всех. Нажми, чтобы играть.
+Arrows freed	Стрелок убрано
+Best streak	Лучшая серия
+{0} days	{0} дн.
+Player level	Уровень игрока
+Favourite mode	Любимый режим
+Fastest win	Быстрейшая победа
+Top score	Лучший счёт
+Endless record	Рекорд марафона
+Advent doors	Окошки адвента
+{0} of {1}	{0} из {1}
+Time solving	Время в игре
+%dh %02dm	%d ч %02d мин
+{0} min	{0} мин
+My {0} in Cubit 🟪 {1} cubes cleared,\s	Мой {0}-й в Cubit 🟪 пройдено кубов: {1},\s
+{0} arrows freed	убрано стрелок: {0}
+, best streak {0} days 🔥	, лучшая серия: {0} дн. 🔥
+. What was yours?\n#CubitWrapped\n{0}	. А у тебя?\n#CubitWrapped\n{0}
+Update	Обновить
+A new version of Cubit is on Google Play.	Новая версия Cubit уже в Google Play.
+A new version is on Google Play. It installs over this one and keeps your progress.	Новая версия уже в Google Play. Она ставится поверх этой и сохраняет прогресс.
+full clear	убрать всё
+Playtest	Проверка
+Community	Сообщество
+Your cube	Твой куб
+Platinum	Платина
+Diamond	Алмаз

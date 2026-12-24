@@ -40,7 +40,8 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 
 ## Features
 
-- **Five languages:** English, German, Spanish, French and Brazilian Portuguese. It follows the phone, or pick one under You → Language.
+- **Eleven languages:** English, German, Spanish, French, Brazilian Portuguese, Russian, Turkish, Japanese, Korean, and Simplified and Traditional Chinese. It follows the phone, or pick one under You → Language.
+- **A look of your own:** every colour, the corners and the lettering are yours to set, and a look travels as a short code.
 - **Clean mode.** Just a see-through glass cube in your colours, back faces showing through, no lives, no timer, no buttons. Two-finger tap to take back a move.
 - **Modes:** Zen, Easy, Normal, Hard and Expert, each with its own lives, timer and XP multiplier.
 - **Nightmare.** The hardest mode, opened by a win on Expert. An arrow doesn't just slide off its face: it runs a full lap round the cube first, so everything on that lap, back faces included, has to be gone. One life, a tight timer, no hints.

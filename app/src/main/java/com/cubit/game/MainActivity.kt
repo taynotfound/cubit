@@ -134,8 +134,8 @@ class MainActivity : Activity(), GameView.Listener {
         I18n.init(this) // already loaded when the app started (ShareProvider); this is for a process that skipped it
         super.onCreate(savedInstanceState)
         CrashReports.install(this)
-        Fonts.load(this)
         prefs = Prefs(this)
+        Fonts.use(this, prefs.lettering); Shape.k = Looks.CORNERS[prefs.corners]
         CrashReports.sendPending(this, prefs)
         Sfx.init(this); Sfx.enabled = prefs.sound
         Haptics.init(this); Haptics.enabled = prefs.haptics
@@ -342,6 +342,7 @@ class MainActivity : Activity(), GameView.Listener {
             }
             "friend" -> Links.cleanCode(arg)?.let { addFriend(it) { ranksMode = 5; showTab(Tab.RANKS) } }
             "name" -> arg.trim().take(32).takeIf { it.isNotEmpty() }?.let { startFree(nameSpec(it), "Cube of $it") }
+            "look" -> Looks.decode(arg)?.let { tryLook(it) } ?: toast(tr("That look link is broken"))
             "world" -> openWorld()
         }
     }
@@ -548,15 +549,15 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     private fun tv(s: String, sp: Float, face: Typeface, color: Int = th.text, caps: Boolean = false, track: Float = 0f) = TextView(this).apply {
-        text = if (caps) s.uppercase() else s
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); typeface = face; setTextColor(color); letterSpacing = track
+        text = if (caps) s.caps() else s
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, sp * Fonts.scale); typeface = face; setTextColor(color); letterSpacing = track
         includeFontPadding = false
     }
     private fun display(s: String, sp: Float = 40f, color: Int = th.text) = tv(s, sp, Fonts.display, color, caps = true, track = 0.01f)
 
     /** Keep a single-line label inside its plate at large font scales (auto-size is API 26+). */
     private fun TextView.fitWidth(maxSp: Float): TextView {
-        val max = maxSp.toInt()
+        val max = (maxSp * Fonts.scale).toInt()
         // Android rejects a min == max range; five tabs at 2× font scale deliberately reach that point.
         if (android.os.Build.VERSION.SDK_INT >= 26 && max > 8)
             setAutoSizeTextTypeUniformWithConfiguration(8, max, 1, TypedValue.COMPLEX_UNIT_SP)
@@ -580,7 +581,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun hudLabel(s: String, compact: Boolean) = tv(s, if (compact) 9f else 13f, Fonts.label, th.muted, caps = true, track = 0.08f)
 
     private fun rect(color: Int, radius: Int = 6, stroke: Int = 0) = GradientDrawable().apply {
-        setColor(color); cornerRadius = dp(radius).toFloat()
+        setColor(color); cornerRadius = dp(radius) * Shape.k
         if (stroke != 0) setStroke(dp(1), stroke)
     }
 
@@ -1633,7 +1634,7 @@ class MainActivity : Activity(), GameView.Listener {
         c.drawColor(th.bg)
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         fun text(s: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, align: android.graphics.Paint.Align = android.graphics.Paint.Align.LEFT) {
-            p.textSize = size; p.color = color; p.typeface = face; p.textAlign = align; p.letterSpacing = 0.02f; c.drawText(s.uppercase(), x, y, p)
+            p.textSize = size; p.color = color; p.typeface = face; p.textAlign = align; p.letterSpacing = 0.02f; c.drawText(s.caps(), x, y, p)
         }
         p.color = th.accent; c.drawRect(90f, 90f, 130f, 130f, p)
         text(tr("Cubit"), 150f, 130f, 64f, th.text, Fonts.display)
@@ -2446,7 +2447,7 @@ class MainActivity : Activity(), GameView.Listener {
 
         col.add(label(tr("Settings")), Gap.SECTION)
         val settings = board(col)
-        boardLine(settings, Glyph.CUBE, tr("Look"), tr("{0} colourway, arrows, grid", th.title)) { lookPage() }
+        boardLine(settings, Glyph.CUBE, tr("Look"), if (prefs.ownLook) tr("My look, arrows, grid") else tr("{0} colourway, arrows, grid", th.title)) { lookPage() }
         boardLine(settings, Glyph.BOLT, tr("Sound and touch"), listOf(tr("Sound") to prefs.sound, tr("music") to prefs.music, tr("vibration") to prefs.haptics)
             .joinToString(" · ") { (n, on) -> if (on) tr("{0} on", n) else tr("{0} off", n) }) { soundPage() }
         boardLine(settings, Glyph.PERSON, tr("Language"), I18n.LANGS.first { it.first == I18n.lang }.second + if (prefs.language == null) tr(" · follows the phone") else "") { languagePage() }
@@ -2475,17 +2476,27 @@ class MainActivity : Activity(), GameView.Listener {
     private fun lookPage() = openPage(tr("Look")) { look ->
         look.add(label(tr("Colourway")), 10)
         var ways = row()
+        // The first plate is the player's own look: a tap puts it on once there is one, and it is built on its own page.
+        val own = prefs.lookColors?.let { Looks.theme(it) }
+        fun plate(t: Theme?, on: Boolean, name: String) = column().apply {
+            gravity = Gravity.CENTER_HORIZONTAL; contentDescription = tr("{0} colourway", name) + if (on) tr(", selected") else ""
+            addView(FrameLayout(this@MainActivity).apply {
+                background = rect(t?.face ?: th.bg, 6).apply { setStroke(dp(3), if (on) th.accent else if (t != null) mix(t.face, t.bg, 0.5f) else th.hairline) }
+                addView(IconView(this@MainActivity, Glyph.ARROW, t?.ink ?: th.muted, 24), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+            }, LinearLayout.LayoutParams(dp(50), dp(50)))
+            add(tv(name, 12f, Fonts.label, if (on) th.text else th.muted, caps = true, track = 0.04f).apply { gravity = Gravity.CENTER }, 6, WRAP_CONTENT)
+        }
+        ways.add(plate(own, prefs.ownLook, tr("My look")).apply {
+            contentDescription = tr("My look") + if (prefs.ownLook) tr(", selected") else ""
+            pressable { if (own != null && !prefs.ownLook) { prefs.ownLook = true; buildShell() } else myLookPage() }
+        }, 0, 0, WRAP_CONTENT, 1f)
         THEMES.forEachIndexed { i, t ->
-            if (i % 4 == 0 && i > 0) { look.add(ways, 12); ways = row() }
-            val item = column().apply { gravity = Gravity.CENTER_HORIZONTAL; contentDescription = tr("{0} colourway", t.title) + if (i == prefs.themeIndex) tr(", selected") else "" }
-            val plate = FrameLayout(this).apply {
-                background = rect(t.face, 6).apply { setStroke(dp(3), if (i == prefs.themeIndex) th.accent else mix(t.face, t.bg, 0.5f)) }
-                addView(IconView(this@MainActivity, Glyph.ARROW, t.ink, 24), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
-            }
-            item.addView(plate, LinearLayout.LayoutParams(dp(50), dp(50)))
-            item.add(tv(t.title, 12f, Fonts.label, if (i == prefs.themeIndex) th.text else th.muted, caps = true, track = 0.04f).apply { gravity = Gravity.CENTER }, 6, WRAP_CONTENT)
-            val lock = THEME_UNLOCKS[i]?.takeIf { it.name !in prefs.achievements && i != prefs.themeIndex }
-            if (t.name == GOLD_THEME && !prefs.goalReached && i != prefs.themeIndex) {
+            if ((i + 1) % 4 == 0) { look.add(ways, 12); ways = row() }
+            val on = i == prefs.themeIndex && !prefs.ownLook
+            val item = plate(t, on, t.title)
+            val plate = item.getChildAt(0)
+            val lock = THEME_UNLOCKS[i]?.takeIf { it.name !in prefs.achievements && !on }
+            if (t.name == GOLD_THEME && !prefs.goalReached && !on) {
                 plate.alpha = 0.35f
                 item.contentDescription = tr("{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.", t.title, playerGoal)
                 item.pressable { toast(tr("Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!", playerGoal, t.title, playerGoal)) }
@@ -2493,12 +2504,18 @@ class MainActivity : Activity(), GameView.Listener {
                 plate.alpha = 0.35f
                 item.contentDescription = tr("{0} colourway, locked. Earn the {1} badge.", t.title, lock.title)
                 item.pressable { toast(tr("Earn the \"{0}\" badge to unlock {1}: {2}", lock.title, t.title, lock.blurb)) }
-            } else item.pressable { prefs.themeIndex = i; buildShell() }
+            } else item.pressable { prefs.ownLook = false; prefs.themeIndex = i; buildShell() }
             ways.add(item, 0, 0, WRAP_CONTENT, 1f)
         }
-        repeat((4 - THEMES.size % 4) % 4) { ways.space(0, 1f) } // keep the last row's plates the same width
+        repeat((4 - (THEMES.size + 1) % 4) % 4) { ways.space(0, 1f) } // keep the last row's plates the same width
         look.add(ways, 12)
         look.add(tv(tr("Faded colourways open as you earn badges."), 13f, Fonts.body, th.muted), 8)
+        look.add(secondary(if (own == null) tr("Build my own look") else tr("Change my look"), glyph = Glyph.ARROW) { myLookPage() }, Gap.ITEM)
+
+        look.add(label(tr("Corners")), Gap.SECTION)
+        look.add(segmented(listOf(tr("Sharp"), tr("Standard"), tr("Round")), prefs.corners) { prefs.corners = it; Shape.k = Looks.CORNERS[it]; buildShell() }, 10)
+        look.add(label(tr("Lettering")), Gap.SECTION)
+        look.add(segmented(listOf("Cubit", tr("Phone"), tr("Typewriter"), tr("Serif")), prefs.lettering) { prefs.lettering = it; Fonts.use(this, it); buildShell() }, 10)
 
         look.add(label(tr("Arrow colour")), Gap.SECTION)
         val ar = row()
@@ -2525,6 +2542,113 @@ class MainActivity : Activity(), GameView.Listener {
         look.add(switchRow(tr("Plain cubes"), tr("Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone."), prefs.plainCubes) { prefs.plainCubes = it })
     }
 
+    private val lookSlots get() = listOf(tr("Background"), tr("Cube"), tr("Arrows"), tr("Accent"), tr("Text"), tr("Panels"))
+
+    /** The player's own colourway: every colour picked by hand, starting from the colourway that was on. */
+    private fun myLookPage() {
+        if (prefs.lookColors == null) { prefs.lookColors = Looks.of(th); prefs.ownLook = true } // the same colours, now theirs to change
+        openPage(tr("My look")) { c ->
+            val picked = prefs.lookColors ?: Looks.of(th)
+            val shown = Looks.shown(picked)
+            c.add(body(tr("Every colour is yours to pick. The corners and the lettering are on the Look page."), th.muted), 6)
+            c.add(switchRow(tr("Wear my look"), tr("Off, the colourway you had before is back."), prefs.ownLook) { prefs.ownLook = it; buildShell() }, Gap.ITEM)
+            val b = board(c, Gap.ITEM)
+            lookSlots.forEachIndexed { i, name ->
+                if (i > 0) b.addView(View(this).apply { setBackgroundColor(th.hairline) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)).apply { marginStart = dp(56); marginEnd = dp(16) })
+                val r = row().apply { setPadding(dp(16), dp(10), dp(14), dp(10)); minimumHeight = dp(56); contentDescription = name + ". " + Looks.hex(picked[i]) }
+                r.add(View(this).apply { background = rect(shown[i], 4, stroke = th.hairline) }, 0, dp(24), dp(24))
+                r.add(title(name).apply { setPadding(dp(16), 0, dp(12), 0) }, 0, 0, WRAP_CONTENT, 1f)
+                r.add(tv(Looks.hex(picked[i]), 14f, Fonts.bodyMedium, th.muted).apply { setPadding(0, 0, dp(10), 0) }, 0, WRAP_CONTENT)
+                r.add(IconView(this, Glyph.CHEVRON, th.muted, 18), 0, WRAP_CONTENT)
+                r.pressable { colourSheet(i) }
+                b.addView(r, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+            }
+            val nudged = lookSlots.filterIndexed { i, _ -> picked[i] != shown[i] }
+            if (nudged.isNotEmpty()) c.add(detail(tr("Shown a little lighter or darker than you picked, so everything stays readable: {0}.", nudged.joinToString(", ")), 4), Gap.ITEM)
+            c.add(secondary(tr("Start from a colourway"), glyph = Glyph.REPLAY) { startFromSheet() }, Gap.BLOCK)
+
+            c.add(label(tr("Pass it on")), Gap.SECTION)
+            c.add(body(tr("A look is a short code: colours, corners and lettering. Anyone with Cubit can wear yours."), th.muted), 8)
+            c.add(secondary(tr("Share my look"), glyph = Glyph.SHARE) {
+                val code = Looks.encode(Look(picked, prefs.corners, prefs.lettering))
+                shareText(tr("My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:") + "\ncubit://look/$code", tr("Share my look"))
+            }, Gap.ITEM)
+            val code = field("", tr("A look code or link")).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS }
+            val line = row()
+            line.add(code, 0, 0, WRAP_CONTENT, 1f)
+            line.add(tv(tr("Wear it"), 15f, Fonts.label, th.text, caps = true, track = 0.05f).apply {
+                gravity = Gravity.CENTER; setPadding(dp(16), 0, dp(16), 0); minHeight = dp(52); background = rect(th.panel, stroke = th.hairline)
+                pressable { Looks.decode(code.text.toString())?.let { tryLook(it) } ?: toast(tr("That isn't a look code")) }
+            }, 0, WRAP_CONTENT)
+            (line.getChildAt(1).layoutParams as LinearLayout.LayoutParams).marginStart = dp(8)
+            c.add(line, Gap.ITEM)
+        }
+    }
+
+    /** One colour of the look, picked on a square and a hue bar or typed as hex, with the look redrawn as it changes. */
+    private fun colourSheet(slot: Int) {
+        val picked = (prefs.lookColors ?: Looks.of(th)).copyOf()
+        val c = openSheet()
+        c.add(display(lookSlots[slot], 30f))
+        val preview = LookPreview(this, picked, tr("Level {0}", 12), tr("Play"), tr("Free the pink arrow"))
+        c.add(preview, Gap.ITEM, MATCH_PARENT, dp(108))
+        val hex = field(Looks.hex(picked[slot]), "#RRGGBB").apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            filters = arrayOf(android.text.InputFilter.LengthFilter(7)); contentDescription = tr("Colour as hex")
+        }
+        val picker = ColorPicker(this, picked[slot], th.hairline) { col ->
+            picked[slot] = col; preview.colors = picked
+            if (!hex.hasFocus()) hex.setText(Looks.hex(col))
+        }.apply { contentDescription = tr("Colour picker. The field under it takes the colour as hex.") }
+        hex.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, n: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, n: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                if (!hex.hasFocus()) return
+                Looks.parseHex(s.toString())?.let { picked[slot] = it; picker.color = it; preview.colors = picked }
+            }
+        })
+        c.add(picker, 14)
+        c.add(hex, Gap.ITEM)
+        c.add(primary(tr("Use this colour"), Glyph.CHECK) { prefs.lookColors = picked; prefs.ownLook = true; buildShell() }, Gap.BLOCK)
+    }
+
+    /** The colourways the player has open, to copy one's colours as a starting point. */
+    private fun startFromSheet() {
+        val c = openSheet()
+        c.add(display(tr("Start from"), 30f))
+        c.add(body(tr("Your look takes this colourway's colours. Your own are replaced."), th.muted), 8)
+        val open = THEMES.filterIndexed { i, t -> (THEME_UNLOCKS[i]?.name?.let { it in prefs.achievements } ?: true) && (t.name != GOLD_THEME || prefs.goalReached) }
+        var line = row()
+        open.forEachIndexed { i, t ->
+            if (i % 4 == 0 && i > 0) { c.add(line, Gap.ITEM); line = row() }
+            val item = column().apply { gravity = Gravity.CENTER_HORIZONTAL; contentDescription = tr("{0} colourway", t.title) }
+            item.addView(FrameLayout(this).apply {
+                background = rect(t.face, 6).apply { setStroke(dp(3), mix(t.face, t.bg, 0.5f)) }
+                addView(IconView(this@MainActivity, Glyph.ARROW, t.ink, 24), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
+            }, LinearLayout.LayoutParams(dp(50), dp(50)))
+            item.add(tv(t.title, 12f, Fonts.label, th.muted, caps = true, track = 0.04f).apply { gravity = Gravity.CENTER }, 6, WRAP_CONTENT)
+            item.pressable { prefs.lookColors = Looks.of(t); prefs.ownLook = true; buildShell() }
+            line.add(item, 0, 0, WRAP_CONTENT, 1f)
+        }
+        repeat((4 - open.size % 4) % 4) { line.space(0, 1f) }
+        c.add(line, if (open.size > 4) Gap.ITEM else Gap.BLOCK)
+    }
+
+    /** A look from a link or a pasted code, shown before it is put on. */
+    private fun tryLook(look: Look) {
+        val c = openSheet()
+        c.add(display(tr("Wear this look?"), 30f))
+        c.add(LookPreview(this, look.colors, tr("Level {0}", 12), tr("Play"), tr("Free the pink arrow")), Gap.ITEM, MATCH_PARENT, dp(108))
+        c.add(body(if (prefs.lookColors != null) tr("It takes the place of your own look. The colourways stay as they are.") else tr("It becomes your own look. The colourways stay as they are."), th.muted), Gap.ITEM)
+        c.add(primary(tr("Wear it"), Glyph.CHECK) {
+            prefs.lookColors = look.colors; prefs.ownLook = true; prefs.corners = look.corners; prefs.lettering = look.font
+            Shape.k = Looks.CORNERS[prefs.corners]; Fonts.use(this, prefs.lettering)
+            buildShell()
+        }, Gap.BLOCK)
+        c.add(secondary(tr("Not now")) { closeSheet() }, Gap.ITEM)
+    }
+
     private fun soundPage() = openPage(tr("Sound and touch")) { feel ->
         feel.add(switchRow(tr("Sound effects"), tr("Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out."), prefs.sound) { prefs.sound = it; Sfx.enabled = it }, 4)
         feel.add(switchRow(tr("Music"), tr("A quiet loop under the menus and a slightly busier one while you play."), prefs.music) { prefs.music = it; Music.enabled = it })
@@ -2543,7 +2667,7 @@ class MainActivity : Activity(), GameView.Listener {
         ReminderReceiver.schedule(this, on)
     }
 
-    /** English, German, Spanish, French and Portuguese, or whatever the phone is set to if Cubit speaks it. */
+    /** One of the languages Cubit speaks (I18n.LANGS), or whatever the phone is set to if Cubit speaks it. */
     private fun languagePage() = openPage(tr("Language")) { c ->
         c.add(body(tr("The names of other players, their cubes and the changelog stay as they were written."), th.muted), 6)
         val list = board(c, Gap.BLOCK)
@@ -2576,9 +2700,9 @@ class MainActivity : Activity(), GameView.Listener {
         access.add(switchRow(tr("Left-handed"), tr("Mirror the in-game controls: close on the right, the camera button on the left."), prefs.leftHanded) { prefs.leftHanded = it })
         access.add(switchRow(tr("Careful taps"), tr("The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life."), prefs.carefulTaps) { prefs.carefulTaps = it })
         val contrast = THEMES.indexOfFirst { it.name == "Contrast" }
-        access.add(switchRow(tr("High contrast"), tr("The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players."), prefs.themeIndex == contrast) {
+        access.add(switchRow(tr("High contrast"), tr("The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players."), prefs.themeIndex == contrast && !prefs.ownLook) {
             // The stripe marks the target without relying on pink, which matters most for colour-blind players.
-            prefs.themeIndex = if (it) contrast else 0; if (it) prefs.markTarget = true; buildShell()
+            prefs.ownLook = false; prefs.themeIndex = if (it) contrast else 0; if (it) prefs.markTarget = true; buildShell()
         })
         access.add(body(tr("Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting."), th.muted), 10)
     }
@@ -3003,7 +3127,7 @@ class MainActivity : Activity(), GameView.Listener {
         }
         val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         fun text(s: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, align: android.graphics.Paint.Align = android.graphics.Paint.Align.LEFT) {
-            p.textSize = size; p.color = color; p.typeface = face; p.textAlign = align; p.letterSpacing = 0.02f; c.drawText(s.uppercase(), x, y, p)
+            p.textSize = size; p.color = color; p.typeface = face; p.textAlign = align; p.letterSpacing = 0.02f; c.drawText(s.caps(), x, y, p)
         }
         p.color = th.accent; c.drawRect(90f, 90f, 130f, 130f, p)
         text(tr("Cubit"), 150f, 130f, 64f, th.text, Fonts.display)
@@ -3099,7 +3223,7 @@ class MainActivity : Activity(), GameView.Listener {
                         p.letterSpacing = 0.02f
                         p.color = ink; p.typeface = Fonts.display; p.textSize = 24f; p.textAlign = android.graphics.Paint.Align.LEFT; c.drawText("CUBIT", 42f, size + 37f, p)
                         p.color = muted; p.typeface = Fonts.label; p.textSize = 15f; p.textAlign = android.graphics.Paint.Align.RIGHT
-                        c.drawText(android.text.TextUtils.ellipsize(line.uppercase(), android.text.TextPaint(p), 250f, android.text.TextUtils.TruncateAt.END).toString(), w - 16f, size + 34f, p)
+                        c.drawText(android.text.TextUtils.ellipsize(line.caps(), android.text.TextPaint(p), 250f, android.text.TextUtils.TruncateAt.END).toString(), w - 16f, size + 34f, p)
                         bmp.getPixels(px, 0, w, 0, 0, w, h)
                         each(px, f)
                     }

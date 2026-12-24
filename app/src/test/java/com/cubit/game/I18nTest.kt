@@ -103,6 +103,16 @@ class I18nTest {
         }
     }
 
+    /** Turkish capitals keep the dot on the İ; names that are not Turkish keep theirs plain. */
+    @Test fun capitalsTheWayTheLanguageWritesThem() {
+        assertEquals("CUBIT · LIGHT", "Cubit · light".caps())
+        I18n.use("tr", emptySequence())
+        assertEquals("İSTATİSTİKLER", "İstatistikler".caps())
+        assertEquals("SİL", "Sil".caps())
+        assertEquals("ISI", "ısı".caps())
+        assertEquals("CUBIT İLE TWIST, GITHUB VE KO-FI", "Cubit ile Twist, GitHub ve Ko-fi".caps())
+    }
+
     @Test fun fillsInAndFallsBack() {
         I18n.use("de", sequenceOf("Door {0} is open\tTür {0} ist offen", "{0} of {1}\t{0} von {1}", "\\sin %d:%02d\t\\sin %d:%02d", "Two\\nlines\tZwei\\nZeilen", "a note without a tab"))
         assertEquals("Tür 7 ist offen", tr("Door {0} is open", 7))
@@ -139,11 +149,12 @@ class I18nTest {
 
     @Test fun picksTheLanguage() {
         assertEquals("de", I18n.pick(null, listOf("de")))
-        assertEquals("en", I18n.pick(null, listOf("ja")))
-        assertEquals("de", I18n.pick(null, listOf("ja", "de", "fr")))   // the first of the phone's languages Cubit speaks
+        assertEquals("en", I18n.pick(null, listOf("it")))
+        assertEquals("de", I18n.pick(null, listOf("it", "de", "fr")))   // the first of the phone's languages Cubit speaks
         assertEquals("fr", I18n.pick("fr", listOf("de")))
         assertEquals("de", I18n.pick("xx", listOf("de")))
         assertEquals("en", I18n.pick(null, emptyList()))
+        assertEquals("zh-TW", I18n.pick(null, listOf("zh-TW", "de")))
         assertEquals("zh", I18n.code("zh", "Hans", "CN"))
         assertEquals("zh", I18n.code("zh", "", "SG"))
         assertEquals("zh-TW", I18n.code("zh", "Hant", "HK"))

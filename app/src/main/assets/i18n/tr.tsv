@@ -1,0 +1,1122 @@
+# Cubit in Turkish. One text a line: the English as the code has it, a tab, the translation.
+# {0}, {1} and %d are filled in by the app and must stay. \n is a line break, \s a space at the start or end.
+# A text with no line here is shown in English. The test I18nTest checks this file against the code.
+Open F-Droid	F-Droid'i aç
+Cubit {0} is on F-Droid.	Cubit {0} F-Droid'de.
+Version {0} is on F-Droid. Update it there, like any other app.	{0} sürümü F-Droid'de. Diğer uygulamalar gibi oradan güncelle.
+Get it	İndir
+Cubit {0} is out.	Cubit {0} çıktı.
+Version {0} is out. It installs over this one and keeps your progress.	{0} sürümü çıktı. Bunun üzerine kurulur, ilerlemen korunur.
+Download {0}	İndir: {0}
+All {0} doors done · Happy holidays!	{0} kapı da tamam · Mutlu yıllar!
+Door {0} done · next one tomorrow	{0}. kapı tamam · sıradaki yarın
+Door {0} is open	{0}. kapı açık
+\s· {0} to catch up	\s· {0} tane daha var
+{0} door to catch up	{0} kapı bekliyor
+{0} doors to catch up	{0} kapı bekliyor
+Level {0}	Bölüm {0}
+Daily {0}	Günlük {0}
+Week of {0}	{0} haftası
+Free {0}	Serbest {0}
+Advent door {0}	Advent kapısı {0}
+{0} series {1}	{0} seti {1}
+Daily endless {0}	Günlük sonsuz {0}
+Endless {0}	Sonsuz {0}
+{0}'s challenge	Meydan okuma: {0}
+Cube of {0}	{0} küpü
+Star {0}	{0}. yıldız
++2 hints and a streak freeze	+2 ipucu ve bir seri dondurma
++1 hint	+1 ipucu
+Clear 60 arrows	60 ok temizle
+Win 2 cubes	2 küp kazan
+Clear 120 arrows	120 ok temizle
+Win a campaign level	Bir bölüm kazan
+Win a cube without a bump	Çarpmadan bir küp kazan
+Clear 8 arrows in one combo	Tek komboda 8 ok temizle
+Win 2 cubes without a hint	İpucu kullanmadan 2 küp kazan
+Clear 30 arrows in one cube	Tek küpte 30 ok temizle
+Clear 2 cubes in an endless run	Bir sonsuz turda 2 küp temizle
+Win a puzzle pack cube	Bulmaca paketinden bir küp kazan
+Solve a past daily cube	Geçmiş bir günlük küpü çöz
+Win a custom cube	Bir serbest küp kazan
+Bombs	Bombalar
+An orange core takes its neighbours along	Turuncu çekirdek komşularını da götürür
+The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.	Turuncu çekirdekli oklar bombadır. Birini gönder, ona değen her ok da onunla gider.
+Look for a bomb in a crowded spot: one tap can open up a whole side.	Kalabalık bir yerde bomba ara: tek dokunuş bütün bir yüzü açabilir.
+A bomb clears every arrow touching it, and a bomb caught in the blast goes off too. They never take the pink arrow's win away: use them to open up a crowded side.	Bomba, kendisine değen her oku temizler; patlamaya yakalanan bomba da patlar. Pembe okun galibiyetini asla elinden almazlar: kalabalık bir yüzü açmak için kullan.
+Two-way arrows	Çift yönlü oklar
+Two heads: it leaves either way	İki baş: iki yönden de çıkar
+An arrow with two heads can leave either way. If its front is blocked, it backs out tail first.	İki başlı ok iki yönden de çıkabilir. Önü kapalıysa kuyruğu önde, geri geri çıkar.
+A two-way arrow only bumps when both of its ways are blocked.	Çift yönlü ok yalnızca iki yolu da kapalıysa çarpar.
+A two-way arrow leaves head first if it can and tail first if it can't. Hold one to see which way it will go.	Çift yönlü ok yapabiliyorsa başı önde, yapamıyorsa kuyruğu önde çıkar. Hangi yöne gideceğini görmek için basılı tut.
+Wormholes	Solucan delikleri
+A ring leads straight through the cube	Halka, küpün içinden dümdüz geçirir
+A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.	Renkli halka bir solucan deliğidir. Ona ulaşan ok küpün içine dalar ve karşı taraftaki aynı renkli halkadan çıkar.
+Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.	Oka basılı tut: halkadan geçip devam eden bütün çıkış yolunu gör. Halkaya basılı tut: nereye çıktığını gör.
+An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.	Ok, solucan deliğinden geçerken yönünü korur; yani onu engelleyen şey küpün öbür tarafında olabilir. Oka basılı tut, çıkış yolu küpün içinden görünür.
+A friend	Bir arkadaş
+Shared pack	Paylaşılan paket
+Shared with you · {0} cubes	Seninle paylaşıldı · {0} küp
+cleared	temizlendi
+freed	kurtarıldı
+{0} 🟪 {1} in {2} tap (par {3})	{0} 🟪 {2} dokunuşta {1} (par {3})
+{0} 🟪 {1} in {2} taps (par {3})	{0} 🟪 {2} dokunuşta {1} (par {3})
+\s⭐ under par	\s⭐ par altı
+💥 {0} bump	💥 {0} çarpma
+💥 {0} bumps	💥 {0} çarpma
+{0} pts	{0} puan
+🔥 {0}-day streak	🔥 {0} günlük seri
+Add me on Cubit: {0}	Beni Cubit'te ekle: {0}
+Join the World Cube?	Dünya Küpü'ne katılıyor musun?
+It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.	Cubit sıralamasında oynanır; bu yüzden genel sıralama da açılır: adın ve seviyen de sıralamada görünür.
+Turn on and join	Aç ve katıl
+Not now	Şimdi değil
+Fetching the World Cube…	Dünya Küpü getiriliyor…
+Couldn't reach the World Cube ({0})	Dünya Küpü'ne ulaşılamadı ({0})
+Leave the World Cube	Dünya Küpü'nden çık
+World Cube	Dünya Küpü
+Arrows left	Kalan ok
+Every arrow you clear is gone for everyone. Free the pink one to win the cube.	Temizlediğin her ok herkes için gider. Küpü kazanmak için pembe oku kurtar.
+Reset camera, or find the last arrows	Kamerayı sıfırla veya son okları bul
+Nobody has cleared an arrow on this cube yet. Be first.	Bu küpte henüz kimse ok temizlemedi. İlk sen ol.
+{0} player on this cube	Bu küpte {0} oyuncu
+{0} players on this cube	Bu küpte {0} oyuncu
+\s· most:\s	\s· en çok:\s
+\s· #{0} was freed by {1}	\s· #{0} küpünü kurtaran: {1}
+You freed World Cube #{0}! Your name is on it for good.	#{0} numaralı Dünya Küpü'nü kurtardın! Adın artık hep üzerinde.
+Someone just freed that one. Here's the new World Cube.	Onu az önce biri kurtardı. İşte yeni Dünya Küpü.
+World Cube #{0} was freed{1}. On to #{2}.	Dünya Küpü #{0} kurtarıldı{1}. Sıradaki: #{2}.
+\sby {0}	\s(kurtaran: {0})
+That challenge link is broken	Bu meydan okuma bağlantısı bozuk
+That pack link is broken	Bu paket bağlantısı bozuk
+You already have a pack called {0}	{0} adlı bir paketin zaten var
+{0} is in your puzzle packs	{0} bulmaca paketlerine eklendi
+That look link is broken	Bu tarz bağlantısı bozuk
+That's your own code	Bu senin kendi kodun
+Friend added. Turn on global rankings to see their runs.	Arkadaş eklendi. Turlarını görmek için genel sıralamayı aç.
+Friend added. They'll get your request once Cubit reaches the board.	Arkadaş eklendi. Cubit sıralamaya bağlanınca isteğin ona ulaşacak.
+No player has the code {0}. Check it with your friend.	{0} kodlu bir oyuncu yok. Arkadaşınla kontrol et.
+You and {0} are friends now	{0} ile artık arkadaşsınız
+Added {0} · they'll get a request to add you back	{0} eklendi · seni de eklemesi için istek alacak
+Cubit reached {0} players! The {1} colourway is yours: You → Look	Cubit {0} oyuncuya ulaştı! {1} teması artık senin: Sen → Görünüm
+Invite reward: +{0} hints and {1}. Thanks for bringing a friend!	Davet ödülü: +{0} ipucu ve {1}. Arkadaşını getirdiğin için teşekkürler!
+a streak freeze	bir seri dondurma
+{0} streak freezes	{0} seri dondurma
+A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}	Sana bir Cubit bulmaca paketi: {0}, {1} küp. {2}?pack={3}
+Share {0}	Paylaş: {0}
+Cubit	Cubit
+Free the pink arrow	Pembe oku kurtar
+Building a {0}×{1} cube	{0}×{1} küp kuruluyor
+LOADING	GELİYOR
+, selected	, seçili
+, {0} friend request	, {0} arkadaşlık isteği
+, {0} friend requests	, {0} arkadaşlık isteği
+Back	Geri
+{0}, level {1}. Your stats, badges and settings	{0}, seviye {1}. İstatistiklerin, rozetlerin ve ayarların
+LV {0}	LV {0}
+Preview of level {0}	Bölüm {0} önizlemesi
+Saved level	Kayıtlı bölüm
+SAVED RUN	KAYITLI
+LEVEL %03d	BÖLÜM %03d
+Continue	Devam et
+Play	Oyna
+{0} cube cleared	{0} küp temizlendi
+{0} cubes cleared	{0} küp temizlendi
+{0} arrows left	{0} ok kaldı
+Building the cube…	Küp kuruluyor…
+{0} arrows	{0} ok
+par {0}	par {0}
+no lives	can yok
+{0} life	{0} can
+{0} lives	{0} can
+Discard saved level	Kayıtlı bölümü sil
+Discard saved level?	Kayıtlı bölüm silinsin mi?
+Its progress is lost.	İlerlemesi kaybolur.
+Keep it	Kalsın
+Discard	Sil
+Mode: {0}	Mod: {0}
+, full clear	, tam temizlik
+. {0}. Change it	. {0}. Değiştir
+Mode	Mod
+\s· Full clear	\s· Tam temizlik
+Change	Değiştir
+Today	Bugün
+{0}-day streak	{0} günlük seri
+Daily cube #{0}	Günlük küp #{0}
+Done · next in {0}	Tamam · yenisi {0} sonra
+Streak ends in {0}	Seri {0} sonra biter
+One cube for everyone	Herkese aynı küp
+Again	Yeniden
+Weekly challenge	Haftalık mücadele
+Done · resets Monday	Tamam · pazartesi yenilenir
+16×16 · earns a streak freeze	16×16 · seri dondurma kazandırır
+Advent calendar	Advent takvimi
+{0} series	{0} seti
+Your {0} in Cubit	Cubit'te {0} yılın
+Your year in numbers	Rakamlarla yılın
+Your year is ready!	Yıl özetin hazır!
+Today's goals	Günün görevleri
+All done · +{0} hint	Hepsi tamam · +{0} ipucu
+{0} of {1} · +{2} XP each	{0}/{1} · her biri +{2} XP
+, done	, tamam
+, {0} of {1}	, {1} üzerinden {0}
+, not done yet	, henüz tamamlanmadı
+. Opens it	. Açar
+Done	Tamam
+Win this for {0}	{0} için bunu kazan
+{0} levels to {1}	{1} için {0} bölüm kaldı
+Next star: {0}	Sıradaki yıldız: {0}
+Next cube size: {0}	Sıradaki küp boyutu: {0}
+, {0} level away. It earns {1}. Opens cube sizes	, {0} bölüm kaldı. Ödülü: {1}. Küp boyutlarını açar
+, {0} levels away. It earns {1}. Opens cube sizes	, {0} bölüm kaldı. Ödülü: {1}. Küp boyutlarını açar
+Cube sizes	Küp boyutları
+The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.	Kazandıkça küp büyür: {0}×{1} boyutundan {2}×{3} boyutuna. Her yeni boyut bir ipucu, yarı yol ve tam boyut ise iki ipucu ve bir seri dondurma kazandırır. Tam boyutta her {4} bölüm bir yıldız kazandırır.
+Next: {0}, {1} level away, {2}	Sıradaki: {0}, {1} bölüm kaldı, {2}
+Next: {0}, {1} levels away, {2}	Sıradaki: {0}, {1} bölüm kaldı, {2}
+Next star	Sıradaki yıldız
+Next size	Sıradaki boyut
+{0} level away · {1}	{0} bölüm kaldı · {1}
+{0} levels away · {1}	{0} bölüm kaldı · {1}
+Play level {0}	{0}. bölümü oyna
+Levels and medals	Bölümler ve madalyalar
+{0} gold · {1} silver · {2} bronze	{0} altın · {1} gümüş · {2} bronz
+Sizes	Boyutlar
+where it starts	başlangıç
+{0} by {1},\s	{0} çarpı {1},\s
+levels {0} to {1}	{0} ile {1} arası bölümler
+from level {0}	bölüm {0} ve sonrası
+, you are here	, buradasın
+, reached	, ulaşıldı
+Levels {0}–{1}	Bölüm {0}–{1}
+From level {0}	Bölüm {0} ve sonrası
+You are here	Buradasın
+Stars	Yıldızlar
+Stars start at {0}×{1}: one for every {2} levels you win there.	Yıldızlar {0}×{1} boyutunda başlar: orada kazandığın her {2} bölüme bir yıldız.
+No stars yet. The first is {0} level away.	Henüz yıldız yok. İlkine {0} bölüm kaldı.
+No stars yet. The first is {0} levels away.	Henüz yıldız yok. İlkine {0} bölüm kaldı.
+{0} star so far. Every fourth one earns two hints and a streak freeze.	Şimdiye kadar {0} yıldız. Her dördüncüsü iki ipucu ve bir seri dondurma kazandırır.
+{0} stars so far. Every fourth one earns two hints and a streak freeze.	Şimdiye kadar {0} yıldız. Her dördüncüsü iki ipucu ve bir seri dondurma kazandırır.
+Levels	Bölümler
+Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one.	Kazandığın her bölüm bir madalya tutar: galibiyete bronz, çarpmadan kazanınca gümüş, çarpmadan ve ipucu kullanmadan par dokunuşta kazanınca altın. Daha iyisi için bir bölüme dokunup tekrar oyna.
+Win your first level and it shows up here.	İlk bölümünü kazan, burada görünsün.
+Gold	Altın
+Silver	Gümüş
+Bronze	Bronz
+Level {0} · go for gold	Bölüm {0} · altına oyna
+Every level is gold. Win the next one to add to them.	Her bölüm altın. Sıradakini kazan, bir tane daha ekle.
+{0}×{1} · levels {2}–{3}	{0}×{1} · bölüm {2}–{3}
+{0} of {1} gold	{0}/{1} altın
+Level {0},\s	Bölüm {0},\s
+gold medal	altın madalya
+silver medal	gümüş madalya
+bronze medal	bronz madalya
+. Plays it again	. Tekrar oynatır
+This week: {0} of 7 daily cubes solved	Bu hafta: 7 günlük küpten {0} tanesi çözüldü
+MTWTFSS	PSÇPCCP
+Explore	Keşfet
+Together	Birlikte
+One giant cube, cleared by everyone	Dev bir küp, herkes birlikte temizler
+Join	Katıl
+Community cubes	Topluluk küpleri
+Made by players. Make your own too	Oyuncuların yaptığı küpler. Sen de yap
+On your own	Tek başına
+Endless	Sonsuz
+Cube after cube · best {0}	Art arda küpler · en iyi {0}
+Cube after cube, each a little bigger	Art arda küpler, her biri biraz daha büyük
+Puzzle packs	Bulmaca paketleri
+{0} packs of picked cubes	Seçme küplerden {0} paket
+\s· {0} done	\s· {0} tamam
+Past dailies	Geçmiş günler
+{0} still open from the last 30 days	Son 30 günden {0} küp hâlâ açık
+All caught up	Hepsi tamam
+Custom cube	Serbest küp
+Any size, from a name, or a level again	İstediğin boyut, bir isimden veya bir bölüm yeniden
+Help	Yardım
+How to play	Nasıl oynanır
+The tutorial and every gesture	Öğretici ve bütün hareketler
+Dismiss	Kapat
+New version	Yeni sürüm
+Testers wanted	Testçiler aranıyor
+Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.	Cubit'in Google Play'e girebilmesi için testçilere ihtiyacı var: uygulamayı 14 gün boyunca yüklü tutacak 15 kişi. Bir dakikan var mı? Katılım bağlantısı {0} adresinden e-postayla gelir.
+Help out	Yardım et
+Signed up to test?	Teste kaydoldun mu?
+The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.	Google Play testine katılım bağlantısı {0} adresinden e-postayla gelir. Gelen kutunda yok mu? Spam klasörüne bak. Ancak o bağlantıyla katıldığında testçi sayılırsın.
+How	Nasıl
+You finished #{0} of {1} on yesterday's cube.	Dünkü küpte {1} oyuncu arasında #{0} oldun.
+{0} players solved yesterday's cube.	Dünkü küpü {0} oyuncu çözdü.
+Yesterday	Dün
+{0} Today's is waiting.	{0} Bugünkü seni bekliyor.
+Friends	Arkadaşlar
+{0} added you as a friend.	{0} seni arkadaş olarak ekledi.
+\s{0} more in Ranks → Friends.	\s{0} istek daha var: Sıralama → Arkadaşlar.
+Add back	Sen de ekle
+How many lives and how much time you get. It applies to every cube you start.	Kaç canın ve ne kadar süren olacağı. Başlattığın her küpte geçerlidir.
+×%.1f XP	×%.1f XP
+Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.	Uzman modunda bir bölüm kazan, Kâbus açılsın: her ok çıkmadan önce küpün bütün çevresini dolaşır.
+Goal	Amaç
+Full clear	Tam temizlik
+Clear every arrow, not just the way out. The pink one has to leave last.	Sadece çıkış yolunu değil, bütün okları temizle. Pembe ok en son çıkmalı.
+Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.	Bir oka dokun; önünde bir şey yoksa küpten kayıp çıkar. Pembe oka bir çıkış yolu aç, sonra kazanmak için ona dokun.
+Play the tutorial	Öğreticiyi oyna
+Lessons · the special arrows	Dersler · özel oklar
+\s· done	\s· tamam
+Controls	Kontroller
+Tap an arrow	Bir oka dokun
+It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.	Çıkış yolu açıksa küpten kayıp çıkar. Değilse çarpar ve onu durduran şey kırmızı parlar.
+Hold an arrow	Bir oka basılı tut
+Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.	Dokunmadan çıkış yolunu gösterir: yol açıksa yeşil, önünde bir şey varsa kırmızı. Küpün içinden görünür ve küpü çevirirken de kalır; bir sonraki dokunuşuna kadar.
+Hold a wormhole	Bir solucan deliğine basılı tut
+Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.	Çıktığı halkayı gösterir, küpün içinden dümdüz. Ok o halkadan, girdiği yönde ilerleyerek çıkar.
+Drag	Sürükle
+Turns the cube. Let go mid-swipe and it coasts.	Küpü çevirir. Kaydırırken bırakırsan dönmeye devam eder.
+Pinch	İki parmakla sıkıştır
+Zooms in and out. Two fingers together move the cube around.	Yakınlaştırır ve uzaklaştırır. İki parmak birlikte küpü taşır.
+Double-tap beside the cube	Küpün yanına çift dokun
+Flips it round, so you see the three sides that were hidden.	Küpü ters çevirir; gizli kalan üç yüzü görürsün.
+Two-finger tap	İki parmakla dokun
+In Zen and Clean: takes back your last move.	Zen ve Clean modunda: son hamleni geri alır.
+The lamp button	Lamba düğmesi
+A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.	İpucu: çıkabilecek bir oku aydınlatır ve küpü ona çevirir. İpuçları her yeni küp boyutunda, seviye atlayınca, kusursuz turlarla, günlük küplerde ve günün üç görevini bitirince kazanılır.
+The target button	Hedef düğmesi
+Resets the camera. With six arrows or fewer left, it turns the cube to them instead.	Kamerayı sıfırlar. Altı veya daha az ok kaldıysa küpü onlara çevirir.
+You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.	Sen → Görünüm altında Izgara var: boş her hücrede bir nokta, okun kenara giden yolunu izlemek için. Sen → Erişilebilirlik altında Dikkatli dokunuş var: ilk dokunuş okun çıkış yolunu gösterir, ikincisi oku gönderir.
+Ten picked cubes each, easiest first, with the pink arrow buried deep.	Her pakette on seçme küp; kolaydan zora, pembe ok derine gömülü.
+{0}, {1} of {2} done. Play\s	{0}, {2} üzerinden {1} tamam. Dokununca\s
+it again	yeniden oynanır
+cube {0}	{0}. küp oynanır
+All {0} done	{0} küpün hepsi tamam
+{0} of {1} done	{0}/{1} tamam
+Share	Paylaş
+Remove	Kaldır
+Remove {0}?	{0} kaldırılsın mı?
+Its cubes and progress go. You can open its link again to get it back.	Küpleri ve ilerlemesi gider. Geri almak için bağlantısını yeniden açabilirsin.
+Save any cube you've won into My pack from the win sheet, then share the pack as a link.	Kazandığın herhangi bir küpü galibiyet ekranından Paketim'e kaydet, sonra paketi bağlantı olarak paylaş.
+Any cube you like. It doesn't move your level and earns 60% XP.	İstediğin küp. Bölümünü ilerletmez ve %60 XP kazandırır.
+Pick a size	Boyut seç
+Cube size	Küp boyutu
+Longest arrow	En uzun ok
+Play a random cube	Rastgele bir küp oyna
+From a name	Bir isimden
+Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.	Her isim bir küp yapar: onu yazan herkes için aynı küp. Kendi adını dene, sonra bir arkadaşına seni geçmesi için meydan oku.
+A name, like {0}	Bir isim, örneğin {0}
+Type a name first	Önce bir isim yaz
+Can you clear the Cubit cube made from "{0}"? {1}?n={2}	"{0}" isminden yapılan Cubit küpünü temizleyebilir misin? {1}?n={2}
+Share this name cube	Bu isim küpünü paylaş
+A level again	Bir bölüm yeniden
+Any level you've reached, as free roam.	Ulaştığın herhangi bir bölüm, serbest oyun olarak.
+Level 1 to {0}	Bölüm 1–{0}
+Pick a level from 1 to {0}	1 ile {0} arasında bir bölüm seç
+Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.	Art arda küpler, her biri biraz daha büyük. Canların sonraki küpe taşınır; küpler arasında bir can, 15 saniye veya bir ipucu seçersin.
+{0} cube	{0} küp
+{0} cubes	{0} küp
+Can't reach the board ({0}).	Sıralamaya ulaşılamıyor ({0}).
+Player LV {0}	Oyuncu LV {0}
+cube	küp
+cubes	küp
+Today's run · the same cubes for everyone	Bugünün turu · herkese aynı küpler
+Today's run again	Bugünün turu, yeniden
+Play today's run	Bugünün turunu oyna
+Your best today: {0}.	Bugünkü en iyin: {0}.
+A run of your own · random cubes	Kendi turun · rastgele küpler
+New endless run	Yeni sonsuz tur
+Your best: {0}.	En iyin: {0}.
+With global rankings on (You → Rankings and privacy), today's board shows up here.	Genel sıralama açıkken (Sen → Sıralama ve gizlilik) bugünün sıralaması burada görünür.
+Loading today's board…	Bugünün sıralaması yükleniyor…
+Nobody has played today's run yet. Be first.	Bugünün turunu henüz kimse oynamadı. İlk sen ol.
+Your {0}	{0} yılın
+Cubit Wrapped	Cubit Wrapped
+You were one of %,d players on the board. Thank you for playing!	Sıralamadaki %,d oyuncudan biriydin. Oynadığın için teşekkürler!
+Share my year	Yılımı paylaş
+My {0}	{0} yılım
+Add me · {0}	Beni ekle · {0}
+Share your year	Yılını paylaş
+Cube maker	Küp atölyesi
+Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.	Kuralları seç, beğenene kadar zar at, sonra herkes için yayınla veya bir arkadaşına gönder.
+Preview of your cube	Küpünün önizlemesi
+Building…	Kuruluyor…
+{0}×{1}  ·  {2} arrows  ·  par {3}	{0}×{1}  ·  {2} ok  ·  par {3}
+\s ·  special arrows	\s ·  özel oklar
+Special arrows	Özel oklar
+Bombs, two-way arrows and wormholes.	Bombalar, çift yönlü oklar ve solucan delikleri.
+Reroll	Zar at
+Give it a title	Bir başlık ver
+Play it	Oyna
+Publish to Community cubes	Topluluk küplerinde yayınla
+Give it a title first (2 letters or more)	Önce bir başlık ver (en az 2 harf)
+Publishing needs global rankings: You → Rankings and privacy	Yayınlamak için genel sıralama gerekir: Sen → Sıralama ve gizlilik
+Now playtest {0}: clear it once and it goes live	Şimdi {0} küpünü dene: bir kez temizle, yayına girsin
+Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.	Bir küp yayına girmeden önce onu bir kez kendin temizlersin: bu senin deneme oyunun. Süren küpün kartında görünür.
+Send as a link	Bağlantı olarak gönder
+A cube for you	Sana bir küp
+I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}	Bir Cubit küpü yaptım: {0}. Temizleyebilir misin?\n{1}?pack={2}
+Share your cube	Küpünü paylaş
+Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.	Oyuncuların küp atölyesinde yaptığı küpler; her birini önce yapan kişi temizledi. Oynamak için birine dokun, sonra ne kadar zor olduğunu söyle.
+Top	Popüler
+New	Yeni
+Mine	Küplerim
+Loading…	Yükleniyor…
+Make a cube	Küp yap
+Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish.	Küplerin çevrimiçi sıralamada tutulur: yayınlamak için genel sıralamayı aç (Sen → Sıralama ve gizlilik).
+Can't reach the board ({0}). Try again later.	Sıralamaya ulaşılamıyor ({0}). Daha sonra tekrar dene.
+You haven't published a cube yet.	Henüz bir küp yayınlamadın.
+No cubes yet. Make the first one!	Henüz küp yok. İlkini sen yap!
+\s· page {0} of {1}	\s· sayfa {0}/{1}
+Previous	Önceki
+More	Devamı
+{0} by {1}, {2} by {3}, {4} likes	{0}, yapan: {1}, {2} çarpı {3}, {4} beğeni
+, cleared	, temizlendi
+, needs your playtest	, deneme oyununu bekliyor
+★ Pick	★ Seçme
+by {0}	yapan: {0}
+maker %d:%02d	yapan %d:%02d
+feels {0} ({1})	zorluk: {0} ({1})
+{0} cleared	{0} kişi temizledi
+✓ you	✓ sen
+Needs your playtest · tap to play it. It goes live once you clear it	Deneme oyununu bekliyor · oynamak için dokun. Temizleyince yayına girer
+Playtested · waiting for a moderator before it goes live	Denendi · yayına girmeden önce moderatör bekleniyor
+Hidden after reports · a moderator will look	Şikâyetler üzerine gizlendi · bir moderatör bakacak
+Unlike	Beğeniyi geri al
+Like	Beğen
+Likes need global rankings	Beğeni için genel sıralama gerekir
+Remove {0}	Kaldır: {0}
+Report {0}	Şikâyet et: {0}
+It leaves Community cubes for everyone.	Topluluk küplerinden herkes için kalkar.
+Report {0}?	{0} şikâyet edilsin mi?
+If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.	Başlığı kaba veya kırıcıysa, birkaç şikâyetten sonra bir moderatör bakana kadar gizlenir.
+Cancel	İptal
+Report	Şikâyet et
+Thanks, reported	Teşekkürler, şikâyetin alındı
+How hard was it?	Ne kadar zordu?
+Easy	Kolay
+Just right	Kararında
+Hard	Zor
+{0}, rate {1}	{0}, {1} küpünü oyla
+Tap a day to play its cube. Past ones don't touch your streak.	Küpünü oynamak için bir güne dokun. Geçmiş günler serini etkilemez.
+Earlier month	Önceki ay
+Later month	Sonraki ay
+solved on the day	gününde çözüldü
+solved later	sonradan çözüldü
+not solved, tap to play	çözülmedi, oynamak için dokun
+not available	mevcut değil
+{0} solved this month	Bu ay {0} küp çözüldü
+\s· {0} missed, still open	\s· {0} kaçtı, hâlâ açık
+\s· filled: on the day · ring: later	\s· dolu: gününde · halka: sonradan
+Stats	İstatistikler
+Cubes cleared	Temizlenen küp
+Arrows cleared	Temizlenen ok
+Campaign level	Ulaşılan bölüm
+Gold medals	Altın madalyalar
+Full-size stars	Tam boyut yıldızları
+Monthly series finished	Tamamlanan aylık set
+Days with all goals done	Tüm görevlerin bittiği gün
+Wins on par	Par galibiyetleri
+Best daily streak	En iyi günlük seri
+Daily cube · last five weeks	Günlük küp · son beş hafta
+solved	çözüldü
+not yet	henüz değil
+not solved	çözülmedi
+{0} daily cube solved	{0} günlük küp çözüldü
+{0} daily cubes solved	{0} günlük küp çözüldü
+{0}-day streak (best {1})	{0} günlük seri (en iyi {1})
+{0} streak freeze	{0} seri dondurma
+\s· best {0} on {1}	\s· en iyi {0} ({1})
+By mode	Moda göre
+Finish a level and your record shows up here.	Bir bölüm bitir, sonuçların burada görünsün.
+{0} won · {1} lost	{0} galibiyet · {1} yenilgi
+best %d:%02d	en iyi %d:%02d
+avg %d:%02d	ort. %d:%02d
+%.1f bumps a win	galibiyet başına %.1f çarpma
+Badges	Rozetler
+, you	, sen
+. Has a profile	. Profili var
+{0} (you)	{0} (sen)
+Profile	Profil
+Dev	Yapımcı
+Cubit's developer	Cubit'in yapımcısı
+Made Cubit	Cubit'i yaptı
+Add the developer	Yapımcıyı ekle
+{0} made Cubit and would love to be your friend · {1}	{0} Cubit'i yaptı ve arkadaşın olmayı çok ister · {1}
+Add	Ekle
+Loading the profile…	Profil yükleniyor…
+No profile	Profil yok
+This player hasn't made a public profile, or switched it off.	Bu oyuncu herkese açık bir profil oluşturmamış veya profilini kapatmış.
+Player LV {0} · {1} XP	Oyuncu LV {0} · {1} XP
+\s· since\s	\s· katılım\s
+Ranked runs	Sıralamalı turlar
+Levels won	Kazanılan bölüm
+Daily cubes	Günlük küpler
+Daily streak	Günlük seri
+Endless best	Sonsuz rekoru
+World Cubes cleared	Temizlenen Dünya Küpü
+World Cubes won	Kazanılan Dünya Küpü
+Clean runs	Clean turları
+Best runs	En iyi turlar
+{0} · {1}×{2} · {3} arrows	{0} · {1}×{2} · {3} ok
+points	puan
+Badges · {0}	Rozetler · {0}
+Developer	Yapımcı
+Add as a friend	Arkadaş olarak ekle
+Share this profile	Bu profili paylaş
+{0} on Cubit: {1}?c={2}	{0} Cubit'te: {1}?c={2}
+{0} of {1} badges. They live on this phone.	{0}/{1} rozet. Bu telefonda saklanırlar.
+, earned	, kazanıldı
+, locked	, kilitli
+Open profile	Profili aç
+Best run · {0} points	En iyi tur · {0} puan
+{0} has no runs on the board yet.	{0} için sıralamada henüz tur yok.
+Remove friend	Arkadaşı kaldır
+You can add them again with their code.	Koduyla yeniden ekleyebilirsin.
+Keep	Kalsın
+Road to %,d	%,d yolunda
+We made it! The {0} colourway is open for everyone.	Başardık! {0} teması herkese açık.
+At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.	Cubit %,d oyuncuya ulaşınca {0} teması herkese açılır. Bir arkadaşını davet et; ikiniz de 2 ipucu ve bir seri dondurma kazanın.
+Invite a friend	Arkadaşını davet et
+Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}	Benimle Cubit oyna! Ücretsiz, reklamsız bir bulmaca oyunu. Arkadaş kodum {0}; ekle, ikimiz de ödül kazanalım: {1}?f={2}
+Ranks	Sıralama
+{0}, player level {1}, added you as a friend	{0}, oyuncu seviyesi {1}, seni arkadaş olarak ekledi
+Player LV {0} · added you	Oyuncu LV {0} · seni ekledi
+Ignore {0}	Yok say: {0}
+Your friend code {0}. Tap to copy	Arkadaş kodun {0}. Kopyalamak için dokun
+Cubit friend code	Cubit arkadaş kodu
+Friend code copied	Arkadaş kodu kopyalandı
+Your friend code · tap to copy	Arkadaş kodun · kopyalamak için dokun
+Add me on Cubit: my friend code is {0}. {1}?f={2}	Beni Cubit'te ekle: arkadaş kodum {0}. {1}?f={2}
+Share your friend code	Arkadaş kodunu paylaş
+Friends need global rankings. Turn them on to swap codes.	Arkadaşlar için genel sıralama gerekir. Kod alışverişi için aç.
+Couldn't get your friend code ({0}). Try again later.	Arkadaş kodun alınamadı ({0}). Daha sonra tekrar dene.
+Getting your friend code…	Arkadaş kodun alınıyor…
+Friend requests · {0}	Arkadaşlık istekleri · {0}
+Friend's code, like AB12-CD34	Arkadaşının kodu, örneğin AB12-CD34
+A friend code is 8 letters and digits, like AB12-CD34	Arkadaş kodu 8 harf ve rakamdan oluşur, örneğin AB12-CD34
+Already in your friends	Zaten arkadaşların arasında
+Your friends	Arkadaşların
+Loading your friends…	Arkadaşların yükleniyor…
+No friends yet. Share your code, or add theirs above.	Henüz arkadaşın yok. Kodunu paylaş veya onlarınkini yukarıya ekle.
+Player LV {0} ·\s	Oyuncu LV {0} ·\s
+best {0} · {1}	en iyi {0} · {1}
+no runs yet	henüz tur yok
+Not found: {0}. Check the code with your friend.	Bulunamadı: {0}. Kodu arkadaşınla kontrol et.
+This week	Bu hafta
+Leagues need global rankings. Turn them on to join one.	Ligler için genel sıralama gerekir. Birine katılmak için aç.
+Loading your league…	Ligin yükleniyor…
+{0} league · ends in {1}	{0} ligi · {1} sonra biter
+Ends in {0}	{0} sonra biter
+Last week you finished #{0} of {1}.	Geçen hafta {1} oyuncu arasında #{0} oldun.
+{0} Promoted to {1}!	{0} Yükseldin: {1}!
+the next league	bir üst lig
+{0} Down to {1}: win it back this week.	{0} Düştün: {1}. Bu hafta geri kazan.
+the league below	bir alt lig
+{0} You stay in {1}.	{0} Yerin aynı: {1}.
+your league	kendi ligin
+League	Lig
+Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.	Bu hafta sıralamalı turlarda XP kazan. Grubunun ilk {0} oyuncusu bir üst lige çıkar, son {1} oyuncusu bir alt lige düşer. Gruplar en fazla 20 oyuncu alır.
+You're not in a group yet. Finish any ranked run this week to join one.	Henüz bir grupta değilsin. Katılmak için bu hafta sıralamalı bir tur bitir.
+↑ Promotion zone above	↑ Üstü yükselme bölgesi
+↓ Relegation zone below	↓ Altı düşme bölgesi
+\s· {0} clean run	\s· {0} Clean turu
+\s· {0} clean runs	\s· {0} Clean turu
+{0} XP	{0} XP
+Player LV {0} · this device	Oyuncu LV {0} · bu cihaz
+Nobody has solved today's cube yet. Be first.	Bugünün küpünü henüz kimse çözmedi. İlk sen ol.
+Nobody has finished this week's challenge yet.	Bu haftanın mücadelesini henüz kimse bitirmedi.
+No runs on the board yet. Clear a level to be first.	Sıralamada henüz tur yok. İlk olmak için bir bölüm temizle.
+The same cubes for everyone	Herkese aynı küpler
+\s· this device	\s· bu cihaz
+Today's cube	Bugünün küpü
+Play it to get on the board	Sıralamaya girmek için oyna
+Daily cube · {0}	Günlük küp · {0}
+Weekly challenge · week of {0}	Haftalık mücadele · {0} haftası
+Global rankings are off. You're seeing this device only.	Genel sıralama kapalı. Yalnızca bu cihazı görüyorsun.
+Daily and weekly boards	Günlük ve haftalık sıralamalar
+The same cube for everyone. See where your taps and time land.	Herkese aynı küp. Dokunuş sayın ve süren kaçıncı sırada, gör.
+Leagues and friends	Ligler ve arkadaşlar
+A weekly league of 20 players, and friends to race as ghosts.	20 oyunculuk haftalık bir lig ve hayalet olarak yarışacağın arkadaşlar.
+The World Cube	Dünya Küpü
+One giant cube every player clears together, live.	Bütün oyuncuların birlikte, canlı temizlediği dev bir küp.
+Only your name, level and runs go to the board. No email, no account.	Sıralamaya yalnızca adın, seviyen ve turların gider. E-posta yok, hesap yok.
+Turn on global rankings	Genel sıralamayı aç
+Loading the board…	Sıralama yükleniyor…
+Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.	Cubit internete ulaşamıyor. Çevrimiçiysen uygulamanın ağ erişimi büyük olasılıkla kapalıdır: GrapheneOS'ta Cubit için Ağ iznini ver. Şimdilik bu cihaz gösteriliyor.
+Open app permissions	Uygulama izinlerini aç
+Retry	Tekrar dene
+Can't reach the board ({0}). Showing this device.	Sıralamaya ulaşılamıyor ({0}). Bu cihaz gösteriliyor.
+Global board · top {0} of {1} players	Genel sıralama · {1} oyuncudan ilk {0}
+Global board · {0} players	Genel sıralama · {0} oyuncu
+Players	Oyuncular
+Best	En iyi
+You	Sen
+Player level {0}	Oyuncu seviyesi {0}
+Rename	Ad değiştir
+{0} / {1} XP to level {2}	Seviye {2} için {0} / {1} XP
+Streak	Seri
+Cubes	Küp
+Hints	İpucu
+Wins, times and your daily calendar	Galibiyetler, süreler ve günlük takvimin
+{0} of {1} earned	{0}/{1} kazanıldı
+Settings	Ayarlar
+Look	Görünüm
+My look, arrows, grid	Tarzım, oklar, ızgara
+{0} colourway, arrows, grid	{0} teması, oklar, ızgara
+Sound and touch	Ses ve dokunuş
+Sound	Ses
+music	müzik
+vibration	titreşim
+{0} on	{0} açık
+{0} off	{0} kapalı
+Language	Dil
+\s· follows the phone	\s· telefonun dili
+Daily reminder	Günlük hatırlatma
+On ·\s	Açık ·\s
+Off	Kapalı
+Accessibility	Erişilebilirlik
+Stripe, left-handed, high contrast	Şerit, solak, yüksek kontrast
+Rankings and privacy	Sıralama ve gizlilik
+Global rankings on	Genel sıralama açık
+\s· public profile	\s· herkese açık profil
+Rankings off · all stays on this phone	Sıralama kapalı · her şey bu telefonda kalır
+Backup and reset	Yedekleme ve sıfırlama
+Move your progress to another phone	İlerlemeni başka bir telefona taşı
+About	Hakkında
+Version {0}, what's new, links	Sürüm {0}, yenilikler, bağlantılar
+Cubit {0} · by Tay März · MIT	Cubit {0} · yapan: Tay März · MIT
+Cubit {0} by Tay März, taymaerz.de	Cubit {0}, yapan: Tay März, taymaerz.de
+{0} am	ÖÖ {0}
+noon	öğlen
+{0} pm	ÖS {0}
+Your name	Adın
+Up to 16 characters. It's the name on the boards when global rankings are on.	En fazla 16 karakter. Genel sıralama açıkken sıralamalarda görünen ad budur.
+Save	Kaydet
+Colourway	Tema
+{0} colourway	{0} teması
+{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.	{0} teması, kilitli. Cubit {1} oyuncuya ulaşınca herkese açılır.
+Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!	{0} yolunda: Cubit {2} oyuncuya ulaşınca {1} teması herkese açılır. Sıralama → Arkadaşlar üzerinden bir arkadaşını davet et!
+{0} colourway, locked. Earn the {1} badge.	{0} teması, kilitli. {1} rozetini kazan.
+Earn the "{0}" badge to unlock {1}: {2}	{1} temasını açmak için "{0}" rozetini kazan: {2}
+Faded colourways open as you earn badges.	Soluk temalar rozet kazandıkça açılır.
+Build my own look	Kendi tarzımı oluştur
+Change my look	Tarzımı değiştir
+Corners	Köşeler
+Sharp	Keskin
+Standard	Standart
+Round	Yuvarlak
+Lettering	Yazı tipi
+Phone	Telefon
+Typewriter	Daktilo
+Serif	Serif
+Arrow colour	Ok rengi
+Colourway default	Temanın varsayılanı
+Arrow colour {0}	Ok rengi {0}
+Arrow weight	Ok kalınlığı
+Lines per side	Her yüze bir hat
+Colour each face like a transit line so you always know which side you're on.	Her yüzü bir metro hattı gibi renklendirir; hangi yüzde olduğunu hep bilirsin.
+Side dots	Yüz noktaları
+Faint dice dots on each face. Opposite sides add up to seven.	Her yüzde silik zar noktaları. Karşılıklı yüzlerin toplamı yedidir.
+Grid	Izgara
+A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.	Her boş hücrede silik bir nokta; okun kenara giden yolunu izlemek kolaylaşır.
+Lighter effects	Hafif efektler
+Fewer shadows, sparks and pulses, so the game runs smoother on older phones.	Daha az gölge, kıvılcım ve parıltı; oyun eski telefonlarda daha akıcı çalışır.
+Plain cubes	Sade küpler
+Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.	Sadece oklar ve küp: bomba, çift yönlü ok veya solucan deliği yok. Dünya Küpü herkes için olduğu gibi kalır.
+Background	Arka plan
+Cube	Küp
+Arrows	Oklar
+Accent	Vurgu
+Text	Metin
+Panels	Paneller
+My look	Tarzım
+Every colour is yours to pick. The corners and the lettering are on the Look page.	Her rengi sen seçersin. Köşeler ve yazı tipi Görünüm sayfasında.
+Wear my look	Tarzımı kullan
+Off, the colourway you had before is back.	Kapatınca önceki tema geri gelir.
+Shown a little lighter or darker than you picked, so everything stays readable: {0}.	Her şey okunaklı kalsın diye seçtiğinden biraz daha açık ya da koyu gösteriliyor: {0}.
+Start from a colourway	Bir temadan başla
+Pass it on	Başkasına ver
+A look is a short code: colours, corners and lettering. Anyone with Cubit can wear yours.	Tarz kısa bir koddur: renkler, köşeler ve yazı tipi. Cubit'i olan herkes seninkini kullanabilir.
+Share my look	Tarzımı paylaş
+My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:	Cubit tarzım. Bağlantıyı Cubit olan bir telefonda aç ya da Sen → Görünüm → Tarzım altına yapıştır:
+A look code or link	Tarz kodu veya bağlantısı
+Wear it	Kullan
+That isn't a look code	Bu bir tarz kodu değil
+Colour as hex	Onaltılık renk
+Colour picker. The field under it takes the colour as hex.	Renk seçici. Altındaki alana rengi onaltılık olarak yazabilirsin.
+Use this colour	Bu rengi kullan
+Start from	Başlangıç
+Your look takes this colourway's colours. Your own are replaced.	Tarzın bu temanın renklerini alır. Kendi renklerin değişir.
+Wear this look?	Bu tarz kullanılsın mı?
+It takes the place of your own look. The colourways stay as they are.	Kendi tarzının yerini alır. Temalar olduğu gibi kalır.
+It becomes your own look. The colourways stay as they are.	Senin tarzın olur. Temalar olduğu gibi kalır.
+Sound effects	Ses efektleri
+Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.	Hışırtılar, çarpmalar, tabela şakırtıları ve pembe ok çıkınca çalan fanfar.
+Music	Müzik
+A quiet loop under the menus and a slightly busier one while you play.	Menülerde sakin bir döngü, oynarken biraz daha hareketlisi.
+Music volume	Müzik sesi
+Vibration	Titreşim
+Taps, slides, bumps and the win, felt as well as heard.	Dokunuş, kayma, çarpma ve galibiyet: duyduğun kadar hissedersin.
+The names of other players, their cubes and the changelog stay as they were written.	Diğer oyuncuların adları, küpleri ve değişiklik günlüğü yazıldıkları gibi kalır.
+Follow the phone	Telefonun dili
+One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.	Seçtiğin saatte günde tek bildirim; yalnızca bugünün küpü henüz çözülmediyse, varsa serinle birlikte. Başka hiçbir şey, asla.
+Remind me at	Hatırlatma saati
+Remind me	Bana hatırlat
+Your streak is {0} day right now.	Serin şu anda {0} gün.
+Your streak is {0} days right now.	Serin şu anda {0} gün.
+Mark the pink arrow	Pembe oku işaretle
+A stripe down the target, so it stands out without relying on colour.	Hedef okun üzerinde boydan boya bir şerit; renge bağlı kalmadan öne çıkar.
+Left-handed	Solak
+Mirror the in-game controls: close on the right, the camera button on the left.	Oyun içi kontrolleri ters çevirir: kapatma sağda, kamera düğmesi solda.
+Careful taps	Dikkatli dokunuş
+The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.	Bir oka ilk dokunuş yalnızca çıkış yolunu gösterir. Göndermek için tekrar dokun; parmağın kaysa da can gitmez.
+High contrast	Yüksek kontrast
+The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.	Kontrast teması: siyah ve beyaz; hat renkleri renk körü oyuncular için de ayırt edilir.
+Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.	Görünüm'deki Ok kalınlığı küçük ekranlar için 14'e kadar çıkar. Cubit ayrıca sistemin yazı boyutuna ve Animasyonları kaldır ayarına uyar.
+Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.	Cubit tamamen çevrimdışı çalışır: hesap yok, e-posta yok, reklam yok, izleyici yok. Bu telefondan yalnızca burada açtıkların çıkar.
+Global rankings	Genel sıralama
+Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.	Adını, seviyeni ve turlarını ortak Cubit sıralamasına gönderir: günlük sıralamalar, ligler, arkadaşlar, topluluk küpleri ve Dünya Küpü.
+Public profile	Herkese açık profil
+A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.	Bağlantına sahip herkesin görebileceği bir sayfa: ad, seviye, rozetler, seri ve en iyi turlar. Kapatınca yayından kalkar.
+Couldn't reach the board ({0}). Try the switch again later.	Sıralamaya ulaşılamadı ({0}). Anahtarı daha sonra tekrar dene.
+Share my profile	Profilimi paylaş
+My Cubit profile: {0}?c={1}	Cubit profilim: {0}?c={1}
+Share your profile	Profilini paylaş
+Couldn't reach the board ({0})	Sıralamaya ulaşılamadı ({0})
+Send crash reports	Çökme raporları gönder
+If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.	Cubit çökerse neyin ters gittiğini gönderir (uygulama ve Android sürümü, telefon modeli, hata); seni tanıtan hiçbir şey olmadan. Yalnızca genel sıralama açıkken.
+One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.	Tek bir şey ağa kendiliğinden başvurur: günde bir kez yeni sürüm kontrolü. Seninle ilgili hiçbir şey göndermez; Sen → Hakkında altından kapatılır.
+Your data	Verilerin
+Privacy policy	Gizlilik politikası
+Delete my data from the board	Verilerimi sıralamadan sil
+Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.	Genel sıralamayı kapatınca yeni bir şey gönderilmez. Silme sayfası, sıralamada zaten olanları nasıl kaldırtacağını anlatır.
+A backup holds your progress, settings and your place on the board. Keep it private.	Yedek; ilerlemeni, ayarlarını ve sıralamadaki yerini içerir. Kimseyle paylaşma.
+Save a backup file	Yedek dosyası kaydet
+Copy a backup code	Yedek kodu kopyala
+Cubit backup	Cubit yedeği
+Backup code copied. Keep it private: it also moves your place on the board.	Yedek kodu kopyalandı. Kimseyle paylaşma: sıralamadaki yerini de taşır.
+Restore a backup	Yedeği geri yükle
+Start over	Baştan başla
+Reset progress	İlerlemeyi sıfırla
+Reset progress?	İlerleme sıfırlansın mı?
+Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.	Bölüm, XP, ipucu, rozet, seri ve yerel skorların silinir. Ayarların ve genel sıralamadaki kaydın kalır.
+Reset	Sıfırla
+Progress reset	İlerleme sıfırlandı
+Version	Sürüm
+No ads, ever. Made by one person.	Reklam yok, hiç olmayacak. Tek kişi yaptı.
+Check for updates	Güncellemeleri denetle
+Checking {0}…	{0} denetleniyor…
+Couldn't reach {0}. Check your connection, or Cubit's Network permission.	{0} ile bağlantı kurulamadı. Bağlantını veya Cubit'in Ağ iznini kontrol et.
+What's new	Yenilikler
+You're on the latest version.	En son sürümdesin.
+Check automatically	Otomatik denetle
+Once a day, ask {0} for a newer version and show a small card on the Play screen.	Günde bir kez {0} üzerinden yeni sürüm var mı diye bakar ve Oyna ekranında küçük bir kart gösterir.
+What's new in {0}	{0} sürümündeki yenilikler
+Website	Web sitesi
+Made by Tay März	Yapan: Tay März
+Add {0} as a friend	Arkadaş olarak ekle: {0}
+Source code and licences	Kaynak kodu ve lisanslar
+Changelog	Değişiklik günlüğü
+Cubit on F-Droid	F-Droid'de Cubit
+This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.	Bu, klon sürümdür ({0}). Bu telefondaki diğer Cubit'in yanında kendi ilerlemesini tutar; Yedekleme ve sıfırlama ilerlemeyi ikisi arasında taşır.
+Support Cubit	Cubit'i destekle
+Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.	Cubit ücretsiz ve reklamsız. Hoşuna gidiyorsa katkıda bulunabilirsin. Sıralama sunucusunu ayakta tutar.
+Sponsors	Sponsorlar
+Everything on this phone (progress, settings and your place on the board) is replaced by the backup.	Bu telefondaki her şeyin (ilerleme, ayarlar ve sıralamadaki yerin) yerini yedek alır.
+Open a backup file	Yedek dosyası aç
+Or paste a backup code	Veya bir yedek kodu yapıştır
+Paste the code ({0}…)	Kodu yapıştır ({0}…)
+Restore from the code	Koddan geri yükle
+Restored	Geri yüklendi
+That backup file stops part-way. Save a new one on the old phone.	Bu yedek dosyası yarıda kesiliyor. Eski telefonda yenisini kaydet.
+That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.	Bu kod yarıda kesiliyor: yalnızca {0} karakteri ulaştı. Hepsini yeniden kopyala veya yedek dosyası kullan.
+That file isn't a Cubit backup. Use a file made with Save a backup file.	Bu dosya bir Cubit yedeği değil. Yedek dosyası kaydet ile oluşturulmuş bir dosya kullan.
+That code doesn't read. Copy it again, all of it, or use a backup file.	Bu kod okunamıyor. Hepsini yeniden kopyala veya yedek dosyası kullan.
+Cubit backup {0}.txt	Cubit yedeği {0}.txt
+No file app to save to here. Copy a backup code instead.	Burada kaydedecek bir dosya uygulaması yok. Bunun yerine yedek kodu kopyala.
+No file app to open from here. Paste the code instead.	Burada dosya açacak bir uygulama yok. Bunun yerine kodu yapıştır.
+Backup saved. Keep it private: it also moves your place on the board.	Yedek kaydedildi. Kimseyle paylaşma: sıralamadaki yerini de taşır.
+Couldn't save the backup there. Try another place.	Yedek oraya kaydedilemedi. Başka bir yer dene.
+Couldn't open that file.	Bu dosya açılamadı.
+Cubit {0}	Cubit {0}
+In {0}	{0} sürümünde
+Got it	Anladım
+Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit'i tek kişi yapıyor; ücretsiz ve reklamsız kalıyor. Gününü güzelleştiriyorsa bir kahve, sıralamayı ayakta tutar.
+Check again	Yeniden denetle
+What should we call you?	Sana ne diyelim?
+Join the global rankings?	Genel sıralamaya katılıyor musun?
+Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.	Günlük sıralamalar, haftalık lig, arkadaşlar ve Dünya Küpü. Adın, seviyen ve turların ortak Cubit sıralamasına gider. Hesap yok, e-posta yok; istediğin zaman Sen sekmesinden kapatabilirsin.
+Join rankings	Sıralamaya katıl
+Play offline	Çevrimdışı oyna
+WELCOME	MERHABA
+Clean mode	Clean modu
+Score	Skor
+Time	Süre
+Mistakes	Hata
+Powerups	Güçlendirmeler
+Perfect run	Kusursuz tur
+This run was saved before Cubit kept run details.	Bu tur, Cubit tur ayrıntılarını tutmaya başlamadan önce kaydedildi.
+Watch replay	Tekrarı izle
+No replay for this run. Runs keep their taps from this version on.	Bu turun tekrarı yok. Turlar dokunuşlarını bu sürümden itibaren saklıyor.
+{0}'s profile	Profil: {0}
+Close	Kapat
+Close replay	Tekrarı kapat
+Replay	Tekrar
+Share as a clip	Klip olarak paylaş
+A solve in Cubit · {0}\n{1}	Cubit'te bir çözüm · {0}\n{1}
+Watch again	Yeniden izle
+Replay position	Tekrar konumu
+Pause	Duraklat
+PLAY	OYNAT
+PAUSE	DURAKLAT
+%02d:%02d · %d arrows	%02d:%02d · %d ok
+Cubit daily #{0}	Cubit günlük #{0}
+Cubit weekly #{0}	Cubit haftalık #{0}
+Cubit · {0}	Cubit · {0}
+Cubit run	Cubit turu
+Share your run	Turunu paylaş
+Making the clip…	Klip hazırlanıyor…
+Couldn't make the clip	Klip hazırlanamadı
+Cubit solve	Cubit çözümü
+Share the clip	Klibi paylaş
+Unwrapping door {0}…	{0}. kapı açılıyor…
+One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.	1–24 Aralık arasında günde bir küp; Cubit her kapı için kurduğu 8 küpten birini seçer: pembe oku en derine gömülü olanı. Kaçırılan kapılar 6 Ocak'a kadar açık kalır. 24 kapıyı da aç; bir rozet ve Kokina temasını kazan.
+Door {0},\s	{0}. kapı,\s
+done	tamam
+open	açık
+opens on {0} December	{0} Aralık'ta açılır
+DONE	Tamam
+OPEN	Açık
+{0} DEC	{0} Ara
+{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.	{0}. {1} On küp; üç günde bir yenisi, herkese aynı. Bu ay onunu da bitir; {2} damgası, iki ipucu ve bir seri dondurma kazan.
+Cube {0}, {1} by {2},\s	{0}. küp, {1} çarpı {2},\s
+opens on {0} {1}	{0} {1} günü açılır
+Stamps	Damgalar
+No stamps yet. A finished month earns one, and the first earns the Full set badge.	Henüz damga yok. Biten her ay bir damga kazandırır; ilki Tam set rozetini de kazandırır.
+{0} month finished so far.	Şimdiye kadar {0} ay tamamlandı.
+{0} months finished so far.	Şimdiye kadar {0} ay tamamlandı.
+Starting your endless run…	Sonsuz turun başlıyor…
+Pick one for cube {0}	{0}. küp için birini seç
+It lasts for the next cube only, except the hint, which you keep.	Yalnızca sonraki küpte geçerlidir; ipucu hariç, o sende kalır.
++1 life ({0} in all)	+1 can (toplam {0})
++15 seconds on the clock	Süreye +15 saniye
++1 hint (you have {0})	+1 ipucu (sende {0} var)
+Leave this level?	Bölümden çıkılsın mı?
+Save it and pick up where you left off from the Play screen.	Kaydet ve Oyna ekranından kaldığın yerden devam et.
+Keep playing	Oynamaya devam et
+Save and leave	Kaydet ve çık
+Quit level	Bölümü bırak
+Replace your saved level?	Kayıtlı bölüm değiştirilsin mi?
+{0} is saved. Starting {1} throws it away.	Kayıtlı: {0}. {1} başlatılırsa silinir.
+A level	Bir bölüm
+Continue saved level	Kayıtlı bölüme devam et
+Start {0}	Başlat: {0}
+Leave level	Bölümden çık
+Lesson	Ders
+Challenge	Meydan okuma
+Advent	Advent
+Series	Set
+Daily	Günlük
+Weekly	Haftalık
+Free roam	Serbest oyun
+Level	Bölüm
+Time left	Kalan süre
+Use a hint	İpucu kullan
+Lives	Canlar
+Zen · no lives	Zen · can yok
+Clear all · pink last	Tümünü temizle · pembe son
+Left	Kalan
+Take back the last move	Son hamleyi geri al
+Twist a face: then tap the face to turn its arrowheads	Yüz döndür: sonra ok başlarını çevirmek için yüze dokun
+Tap a face to twist its arrowheads	Ok başlarını çevirmek için bir yüze dokun
+Arrows slide forward along their path. Tap one whose way to the edge is clear.	Oklar yolları boyunca ileri kayar. Kenara giden yolu açık olan birine dokun.
+Your best	En iyin
+New arrows	Yeni oklar
+An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.	Turuncu çekirdek bombadır: kendisine değen okları da götürür.\n\nİki baş, iki yönden de çıkabilir demektir.\n\nRenkli halka bir solucan deliğidir: ona ulaşan ok küpün içinden dümdüz geçer ve karşı taraftaki aynı renkli halkadan, gittiği yönde ilerleyerek çıkar.\n\nKüpün içinden geçen kısmı dahil bütün çıkış yolunu görmek için bir oka basılı tut. Nereye çıktığını görmek için bir halkaya basılı tut.\n\nKeşfet → Nasıl oynanır altında her biri için kısa bir ders var.
+Time's up	Süre doldu
+{0} freed it at %d:%02d	{0} · kurtarma süresi %d:%02d
+Ghost: your best	Hayalet: en iyin
+Ghost: {0}	Hayalet: {0}
+Use a hint. You have {0}	İpucu kullan. Sende {0} var
+No hints left. You earn them by levelling up, with perfect runs and on daily cubes.	İpucun kalmadı. Seviye atlayınca, kusursuz turlarla ve günlük küplerde kazanırsın.
+Now find the pink arrow. Clear its way out and tap it to win.	Şimdi pembe oku bul. Çıkış yolunu aç ve kazanmak için ona dokun.
+That's it. Keep clearing. Drag to turn the cube, pinch to zoom.	İşte böyle. Temizlemeye devam et. Çevirmek için sürükle, yakınlaştırmak için sıkıştır.
+Combo {0}	Kombo {0}
+Chain reaction · {0} bombs, {1} arrows	Zincirleme tepkime · {0} bomba, {1} ok
+Nothing to take back	Geri alınacak bir şey yok
+That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Onun önü kapalı. Dokunmadan önce çıkış yolunu görmek için oka basılı tut: yeşil açık, kırmızı kapalı.
+That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Onun önü kapalı: yolunda bir şey var, bu yüzden geri sekiyor. Dokunmadan önce çıkış yolunu görmek için oka basılı tut: yeşil açık, kırmızı kapalı.
+Out of lives	Can bitti
+Lesson done	Ders tamam
+Hint earned · you hold {0}	İpucu kazandın · sende {0} var
+Next: {0}	Sıradaki: {0}
+You've got it	Öğrendin
+Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.	Kazanmak için pembe oku kurtar. Çarpmalar can götürür; süre moda göre değişir.
+Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.	Takıldın mı? Saatin yanındaki lamba düğmesi bir ipucudur: çıkabilecek bir oku aydınlatır.
+Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.	Bir ok çıkabilir mi, emin değil misin? Basılı tut, çıkış yolunu gör. Bütün hareketler: Keşfet → Nasıl oynanır.
+Taps / par	Dokunuş / par
+Global rank	Genel sıra
+Plus {0} XP. Player level {1}, {2} XP to the next level	Artı {0} XP. Oyuncu seviyesi {1}, sonraki seviyeye {2} XP
++{0} XP	+{0} XP
+\s· perfect run	\s· kusursuz tur
+Level up · LV {0}	Seviye atladın · LV {0}
+LV {0} · {1} XP to go	LV {0} · {1} XP kaldı
+Gold medal	Altın madalya
+Silver medal · gold takes {0} tap and no hint	Gümüş madalya · altın için: {0} dokunuş, ipucu yok
+Silver medal · gold takes {0} taps and no hint	Gümüş madalya · altın için: {0} dokunuş, ipucu yok
+Bronze medal · silver takes a win without a bump	Bronz madalya · gümüş için: çarpmadan kazan
+Badge earned · {0}	Rozet kazandın · {0}
+\s· unlocks the {0} colourway	\s· {0} temasını açar
+Daily streak · {0} day	Günlük seri · {0} gün
+Daily streak · {0} days	Günlük seri · {0} gün
+\s· a streak freeze covered {0} missed day	\s· seri dondurma kaçan {0} günü kurtardı
+\s· a streak freeze covered {0} missed days	\s· seri dondurma kaçan {0} günü kurtardı
+\s· next cube in {0}	\s· sonraki küp {0} sonra
+Level up · you're now LV {0} · +{1} hint	Seviye atladın · artık LV {0} · +{1} ipucu
+Streak freeze earned · it covers one missed daily cube (you hold {0})	Seri dondurma kazandın · kaçan bir günlük küpü kurtarır (sende {0} var)
+Daily endless	Günlük sonsuz
+\s· {0} cube cleared · your best is {1}	\s· {0} küp temizlendi · en iyin {1}
+\s· {0} cubes cleared · your best is {1}	\s· {0} küp temizlendi · en iyin {1}
+\s· {0} life carry over	\s· {0} can sonrakine taşınır
+\s· {0} lives carry over	\s· {0} can sonrakine taşınır
+Community cubes count with global rankings on	Topluluk küpleri genel sıralama açıkken sayılır
+Playtest done · {0} goes live once the board checks your run	Deneme oyunu tamam · sıralama turunu doğrulayınca {0} yayına girer
+\s(not on Nightmare: play it on another mode)	\s(Kâbus modunda olmaz: başka bir modda oyna)
+Say how hard {0} was in Community cubes	{0} ne kadar zordu? Topluluk küplerinde söyle
+Advent · {0} of {1} doors done	Advent · {0}/{1} kapı tamam
+Series finished · the {0} stamp, 2 hints and a streak freeze	Set tamamlandı · {0} damgası, 2 ipucu ve bir seri dondurma
+Series · {0} of {1} cubes done	Set · {0}/{1} küp tamam
+Marked solved in Past dailies	Geçmiş günler sayfasında çözüldü olarak işaretlendi
+Your best daily score yet	Yeni günlük skor rekorun
+Your best run was faster	En iyi turun daha hızlıydı
+Faster than your best run	En iyi turundan daha hızlı
+{0} was faster this time	Bu sefer {0} daha hızlıydı
+You beat {0}'s run	{0} geride kaldı
+{0} mistake · a run without one earns 25% more XP	{0} hata · hatasız tur %25 daha fazla XP kazandırır
+{0} mistakes · a run without one earns 25% more XP	{0} hata · hatasız tur %25 daha fazla XP kazandırır
++{0} hint for a perfect daily	Kusursuz günlük küp için +{0} ipucu
++{0} hint for the daily cube	Günlük küp için +{0} ipucu
++{0} hint for a perfect run	Kusursuz tur için +{0} ipucu
+Under par by {0} · a bomb cleared the way	Parın {0} altında · yolu bir bomba açtı
+On par · a well-placed bomb can beat it	Tam par · yerinde bir bomba bunu geçebilir
+On par · nobody can do it in fewer taps	Tam par · kimse daha az dokunuşla yapamaz
+Best combo ×{0}	En iyi kombo ×{0}
+One more win for {0}	{0} için bir galibiyet daha
++{0} hint	+{0} ipucu
++{0} hints	+{0} ipucu
+\sand a streak freeze	\sve bir seri dondurma
+{0} earned	{0} kazanıldı
+The cube grows to {0}	Küp büyüyor: {0}
+Star earned	Yıldız kazandın
+Full size	Tam boyut
+The cube grows	Küp büyüyor
+{0} more levels at {1}×{2}	{1}×{2} boyutunda {0} bölüm daha
+From the next level	Sonraki bölümden itibaren
+Next cube	Sonraki küp
+Your cubes	Küplerin
+Next in {0}	{0} · sonraki küp
+Another cube	Başka bir küp
+Next level	Sonraki bölüm
+Again for silver	Gümüş için tekrar
+Again for gold	Altın için tekrar
+Step up to Normal · ×{0} XP	Normal moda geç · ×{0} XP
+Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.	Sonraki bölümden itibaren Normal: 3 can ve rahat bir süre. Oyna ekranındaki Mod ile geri alırsın.
+Today's cube · {0}-day streak	Bugünün küpü · {0} günlük seri
+Play today's cube	Bugünün küpünü oyna
+Remind me tomorrow	Yarın hatırlat
+One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.	Günde tek hatırlatma, saat {0}; yalnızca küp çözülmediyse. Sen → Günlük hatırlatma altından değiştirilir.
+My solve in Cubit · {0}\n{1}	Cubit'teki çözümüm · {0}\n{1}
+Save cube to {0}	Küpü kaydet: {0}
+Saved to {0} in Explore → Puzzle packs	Kaydedildi: {0} (Keşfet → Bulmaca paketleri)
+Cube {0} cleared	{0}. küp temizlendi
+Cube cleared	Küp temizlendi
+Pink arrow freed	Pembe ok kurtuldu
+20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	20 bölüm kazandın! Cubit ücretsiz ve reklamsız; hoşuna gidiyorsa Ko-fi'de bir kahve destek olur →
+HELD	ASKI
+Cleared	Temizlenen
+Endless over	Sonsuz bitti
+{0} on cube {1}.	{0}: {1}. küp.
+Your best endless run yet	Yeni sonsuz rekorun
+Your best: {0} cube	En iyin: {0} küp
+Your best: {0} cubes	En iyin: {0} küp
+Try today's again	Bugünküyü yeniden dene
+The cube isn't clear yet.	Küp henüz temiz değil.
+The pink arrow is still stuck.	Pembe ok hâlâ sıkışık.
+\sAn easier mode gives more lives and time.	\sDaha kolay bir mod daha çok can ve süre verir.
+Try again	Tekrar dene
+Change mode	Modu değiştir
+Goal done ·\s	Görev tamam ·\s
+Goals done ·\s	Görevler tamam ·\s
+\s· +{0} XP	\s· +{0} XP
+\s· all three today: +{0} hint	\s· bugün üçü de tamam: +{0} ipucu
+Menu	Menü
+Zen	Zen
+No lives · no timer	Can yok · süre yok
+5 lives · no timer	5 can · süre yok
+Normal	Normal
+3 lives · relaxed timer	3 can · rahat süre
+3 lives · tight timer	3 can · sıkı süre
+Expert	Uzman
+1 life · brutal timer	1 can · acımasız süre
+Clean	Clean
+Just the cube · no lives · no timer	Sadece küp · can yok · süre yok
+Nightmare	Kâbus
+Arrows lap the whole cube before leaving · 1 life · no help	Oklar çıkmadan önce küpün çevresini dolaşır · 1 can · yardım yok
+Twist	Twist
+Twist a face to turn its arrowheads · 3 lives · relaxed timer	Ok başlarını çevirmek için bir yüzü döndür · 3 can · rahat süre
+Scan	Tarama
+Shield	Kalkan
+Freeze	Dondur
+Spare life	Yedek can
+Undo	Geri al
+Pocket	Cep
+Tiny 5×5 cubes with the pink arrow at the very bottom.	Pembe okun en dipte olduğu minik 5×5 küpler.
+Needlework	İğne işi
+Short, stubby arrows packed tight on 9×9 faces.	9×9 yüzlere sıkıca dizilmiş kısa, küt oklar.
+Long lines	Uzun hatlar
+Few arrows, all of them long and winding round the cube.	Az sayıda ok; hepsi uzun ve küpün çevresinde kıvrılıyor.
+Monster	Canavar
+18×18 faces. The last one has 63 arrows in the pink one's way.	18×18 yüzler. Sonuncusunda pembe okun yolunda 63 ok var.
+First train out	İlk sefer
+Win your first level.	İlk bölümünü kazan.
+Regular	Müdavim
+Win 10 levels.	10 bölüm kazan.
+Season ticket	Abonman
+Win 100 levels.	100 bölüm kazan.
+Spotless	Tertemiz
+Win without a single bump.	Tek bir çarpma olmadan kazan.
+Signal master	Sinyal ustası
+A perfect run on Expert.	Uzman modunda kusursuz bir tur.
+Night shift	Gece vardiyası
+Win a level on Nightmare.	Kâbus modunda bir bölüm kazan.
+Rush hour	Yoğun saat
+Clear 100 arrows in total.	Toplam 100 ok temizle.
+Terminus	Son istasyon
+Clear 1,000 arrows in total.	Toplam 1.000 ok temizle.
+Express	Ekspres
+Win with 20 or more arrows cleared in under 30 seconds.	30 saniyeden kısa sürede, 20 veya daha fazla ok temizleyerek kazan.
+Purist	Pürist
+Win 10 levels in a row without a hint.	İpucu kullanmadan art arda 10 bölüm kazan.
+Quiet carriage	Sessiz vagon
+Win 10 runs in Clean mode.	Clean modunda 10 tur kazan.
+Commuter	Günlük yolcu
+Solve a daily cube.	Bir günlük küp çöz.
+On fire	Ateş gibi
+Solve the daily cube 7 days in a row.	Günlük küpü art arda 7 gün çöz.
+Grand central	Büyük gar
+Win on a 14×14 cube or bigger.	14×14 veya daha büyük bir küpte kazan.
+Long haul	Uzun yol
+Reach player level 25.	Oyuncu seviyesi 25'e ulaş.
+On par	Tam par
+Win in par or fewer taps.	Par veya daha az dokunuşla kazan.
+Weekender	Haftalık yolcu
+Finish a weekly challenge.	Bir haftalık mücadeleyi bitir.
+Collector	Koleksiyoncu
+Finish every level in a puzzle pack.	Bir bulmaca paketindeki bütün küpleri bitir.
+Demolition	Yıkım
+Clear 10 arrows with one bomb.	Tek bombayla 10 ok temizle.
+Chain reaction	Zincirleme tepkime
+Set off 3 bombs in one chain.	Tek zincirde 3 bomba patlat.
+End of the line	Hattın sonu
+Clear 10 cubes in one endless run.	Tek sonsuz turda 10 küp temizle.
+Every day this month	Ayın her günü
+Solve every daily cube of a month, on the day or from the archive.	Bir ayın bütün günlük küplerini çöz; gününde veya Geçmiş günler üzerinden.
+Open all 24 doors of an advent calendar.	Bir Advent takviminin 24 kapısını da aç.
+Full set	Tam set
+Finish all ten cubes of a monthly series.	Bir aylık setin on küpünü de bitir.
+First class	Birinci mevki
+Hold 10 gold medals on campaign levels.	Bölümlerde 10 altın madalyan olsun.
+Signal	Sinyal
+Platform	Peron
+Metro	Metro
+Night line	Gece hattı
+Daylight	Gün ışığı
+Arcade	Arcade
+Candy	Şeker
+Lavender	Lavanta
+Ocean	Okyanus
+Sunset	Gün batımı
+Forest	Orman
+Mono	Mono
+Contrast	Kontrast
+Holly	Kokina
+Velvet	Kadife
+Ticket	Bilet
+Cubes you saved from the win sheet.	Galibiyet ekranından kaydettiğin küpler.
+My pack	Paketim
+Your {0}-day streak ends tonight	{0} günlük serin bu gece bitiyor
+Keep your {0}-day streak going	{0} günlük serini sürdür
+Today's daily cube is ready	Bugünün günlük küpü hazır
+Advent door {0} is open too.	{0}. Advent kapısı da açık.
+One cube, the same for everyone. A minute or two.	Tek küp, herkese aynı. Bir iki dakika.
+All {0} done · stamp earned	{0} küp de tamam · damga kazanıldı
+Cube {0} done · more to come	{0}. küp tamam · devamı gelecek
+Cube {0} is open	{0}. küp açık
+{0} cube to catch up	{0} küp bekliyor
+{0} cubes to catch up	{0} küp bekliyor
+Short hops	Kısa seferler
+Short, stubby arrows, packed tight.	Kısa, küt oklar; sıkıca dizilmiş.
+Few arrows, each one winding half round the cube.	Az sayıda ok; her biri küpün yarısını dolanıyor.
+Full house	Tam kadro
+Bombs, two-way arrows and wormholes from the first cube on.	İlk küpten itibaren bombalar, çift yönlü oklar ve solucan delikleri.
+Pocket cubes	Cep küpleri
+Small cubes with the pink arrow buried deep.	Pembe okun derine gömülü olduğu küçük küpler.
+Giants	Devler
+Big cubes. Take your time.	Büyük küpler. Acele etme.
+January	Ocak
+February	Şubat
+March	Mart
+April	Nisan
+May	Mayıs
+June	Haziran
+July	Temmuz
+August	Ağustos
+September	Eylül
+October	Ekim
+November	Kasım
+December	Aralık
+Daily cube	Günlük küp
+Daily cube · solved today	Günlük küp · bugün çözüldü
+just now	az önce
+{0} min ago	{0} dk önce
+{0} h ago	{0} sa önce
+yesterday	dün
+{0} days ago	{0} gün önce
+reached LV {0}	LV {0} oldu
+cleared {0}	temizledi: {0}
+a cube	bir küp
+\sin %d:%02d	\s(%d:%02d)
+\s· %,d pts	\s· %,d puan
+easy	kolay
+just right	kararında
+hard	zor
+day streak	günlük seri
+Daily done ✓	Günlük tamam ✓
+Advent door {0} is still open.	{0}. Advent kapısı hâlâ açık.
+See you tomorrow for the next cube.	Sonraki küp için yarın görüşürüz.
+Daily cube waiting	Günlük küp bekliyor
+Solve it to make it {0} days.	Çöz, serin {0} gün olsun.
+\sDoor {0} too.	\s{0}. kapı da var.
+Today's daily cube	Bugünün günlük küpü
+And advent door {0}. Tap to play.	Bir de {0}. Advent kapısı. Oynamak için dokun.
+Same cube for everyone. Tap to play.	Herkese aynı küp. Oynamak için dokun.
+Arrows freed	Kurtarılan ok
+Best streak	En iyi seri
+{0} days	{0} gün
+Player level	Oyuncu seviyesi
+Favourite mode	Favori mod
+Fastest win	En hızlı galibiyet
+Top score	En yüksek skor
+Endless record	Sonsuz rekoru
+Advent doors	Advent kapıları
+{0} of {1}	{0}/{1}
+Time solving	Çözme süresi
+%dh %02dm	%d sa %02d dk
+{0} min	{0} dk
+My {0} in Cubit 🟪 {1} cubes cleared,\s	Cubit'te {0} yılım 🟪 {1} küp temizlendi,\s
+{0} arrows freed	{0} ok kurtarıldı
+, best streak {0} days 🔥	, en iyi seri {0} gün 🔥
+. What was yours?\n#CubitWrapped\n{0}	. Seninki nasıldı?\n#CubitWrapped\n{0}
+Update	Güncelle
+A new version of Cubit is on Google Play.	Cubit'in yeni bir sürümü Google Play'de.
+A new version is on Google Play. It installs over this one and keeps your progress.	Yeni bir sürüm Google Play'de. Bunun üzerine kurulur, ilerlemen korunur.
+full clear	tam temizlik
+Playtest	Deneme oyunu
+Community	Topluluk
+Your cube	Senin küpün
+Platinum	Platin
+Diamond	Elmas

@@ -1,0 +1,1122 @@
+# Cubit in Chinese (Simplified). One text a line: the English as the code has it, a tab, the translation.
+# {0}, {1} and %d are filled in by the app and must stay. \n is a line break, \s a space at the start or end.
+# A text with no line here is shown in English. The test I18nTest checks this file against the code.
+Open F-Droid	打开 F-Droid
+Cubit {0} is on F-Droid.	Cubit {0} 已在 F-Droid 上架。
+Version {0} is on F-Droid. Update it there, like any other app.	版本 {0} 已在 F-Droid 上架。像其他应用一样在那里更新即可。
+Get it	获取
+Cubit {0} is out.	Cubit {0} 已发布。
+Version {0} is out. It installs over this one and keeps your progress.	版本 {0} 已发布。可直接覆盖安装，进度会保留。
+Download {0}	下载 {0}
+All {0} doors done · Happy holidays!	{0} 扇门全部完成 · 节日快乐！
+Door {0} done · next one tomorrow	第 {0} 扇门已完成 · 明天开下一扇
+Door {0} is open	第 {0} 扇门已开放
+\s· {0} to catch up	\s· 还有 {0} 个待补
+{0} door to catch up	{0} 扇门待补
+{0} doors to catch up	{0} 扇门待补
+Level {0}	第 {0} 关
+Daily {0}	每日 {0}
+Week of {0}	每周 {0}
+Free {0}	自由 {0}
+Advent door {0}	圣诞第 {0} 扇门
+{0} series {1}	{0}系列 {1}
+Daily endless {0}	每日无尽 {0}
+Endless {0}	无尽 {0}
+{0}'s challenge	{0} 的挑战
+Cube of {0}	{0} 的方块
+Star {0}	第 {0} 颗星
++2 hints and a streak freeze	+2 提示和 1 个连胜保护
++1 hint	+1 提示
+Clear 60 arrows	清除 60 个箭头
+Win 2 cubes	解开 2 个方块
+Clear 120 arrows	清除 120 个箭头
+Win a campaign level	赢下 1 个主线关卡
+Win a cube without a bump	零碰撞解开 1 个方块
+Clear 8 arrows in one combo	一次连击清除 8 个箭头
+Win 2 cubes without a hint	不用提示解开 2 个方块
+Clear 30 arrows in one cube	在一个方块中清除 30 个箭头
+Clear 2 cubes in an endless run	在一次无尽挑战中解开 2 个方块
+Win a puzzle pack cube	解开 1 个谜题包方块
+Solve a past daily cube	解开 1 个往期每日方块
+Win a custom cube	解开 1 个自定义方块
+Bombs	炸弹
+An orange core takes its neighbours along	橙色核心会带走相邻的箭头
+The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.	带橙色核心的箭头是炸弹。送走它，所有与它相接的箭头都会一起离开。
+Look for a bomb in a crowded spot: one tap can open up a whole side.	找找拥挤处的炸弹：点一下就能清开一整面。
+A bomb clears every arrow touching it, and a bomb caught in the blast goes off too. They never take the pink arrow's win away: use them to open up a crowded side.	炸弹会清除所有与它相接的箭头，被波及的炸弹也会引爆。它们绝不会夺走粉色箭头带来的胜利：用它们清开拥挤的一面吧。
+Two-way arrows	双向箭头
+Two heads: it leaves either way	两个头：两边都能离开
+An arrow with two heads can leave either way. If its front is blocked, it backs out tail first.	有两个头的箭头可以朝任一方向离开。前方被挡住时，它会倒着退出去。
+A two-way arrow only bumps when both of its ways are blocked.	双向箭头只有在两个方向都被挡住时才会碰撞。
+A two-way arrow leaves head first if it can and tail first if it can't. Hold one to see which way it will go.	双向箭头能前进就前进，不能就倒退。长按它可查看它会走哪边。
+Wormholes	虫洞
+A ring leads straight through the cube	圆环直接穿过方块
+A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.	彩色圆环就是虫洞。箭头到达后会钻进方块，从另一面同色的圆环出来。
+Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.	长按箭头可查看它的完整去路，包括穿过圆环之后的部分。长按圆环可查看它通向哪里。
+An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.	箭头穿过虫洞后方向不变，所以挡住它的东西可能在方块的另一面。长按箭头，它的去路会透过方块显示出来。
+A friend	一位好友
+Shared pack	分享的谜题包
+Shared with you · {0} cubes	分享给你 · {0} 个方块
+cleared	清空
+freed	解救
+{0} 🟪 {1} in {2} tap (par {3})	{0} 🟪 用 {2} 步{1}（标准 {3}）
+{0} 🟪 {1} in {2} taps (par {3})	{0} 🟪 用 {2} 步{1}（标准 {3}）
+\s⭐ under par	\s⭐ 低于标准
+💥 {0} bump	💥 {0} 次碰撞
+💥 {0} bumps	💥 {0} 次碰撞
+{0} pts	{0} 分
+🔥 {0}-day streak	🔥 连胜 {0} 天
+Add me on Cubit: {0}	在 Cubit 加我好友：{0}
+Join the World Cube?	加入世界方块？
+It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.	世界方块在 Cubit 排行榜上进行，所以这会开启全球排行榜：你的名字和等级也会上榜。
+Turn on and join	开启并加入
+Not now	暂不
+Fetching the World Cube…	正在获取世界方块…
+Couldn't reach the World Cube ({0})	无法连接世界方块（{0}）
+Leave the World Cube	离开世界方块
+World Cube	世界方块
+Arrows left	剩余箭头
+Every arrow you clear is gone for everyone. Free the pink one to win the cube.	你清除的每个箭头都会对所有人消失。解救粉色箭头即可赢下这个方块。
+Reset camera, or find the last arrows	重置视角，或找出最后的箭头
+Nobody has cleared an arrow on this cube yet. Be first.	还没有人在这个方块上清除过箭头。来当第一个吧。
+{0} player on this cube	{0} 位玩家在这个方块上
+{0} players on this cube	{0} 位玩家在这个方块上
+\s· most:\s	\s· 最多:\s
+\s· #{0} was freed by {1}	\s· #{0} 由 {1} 解开
+You freed World Cube #{0}! Your name is on it for good.	你解开了世界方块 #{0}！你的名字将永远留在上面。
+Someone just freed that one. Here's the new World Cube.	刚刚有人解开了那个方块。这是新的世界方块。
+World Cube #{0} was freed{1}. On to #{2}.	世界方块 #{0} 已完成{1}。前往 #{2}。
+\sby {0}	\s(由 {0} 解开)
+That challenge link is broken	这个挑战链接已损坏
+That pack link is broken	这个谜题包链接已损坏
+You already have a pack called {0}	你已有名为 {0} 的谜题包
+{0} is in your puzzle packs	{0} 已加入你的谜题包
+That look link is broken	这个风格链接已损坏
+That's your own code	这是你自己的好友码
+Friend added. Turn on global rankings to see their runs.	已添加好友。开启全球排行榜即可查看对方的成绩。
+Friend added. They'll get your request once Cubit reaches the board.	已添加好友。Cubit 连上排行榜后，对方会收到你的请求。
+No player has the code {0}. Check it with your friend.	没有玩家使用好友码 {0}。请和好友核对一下。
+You and {0} are friends now	你和 {0} 已成为好友
+Added {0} · they'll get a request to add you back	已添加 {0} · 对方会收到回加请求
+Cubit reached {0} players! The {1} colourway is yours: You → Look	Cubit 玩家数达到 {0}！“{1}”配色归你了：我的 → 外观
+Invite reward: +{0} hints and {1}. Thanks for bringing a friend!	邀请奖励：+{0} 提示和 {1}。感谢你带来新朋友！
+a streak freeze	1 个连胜保护
+{0} streak freezes	{0} 个连胜保护
+A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}	送你一个 Cubit 谜题包：{0}，共 {1} 个方块。{2}?pack={3}
+Share {0}	分享 {0}
+Cubit	Cubit
+Free the pink arrow	解救粉色箭头
+Building a {0}×{1} cube	正在生成 {0}×{1} 方块
+LOADING	LOADING
+, selected	, 已选中
+, {0} friend request	, {0} 个好友请求
+, {0} friend requests	, {0} 个好友请求
+Back	返回
+{0}, level {1}. Your stats, badges and settings	{0}，{1} 级。你的统计、徽章和设置
+LV {0}	LV {0}
+Preview of level {0}	第 {0} 关预览
+Saved level	已保存的关卡
+SAVED RUN	SAVED RUN
+LEVEL %03d	LEVEL %03d
+Continue	继续
+Play	游玩
+{0} cube cleared	已解开 {0} 个方块
+{0} cubes cleared	已解开 {0} 个方块
+{0} arrows left	剩余 {0} 个箭头
+Building the cube…	正在生成方块…
+{0} arrows	{0} 个箭头
+par {0}	标准 {0}
+no lives	不限生命
+{0} life	{0} 条命
+{0} lives	{0} 条命
+Discard saved level	放弃已保存的关卡
+Discard saved level?	放弃已保存的关卡？
+Its progress is lost.	它的进度将会丢失。
+Keep it	保留
+Discard	放弃
+Mode: {0}	模式：{0}
+, full clear	, 全清
+. {0}. Change it	. {0}. 点击更改
+Mode	模式
+\s· Full clear	\s· 全清
+Change	更改
+Today	今日
+{0}-day streak	连胜 {0} 天
+Daily cube #{0}	每日方块 #{0}
+Done · next in {0}	已完成 · {0} 后更新
+Streak ends in {0}	连胜将在 {0} 后中断
+One cube for everyone	所有人同一个方块
+Again	再玩
+Weekly challenge	每周挑战
+Done · resets Monday	已完成 · 周一重置
+16×16 · earns a streak freeze	16×16 · 可得连胜保护
+Advent calendar	圣诞倒数日历
+{0} series	{0}系列
+Your {0} in Cubit	你的 Cubit {0} 年
+Your year in numbers	用数字回顾你的一年
+Your year is ready!	你的年度回顾已就绪！
+Today's goals	今日目标
+All done · +{0} hint	全部完成 · +{0} 提示
+{0} of {1} · +{2} XP each	{0}/{1} · 每个 +{2} XP
+, done	, 已完成
+, {0} of {1}	, {0}/{1}
+, not done yet	, 尚未完成
+. Opens it	. 点击打开
+Done	完成
+Win this for {0}	再赢 1 关：{0}
+{0} levels to {1}	再赢 {0} 关：{1}
+Next star: {0}	下一颗星：{0}
+Next cube size: {0}	下一个方块尺寸：{0}
+, {0} level away. It earns {1}. Opens cube sizes	, 还差 {0} 关. 奖励 {1}. 点击打开方块尺寸
+, {0} levels away. It earns {1}. Opens cube sizes	, 还差 {0} 关. 奖励 {1}. 点击打开方块尺寸
+Cube sizes	方块尺寸
+The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.	方块会随着你的胜利变大，从 {0}×{1} 到 {2}×{3}。每到一个新尺寸可得 1 个提示，到达中间尺寸和最大尺寸时可得 2 个提示和 1 个连胜保护。到达最大尺寸后，每 {4} 关可得一颗星。
+Next: {0}, {1} level away, {2}	下一个：{0}，还差 {1} 关，{2}
+Next: {0}, {1} levels away, {2}	下一个：{0}，还差 {1} 关，{2}
+Next star	下一颗星
+Next size	下一尺寸
+{0} level away · {1}	还差 {0} 关 · {1}
+{0} levels away · {1}	还差 {0} 关 · {1}
+Play level {0}	开始第 {0} 关
+Levels and medals	关卡与奖牌
+{0} gold · {1} silver · {2} bronze	{0} 金 · {1} 银 · {2} 铜
+Sizes	尺寸
+where it starts	起点
+{0} by {1},\s	{0}×{1},\s
+levels {0} to {1}	第 {0} 至 {1} 关
+from level {0}	第 {0} 关起
+, you are here	, 你在这里
+, reached	, 已到达
+Levels {0}–{1}	第 {0}–{1} 关
+From level {0}	第 {0} 关起
+You are here	你在这里
+Stars	星星
+Stars start at {0}×{1}: one for every {2} levels you win there.	星星从 {0}×{1} 开始：在该尺寸每赢 {2} 关得一颗。
+No stars yet. The first is {0} level away.	还没有星星。离第一颗还差 {0} 关。
+No stars yet. The first is {0} levels away.	还没有星星。离第一颗还差 {0} 关。
+{0} star so far. Every fourth one earns two hints and a streak freeze.	目前有 {0} 颗星。每第四颗可得 2 个提示和 1 个连胜保护。
+{0} stars so far. Every fourth one earns two hints and a streak freeze.	目前有 {0} 颗星。每第四颗可得 2 个提示和 1 个连胜保护。
+Levels	关卡
+Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one.	你赢下的每一关都会留下一枚奖牌：获胜得铜牌，零碰撞获胜得银牌，零碰撞、不用提示且在标准步数内获胜得金牌。点击关卡可重玩，争取更好的奖牌。
+Win your first level and it shows up here.	赢下第一关后，它会显示在这里。
+Gold	黄金
+Silver	白银
+Bronze	青铜
+Level {0} · go for gold	第 {0} 关 · 冲击金牌
+Every level is gold. Win the next one to add to them.	每一关都是金牌。赢下一关，再添一枚。
+{0}×{1} · levels {2}–{3}	{0}×{1} · 第 {2}–{3} 关
+{0} of {1} gold	金牌 {0}/{1}
+Level {0},\s	第 {0} 关,\s
+gold medal	金牌
+silver medal	银牌
+bronze medal	铜牌
+. Plays it again	. 点击重玩
+This week: {0} of 7 daily cubes solved	本周：已解开 {0}/7 个每日方块
+MTWTFSS	一二三四五六日
+Explore	探索
+Together	一起玩
+One giant cube, cleared by everyone	一个巨型方块，所有人一起清除
+Join	加入
+Community cubes	社区方块
+Made by players. Make your own too	玩家制作。你也可以做一个
+On your own	自己玩
+Endless	无尽
+Cube after cube · best {0}	一个接一个 · 最佳 {0}
+Cube after cube, each a little bigger	一个接一个，越来越大
+Puzzle packs	谜题包
+{0} packs of picked cubes	{0} 个精选方块包
+\s· {0} done	\s· 已完成 {0} 个
+Past dailies	往期每日
+{0} still open from the last 30 days	近 30 天还有 {0} 个未完成
+All caught up	全部补完
+Custom cube	自定义方块
+Any size, from a name, or a level again	任意尺寸、用名字生成，或重玩关卡
+Help	帮助
+How to play	玩法说明
+The tutorial and every gesture	教程和所有手势
+Dismiss	关闭
+New version	新版本
+Testers wanted	招募测试者
+Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.	Cubit 需要测试者才能上架 Google Play：需要 15 人保持安装 14 天。有空帮个忙吗？加入链接会由 {0} 通过邮件发送。
+Help out	帮个忙
+Signed up to test?	已报名测试？
+The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.	加入 Google Play 测试的链接会由 {0} 通过邮件发送。收件箱里没有？看看垃圾邮件。通过该链接加入后，你才算作测试者。
+How	怎么做
+You finished #{0} of {1} on yesterday's cube.	昨天的方块，你在 {1} 人中排名第 {0}。
+{0} players solved yesterday's cube.	有 {0} 位玩家解开了昨天的方块。
+Yesterday	昨日
+{0} Today's is waiting.	{0}今天的方块在等你。
+Friends	好友
+{0} added you as a friend.	{0} 加了你为好友。
+\s{0} more in Ranks → Friends.	\s另有 {0} 位见：排行 → 好友。
+Add back	回加
+How many lives and how much time you get. It applies to every cube you start.	决定你有多少生命和时间。适用于你开始的每个方块。
+×%.1f XP	×%.1f XP
+Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.	在专家模式赢下一关即可解锁噩梦模式：每个箭头都要绕方块一整圈才会离开。
+Goal	目标
+Full clear	全清
+Clear every arrow, not just the way out. The pink one has to leave last.	清除所有箭头，而不只是清出去路。粉色箭头必须最后离开。
+Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.	点击箭头，只要没有东西挡路，它就会滑出方块。为粉色箭头清出去路，再点击它即可获胜。
+Play the tutorial	开始教程
+Lessons · the special arrows	课程 · 特殊箭头
+\s· done	\s· 已完成
+Controls	操作
+Tap an arrow	点击箭头
+It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.	去路畅通时，它会滑出方块。否则会发生碰撞，挡住它的东西会发红光。
+Hold an arrow	长按箭头
+Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.	不点击也能查看它的去路：畅通为绿色，受阻为红色。去路会透过方块显示，转动方块时也会保留，直到你下次点击。
+Hold a wormhole	长按虫洞
+Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.	显示它直穿方块通向的圆环。箭头从那个圆环出来时，方向与进入时相同。
+Drag	拖动
+Turns the cube. Let go mid-swipe and it coasts.	转动方块。滑动中松手，方块会顺势继续转动。
+Pinch	双指捏合
+Zooms in and out. Two fingers together move the cube around.	放大和缩小。双指一起拖动可移动方块。
+Double-tap beside the cube	双击方块旁边
+Flips it round, so you see the three sides that were hidden.	把方块翻过来，让你看到原本藏着的三个面。
+Two-finger tap	双指点击
+In Zen and Clean: takes back your last move.	在 Zen 和 Clean 模式中：撤回上一步。
+The lamp button	灯泡按钮
+A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.	提示：它会点亮一个可以离开的箭头，并把方块转向它。每到一个新的方块尺寸、升级、完美通关、完成每日方块，以及完成当天的三个目标，都能获得提示。
+The target button	准星按钮
+Resets the camera. With six arrows or fewer left, it turns the cube to them instead.	重置视角。剩余箭头不超过六个时，它会把方块转向这些箭头。
+You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.	我的 → 外观 中有“网格”：在每个空格上显示一个点，方便顺着箭头的去路看到边缘。我的 → 无障碍 中有“谨慎点击”：第一次点击显示箭头的去路，第二次才送走它。
+Ten picked cubes each, easiest first, with the pink arrow buried deep.	每包十个精选方块，由易到难，粉色箭头都埋得很深。
+{0}, {1} of {2} done. Play\s	{0}, 已完成 {1}/{2}. 点击\s
+it again	重玩
+cube {0}	游玩方块 {0}
+All {0} done	{0} 个全部完成
+{0} of {1} done	已完成 {0}/{1}
+Share	分享
+Remove	移除
+Remove {0}?	移除 {0}？
+Its cubes and progress go. You can open its link again to get it back.	其中的方块和进度都会消失。再次打开它的链接即可找回。
+Save any cube you've won into My pack from the win sheet, then share the pack as a link.	在结算页可把赢下的方块保存到“我的谜题包”，然后把谜题包以链接分享出去。
+Any cube you like. It doesn't move your level and earns 60% XP.	想玩什么方块都行。不影响你的关卡进度，可得 60% XP。
+Pick a size	选择尺寸
+Cube size	方块尺寸
+Longest arrow	最长箭头
+Play a random cube	玩随机方块
+From a name	用名字生成
+Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.	任何名字都能生成一个方块：输入相同名字的人会得到同一个方块。试试你的名字，再向好友下战书，看谁玩得更好。
+A name, like {0}	名字，例如 {0}
+Type a name first	请先输入名字
+Can you clear the Cubit cube made from "{0}"? {1}?n={2}	你能解开用“{0}”生成的 Cubit 方块吗？{1}?n={2}
+Share this name cube	分享这个名字方块
+A level again	重玩关卡
+Any level you've reached, as free roam.	以自由模式游玩你到达过的任意关卡。
+Level 1 to {0}	第 1 至 {0} 关
+Pick a level from 1 to {0}	请选择第 1 至 {0} 关
+Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.	一个接一个，越来越大。生命会延续到下一个方块，每过一个方块可以选一项：1 条命、15 秒或 1 个提示。
+{0} cube	{0} 个方块
+{0} cubes	{0} 个方块
+Can't reach the board ({0}).	无法连接排行榜（{0}）。
+Player LV {0}	玩家 LV {0}
+cube	方块
+cubes	方块
+Today's run · the same cubes for everyone	今日无尽 · 所有人方块相同
+Today's run again	再玩今日无尽
+Play today's run	开始今日无尽
+Your best today: {0}.	你今天的最佳：{0}。
+A run of your own · random cubes	自由无尽 · 随机方块
+New endless run	新的无尽挑战
+Your best: {0}.	你的最佳：{0}。
+With global rankings on (You → Rankings and privacy), today's board shows up here.	开启全球排行榜（我的 → 排行榜与隐私）后，今日榜单会显示在这里。
+Loading today's board…	正在加载今日榜单…
+Nobody has played today's run yet. Be first.	今天还没有人玩过今日无尽。来当第一个吧。
+Your {0}	你的 {0} 年
+Cubit Wrapped	Cubit 年度回顾
+You were one of %,d players on the board. Thank you for playing!	你是排行榜上 %,d 位玩家中的一员。感谢你的游玩！
+Share my year	分享我的一年
+My {0}	我的 {0} 年
+Add me · {0}	加我好友 · {0}
+Share your year	分享你的一年
+Cube maker	方块工坊
+Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.	选好规则，不满意就换一个，然后发布给所有人或发给好友。
+Preview of your cube	你的方块预览
+Building…	正在生成…
+{0}×{1}  ·  {2} arrows  ·  par {3}	{0}×{1}  ·  {2} 个箭头  ·  标准 {3}
+\s ·  special arrows	\s ·  特殊箭头
+Special arrows	特殊箭头
+Bombs, two-way arrows and wormholes.	炸弹、双向箭头和虫洞。
+Reroll	换一个
+Give it a title	给它起个标题
+Play it	游玩
+Publish to Community cubes	发布到社区方块
+Give it a title first (2 letters or more)	请先起个标题（至少 2 个字符）
+Publishing needs global rankings: You → Rankings and privacy	发布需要开启全球排行榜：我的 → 排行榜与隐私
+Now playtest {0}: clear it once and it goes live	现在试玩 {0}：解开一次后即可上线
+Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.	方块上线前，你要先自己解开一次：这就是试玩。你的用时会显示在它的卡片上。
+Send as a link	以链接发送
+A cube for you	送你的方块
+I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}	我做了一个 Cubit 方块：{0}。你能解开吗？\n{1}?pack={2}
+Share your cube	分享你的方块
+Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.	玩家在方块工坊制作的方块，每个都由作者先行解开。点击即可游玩，然后说说它有多难。
+Top	热门
+New	最新
+Mine	我的
+Loading…	加载中…
+Make a cube	制作方块
+Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish.	你的方块保存在排行榜上：开启全球排行榜（我的 → 排行榜与隐私）即可发布。
+Can't reach the board ({0}). Try again later.	无法连接排行榜（{0}）。请稍后再试。
+You haven't published a cube yet.	你还没有发布过方块。
+No cubes yet. Make the first one!	还没有方块。来做第一个吧！
+\s· page {0} of {1}	\s· 第 {0}/{1} 页
+Previous	上一页
+More	下一页
+{0} by {1}, {2} by {3}, {4} likes	{0}, 作者 {1}, {2}×{3}, {4} 个赞
+, cleared	, 已解开
+, needs your playtest	, 等待你试玩
+★ Pick	★ 精选
+by {0}	作者：{0}
+maker %d:%02d	作者 %d:%02d
+feels {0} ({1})	体感{0}（{1}）
+{0} cleared	{0} 人解开
+✓ you	✓ 你
+Needs your playtest · tap to play it. It goes live once you clear it	等待你试玩 · 点击游玩。解开后即可上线
+Playtested · waiting for a moderator before it goes live	已试玩 · 等待管理员审核后上线
+Hidden after reports · a moderator will look	因举报已隐藏 · 管理员将会查看
+Unlike	取消点赞
+Like	点赞
+Likes need global rankings	点赞需要开启全球排行榜
+Remove {0}	移除 {0}
+Report {0}	举报 {0}
+It leaves Community cubes for everyone.	它会从所有人的社区方块中消失。
+Report {0}?	举报 {0}？
+If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.	如果标题粗鲁或伤人，被举报几次后它会被隐藏，直到管理员查看。
+Cancel	取消
+Report	举报
+Thanks, reported	谢谢，已举报
+How hard was it?	它有多难？
+Easy	简单
+Just right	适中
+Hard	困难
+{0}, rate {1}	{0}, 为 {1} 评分
+Tap a day to play its cube. Past ones don't touch your streak.	点击某一天即可玩当天的方块。往期方块不影响你的连胜。
+Earlier month	上个月
+Later month	下个月
+solved on the day	当天解开
+solved later	之后补解
+not solved, tap to play	未解开，点击游玩
+not available	不可用
+{0} solved this month	本月已解开 {0} 个
+\s· {0} missed, still open	\s· 错过 {0} 个，仍可补玩
+\s· filled: on the day · ring: later	\s· 实心：当天 · 圆环：之后
+Stats	统计
+Cubes cleared	解开方块
+Arrows cleared	清除箭头
+Campaign level	主线关卡
+Gold medals	金牌
+Full-size stars	最大尺寸星星
+Monthly series finished	完成的月度系列
+Days with all goals done	目标全部完成的天数
+Wins on par	达标获胜
+Best daily streak	最长每日连胜
+Daily cube · last five weeks	每日方块 · 最近五周
+solved	已解开
+not yet	尚未到来
+not solved	未解开
+{0} daily cube solved	已解开 {0} 个每日方块
+{0} daily cubes solved	已解开 {0} 个每日方块
+{0}-day streak (best {1})	连胜 {0} 天（最长 {1}）
+{0} streak freeze	{0} 个连胜保护
+\s· best {0} on {1}	\s· 最佳 {0}（{1}）
+By mode	按模式
+Finish a level and your record shows up here.	完成一关后，你的记录会显示在这里。
+{0} won · {1} lost	胜 {0} · 负 {1}
+best %d:%02d	最佳 %d:%02d
+avg %d:%02d	平均 %d:%02d
+%.1f bumps a win	每胜 %.1f 次碰撞
+Badges	徽章
+, you	, 你
+. Has a profile	. 有个人资料
+{0} (you)	{0}（你）
+Profile	资料
+Dev	开发者
+Cubit's developer	Cubit 的开发者
+Made Cubit	制作了 Cubit
+Add the developer	添加开发者
+{0} made Cubit and would love to be your friend · {1}	{0} 制作了 Cubit，很想和你成为好友 · {1}
+Add	添加
+Loading the profile…	正在加载个人资料…
+No profile	没有个人资料
+This player hasn't made a public profile, or switched it off.	这位玩家没有公开个人资料，或已将其关闭。
+Player LV {0} · {1} XP	玩家 LV {0} · {1} XP
+\s· since\s	\s· 加入于\s
+Ranked runs	排名对局
+Levels won	赢下的关卡
+Daily cubes	每日方块
+Daily streak	每日连胜
+Endless best	无尽最佳
+World Cubes cleared	清除过的世界方块
+World Cubes won	解开的世界方块
+Clean runs	Clean 通关
+Best runs	最佳成绩
+{0} · {1}×{2} · {3} arrows	{0} · {1}×{2} · {3} 个箭头
+points	分
+Badges · {0}	徽章 · {0}
+Developer	开发者
+Add as a friend	加为好友
+Share this profile	分享此个人资料
+{0} on Cubit: {1}?c={2}	Cubit 上的 {0}：{1}?c={2}
+{0} of {1} badges. They live on this phone.	已获得 {0}/{1} 枚徽章。它们保存在这部手机上。
+, earned	, 已获得
+, locked	, 未解锁
+Open profile	打开个人资料
+Best run · {0} points	最佳成绩 · {0} 分
+{0} has no runs on the board yet.	{0} 在排行榜上还没有成绩。
+Remove friend	删除好友
+You can add them again with their code.	你可以用对方的好友码重新添加。
+Keep	保留
+Road to %,d	迈向 %,d
+We made it! The {0} colourway is open for everyone.	我们做到了！“{0}”配色已向所有人开放。
+At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.	玩家数达到 %,d 时，所有人都会解锁“{0}”配色。邀请一位好友，你们都能得到 2 个提示和 1 个连胜保护。
+Invite a friend	邀请好友
+Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}	来和我一起玩 Cubit 吧！这是一款免费益智游戏，没有广告。添加我的好友码 {0}，我们都能获得奖励：{1}?f={2}
+Ranks	排行
+{0}, player level {1}, added you as a friend	{0}, 玩家等级 {1}, 加了你为好友
+Player LV {0} · added you	玩家 LV {0} · 加了你
+Ignore {0}	忽略 {0}
+Your friend code {0}. Tap to copy	你的好友码 {0}。点击复制
+Cubit friend code	Cubit 好友码
+Friend code copied	好友码已复制
+Your friend code · tap to copy	你的好友码 · 点击复制
+Add me on Cubit: my friend code is {0}. {1}?f={2}	在 Cubit 加我好友：我的好友码是 {0}。{1}?f={2}
+Share your friend code	分享你的好友码
+Friends need global rankings. Turn them on to swap codes.	好友功能需要全球排行榜。开启后即可交换好友码。
+Couldn't get your friend code ({0}). Try again later.	无法获取你的好友码（{0}）。请稍后再试。
+Getting your friend code…	正在获取你的好友码…
+Friend requests · {0}	好友请求 · {0}
+Friend's code, like AB12-CD34	好友码，例如 AB12-CD34
+A friend code is 8 letters and digits, like AB12-CD34	好友码由 8 位字母和数字组成，例如 AB12-CD34
+Already in your friends	已在你的好友中
+Your friends	你的好友
+Loading your friends…	正在加载你的好友…
+No friends yet. Share your code, or add theirs above.	还没有好友。分享你的好友码，或在上方添加对方的。
+Player LV {0} ·\s	玩家 LV {0} ·\s
+best {0} · {1}	最佳 {0} · {1}
+no runs yet	暂无成绩
+Not found: {0}. Check the code with your friend.	未找到：{0}。请和好友核对好友码。
+This week	本周
+Leagues need global rankings. Turn them on to join one.	联赛需要全球排行榜。开启后即可加入。
+Loading your league…	正在加载你的联赛…
+{0} league · ends in {1}	{0}联赛 · {1} 后结束
+Ends in {0}	{0} 后结束
+Last week you finished #{0} of {1}.	上周你在 {1} 人中排名第 {0}。
+{0} Promoted to {1}!	{0}晋级至{1}！
+the next league	上一级联赛
+{0} Down to {1}: win it back this week.	{0}降级至{1}：本周赢回来吧。
+the league below	下一级联赛
+{0} You stay in {1}.	{0}你留在{1}。
+your league	当前联赛
+League	联赛
+Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.	本周在排名对局中赚取 XP。小组前 {0} 名升一级联赛，后 {1} 名降一级。每组最多 20 位玩家。
+You're not in a group yet. Finish any ranked run this week to join one.	你还不在任何小组中。本周完成任意一场排名对局即可加入。
+↑ Promotion zone above	↑ 以上为晋级区
+↓ Relegation zone below	↓ 以下为降级区
+\s· {0} clean run	\s· {0} 次 Clean 通关
+\s· {0} clean runs	\s· {0} 次 Clean 通关
+{0} XP	{0} XP
+Player LV {0} · this device	玩家 LV {0} · 本设备
+Nobody has solved today's cube yet. Be first.	今天还没有人解开今日方块。来当第一个吧。
+Nobody has finished this week's challenge yet.	还没有人完成本周挑战。
+No runs on the board yet. Clear a level to be first.	排行榜上还没有成绩。赢下一关，成为第一个。
+The same cubes for everyone	所有人方块相同
+\s· this device	\s· 本设备
+Today's cube	今日方块
+Play it to get on the board	玩一局即可上榜
+Daily cube · {0}	每日方块 · {0}
+Weekly challenge · week of {0}	每周挑战 · {0} 当周
+Global rankings are off. You're seeing this device only.	全球排行榜已关闭。当前只显示本设备。
+Daily and weekly boards	每日和每周榜单
+The same cube for everyone. See where your taps and time land.	所有人同一个方块。看看你的步数和用时排在哪里。
+Leagues and friends	联赛与好友
+A weekly league of 20 players, and friends to race as ghosts.	20 人一组的每周联赛，还能与好友的幽灵竞速。
+The World Cube	世界方块
+One giant cube every player clears together, live.	所有玩家实时共同清除的一个巨型方块。
+Only your name, level and runs go to the board. No email, no account.	只有你的名字、等级和成绩会上传到排行榜。无需邮箱，无需账号。
+Turn on global rankings	开启全球排行榜
+Loading the board…	正在加载排行榜…
+Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.	Cubit 无法连接互联网。如果你已联网，可能是应用的网络访问被关闭了：在 GrapheneOS 上，请为 Cubit 允许“网络”权限。暂时显示本设备的数据。
+Open app permissions	打开应用权限
+Retry	重试
+Can't reach the board ({0}). Showing this device.	无法连接排行榜（{0}）。显示本设备的数据。
+Global board · top {0} of {1} players	全球榜 · {1} 位玩家中的前 {0} 名
+Global board · {0} players	全球榜 · {0} 位玩家
+Players	玩家
+Best	最佳
+You	我的
+Player level {0}	玩家等级 {0}
+Rename	改名
+{0} / {1} XP to level {2}	{0} / {1} XP 升至 {2} 级
+Streak	连胜
+Cubes	方块
+Hints	提示
+Wins, times and your daily calendar	胜场、用时和你的每日日历
+{0} of {1} earned	已获得 {0}/{1}
+Settings	设置
+Look	外观
+My look, arrows, grid	我的风格、箭头、网格
+{0} colourway, arrows, grid	{0}配色、箭头、网格
+Sound and touch	声音与触感
+Sound	音效
+music	音乐
+vibration	振动
+{0} on	{0}开
+{0} off	{0}关
+Language	语言
+\s· follows the phone	\s· 跟随手机
+Daily reminder	每日提醒
+On ·\s	开启 ·\s
+Off	关闭
+Accessibility	无障碍
+Stripe, left-handed, high contrast	条纹、左手模式、高对比度
+Rankings and privacy	排行榜与隐私
+Global rankings on	全球排行榜已开启
+\s· public profile	\s· 公开资料
+Rankings off · all stays on this phone	排行榜已关闭 · 数据只留在这部手机
+Backup and reset	备份与重置
+Move your progress to another phone	把进度转移到另一部手机
+About	关于
+Version {0}, what's new, links	版本 {0}、更新内容、链接
+Cubit {0} · by Tay März · MIT	Cubit {0} · 作者 Tay März · MIT
+Cubit {0} by Tay März, taymaerz.de	Cubit {0}，作者 Tay März，taymaerz.de
+{0} am	上午 {0} 点
+noon	中午
+{0} pm	下午 {0} 点
+Your name	你的名字
+Up to 16 characters. It's the name on the boards when global rankings are on.	最多 16 个字符。开启全球排行榜后，这就是你在榜单上的名字。
+Save	保存
+Colourway	配色
+{0} colourway	{0}配色
+{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.	{0}配色，未解锁。Cubit 玩家数达到 {1} 时向所有人开放。
+Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!	迈向 {0}：Cubit 玩家数达到 {2} 时，“{1}”向所有人开放。到 排行 → 好友 邀请好友吧！
+{0} colourway, locked. Earn the {1} badge.	{0}配色，未解锁。需获得“{1}”徽章。
+Earn the "{0}" badge to unlock {1}: {2}	获得“{0}”徽章即可解锁“{1}”：{2}
+Faded colourways open as you earn badges.	变淡的配色会随着你获得徽章而解锁。
+Build my own look	打造我的风格
+Change my look	修改我的风格
+Corners	圆角
+Sharp	直角
+Standard	标准
+Round	圆润
+Lettering	字体
+Phone	系统
+Typewriter	打字机
+Serif	衬线
+Arrow colour	箭头颜色
+Colourway default	配色默认色
+Arrow colour {0}	箭头颜色 {0}
+Arrow weight	箭头粗细
+Lines per side	各面线路色
+Colour each face like a transit line so you always know which side you're on.	像地铁线路一样给每个面上色，让你始终知道自己在哪一面。
+Side dots	骰子点
+Faint dice dots on each face. Opposite sides add up to seven.	每个面上有淡淡的骰子点。相对两面的点数之和为七。
+Grid	网格
+A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.	每个空格上有一个淡淡的点，方便顺着箭头的去路看到边缘。
+Lighter effects	精简特效
+Fewer shadows, sparks and pulses, so the game runs smoother on older phones.	减少阴影、火花和脉冲效果，让游戏在旧手机上更流畅。
+Plain cubes	基础方块
+Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.	只有箭头和方块：没有炸弹、双向箭头和虫洞。世界方块对所有人保持原样。
+Background	背景
+Cube	方块
+Arrows	箭头
+Accent	强调色
+Text	文字
+Panels	面板
+My look	我的风格
+Every colour is yours to pick. The corners and the lettering are on the Look page.	每种颜色都由你来选。圆角和字体在“外观”页面。
+Wear my look	使用我的风格
+Off, the colourway you had before is back.	关闭后，恢复之前的配色。
+Shown a little lighter or darker than you picked, so everything stays readable: {0}.	为保证清晰可读，以下颜色比你选的略浅或略深：{0}。
+Start from a colourway	从一个配色开始
+Pass it on	分享给别人
+A look is a short code: colours, corners and lettering. Anyone with Cubit can wear yours.	风格就是一段短代码：颜色、圆角和字体。任何有 Cubit 的人都能用上你的风格。
+Share my look	分享我的风格
+My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:	我的 Cubit 风格。在装有 Cubit 的手机上打开链接，或粘贴到 我的 → 外观 → 我的风格:
+A look code or link	风格代码或链接
+Wear it	使用
+That isn't a look code	这不是风格代码
+Colour as hex	十六进制颜色
+Colour picker. The field under it takes the colour as hex.	取色器。下方的输入框可填入十六进制颜色。
+Use this colour	使用这个颜色
+Start from	选择起点
+Your look takes this colourway's colours. Your own are replaced.	你的风格将采用这个配色的颜色，原有的颜色会被替换。
+Wear this look?	使用这个风格？
+It takes the place of your own look. The colourways stay as they are.	它会取代你自己的风格。配色保持不变。
+It becomes your own look. The colourways stay as they are.	它会成为你自己的风格。配色保持不变。
+Sound effects	音效
+Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.	滑出声、碰撞声、翻牌声，以及粉色箭头脱困时的号角声。
+Music	音乐
+A quiet loop under the menus and a slightly busier one while you play.	菜单中是一段安静的循环乐，游玩时则稍微热闹一些。
+Music volume	音乐音量
+Vibration	振动
+Taps, slides, bumps and the win, felt as well as heard.	点击、滑动、碰撞和胜利，不只听得到，也感受得到。
+The names of other players, their cubes and the changelog stay as they were written.	其他玩家的名字、他们的方块和更新日志保持原文。
+Follow the phone	跟随手机
+One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.	每天在你选的时间发一条通知，仅当今日方块尚未解开时才发，有连胜时会附上连胜天数。除此之外，绝无其他通知。
+Remind me at	提醒时间
+Remind me	提醒我
+Your streak is {0} day right now.	你目前连胜 {0} 天。
+Your streak is {0} days right now.	你目前连胜 {0} 天。
+Mark the pink arrow	标记粉色箭头
+A stripe down the target, so it stands out without relying on colour.	在目标箭头上加一道条纹，不靠颜色也能一眼认出。
+Left-handed	左手模式
+Mirror the in-game controls: close on the right, the camera button on the left.	镜像游戏内的按钮：关闭在右，视角按钮在左。
+Careful taps	谨慎点击
+The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.	第一次点击箭头只显示它的去路。再点一次才送走它，这样手滑也不会丢命。
+High contrast	高对比度
+The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.	“高对比”配色：黑白两色，线路颜色对色觉障碍玩家也清晰可辨。
+Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.	“外观”中的箭头粗细最高可调到 14，适合小屏幕。Cubit 还会跟随系统的字体大小和“移除动画”设置。
+Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.	Cubit 可完全离线使用：无需账号、无需邮箱、没有广告、没有追踪器。只有你在这里开启的内容才会离开这部手机。
+Global rankings	全球排行榜
+Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.	把你的名字、等级和成绩发布到共享的 Cubit 排行榜：每日榜单、联赛、好友、社区方块和世界方块。
+Public profile	公开资料
+A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.	任何拥有你链接的人都能看到的页面：名字、等级、徽章、连胜和最佳成绩。关闭后页面即撤下。
+Couldn't reach the board ({0}). Try the switch again later.	无法连接排行榜（{0}）。请稍后再试这个开关。
+Share my profile	分享我的个人资料
+My Cubit profile: {0}?c={1}	我的 Cubit 个人资料：{0}?c={1}
+Share your profile	分享你的个人资料
+Couldn't reach the board ({0})	无法连接排行榜（{0}）
+Send crash reports	发送崩溃报告
+If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.	Cubit 崩溃时，发送出错信息（应用和 Android 版本、手机型号、错误内容），其中不含任何可识别你身份的信息。仅在全球排行榜开启时发送。
+One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.	只有一件事会自动联网：每天检查一次新版本。它不会发送任何关于你的信息，可在 我的 → 关于 中关闭。
+Your data	你的数据
+Privacy policy	隐私政策
+Delete my data from the board	从排行榜删除我的数据
+Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.	关闭全球排行榜后，不会再发送任何新数据。删除页面会告诉你如何移除已在排行榜上的内容。
+A backup holds your progress, settings and your place on the board. Keep it private.	备份包含你的进度、设置和你在排行榜上的位置。请妥善保密。
+Save a backup file	保存备份文件
+Copy a backup code	复制备份码
+Cubit backup	Cubit 备份
+Backup code copied. Keep it private: it also moves your place on the board.	备份码已复制。请妥善保密：它也会转移你在排行榜上的位置。
+Restore a backup	恢复备份
+Start over	重新开始
+Reset progress	重置进度
+Reset progress?	重置进度？
+Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.	你的关卡、XP、提示、徽章、连胜和本地分数都将被清除。设置和你在全球排行榜上的记录会保留。
+Reset	重置
+Progress reset	进度已重置
+Version	版本
+No ads, ever. Made by one person.	永无广告。由一个人制作。
+Check for updates	检查更新
+Checking {0}…	正在检查 {0}…
+Couldn't reach {0}. Check your connection, or Cubit's Network permission.	无法连接 {0}。请检查网络连接，或 Cubit 的“网络”权限。
+What's new	更新内容
+You're on the latest version.	你用的已是最新版本。
+Check automatically	自动检查
+Once a day, ask {0} for a newer version and show a small card on the Play screen.	每天向 {0} 查询一次新版本，并在“游玩”页显示一张小卡片。
+What's new in {0}	{0} 更新内容
+Website	网站
+Made by Tay März	由 Tay März 制作
+Add {0} as a friend	加 {0} 为好友
+Source code and licences	源代码与许可证
+Changelog	更新日志
+Cubit on F-Droid	F-Droid 上的 Cubit
+This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.	这是分身版（{0}）。它与这部手机上的另一个 Cubit 各自保存进度；“备份与重置”可在两者之间转移进度。
+Support Cubit	支持 Cubit
+Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.	Cubit 免费且没有广告。如果你喜欢它，可以赞助一点。这能让排行榜服务器持续运行。
+Sponsors	赞助者
+Everything on this phone (progress, settings and your place on the board) is replaced by the backup.	这部手机上的所有内容（进度、设置和你在排行榜上的位置）都会被备份替换。
+Open a backup file	打开备份文件
+Or paste a backup code	或粘贴备份码
+Paste the code ({0}…)	粘贴备份码（{0}…）
+Restore from the code	从备份码恢复
+Restored	已恢复
+That backup file stops part-way. Save a new one on the old phone.	这个备份文件不完整。请在旧手机上重新保存一份。
+That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.	这个备份码不完整：只收到了 {0} 个字符。请重新完整复制，或使用备份文件。
+That file isn't a Cubit backup. Use a file made with Save a backup file.	这个文件不是 Cubit 备份。请使用通过“保存备份文件”生成的文件。
+That code doesn't read. Copy it again, all of it, or use a backup file.	这个备份码无法读取。请重新完整复制，或使用备份文件。
+Cubit backup {0}.txt	Cubit 备份 {0}.txt
+No file app to save to here. Copy a backup code instead.	这里没有可用于保存的文件应用。请改为复制备份码。
+No file app to open from here. Paste the code instead.	这里没有可用于打开的文件应用。请改为粘贴备份码。
+Backup saved. Keep it private: it also moves your place on the board.	备份已保存。请妥善保密：它也会转移你在排行榜上的位置。
+Couldn't save the backup there. Try another place.	无法在那里保存备份。请换个位置试试。
+Couldn't open that file.	无法打开该文件。
+Cubit {0}	Cubit {0}
+In {0}	{0} 版
+Got it	知道了
+Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit 由一个人制作，永久免费，没有广告。如果它让你的一天更愉快，请我喝杯咖啡就能让排行榜持续运行。
+Check again	再次检查
+What should we call you?	怎么称呼你？
+Join the global rankings?	加入全球排行榜？
+Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.	每日榜单、每周联赛、好友和世界方块。你的名字、等级和成绩会上传到共享的 Cubit 排行榜。无需账号，无需邮箱，随时可在“我的”中关闭。
+Join rankings	加入排行榜
+Play offline	离线游玩
+WELCOME	WELCOME
+Clean mode	Clean 模式
+Score	分数
+Time	时间
+Mistakes	失误
+Powerups	道具
+Perfect run	完美通关
+This run was saved before Cubit kept run details.	这条成绩保存于 Cubit 开始记录详情之前。
+Watch replay	观看回放
+No replay for this run. Runs keep their taps from this version on.	这条成绩没有回放。从这个版本起，成绩才会记录每一步。
+{0}'s profile	{0} 的个人资料
+Close	关闭
+Close replay	关闭回放
+Replay	回放
+Share as a clip	分享为视频
+A solve in Cubit · {0}\n{1}	Cubit 解法 · {0}\n{1}
+Watch again	再看一遍
+Replay position	回放进度
+Pause	暂停
+PLAY	播放
+PAUSE	暂停
+%02d:%02d · %d arrows	%02d:%02d · %d 个箭头
+Cubit daily #{0}	Cubit 每日 #{0}
+Cubit weekly #{0}	Cubit 每周 #{0}
+Cubit · {0}	Cubit · {0}
+Cubit run	Cubit 成绩
+Share your run	分享你的成绩
+Making the clip…	正在生成视频…
+Couldn't make the clip	无法生成视频
+Cubit solve	Cubit 解法
+Share the clip	分享视频
+Unwrapping door {0}…	正在打开第 {0} 扇门…
+One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.	12月1日至24日每天一个方块，由 Cubit 从为每扇门生成的 8 个方块中选出：粉色箭头埋得最深的那个。错过的门会保留到1月6日。打开全部 24 扇门可获得一枚徽章和“冬青”配色。
+Door {0},\s	第 {0} 扇门,\s
+done	已完成
+open	已开放
+opens on {0} December	12月{0}日开放
+DONE	完成
+OPEN	开放
+{0} DEC	12月{0}日
+{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.	{0}。{1}共十个方块，每三天开放一个，所有人都相同。本月内完成全部十个，可获得{2}印章、2 个提示和 1 个连胜保护。
+Cube {0}, {1} by {2},\s	方块 {0}, {1}×{2},\s
+opens on {0} {1}	{1}{0}日开放
+Stamps	印章
+No stamps yet. A finished month earns one, and the first earns the Full set badge.	还没有印章。完成一个月的系列即可获得一枚，第一枚还会带来“全套”徽章。
+{0} month finished so far.	目前已完成 {0} 个月。
+{0} months finished so far.	目前已完成 {0} 个月。
+Starting your endless run…	正在开始无尽挑战…
+Pick one for cube {0}	为方块 {0} 选一项
+It lasts for the next cube only, except the hint, which you keep.	只对下一个方块有效，提示除外，它会一直保留。
++1 life ({0} in all)	+1 条命（共 {0} 条）
++15 seconds on the clock	+15 秒时间
++1 hint (you have {0})	+1 提示（现有 {0} 个）
+Leave this level?	离开本关？
+Save it and pick up where you left off from the Play screen.	保存后，可在“游玩”页从上次中断的地方继续。
+Keep playing	继续玩
+Save and leave	保存并离开
+Quit level	退出关卡
+Replace your saved level?	替换已保存的关卡？
+{0} is saved. Starting {1} throws it away.	已保存：{0}。开始 {1} 会将其丢弃。
+A level	一个关卡
+Continue saved level	继续已保存的关卡
+Start {0}	开始 {0}
+Leave level	离开关卡
+Lesson	课程
+Challenge	挑战
+Advent	圣诞
+Series	系列
+Daily	每日
+Weekly	每周
+Free roam	自由模式
+Level	关卡
+Time left	剩余时间
+Use a hint	使用提示
+Lives	生命
+Zen · no lives	Zen · 不限生命
+Clear all · pink last	全部清除 · 粉色最后
+Left	剩余
+Take back the last move	撤回上一步
+Twist a face: then tap the face to turn its arrowheads	扭转一个面：然后点击该面，转动上面箭头的朝向
+Tap a face to twist its arrowheads	点击一个面，扭转上面箭头的朝向
+Arrows slide forward along their path. Tap one whose way to the edge is clear.	箭头会沿着路径向前滑动。点击一个通往边缘的路畅通无阻的箭头。
+Your best	你的最佳
+New arrows	新箭头
+An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.	橙色核心是炸弹：它会带走与它相接的箭头。\n\n两个头表示它可以朝任一方向离开。\n\n彩色圆环是虫洞：箭头到达后会直穿方块，从对面同色的圆环出来，方向保持不变。\n\n长按箭头可查看它的完整去路，穿过方块的部分也会显示。长按圆环可查看它通向哪里。\n\n探索 → 玩法说明 中为每种箭头准备了一节简短的课程。
+Time's up	时间到
+{0} freed it at %d:%02d	{0}：%d:%02d 解开
+Ghost: your best	幽灵：你的最佳
+Ghost: {0}	幽灵：{0}
+Use a hint. You have {0}	使用提示。你有 {0} 个
+No hints left. You earn them by levelling up, with perfect runs and on daily cubes.	没有提示了。升级、完美通关和完成每日方块都能获得提示。
+Now find the pink arrow. Clear its way out and tap it to win.	现在找到粉色箭头。清出它的去路，再点击它即可获胜。
+That's it. Keep clearing. Drag to turn the cube, pinch to zoom.	就是这样。继续清除吧。拖动可转动方块，双指捏合可缩放。
+Combo {0}	连击 {0}
+Chain reaction · {0} bombs, {1} arrows	连锁反应 · {0} 个炸弹，{1} 个箭头
+Nothing to take back	没有可撤回的步骤
+That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	这个被挡住了。点击前先长按箭头查看去路：绿色为畅通，红色为受阻。
+That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	这个被挡住了：它的路上有东西，所以会弹回来。点击前先长按箭头查看去路：绿色为畅通，红色为受阻。
+Out of lives	生命耗尽
+Lesson done	课程完成
+Hint earned · you hold {0}	获得提示 · 现有 {0} 个
+Next: {0}	下一个：{0}
+You've got it	你学会了
+Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.	解救粉色箭头即可获胜。碰撞会损失生命，计时方式取决于模式。
+Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.	卡住了？时钟旁的灯泡按钮就是提示：它会点亮一个可以离开的箭头。
+Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.	不确定箭头能否离开？长按它查看去路。探索 → 玩法说明 列出了所有手势。
+Taps / par	步数 / 标准
+Global rank	全球排名
+Plus {0} XP. Player level {1}, {2} XP to the next level	获得 {0} XP。玩家等级 {1}，距下一级还差 {2} XP
++{0} XP	+{0} XP
+\s· perfect run	\s· 完美通关
+Level up · LV {0}	升级 · LV {0}
+LV {0} · {1} XP to go	LV {0} · 还差 {1} XP
+Gold medal	金牌
+Silver medal · gold takes {0} tap and no hint	银牌 · 金牌需 {0} 步内且不用提示
+Silver medal · gold takes {0} taps and no hint	银牌 · 金牌需 {0} 步内且不用提示
+Bronze medal · silver takes a win without a bump	铜牌 · 银牌需零碰撞获胜
+Badge earned · {0}	获得徽章 · {0}
+\s· unlocks the {0} colourway	\s· 解锁“{0}”配色
+Daily streak · {0} day	每日连胜 · {0} 天
+Daily streak · {0} days	每日连胜 · {0} 天
+\s· a streak freeze covered {0} missed day	\s· 连胜保护抵消了 {0} 天缺席
+\s· a streak freeze covered {0} missed days	\s· 连胜保护抵消了 {0} 天缺席
+\s· next cube in {0}	\s· {0} 后有新方块
+Level up · you're now LV {0} · +{1} hint	升级 · 你现在是 LV {0} · +{1} 提示
+Streak freeze earned · it covers one missed daily cube (you hold {0})	获得连胜保护 · 可抵消一次错过的每日方块（现有 {0} 个）
+Daily endless	每日无尽
+\s· {0} cube cleared · your best is {1}	\s· 解开 {0} 个方块 · 你的最佳是 {1}
+\s· {0} cubes cleared · your best is {1}	\s· 解开 {0} 个方块 · 你的最佳是 {1}
+\s· {0} life carry over	\s· {0} 条命延续到下一个
+\s· {0} lives carry over	\s· {0} 条命延续到下一个
+Community cubes count with global rankings on	开启全球排行榜后，社区方块才会计入成绩
+Playtest done · {0} goes live once the board checks your run	试玩完成 · 排行榜核验你的成绩后，{0} 即会上线
+\s(not on Nightmare: play it on another mode)	\s(噩梦模式不算：请换个模式试玩)
+Say how hard {0} was in Community cubes	到社区方块说说 {0} 有多难
+Advent · {0} of {1} doors done	圣诞 · 已完成 {0}/{1} 扇门
+Series finished · the {0} stamp, 2 hints and a streak freeze	系列完成 · {0}印章、2 个提示和 1 个连胜保护
+Series · {0} of {1} cubes done	系列 · 已完成 {0}/{1} 个方块
+Marked solved in Past dailies	已在“往期每日”中标记为解开
+Your best daily score yet	你迄今最高的每日分数
+Your best run was faster	你的最佳成绩更快
+Faster than your best run	比你的最佳成绩更快
+{0} was faster this time	这次 {0} 更快
+You beat {0}'s run	你击败了 {0} 的成绩
+{0} mistake · a run without one earns 25% more XP	{0} 次失误 · 零失误可多得 25% XP
+{0} mistakes · a run without one earns 25% more XP	{0} 次失误 · 零失误可多得 25% XP
++{0} hint for a perfect daily	+{0} 提示：完美完成每日方块
++{0} hint for the daily cube	+{0} 提示：完成每日方块
++{0} hint for a perfect run	+{0} 提示：完美通关
+Under par by {0} · a bomb cleared the way	比标准少 {0} 步 · 炸弹开了路
+On par · a well-placed bomb can beat it	达标 · 用好炸弹还能更少
+On par · nobody can do it in fewer taps	达标 · 没人能用更少步数
+Best combo ×{0}	最佳连击 ×{0}
+One more win for {0}	再赢 1 关：{0}
++{0} hint	+{0} 提示
++{0} hints	+{0} 提示
+\sand a streak freeze	\s和 1 个连胜保护
+{0} earned	获得{0}
+The cube grows to {0}	方块变大到 {0}
+Star earned	获得星星
+Full size	最大尺寸
+The cube grows	方块变大了
+{0} more levels at {1}×{2}	接下来 {0} 关仍为 {1}×{2}
+From the next level	从下一关开始
+Next cube	下一个方块
+Your cubes	你的方块
+Next in {0}	{0}：下一个
+Another cube	再来一个
+Next level	下一关
+Again for silver	再战银牌
+Again for gold	再战金牌
+Step up to Normal · ×{0} XP	升到普通模式 · ×{0} XP
+Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.	下一关起改为普通模式：3 条命和宽松的计时。可在“游玩”页的“模式”中改回。
+Today's cube · {0}-day streak	今日方块 · 连胜 {0} 天
+Play today's cube	玩今日方块
+Remind me tomorrow	明天提醒我
+One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.	每天 {0} 提醒一次，仅当方块尚未解开时。可在 我的 → 每日提醒 中更改。
+My solve in Cubit · {0}\n{1}	我的 Cubit 解法 · {0}\n{1}
+Save cube to {0}	保存方块到 {0}
+Saved to {0} in Explore → Puzzle packs	已保存到 {0}：探索 → 谜题包
+Cube {0} cleared	方块 {0} 已解开
+Cube cleared	方块已清空
+Pink arrow freed	粉色箭头已脱困
+20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	已赢下 20 关！Cubit 免费且无广告；如果你玩得开心，可以在 Ko-fi 请我喝杯咖啡 →
+HELD	待审
+Cleared	已清除
+Endless over	无尽结束
+{0} on cube {1}.	{0}，止步方块 {1}。
+Your best endless run yet	你迄今最佳的无尽挑战
+Your best: {0} cube	你的最佳：{0} 个方块
+Your best: {0} cubes	你的最佳：{0} 个方块
+Try today's again	再试今日无尽
+The cube isn't clear yet.	方块还没清空。
+The pink arrow is still stuck.	粉色箭头还被困着。
+\sAn easier mode gives more lives and time.	\s更简单的模式有更多生命和时间。
+Try again	再试一次
+Change mode	更改模式
+Goal done ·\s	目标完成 ·\s
+Goals done ·\s	目标完成 ·\s
+\s· +{0} XP	\s· +{0} XP
+\s· all three today: +{0} hint	\s· 今日三个全部完成：+{0} 提示
+Menu	菜单
+Zen	Zen
+No lives · no timer	不限生命 · 不计时
+5 lives · no timer	5 条命 · 不计时
+Normal	普通
+3 lives · relaxed timer	3 条命 · 宽松计时
+3 lives · tight timer	3 条命 · 紧张计时
+Expert	专家
+1 life · brutal timer	1 条命 · 严酷计时
+Clean	Clean
+Just the cube · no lives · no timer	只有方块 · 不限生命 · 不计时
+Nightmare	噩梦
+Arrows lap the whole cube before leaving · 1 life · no help	箭头绕方块一整圈才离开 · 1 条命 · 无辅助
+Twist	Twist
+Twist a face to turn its arrowheads · 3 lives · relaxed timer	扭转一个面来转动箭头朝向 · 3 条命 · 宽松计时
+Scan	扫描
+Shield	护盾
+Freeze	冻结
+Spare life	备用生命
+Undo	撤销
+Pocket	口袋
+Tiny 5×5 cubes with the pink arrow at the very bottom.	小巧的 5×5 方块，粉色箭头埋在最底层。
+Needlework	针线活
+Short, stubby arrows packed tight on 9×9 faces.	9×9 的面上密密排满短小的箭头。
+Long lines	长线
+Few arrows, all of them long and winding round the cube.	箭头不多，但都很长，绕着方块蜿蜒。
+Monster	怪兽
+18×18 faces. The last one has 63 arrows in the pink one's way.	18×18 的面。最后一个有 63 个箭头挡着粉色箭头的路。
+First train out	首班车
+Win your first level.	赢下第一关。
+Regular	常客
+Win 10 levels.	赢下 10 关。
+Season ticket	月票
+Win 100 levels.	赢下 100 关。
+Spotless	一尘不染
+Win without a single bump.	零碰撞获胜。
+Signal master	信号大师
+A perfect run on Expert.	在专家模式完美通关。
+Night shift	夜班
+Win a level on Nightmare.	在噩梦模式赢下一关。
+Rush hour	高峰时段
+Clear 100 arrows in total.	累计清除 100 个箭头。
+Terminus	终点站
+Clear 1,000 arrows in total.	累计清除 1,000 个箭头。
+Express	特快列车
+Win with 20 or more arrows cleared in under 30 seconds.	在 30 秒内清除 20 个以上箭头并获胜。
+Purist	纯粹派
+Win 10 levels in a row without a hint.	连续赢下 10 关且不用提示。
+Quiet carriage	静音车厢
+Win 10 runs in Clean mode.	在 Clean 模式获胜 10 次。
+Commuter	通勤族
+Solve a daily cube.	解开一个每日方块。
+On fire	火力全开
+Solve the daily cube 7 days in a row.	连续 7 天解开每日方块。
+Grand central	中央车站
+Win on a 14×14 cube or bigger.	在 14×14 或更大的方块上获胜。
+Long haul	长途旅行
+Reach player level 25.	达到玩家等级 25。
+On par	达标
+Win in par or fewer taps.	用标准步数或更少步数获胜。
+Weekender	周末旅客
+Finish a weekly challenge.	完成一次每周挑战。
+Collector	收藏家
+Finish every level in a puzzle pack.	完成一个谜题包的所有关卡。
+Demolition	爆破
+Clear 10 arrows with one bomb.	用一个炸弹清除 10 个箭头。
+Chain reaction	连锁反应
+Set off 3 bombs in one chain.	一次连锁引爆 3 个炸弹。
+End of the line	线路尽头
+Clear 10 cubes in one endless run.	在一次无尽挑战中解开 10 个方块。
+Every day this month	本月全勤
+Solve every daily cube of a month, on the day or from the archive.	解开一个月的所有每日方块，当天完成或从往期补完均可。
+Open all 24 doors of an advent calendar.	打开圣诞倒数日历的全部 24 扇门。
+Full set	全套
+Finish all ten cubes of a monthly series.	完成一个月度系列的全部十个方块。
+First class	一等座
+Hold 10 gold medals on campaign levels.	在主线关卡中持有 10 枚金牌。
+Signal	信号
+Platform	站台
+Metro	地铁
+Night line	夜间线
+Daylight	日光
+Arcade	街机
+Candy	糖果
+Lavender	薰衣草
+Ocean	海洋
+Sunset	日落
+Forest	森林
+Mono	单色
+Contrast	高对比
+Holly	冬青
+Velvet	丝绒
+Ticket	车票
+Cubes you saved from the win sheet.	你在结算页保存的方块。
+My pack	我的谜题包
+Your {0}-day streak ends tonight	你的 {0} 天连胜今晚就要中断
+Keep your {0}-day streak going	延续你的 {0} 天连胜
+Today's daily cube is ready	今日方块已就绪
+Advent door {0} is open too.	圣诞第 {0} 扇门也已开放。
+One cube, the same for everyone. A minute or two.	一个方块，所有人都相同。只需一两分钟。
+All {0} done · stamp earned	{0} 个全部完成 · 已获得印章
+Cube {0} done · more to come	方块 {0} 已完成 · 后面还有
+Cube {0} is open	方块 {0} 已开放
+{0} cube to catch up	{0} 个方块待补
+{0} cubes to catch up	{0} 个方块待补
+Short hops	短途
+Short, stubby arrows, packed tight.	短小的箭头，排得密密的。
+Few arrows, each one winding half round the cube.	箭头不多，每个都绕方块半圈。
+Full house	全员到齐
+Bombs, two-way arrows and wormholes from the first cube on.	从第一个方块起就有炸弹、双向箭头和虫洞。
+Pocket cubes	口袋方块
+Small cubes with the pink arrow buried deep.	小方块，粉色箭头埋得很深。
+Giants	巨无霸
+Big cubes. Take your time.	大方块。慢慢来。
+January	1月
+February	2月
+March	3月
+April	4月
+May	5月
+June	6月
+July	7月
+August	8月
+September	9月
+October	10月
+November	11月
+December	12月
+Daily cube	每日方块
+Daily cube · solved today	每日方块 · 今日已解开
+just now	刚刚
+{0} min ago	{0} 分钟前
+{0} h ago	{0} 小时前
+yesterday	昨天
+{0} days ago	{0} 天前
+reached LV {0}	升到 LV {0}
+cleared {0}	解开了 {0}
+a cube	一个方块
+\sin %d:%02d	\s用时 %d:%02d
+\s· %,d pts	\s· %,d 分
+easy	简单
+just right	适中
+hard	困难
+day streak	天连胜
+Daily done ✓	每日已完成 ✓
+Advent door {0} is still open.	圣诞第 {0} 扇门还开着。
+See you tomorrow for the next cube.	明天见，还有新方块。
+Daily cube waiting	每日方块在等你
+Solve it to make it {0} days.	解开它，连胜就到 {0} 天。
+\sDoor {0} too.	\s还有第 {0} 扇门。
+Today's daily cube	今日方块
+And advent door {0}. Tap to play.	还有圣诞第 {0} 扇门。点击游玩。
+Same cube for everyone. Tap to play.	所有人同一个方块。点击游玩。
+Arrows freed	清除箭头
+Best streak	最长连胜
+{0} days	{0} 天
+Player level	玩家等级
+Favourite mode	最爱模式
+Fastest win	最快获胜
+Top score	最高分
+Endless record	无尽纪录
+Advent doors	圣诞之门
+{0} of {1}	{0}/{1}
+Time solving	解题时间
+%dh %02dm	%d 小时 %02d 分
+{0} min	{0} 分钟
+My {0} in Cubit 🟪 {1} cubes cleared,\s	我的 Cubit {0} 年 🟪 解开 {1} 个方块,\s
+{0} arrows freed	清除 {0} 个箭头
+, best streak {0} days 🔥	, 最长连胜 {0} 天 🔥
+. What was yours?\n#CubitWrapped\n{0}	. 你的呢？\n#CubitWrapped\n{0}
+Update	更新
+A new version of Cubit is on Google Play.	Cubit 的新版本已在 Google Play 上架。
+A new version is on Google Play. It installs over this one and keeps your progress.	新版本已在 Google Play 上架。可直接覆盖安装，进度会保留。
+full clear	全清
+Playtest	试玩
+Community	社区
+Your cube	你的方块
+Platinum	铂金
+Diamond	钻石
