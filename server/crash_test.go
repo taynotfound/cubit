@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestCrashReports(t *testing.T) {
 	h := newHarness(t)
@@ -36,6 +39,9 @@ func TestCrashListIsCapped(t *testing.T) {
 	h := newHarness(t)
 	for i := 0; i < maxCrashes+5; i++ {
 		h.app.limits = newLimiter() // the per-IP limit isn't what this tests
+		if i > 0 && i%newCrashes == 0 {
+			h.now = h.now.Add(24 * time.Hour) // nor the number of new ones a day
+		}
 		if st, _ := h.call("POST", "/v1/crash", "", map[string]any{"version": "1", "trace": string(rune('A'+i%26)) + string(rune('a'+i/26))}); st != 200 {
 			t.Fatalf("report %d: %d", i, st)
 		}

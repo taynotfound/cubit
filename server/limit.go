@@ -20,6 +20,12 @@ func newLimiter() *Limiter { return &Limiter{b: map[string]*bucket{}} }
 
 // allow spends one token from key's bucket, which holds burst tokens and refills at perMin per minute.
 func (l *Limiter) allow(key string, burst, perMin float64) bool {
+	return l.spend(key, burst, perMin, 1)
+}
+
+// spend takes n tokens from key's bucket if it holds at least one, going below zero if it must; with n 0 it only says
+// whether it does. For costs known only once the work is done.
+func (l *Limiter) spend(key string, burst, perMin, n float64) bool {
 	now := time.Now()
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -40,6 +46,6 @@ func (l *Limiter) allow(key string, burst, perMin float64) bool {
 	if bk.tokens < 1 {
 		return false
 	}
-	bk.tokens--
+	bk.tokens -= n
 	return true
 }

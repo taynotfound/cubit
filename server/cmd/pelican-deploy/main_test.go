@@ -558,6 +558,20 @@ func TestLoadConfigRequiresToken(t *testing.T) {
 	}
 }
 
+// The token goes to the panel with every request, so only this machine's own panel may be plain http.
+func TestLoadConfigRefusesPlainHTTPPanel(t *testing.T) {
+	t.Setenv("PELICAN_TOKEN", "t")
+	for u, ok := range map[string]bool{
+		"https://panel.example.org": true, "http://localhost:8080": true, "http://127.0.0.1:8080": true, "http://[::1]:8080": true,
+		"http://panel.example.org": false, "HTTP://panel.example.org": false, "http://10.0.0.5": false, "http://127.0.0.1.example.org": false,
+	} {
+		t.Setenv("PELICAN_URL", u)
+		if _, err := loadConfig(false); (err == nil) != ok {
+			t.Errorf("PELICAN_URL=%s: %v, want accepted %v", u, err, ok)
+		}
+	}
+}
+
 func TestCleanRemote(t *testing.T) {
 	ok := map[string]string{"cubit-leaderboard": "cubit-leaderboard", "/cubit-leaderboard": "cubit-leaderboard"}
 	for in, want := range ok {

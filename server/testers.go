@@ -36,7 +36,7 @@ func (a *App) testerSignup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ip, _ := a.clientIP(r)
-	if !a.limits.allow("tester:"+ip, 3, 0.05) || !a.limits.allow("tester:*", 60, 10) {
+	if !a.limits.allow("tester:"+ipKey(ip), 3, 0.05) || !a.limits.allow("tester:*", 60, 10) {
 		fail(w, http.StatusTooManyRequests, "slow down")
 		return
 	}

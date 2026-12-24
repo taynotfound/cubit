@@ -47,6 +47,18 @@ type CommunityCube struct {
 	Ratings  map[string]int `json:"ratings,omitempty"`  // device id → 1 easy, 2 just right, 3 hard; only players who cleared it
 }
 
+// genSlots holds how many published cubes may be built at once; building a big one keeps a core busy for a while.
+var genSlots = make(chan struct{}, 2)
+
+// newCubeID is an unused cube id: 8 hex digits, which the app puts in URLs. Call with mu held.
+func (s *Store) newCubeID() string {
+	for {
+		if id := randID(4); s.db.Cubes[id] == nil {
+			return id
+		}
+	}
+}
+
 const (
 	stateTesting = "testing"
 	stateReview  = "review"
@@ -200,6 +212,10 @@ func (a *App) publishCube(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	spec := LevelSpec{N: b.N, MaxLen: b.MaxLen, Seed: b.Seed, Special: b.Special && b.N >= 5, NoLocks: b.Special}
+	if !a.limits.allow("publish:"+dev, 10, 1) {
+		fail(w, http.StatusTooManyRequests, "slow down")
+		return
+	}
 	now := a.now()
 	a.store.mu.Lock()
 	if d.XP == 0 {
@@ -209,19 +225,18 @@ func (a *App) publishCube(w http.ResponseWriter, r *http.Request) {
 	}
 	// room says why this cube can't go up, or 0. Call with the store's mu held.
 	room := func() (int, string) {
-		today, mine := 0, 0
+		// Counted on the player, not from the cubes that are up: taking one down doesn't give its place in the day back.
+		d.Published = slices.DeleteFunc(d.Published, func(at int64) bool { return now.Unix()-at >= 86400 })
+		mine := 0
 		for _, c := range a.store.db.Cubes {
 			if c.Author == dev {
 				mine++
-				if now.Unix()-c.Created < 86400 {
-					today++
-				}
 			}
 		}
 		switch {
 		case a.store.cubeBySpec(spec) != nil:
 			return http.StatusConflict, "someone already published this exact cube"
-		case today >= cubesPerDay:
+		case len(d.Published) >= cubesPerDay:
 			return http.StatusTooManyRequests, fmt.Sprintf("that's %d cubes today; publish more tomorrow", cubesPerDay)
 		case mine >= cubesPerPlayer:
 			return http.StatusConflict, fmt.Sprintf("you have %d cubes up; remove one first", cubesPerPlayer)
@@ -237,9 +252,17 @@ func (a *App) publishCube(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Build it outside the lock: big cubes take a moment. The arrow count and par show on the list.
-	p := generate(spec)
-	c := &CommunityCube{ID: randID(4), Title: title, Author: dev, Spec: spec, Arrows: len(p.paths), Par: mustClear(p) + 1, Created: now.Unix(),
-		State: stateTesting}
+	select {
+	case genSlots <- struct{}{}:
+	case <-time.After(5 * time.Second):
+		fail(w, http.StatusServiceUnavailable, "busy right now, try again in a moment")
+		return
+	}
+	c := func() *CommunityCube {
+		defer func() { <-genSlots }()
+		p := generate(spec)
+		return &CommunityCube{Title: title, Author: dev, Spec: spec, Arrows: len(p.paths), Par: mustClear(p) + 1, Created: now.Unix(), State: stateTesting}
+	}()
 	a.store.mu.Lock()
 	// Checked again: a second request for the same cube may have got in while this one was being built.
 	if code, why := room(); code != 0 {
@@ -250,7 +273,9 @@ func (a *App) publishCube(w http.ResponseWriter, r *http.Request) {
 	if a.store.db.Cubes == nil {
 		a.store.db.Cubes = map[string]*CommunityCube{}
 	}
+	c.ID = a.store.newCubeID()
 	a.store.db.Cubes[c.ID] = c
+	d.Published = append(d.Published, now.Unix())
 	v := a.store.viewCube(c, dev)
 	a.store.mu.Unlock()
 	a.store.markDirty()
@@ -375,7 +400,10 @@ func (a *App) rateCube(w http.ResponseWriter, r *http.Request) {
 // POST /v1/cubes/{id}/report: three different players hide a cube until an admin looks.
 func (a *App) reportCube(w http.ResponseWriter, r *http.Request) {
 	a.cubeAction(w, r, func(dev string, d *Device, c *CommunityCube) (int, string) {
-		if c.Author == dev || slices.Contains(c.Reporters, dev) {
+		if !a.limits.allow("cubereport:"+dev, 10, 1) {
+			return http.StatusTooManyRequests, "slow down"
+		}
+		if c.Author == dev || slices.Contains(c.Reporters, dev) || !d.canReport(a.now()) { // see reporterAge
 			return http.StatusOK, ""
 		}
 		c.Reporters = append(c.Reporters, dev)

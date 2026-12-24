@@ -14,6 +14,7 @@ keystore.properties
 server/cubit-leaderboard
 server/cubit-db*.json*
 server/admin.token
+server/stats.token
 server/backups/
 
 # editors

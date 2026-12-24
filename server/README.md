@@ -11,7 +11,7 @@ Ranked runs are **verified, not trusted**:
 
 **Rejected outright:** impossible runs, such as a tap on a blocked or missing arrow, running out of lives, a backwards clock, or a pink arrow that never gets out.
 
-**Held for review:** runs that look automated: superhuman or metronomic tapping, or a clock that doesn't match the server's.
+**Held for review:** runs that look automated: superhuman or metronomic tapping, a clock that doesn't match the server's, or exactly the taps and times of another player's run. At most 10 of one player's runs wait at a time (a newer one replaces the oldest), and banning a player clears theirs.
 
 ## Admin
 The token is in `admin.token`, created with 0600 permissions on first start. Send it as a bearer token. A second one, in `stats.token`, only reads `GET /v1/admin/analytics`: it is for a script or a scheduled check that should see the anonymous totals and nothing about players.
@@ -48,7 +48,8 @@ one they left you (404 for a code nobody has); `DELETE /v1/friends/{code}` remov
 takes back yours; `GET /v1/me/friends` gives your friends as the server has them and the requests waiting for you.
 
 Social (signed in, `social.go`): `POST /v1/me/bio` (`{"bio":…}`, 140 characters, no links, handles or numbers);
-`POST /v1/report/{code}` reports a bio (three reporters hide it until an admin decides); `POST /v1/friends/{code}/note`
+`POST /v1/report/{code}` reports a bio (three reporters hide it until an admin decides; a report counts only from a
+player with a verified run who joined at least an hour ago, here and for cubes); `POST /v1/friends/{code}/note`
 (`{"msg":n}` for one of the app's fixed messages, or `{"challenge":payload}`, only between friends who added each other)
 and `DELETE /v1/me/inbox/{id}`; notes and friends' feed come with `GET /v1/me/friends`. `GET /v1/me/league` is the
 caller's league week. `POST /v1/me/invited-by/{code}` (new players only) and `POST /v1/me/rewards` handle invites;
@@ -60,12 +61,12 @@ push for each report; otherwise they're logged.
 
 Clubs (signed in, `clubs.go`): `POST /v1/clubs` (`{"name":…}`, filtered like player names) starts one;
 `POST /v1/clubs/{code}/join`, `POST /v1/me/club/leave`, and `DELETE /v1/me/club/members/{code}` (owner only, by friend
-code). `GET /v1/me/club` gives your club, its members' XP this week, and the top 20 clubs. Joining, leaving and starting
+code). `GET /v1/me/club` gives your club, its members' XP this week, and the top 20 clubs (without join codes). Joining, leaving and starting
 have a 10-minute cooldown. Admin: `GET /v1/admin/clubs` lists every club; `POST /v1/admin/clubs/{code}`
 `{"action":"remove"}` disbands one.
 
-Community cubes (`community.go`): `POST /v1/cubes` (`{"title","n","maxLen","seed","special"}`, signed in, 5 a day, 50
-kept) publishes a cube from the app's cube maker. It starts in `"state":"testing"`: only its author sees it until they
+Community cubes (`community.go`): `POST /v1/cubes` (`{"title","n","maxLen","seed","special"}`, signed in, 5 a day
+counting removed ones, 50 kept) publishes a cube from the app's cube maker. It starts in `"state":"testing"`: only its author sees it until they
 clear it in a verified run (the playtest; their best time is `authorMs`). Then it's live, or, with review switched on,
 `"review"` until an admin approves it. Untested cubes are dropped after 7 days. `GET /v1/cubes?sort=top|new&page=`
 lists live cubes, admin picks first on top (`&mine=1` your own, any state); `POST`/`DELETE /v1/cubes/{id}/like`,
@@ -91,11 +92,11 @@ Names with slurs or the worst abuse are refused (`names.go`): a new player regis
 ```
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
 ```
-Upload the binary to the Pelican server and restart it. Data lives in `cubit-db.json`, with a `.bak` copy of the previous save. Requests that bypass the HTTPS proxy are refused. Set `CUBIT_ALLOW_DIRECT=1` only for local testing.
+Upload the binary to the Pelican server and restart it. Data lives in `cubit-db.json`, with a `.bak` copy of the previous save. Requests that bypass the HTTPS proxy are refused. Set `CUBIT_ALLOW_DIRECT=1` only for local testing. Any loopback or private address counts as the proxy; set `CUBIT_PROXY_IP` to the proxy's address to accept only that one.
 
 GitHub Actions does this automatically on a push to `main` that changes `server/**` (or from a manual **Server CI and deploy** run). It builds the Linux binary with the commit in `main.buildID`, creates and waits for a **Pelican backup**, uploads the binary as `cubit-leaderboard.new` **while the old process is still serving**, chmods it, then atomically swaps it in and sends one restart. The old binary is kept as `cubit-leaderboard.previous` until the new build answers `https://cubit-lb-api.taymaerz.de/healthz` with the expected build ID, the admin page matches the build's `admin.html` SHA-256, and `/v1/stats` returns a player count. If any check fails, the deployer restores the previous binary and restarts that. Upload time is therefore outside the downtime window; a normal restart is the only interruption. A failed backup aborts before the binary is touched.
 
-The deploy job uses the protected GitHub environment **`pelican`**. Put `PELICAN_TOKEN` in that environment's secrets (Settings → Environments → pelican → Environment secrets), with a required reviewer, not in a repository secret available to every branch workflow. Use a Pelican **Client API key** for the account that can access server `ca71183a`, with file write/update/delete and power permissions, and backup create/read/delete. The workflow sets `CUBIT_BACKUP=required` and keeps the newest seven `cubit-deploy-*` snapshots (`CUBIT_BACKUP_KEEP`), so a key or panel without backup capacity fails safely before deployment. The repository still has a legacy repository-level `PELICAN_TOKEN`; move the value to the environment and delete the repository copy, then rotate the key. Until that is done, the environment approval gates the deploy job but does not scope the secret. Optional repository variables are `PELICAN_URL`, `PELICAN_SERVER` and `CUBIT_HEALTH_URL`. To test the deployer without a token:
+The deploy job uses the protected GitHub environment **`pelican`**. Put `PELICAN_TOKEN` in that environment's secrets (Settings → Environments → pelican → Environment secrets), with a required reviewer, not in a repository secret available to every branch workflow. Use a Pelican **Client API key** for the account that can access server `ca71183a`, with file write/update/delete and power permissions, and backup create/read/delete. The workflow sets `CUBIT_BACKUP=required` and keeps the newest seven `cubit-deploy-*` snapshots (`CUBIT_BACKUP_KEEP`), so a key or panel without backup capacity fails safely before deployment. The repository still has a legacy repository-level `PELICAN_TOKEN`; move the value to the environment and delete the repository copy, then rotate the key. Until that is done, the environment approval gates the deploy job but does not scope the secret. Optional repository variables are `PELICAN_URL` (https only), `PELICAN_SERVER` and `CUBIT_HEALTH_URL`. To test the deployer without a token:
 ```
 cd server && go run ./cmd/pelican-deploy --dry-run
 ```
