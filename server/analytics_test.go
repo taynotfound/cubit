@@ -26,6 +26,15 @@ func TestAnalyticsCountsRunsWithoutNamingAnyone(t *testing.T) {
 	if code, _ := h.call("GET", "/v1/admin/analytics", a, nil); code != 401 {
 		t.Fatalf("a player read the analytics: %d", code)
 	}
+	// The stats token reads these totals and opens nothing else of the admin API.
+	if code, _ := h.call("GET", "/v1/admin/analytics", h.app.statsToken, nil); code != 200 {
+		t.Fatalf("the stats token was refused: %d", code)
+	}
+	for _, path := range []string{"/v1/admin/stats", "/v1/admin/devices", "/v1/admin/held", "/v1/admin/testers"} { // four: a fifth refusal is rate limited
+		if code, _ := h.call("GET", path, h.app.statsToken, nil); code != 401 {
+			t.Fatalf("the stats token opened %s: %d", path, code)
+		}
+	}
 
 	// Ada, on the new app, wins level 1 and leaves level 2. Bo, on an old app, tries level 1 twice.
 	_, st := h.call("POST", "/v1/runs", a, map[string]any{"mode": "campaign", "level": 1, "difficulty": "Easy", "app": 33})

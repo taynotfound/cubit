@@ -22,7 +22,7 @@ type harness struct {
 func newHarness(t *testing.T) *harness {
 	st, _ := openStore(t.TempDir() + "/db.json")
 	h := &harness{t: t, now: time.Unix(1_800_000_000, 0)}
-	h.app = &App{store: st, limits: newLimiter(), adminToken: "admin-token-for-tests-123456", allowDirect: true, now: func() time.Time { return h.now }, runs: map[string]*Run{}}
+	h.app = &App{store: st, limits: newLimiter(), adminToken: "admin-token-for-tests-123456", statsToken: "stats-token-for-tests-123456", allowDirect: true, now: func() time.Time { return h.now }, runs: map[string]*Run{}}
 	h.srv = httptest.NewServer(h.app.routes())
 	t.Cleanup(h.srv.Close)
 	return h

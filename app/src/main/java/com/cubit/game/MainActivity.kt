@@ -1206,15 +1206,14 @@ class MainActivity : Activity(), GameView.Listener {
     private fun homeNotices(col: LinearLayout) {
         val today = utcDay()
         val latest = prefs.latestVersion
-        if (BuildConfig.UPDATE_CHECK && latest != null && Net.newer(latest, appVersion) && latest != prefs.dismissedVersion) {
-            notice(col, "Update", "Cubit $latest is out.", "Get it", {
-                runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/taynotfound/cubit/releases/latest/download/Cubit.apk"))) }
-            }) { prefs.dismissedVersion = latest }
+        // Every build asks the store it came from, and only that one: GitHub, F-Droid or Google Play (StoreUpdates).
+        if (latest != null && StoreUpdates.newer(latest, appVersion) && latest != prefs.dismissedVersion) {
+            notice(col, "Update", StoreUpdates.notice(latest), StoreUpdates.GET, { StoreUpdates.open(this) }) { prefs.dismissedVersion = latest }
             return
         }
-        if (BuildConfig.UPDATE_CHECK && prefs.autoUpdate && prefs.updateCheckedDay != today) Net.latestVersion { v ->
+        if (prefs.autoUpdate && prefs.updateCheckedDay != today) StoreUpdates.latest(this) { v ->
             if (v != null) { prefs.latestVersion = v; prefs.updateCheckedDay = today }
-            if (v != null && Net.newer(v, appVersion) && tab == Tab.PLAY && pages.isEmpty() && gameLayer == null) showTab(Tab.PLAY)
+            if (v != null && StoreUpdates.newer(v, appVersion) && tab == Tab.PLAY && pages.isEmpty() && gameLayer == null) showTab(Tab.PLAY)
         }
         // GitHub build only, once, after a few wins: Google Play needs testers before Cubit can be listed there.
         // Never in the F-Droid build (no nudging towards a proprietary store) or the Play build itself.
@@ -2443,7 +2442,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** What leaves this phone, all in one place, with the policy and the way to have it deleted. */
     private fun privacyPage() = openPage("Rankings and privacy") { c ->
-        c.add(body("Cubit works fully offline. Nothing leaves this phone unless you switch it on here. No account, no email, no ads, no trackers.", th.muted), 6)
+        c.add(body("Cubit works fully offline. Apart from a daily check for a new version (You → About, where it can be switched off), nothing leaves this phone unless you switch it on here. No account, no email, no ads, no trackers.", th.muted), 6)
         c.add(switchRow("Global rankings", "Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.", prefs.postOnline) {
             prefs.postOnline = it
             if (!it && prefs.publicProfile) { prefs.publicProfile = false; Net.setProfile(prefs, false) } // no board, no public page
@@ -2496,26 +2495,25 @@ class MainActivity : Activity(), GameView.Listener {
         fun checkButton() {
             updateBox.removeAllViews()
             updateBox.add(secondary("Check for updates", glyph = Glyph.REPLAY) {
-                updateBox.removeAllViews(); updateBox.add(body("Checking GitHub…", th.muted))
-                Net.latestVersion { latest ->
-                    if (updateBox.parent == null) return@latestVersion
+                updateBox.removeAllViews(); updateBox.add(body("Checking ${StoreUpdates.STORE}…", th.muted))
+                StoreUpdates.latest(this) { latest ->
+                    if (updateBox.parent == null) return@latest
                     updateBox.removeAllViews()
                     when {
-                        latest == null -> { updateBox.add(body("Couldn't reach GitHub. Check your connection, or Cubit's Network permission.", th.muted)); checkAgain(updateBox) { checkButton() } }
-                        Net.newer(latest, appVersion) -> {
-                            updateBox.add(body("Version $latest is out. It installs over this one and keeps your progress.", th.text))
-                            updateBox.add(primary("Download $latest", Glyph.ARROW) { openUrl("https://github.com/taynotfound/cubit/releases/latest/download/Cubit.apk") }, 10)
-                            updateBox.add(secondary("What's new") { openUrl("https://github.com/taynotfound/cubit/releases/latest") }, 8)
+                        latest == null -> { updateBox.add(body("Couldn't reach ${StoreUpdates.STORE}. Check your connection, or Cubit's Network permission.", th.muted)); checkAgain(updateBox) { checkButton() } }
+                        StoreUpdates.newer(latest, appVersion) -> {
+                            prefs.latestVersion = latest
+                            updateBox.add(body(StoreUpdates.detail(latest), th.text))
+                            updateBox.add(primary(StoreUpdates.button(latest), Glyph.ARROW) { StoreUpdates.open(this) }, 10)
+                            StoreUpdates.WHATS_NEW?.let { url -> updateBox.add(secondary("What's new") { openUrl(url) }, 8) }
                         }
                         else -> { updateBox.add(body("You're on the latest version.", th.muted)); checkAgain(updateBox) { checkButton() } }
                     }
                 }
             })
         }
-        if (BuildConfig.UPDATE_CHECK) {
-            checkButton()
-            about.add(switchRow("Check automatically", "Once a day, ask GitHub for a newer version and show a small card on the Play screen.", prefs.autoUpdate) { prefs.autoUpdate = it }, 4)
-        } else updateBox.add(body("Updates come through the app store you installed Cubit from.", th.muted))
+        checkButton()
+        about.add(switchRow("Check automatically", "Once a day, ask ${StoreUpdates.STORE} for a newer version and show a small card on the Play screen.", prefs.autoUpdate) { prefs.autoUpdate = it }, 4)
         about.add(secondary("What's new in $appVersion", glyph = Glyph.BADGE) { whatsNewSheet() }, 10)
         about.add(secondary("Website", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/") }, 8)
         about.add(secondary("Made by Tay März", glyph = Glyph.ARROW) { openUrl("https://taymaerz.de") }, 8)

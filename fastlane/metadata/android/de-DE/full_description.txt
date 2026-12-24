@@ -26,6 +26,6 @@
 <li>Barrierefreiheit: gestreiftes Ziel, Linkshänder-Layout, dickere Pfeile und vorsichtiges Tippen (zweimal tippen schickt den Pfeil los)</li>
 </ul>
 
-<p>Keine Werbung, keine Konten, kein Tracking. Das Netzwerk wird nur genutzt, wenn du die Bestenlisten oder die Update-Prüfung einschaltest.</p>
+<p>Keine Werbung, keine Konten, kein Tracking. Das Netzwerk wird nur für die Bestenlisten genutzt, wenn du sie einschaltest, und für eine tägliche Prüfung auf neue Versionen, die du ausschalten kannst.</p>
 
 <p>Die App selbst ist derzeit auf Englisch.</p>

@@ -26,4 +26,4 @@
 <li>Accessibility: striped target, left-handed layout, heavier arrows, and careful taps (tap twice to send an arrow)</li>
 </ul>
 
-<p>No ads, no accounts, and no tracking. The network is used only if you turn on rankings or the update check.</p>
+<p>No ads, no accounts, and no tracking. The network is used only for rankings, if you turn them on, and for a daily check for a new version, which you can turn off.</p>

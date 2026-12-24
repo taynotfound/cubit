@@ -53,6 +53,7 @@ type App struct {
 	store       *Store
 	limits      *Limiter
 	adminToken  string
+	statsToken  string // reads the Analytics page's totals and nothing else (analytics.go)
 	allowDirect bool   // accept requests that bypass the HTTPS proxy (tests / local dev only)
 	serverIP    string // our own public IP: the proxy on this host connects from it
 	now         func() time.Time
@@ -453,11 +454,18 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 
 // ---------- admin ----------
 
-func (a *App) admin(h http.HandlerFunc) http.HandlerFunc {
+func (a *App) admin(h http.HandlerFunc) http.HandlerFunc { return a.guarded(h, false) }
+
+// guarded lets a request through with the admin token and, for the anonymous totals only, with the stats token.
+func (a *App) guarded(h http.HandlerFunc, stats bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ip, _ := a.clientIP(r)
 		tok, _ := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if a.adminToken == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(a.adminToken)) != 1 {
+		ok := a.adminToken != "" && subtle.ConstantTimeCompare([]byte(tok), []byte(a.adminToken)) == 1
+		if !ok && stats {
+			ok = a.statsToken != "" && subtle.ConstantTimeCompare([]byte(tok), []byte(a.statsToken)) == 1
+		}
+		if !ok {
 			if !a.limits.allow("adminfail:"+ip, 5, 5) {
 				fail(w, http.StatusTooManyRequests, "slow down")
 				return
@@ -727,15 +735,17 @@ func (a *App) routes() http.Handler {
 	m.HandleFunc("GET /v1/admin/held", a.admin(a.adminHeld))
 	m.HandleFunc("POST /v1/admin/held/{run}", a.admin(a.adminDecide))
 	m.HandleFunc("GET /v1/admin/stats", a.admin(a.adminStats))
-	m.HandleFunc("GET /v1/admin/analytics", a.admin(a.adminAnalytics))
+	m.HandleFunc("GET /v1/admin/analytics", a.guarded(a.adminAnalytics, true))
 	m.HandleFunc("GET /v1/admin/devices", a.admin(a.adminDevices))
 	m.HandleFunc("POST /v1/admin/devices/{id}", a.admin(a.adminDevice))
 	return a.wrap(m)
 }
 
-// adminTokenFrom reads ADMIN_TOKEN, else admin.token beside the binary, creating it (0600) on first start.
-func adminTokenFrom(file string) string {
-	if t := os.Getenv("ADMIN_TOKEN"); len(t) >= 24 {
+// tokenFrom reads a bearer token from the environment variable, else from the file beside the binary, creating it
+// (0600) on first start: ADMIN_TOKEN and admin.token for the admin API, STATS_TOKEN and stats.token for the key that
+// only reads the anonymous totals.
+func tokenFrom(env, file string) string {
+	if t := os.Getenv(env); len(t) >= 24 {
 		return t
 	}
 	if b, err := os.ReadFile(file); err == nil && len(strings.TrimSpace(string(b))) >= 24 {
@@ -743,10 +753,10 @@ func adminTokenFrom(file string) string {
 	}
 	t := randID(32)
 	if err := os.WriteFile(file, []byte(t+"\n"), 0o600); err != nil {
-		log.Println("could not write admin token, admin API disabled:", err)
+		log.Printf("could not write %s, that token is disabled: %v", file, err)
 		return ""
 	}
-	log.Printf("created %s: use it as the admin bearer token", file)
+	log.Printf("created %s: use it as a bearer token", file)
 	return t
 }
 
@@ -777,7 +787,7 @@ func main() {
 	go store.saver()
 	go store.statsSaver()
 	go store.backups()
-	a := &App{store: store, limits: newLimiter(), adminToken: adminTokenFrom("admin.token"),
+	a := &App{store: store, limits: newLimiter(), adminToken: tokenFrom("ADMIN_TOKEN", "admin.token"), statsToken: tokenFrom("STATS_TOKEN", "stats.token"),
 		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), now: time.Now, runs: map[string]*Run{}}
 	go a.janitor()
 	a.worldNext = make(chan int64, 1)

@@ -14,7 +14,7 @@ Ranked runs are **verified, not trusted**:
 **Held for review:** runs that look automated: superhuman or metronomic tapping, or a clock that doesn't match the server's.
 
 ## Admin
-The token is in `admin.token`, created with 0600 permissions on first start. Send it as a bearer token:
+The token is in `admin.token`, created with 0600 permissions on first start. Send it as a bearer token. A second one, in `stats.token`, only reads `GET /v1/admin/analytics`: it is for a script or a scheduled check that should see the anonymous totals and nothing about players.
 
 | Endpoint | Purpose |
 |---|---|

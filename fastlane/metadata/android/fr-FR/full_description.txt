@@ -26,6 +26,6 @@
 <li>Accessibilité : cible rayée, disposition pour gauchers, flèches plus épaisses, et appui prudent (deux appuis pour envoyer une flèche)</li>
 </ul>
 
-<p>Pas de pubs, pas de comptes, pas de pistage. Le réseau n'est utilisé que si tu actives le classement ou la recherche de mises à jour.</p>
+<p>Pas de pubs, pas de comptes, pas de pistage. Le réseau n'est utilisé que pour le classement, si tu l'actives, et pour vérifier une fois par jour s'il existe une nouvelle version, ce que tu peux désactiver.</p>
 
 <p>L'application est pour l'instant en anglais.</p>

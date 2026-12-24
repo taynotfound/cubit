@@ -20,13 +20,14 @@ android {
         versionName = "1.12.0"
     }
     buildFeatures { buildConfig = true }
-    // Three stores, one app: the GitHub build checks GitHub for new releases; the F-Droid and Play builds leave updates
-    // to their store. Play also doesn't allow links to outside payments, so its build has no Ko-fi or Sponsors buttons.
+    // Three stores, one app. Each build asks its own store, and only that one, whether there's a newer version: its
+    // copy of StoreUpdates.kt is in src/github, src/fdroid or src/play. Play also doesn't allow links to outside
+    // payments, so its build has no Ko-fi or Sponsors buttons.
     flavorDimensions += "store"
     productFlavors {
-        create("github") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "true"); buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "true") }
-        create("fdroid") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "false") }
-        create("play") { dimension = "store"; buildConfigField("boolean", "UPDATE_CHECK", "false"); buildConfigField("boolean", "DONATE", "false"); buildConfigField("boolean", "TESTER_ASK", "false") }
+        create("github") { dimension = "store"; buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "true") }
+        create("fdroid") { dimension = "store"; buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "false") }
+        create("play") { dimension = "store"; buildConfigField("boolean", "DONATE", "false"); buildConfigField("boolean", "TESTER_ASK", "false") }
     }
     signingConfigs {
         if (keystore.isNotEmpty()) create("release") {
@@ -54,6 +55,9 @@ android {
 }
 
 dependencies {
+    // Google Play build only: Play's own in-app update check (src/play/.../StoreUpdates.kt). It is the one way to
+    // know what Play offers an install. The GitHub and F-Droid builds get no Google code and no AndroidX.
+    "playImplementation"("com.google.android.play:app-update:2.1.0")
     testImplementation("junit:junit:4.13.2")
 }
 

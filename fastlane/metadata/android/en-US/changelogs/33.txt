@@ -5,3 +5,4 @@
 - Careful taps (You, Accessibility): tap twice to send an arrow
 - Hints are one button by the clock; a win shows your XP and what to play next
 - Removed: powerups, clubs, friend messages and profile bios
+- Update notices in the F-Droid and Play builds too

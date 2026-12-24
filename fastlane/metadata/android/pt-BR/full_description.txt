@@ -26,6 +26,6 @@
 <li>Acessibilidade: alvo listrado, layout para canhotos, setas mais grossas e toque cuidadoso (dois toques para enviar uma seta)</li>
 </ul>
 
-<p>Sem anúncios, sem contas e sem rastreamento. A rede só é usada se você ativar o ranking ou a busca de atualizações.</p>
+<p>Sem anúncios, sem contas e sem rastreamento. A rede só é usada para o ranking, se você ativar, e para verificar uma vez por dia se há uma versão nova, o que você pode desativar.</p>
 
 <p>Por enquanto o app está em inglês.</p>

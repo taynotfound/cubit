@@ -82,9 +82,9 @@ You need JDK 17 and the Android SDK (platform 34).
 ./gradlew testGithubDebugUnitTest assembleGithubRelease assembleFdroidRelease
 ```
 
-APKs land in `app/build/outputs/apk/<flavour>/release/`. The `github` flavour checks GitHub for updates, and the `fdroid` flavour doesn't. Release builds are signed from `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without it they come out unsigned.
+APKs land in `app/build/outputs/apk/<flavour>/release/`. Each flavour asks its own store for updates: `github` asks GitHub, `fdroid` asks F-Droid and `play` asks Google Play. Release builds are signed from `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without it they come out unsigned.
 
-The app is plain Kotlin with no AndroidX: Activities, programmatic Views and a hand-rolled perspective renderer on Canvas.
+The app is plain Kotlin with no AndroidX: Activities, programmatic Views and a hand-rolled perspective renderer on Canvas. The one exception is the Google Play build, which adds Play's in-app update library to learn about new versions; the GitHub and F-Droid builds have no dependencies at all.
 
 ## Leaderboard server
 

@@ -26,6 +26,6 @@
 <li>Accesibilidad: objetivo con rayas, diseño para zurdos, flechas más gruesas y toque con confirmación (dos toques para enviar una flecha)</li>
 </ul>
 
-<p>Sin anuncios, sin cuentas y sin rastreo. Solo usa la red si activas la clasificación o la búsqueda de actualizaciones.</p>
+<p>Sin anuncios, sin cuentas y sin rastreo. Solo usa la red para la clasificación, si la activas, y para comprobar una vez al día si hay una versión nueva, algo que puedes desactivar.</p>
 
 <p>Por ahora la app está en inglés.</p>
