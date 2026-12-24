@@ -465,3 +465,36 @@ func TestAdminRenameSticks(t *testing.T) {
 		t.Fatalf("the next run undid the rename: %q", name)
 	}
 }
+
+// A credit by hand, for what a bug cost a player: only with the admin key, within limits, and the best never drops.
+func TestAdminCreditsAPlayer(t *testing.T) {
+	h := newHarness(t)
+	_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Runner"})
+	adm := "admin-token-for-tests-123456"
+	var dev string
+	h.app.store.mu.Lock()
+	for id := range h.app.store.db.Devices {
+		dev = id
+	}
+	h.app.store.mu.Unlock()
+	P := "/v1/admin/devices/" + dev
+	if code, _ := h.call("POST", P, reg["token"].(string), map[string]any{"endlessBest": 1001}); code == 200 {
+		t.Fatal("a player credited themselves")
+	}
+	for _, bad := range []map[string]any{{"endlessBest": 0}, {"endlessBest": 100_001}, {"addXP": -5}, {"addRuns": 100_001}} {
+		if code, _ := h.call("POST", P, adm, bad); code != 400 {
+			t.Fatalf("%v: %d", bad, code)
+		}
+	}
+	code, out := h.call("POST", P, adm, map[string]any{"endlessBest": 1001, "addXP": 150_000, "addRuns": 800})
+	if code != 200 || out["endlessBest"] != float64(1001) || out["xp"] != float64(150_000) || out["runs"] != float64(800) {
+		t.Fatalf("credit: %d %v", code, out)
+	}
+	if _, out := h.call("POST", P, adm, map[string]any{"endlessBest": 300}); out["endlessBest"] != float64(1001) {
+		t.Fatalf("a lower credit dropped the best: %v", out)
+	}
+	_, all := h.call("GET", "/v1/endless", "", nil)
+	if p := all["players"].([]any); len(p) != 1 || p[0].(map[string]any)["cubes"] != float64(1001) {
+		t.Fatalf("endless board: %v", all)
+	}
+}

@@ -1479,6 +1479,21 @@ function copyCodeButton(p) {
   }, icon("copy", 13)) : null;
 }
 
+// "endless=1001 xp=150000 runs=800" → the body for a credit, or null when a word isn't one of those three or a
+// number is missing or out of range. The server checks the same limits.
+function parseCredit(text) {
+  const keys = { endless: ["endlessBest", 100000], xp: ["addXP", 10000000], runs: ["addRuns", 100000] };
+  const out = {};
+  for (const word of text.trim().split(/[\s,;]+/)) {
+    const m = /^([a-z]+)\s*[=:]\s*(\d{1,8})$/i.exec(word);
+    const k = m && keys[m[1].toLowerCase()];
+    const n = m ? Number(m[2]) : 0;
+    if (!k || n < 1 || n > k[1] || out[k[0]]) return null;
+    out[k[0]] = n;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function playerActions(p, P) {
   return [
     el("button", { class: "btn ghost sm", onclick: e => act(e.currentTarget, "POST", P, { dev: !p.dev }, p.dev ? "Developer badge off" : p.name + " has the Developer badge") },
@@ -1489,6 +1504,20 @@ function playerActions(p, P) {
         if (name && name !== p.name) act(e.currentTarget, "POST", P, { name }, "Renamed to " + name);
       },
     }, "Rename"),
+    el("button", {
+      class: "btn ghost sm", onclick: async e => {
+        const typed = await dialog({
+          title: "Credit " + p.name,
+          body: `Give back what a bug cost. The server can't check it, so it's your word. Now: endless best ${fmt(p.endlessBest || 0)}, ${fmt(p.xp)} XP, ${fmt(p.runs)} runs. Write any of: endless=1001 xp=150000 runs=800. Endless sets the best run (it only goes up); xp and runs are added.`,
+          okLabel: "Give credit", input: { value: "", placeholder: "endless=1001 xp=150000 runs=800" },
+        });
+        if (!typed) return;
+        const c = parseCredit(typed);
+        if (!c) { toast("Write it like endless=1001 xp=150000 runs=800", "bad"); return; }
+        const said = [c.endlessBest ? "endless best " + fmt(c.endlessBest) : null, c.addXP ? "+" + fmt(c.addXP) + " XP" : null, c.addRuns ? "+" + fmt(c.addRuns) + " runs" : null].filter(Boolean).join(", ");
+        act(e.currentTarget, "POST", P, c, "Credited " + p.name + ": " + said);
+      },
+    }, "Credit"),
     el("button", {
       class: "btn sm " + (p.banned ? "ok" : "danger"), onclick: async e => {
         if (!p.banned) {

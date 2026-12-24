@@ -571,7 +571,7 @@ func (a *App) adminDevices(w http.ResponseWriter, r *http.Request) {
 	defer a.store.mu.Unlock()
 	out := []map[string]any{}
 	for id, d := range a.store.db.Devices {
-		out = append(out, map[string]any{"device": id, "name": d.Name, "code": d.Code, "xp": d.XP, "level": playerLevel(d.XP), "runs": d.Runs,
+		out = append(out, map[string]any{"device": id, "name": d.Name, "code": d.Code, "xp": d.XP, "level": playerLevel(d.XP), "runs": d.Runs, "endlessBest": d.EndlessBest,
 			"banned": d.Banned, "dev": d.Dev, "created": d.Created})
 	}
 	send(w, http.StatusOK, out)
@@ -616,9 +616,21 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 		Banned *bool
 		Name   *string
 		Dev    *bool
+		// A credit by hand, for what a bug cost a player: the server has nothing to check it against, so it is the
+		// admin's word. EndlessBest only ever raises the best; AddXP and AddRuns add to the totals.
+		EndlessBest, AddXP, AddRuns *int
 	}
 	if !decode(w, r, 512, &b) {
 		return
+	}
+	for _, v := range []struct {
+		n   *int
+		max int
+	}{{b.EndlessBest, 100_000}, {b.AddXP, 10_000_000}, {b.AddRuns, 100_000}} {
+		if v.n != nil && (*v.n < 1 || *v.n > v.max) {
+			fail(w, http.StatusBadRequest, "bad credit")
+			return
+		}
 	}
 	a.store.mu.Lock()
 	defer a.store.mu.Unlock()
@@ -641,8 +653,20 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 		}
 		d.Name, d.NameLocked = n, true // an admin's rename sticks: the app sends its own name with every run
 	}
+	if b.EndlessBest != nil || b.AddXP != nil || b.AddRuns != nil {
+		if b.EndlessBest != nil {
+			d.EndlessBest = max(d.EndlessBest, *b.EndlessBest)
+		}
+		if b.AddXP != nil {
+			d.XP += *b.AddXP
+		}
+		if b.AddRuns != nil {
+			d.Runs += *b.AddRuns
+		}
+		log.Printf("admin: credit for %s: endless best %d, %d XP, %d runs", r.PathValue("id")[:min(8, len(r.PathValue("id")))], d.EndlessBest, d.XP, d.Runs)
+	}
 	a.store.markDirty()
-	send(w, http.StatusOK, map[string]any{"name": d.Name, "banned": d.Banned, "dev": d.Dev})
+	send(w, http.StatusOK, map[string]any{"name": d.Name, "banned": d.Banned, "dev": d.Dev, "endlessBest": d.EndlessBest, "xp": d.XP, "runs": d.Runs})
 }
 
 // ---------- wiring ----------
