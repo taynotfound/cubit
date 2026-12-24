@@ -4,13 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SocialTest {
-    @Test fun quickMessagesKeepTheirIndexes() {
-        // The server checks indexes against this count (quickMessages in server/social.go); sent ones must keep meaning.
-        assertEquals(12, QUICK_MESSAGES.size)
-        assertEquals("GG!", QUICK_MESSAGES[0])
-        assertEquals("Rematch?", QUICK_MESSAGES[3])
-    }
-
     @Test fun timeAgoReadsNaturally() {
         assertEquals("just now", timeAgo(1000, 1030))
         assertEquals("5 min ago", timeAgo(1000, 1000 + 5 * 60))

@@ -5,7 +5,7 @@
 <p><b>Formas de jugar</b></p>
 <ul>
 <li>Una campaña sin fin con cinco modos, de Zen (sin vidas ni reloj) a Experto (un choque y se acabó)</li>
-<li>Nightmare: cada flecha tiene que dar una vuelta completa al cubo antes de salir</li>
+<li>Nightmare, para quien gana en Expert: cada flecha tiene que dar una vuelta completa al cubo antes de salir</li>
 <li>Twist: gira una cara y todas sus puntas de flecha giran con ella</li>
 <li>El World Cube: un cubo gigante que todos los jugadores despejan juntos, en directo</li>
 <li>Partidas sin fin, cubo tras cubo, con una partida compartida del día</li>
@@ -19,7 +19,7 @@
 <li>Par en cada cubo, insignias, XP, racha diaria y combinaciones de colores que se ganan jugando</li>
 <li>Compite contra el fantasma del líder, o el de un amigo desde un enlace</li>
 <li>Comparte tu resultado como imagen o como texto; tus amigos sin Android pueden jugar los cubos compartidos en el navegador</li>
-<li>Potenciadores, todos desactivables, y pistas que se ganan jugando bien</li>
+<li>Pistas que se ganan jugando bien; mantén pulsada una flecha para ver su salida</li>
 <li>Clasificación mundial opcional, verificada en el servidor repitiendo cada partida</li>
 <li>Accesibilidad: objetivo con rayas, diseño para zurdos y flechas más gruesas</li>
 </ul>

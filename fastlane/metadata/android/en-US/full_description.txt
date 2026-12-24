@@ -5,7 +5,7 @@
 <p><b>Ways to play</b></p>
 <ul>
 <li>An endless campaign with five modes, from Zen (no lives, no timer) to Expert (one bump and it's over)</li>
-<li>Nightmare: every arrow has to run a full lap of the cube before it leaves</li>
+<li>Nightmare, for those who win on Expert: every arrow has to run a full lap of the cube before it leaves</li>
 <li>Twist: turn a face and every arrowhead on it turns with it</li>
 <li>The World Cube: one giant cube every player clears together, live</li>
 <li>Endless runs, cube after cube, with a shared run of the day</li>
@@ -19,7 +19,7 @@
 <li>Par for every cube, badges, XP, a daily streak and colourways you earn</li>
 <li>Race a ghost of the leader's run, or a friend's from a shared link</li>
 <li>Share your result as a picture or as text; friends without Android can play shared cubes in the browser</li>
-<li>Powerups, all switchable, and hints earned by playing well</li>
+<li>Hints you earn by playing well, and a hold that shows any arrow's way out</li>
 <li>Optional global rankings, verified by replaying every run on the server</li>
 <li>Accessibility: striped target, left-handed layout, heavier arrows</li>
 </ul>

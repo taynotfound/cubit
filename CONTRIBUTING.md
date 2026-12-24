@@ -4,7 +4,7 @@ Bug reports, ideas and pull requests are all welcome. Cubit is a small project, 
 
 ## Before you start
 
-- **Bugs:** open an issue using the bug template. Include your Cubit version (Settings → About), your phone and Android version, the mode, what you did and what happened. A screenshot or screen recording helps a lot.
+- **Bugs:** open an issue using the bug template. Include your Cubit version (You → About), your phone and Android version, the mode, what you did and what happened. A screenshot or screen recording helps a lot.
 - **Ideas and bigger changes:** open an issue first so we can agree on the approach. That's especially true for anything that changes gameplay, levels or the look, before you spend time building it.
 - **Small fixes** (typos, crashes, obvious bugs) can go straight to a pull request.
 

@@ -1,22 +1,10 @@
 package com.cubit.game
 
-/**
- * The only things friends can say to each other: fixed lines, sent by index (the server checks the index, never text),
- * so nothing anyone sends needs moderating. Append only: an index already sent must keep its meaning.
- */
-val QUICK_MESSAGES = listOf(
-    "GG!", "Nice one!", "Beat that 😏", "Rematch?", "Your turn!", "Nice streak 🔥",
-    "So close!", "How?!", "Daily done ✅", "See you tomorrow", "Thanks!", "👋 Hi!",
-)
-
-/** A friend's note: a quick message ([msg]) or, when [challenge] is set, a challenge in the link format. */
-data class FriendNote(val id: String, val from: String, val name: String, val msg: Int, val challenge: String?, val at: Long)
-
 /** Something a friend did this week: a verified run, or a new player level. */
 data class FeedItem(val code: String, val name: String, val kind: String, val label: String, val score: Int, val ms: Long, val level: Int, val at: Long)
 
 /** Everything GET /v1/me/friends returns. */
-class FriendSync(val friends: Set<String>, val requests: List<FriendRequest>, val inbox: List<FriendNote>, val feed: List<FeedItem>)
+class FriendSync(val friends: Set<String>, val requests: List<FriendRequest>, val feed: List<FeedItem>)
 
 data class LeagueRow(val name: String, val level: Int, val xp: Int, val code: String, val me: Boolean, val dev: Boolean = false)
 
@@ -53,15 +41,6 @@ fun timeLeft(ends: Long, now: Long): String {
 /** Ranked players needed for Road to 1,000; the server sends its own goal, this is the fallback. */
 const val PLAYER_GOAL = 1000
 
-data class ClubRow(val code: String, val name: String, val members: Int, val xp: Int)
-data class ClubMember(val name: String, val level: Int, val xp: Int, val code: String, val me: Boolean, val owner: Boolean, val dev: Boolean = false)
-class MyClub(val code: String, val name: String, val owner: Boolean, val xp: Int, val rank: Int, val members: List<ClubMember>)
-/** GET /v1/me/club: your club, if any, and the week's top clubs ([of] clubs in all). */
-class ClubState(val ends: Long, val max: Int, val of: Int, val top: List<ClubRow>, val club: MyClub?)
-
-/** Club join codes: 6 characters with no 0/O or 1/I; typed in any case. */
-fun cleanClubCode(s: String) = s.uppercase().filter { it in "23456789ABCDEFGHJKLMNPQRSTUVWXYZ" }.takeIf { it.length == 6 }
-
 /** A cube someone published from the cube maker (GET /v1/cubes). */
 data class CommunityCube(val id: String, val title: String, val author: String, val spec: LevelSpec, val arrows: Int, val par: Int,
                          val likes: Int, val wins: Int, val liked: Boolean, val won: Boolean, val mine: Boolean,
@@ -73,7 +52,7 @@ data class CommunityCube(val id: String, val title: String, val author: String, 
 /** How a cube's difficulty votes read: "" with none. */
 fun feel(rating: Double) = when { rating <= 0.0 -> ""; rating < 1.67 -> "easy"; rating < 2.34 -> "just right"; else -> "hard" }
 
-/** The developer's friend code (Tay, who made Cubit): shown in Social and Settings so players can add them. */
+/** The developer's friend code (Tay, who made Cubit): shown in Ranks → Friends and in About so players can add them. */
 const val DEV_CODE = "18B72243"
 const val DEV_NAME = "Tay"
 

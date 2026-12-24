@@ -1066,7 +1066,7 @@ class GameView(ctx: Context) : View(ctx) {
 
     // ---- grid dots ----
 
-    /** A faint dot on every empty cell (Settings → Look): the lanes arrows run along, so a way out is easy to follow. */
+    /** A faint dot on every empty cell (You → Look): the lanes arrows run along, so a way out is easy to follow. */
     var gridDots = false
     private var dotPts = FloatArray(0)
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }

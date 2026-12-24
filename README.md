@@ -40,16 +40,17 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 
 ## Features
 
-- **Clean mode.** One tap on the home screen. Just a see-through glass cube in your colours, back faces showing through, no lives, no timer, no buttons. Two-finger tap to take back a move.
+- **Clean mode.** Just a see-through glass cube in your colours, back faces showing through, no lives, no timer, no buttons. Two-finger tap to take back a move.
 - **Modes:** Zen, Easy, Normal, Hard and Expert, each with its own lives, timer and XP multiplier.
-- **Nightmare.** The hardest mode. An arrow doesn't just slide off its face: it runs a full lap round the cube first, so everything on that lap, back faces included, has to be gone. One life, a tight timer, no hints, no powerups.
+- **Nightmare.** The hardest mode, opened by a win on Expert. An arrow doesn't just slide off its face: it runs a full lap round the cube first, so everything on that lap, back faces included, has to be gone. One life, a tight timer, no hints.
 - **Full clear.** An optional goal: clear every arrow, and the pink one has to leave last.
 - **Endless campaign, a daily cube and a weekly challenge**, the same cube for everyone, each with its own board. Share a link and a friend gets the same cube.
 - **Play in the browser:** [today's cube](https://taynotfound.github.io/cubit/play.html) (and any shared daily, weekly, name or challenge cube) plays right in the browser, so friends without Android can still take you on. Results share as text, Wordle style.
 - **Puzzle packs:** forty picked cubes in four packs, from tiny 5×5 puzzles to 18×18 monsters. Plus free roam (any size from 2×2 to 18×18) and replays of any level.
 - **Par for every cube:** the fewest taps that can win. Hit it for a star.
 - **Ghost race:** on the daily and weekly cubes, the leader's run plays out faintly on your cube as you go.
-- **Powerups,** each switchable: Scan, Shield, Freeze, Spare life and Undo. Hints are earned for levelling up, perfect runs and daily cubes.
+- **Hints** are earned for levelling up, perfect runs and daily cubes. One lamp button by the clock lights an arrow that can leave.
+- **Four tabs:** Play (the campaign and today's cubes), Explore (every other way to play), Ranks (boards, league, friends) and You (profile, stats, badges, settings).
 - **Leaving is safe.** Leave a level and it's saved; continue it from the home screen.
 - **Global rankings** (optional). Every ranked run is verified on the server by replaying your taps, so scores can't simply be posted. There are boards for players, best runs and today's daily cube, and you can watch any run back.
 - **Badges, XP and a daily streak.** Seven colourways are earned with badges, and an opt-in reminder warns you the evening before a streak would end.
@@ -110,7 +111,7 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ## Say hi
 
-I'm Tay and I made Cubit. Add me in the app (Social → Friends): my friend code is **18B7-2243**, or [tap here on your phone](https://taynotfound.github.io/cubit/open.html?f=18B72243). Race my runs, send me a challenge.
+I'm Tay and I made Cubit. Add me in the app (Ranks → Friends): my friend code is **18B7-2243**, or [tap here on your phone](https://taynotfound.github.io/cubit/open.html?f=18B72243). Race my runs, send me a challenge.
 
 ## Support
 

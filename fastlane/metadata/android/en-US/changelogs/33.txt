@@ -1,0 +1,5 @@
+- New layout: four tabs (Play, Explore, Ranks, You). Every game mode is under Explore, every setting under You
+- Play shows today's cube, your week and your streak; a win shows your XP and what to play next
+- Hints are one button by the clock; one sheet picks the mode
+- One welcome step instead of three; starting a cube asks before replacing a saved level
+- Removed: powerups, clubs, friend messages and profile bios

@@ -72,7 +72,7 @@ object Haptics {
 fun motionEnabled() = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
 
 /** One stroke icon family on a 24-unit grid, 2-unit round strokes. */
-enum class Glyph { CUBE, ROAM, RANKS, SETTINGS, CLOSE, HINT, RECENTER, ARROW, DICE, REPLAY, SHIELD, FREEZE, LIFE, SCAN, UNDO, FLAME, BADGE, SHARE, BOLT, MORE }
+enum class Glyph { CUBE, ROAM, RANKS, SETTINGS, CLOSE, HINT, RECENTER, ARROW, DICE, REPLAY, SHIELD, FREEZE, LIFE, SCAN, UNDO, FLAME, BADGE, SHARE, BOLT, MORE, PERSON, CHEVRON, CALENDAR, BELL }
 
 class IconView(ctx: Context, var glyph: Glyph, color: Int, private val sizeDp: Int = 24) : View(ctx) {
     var color = color; set(v) { field = v; invalidate() }
@@ -114,6 +114,10 @@ class IconView(ctx: Context, var glyph: Glyph, color: Int, private val sizeDp: I
             Glyph.SHARE -> { poly(12f, 15f, 12f, 3f); poly(7.5f, 7.5f, 12f, 3f, 16.5f, 7.5f); poly(5f, 12f, 5f, 20f, 19f, 20f, 19f, 12f) }
             Glyph.BOLT -> poly(13f, 2.5f, 5f, 13.5f, 11.5f, 13.5f, 10.5f, 21.5f, 19f, 10f, 12.5f, 10f, close = true)
             Glyph.MORE -> { poly(4f, 7f, 20f, 7f); poly(4f, 12f, 20f, 12f); poly(4f, 17f, 14f, 17f) }
+            Glyph.PERSON -> { path.addCircle(12f, 8f, 4f, Path.Direction.CW); path.moveTo(4.5f, 20.5f); path.cubicTo(4.5f, 16f, 8f, 14.5f, 12f, 14.5f); path.cubicTo(16f, 14.5f, 19.5f, 16f, 19.5f, 20.5f) }
+            Glyph.CHEVRON -> poly(9f, 5.5f, 15.5f, 12f, 9f, 18.5f)
+            Glyph.CALENDAR -> { path.addRoundRect(RectF(4f, 5.5f, 20f, 20f), 2f, 2f, Path.Direction.CW); poly(4f, 10f, 20f, 10f); poly(8.5f, 3f, 8.5f, 7f); poly(15.5f, 3f, 15.5f, 7f) }
+            Glyph.BELL -> { path.moveTo(6f, 17f); path.lineTo(6f, 11f); path.cubicTo(6f, 7f, 8.5f, 4.5f, 12f, 4.5f); path.cubicTo(15.5f, 4.5f, 18f, 7f, 18f, 11f); path.lineTo(18f, 17f); poly(4f, 17f, 20f, 17f); poly(10.5f, 20.5f, 13.5f, 20.5f) }
             Glyph.SCAN -> { path.moveTo(2.5f, 12f); path.quadTo(12f, 3f, 21.5f, 12f); path.quadTo(12f, 21f, 2.5f, 12f); path.close(); path.addCircle(12f, 12f, 3f, Path.Direction.CW) }
         }
         c.drawPath(path, p)

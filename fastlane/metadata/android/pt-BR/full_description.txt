@@ -5,7 +5,7 @@
 <p><b>Modos de jogar</b></p>
 <ul>
 <li>Uma campanha sem fim com cinco modos, do Zen (sem vidas, sem cronômetro) ao Expert (uma batida e acabou)</li>
-<li>Nightmare: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
+<li>Nightmare, para quem vence no Expert: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
 <li>Twist: gire uma face e todas as pontas de seta nela giram junto</li>
 <li>O World Cube: um cubo gigante que todos os jogadores limpam juntos, ao vivo</li>
 <li>Partidas sem fim, cubo após cubo, com uma partida compartilhada do dia</li>
@@ -19,7 +19,7 @@
 <li>Par em cada cubo, emblemas, XP, sequência diária e paletas de cores para desbloquear</li>
 <li>Dispute com o fantasma do líder, ou de um amigo a partir de um link</li>
 <li>Compartilhe seu resultado como imagem ou texto; amigos sem Android jogam os cubos compartilhados no navegador</li>
-<li>Power-ups, todos desativáveis, e dicas ganhas jogando bem</li>
+<li>Dicas ganhas jogando bem; segure uma seta para ver a saída dela</li>
 <li>Ranking global opcional, verificado no servidor repetindo cada partida</li>
 <li>Acessibilidade: alvo listrado, layout para canhotos e setas mais grossas</li>
 </ul>

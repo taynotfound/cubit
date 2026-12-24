@@ -24,15 +24,14 @@ enum class Difficulty(val label: String, val lives: Int, val secPerArrow: Float,
     fun timeLimitSec(arrows: Int) = if (secPerArrow == 0f) 0 else (10 + arrows * secPerArrow).toInt()
 }
 
-/** One charge each per level, each can be switched off in Settings. [code] is what a ranked run records. */
+/** Powerups were removed in 1.12 (15 of 632 recent players had ever used one). The enum stays because [code] is what
+ *  older ranked runs and saved levels recorded, and replays and old score entries still name them. */
 enum class Powerup(val label: String, val glyph: Glyph, val code: Int, val blurb: String) {
     SCAN("Scan", Glyph.SCAN, -4, "Lights up every arrow that can leave right now, for three seconds."),
     SHIELD("Shield", Glyph.SHIELD, -1, "Your next bump doesn't cost a life."),
     FREEZE("Freeze", Glyph.FREEZE, -2, "Adds 15 seconds to the clock."),
     LIFE("Spare life", Glyph.LIFE, -3, "One extra life for this level."),
     UNDO("Undo", Glyph.UNDO, -5, "Takes back your last bump: the mistake comes off your record and its life comes back.");
-
-    fun appliesTo(d: Difficulty) = d != Difficulty.NIGHTMARE && when (this) { SCAN, UNDO -> d != Difficulty.CLEAN; SHIELD, LIFE -> d.lives > 0; FREEZE -> d.secPerArrow > 0 }
 }
 
 /** What a finished, won run looked like, for achievement checks. */
@@ -73,7 +72,7 @@ enum class Achievement(val title: String, val blurb: String, val check: (Prefs, 
     ARROWS_100("Rush hour", "Clear 100 arrows in total.", { p, _ -> p.totalArrows >= 100 }),
     ARROWS_1000("Terminus", "Clear 1,000 arrows in total.", { p, _ -> p.totalArrows >= 1000 }),
     SPEED("Express", "Win with 20 or more arrows cleared in under 30 seconds.", { _, r -> r.cleared >= 20 && r.ms < 30_000 }),
-    PURIST("Purist", "Win 10 levels in a row without powerups.", { p, _ -> p.noPowerupStreak >= 10 }),
+    PURIST("Purist", "Win 10 levels in a row without a hint.", { p, _ -> p.noPowerupStreak >= 10 }),
     CLEAN_10("Quiet carriage", "Win 10 runs in Clean mode.", { p, _ -> p.cleanSolved >= 10 }),
     DAILY("Commuter", "Solve a daily cube.", { _, r -> r.daily }),
     STREAK_7("On fire", "Solve the daily cube 7 days in a row.", { p, _ -> p.dailyStreak >= 7 }),
@@ -203,6 +202,8 @@ class Prefs(ctx: Context) {
     /** Evening reminder while a daily streak is alive and today's cube isn't done. Opt-in. */
     var reminderHour: Int get() = sp.getInt("remindHour", 19); set(v) = sp.edit().putInt("remindHour", v).apply()
     var streakReminder: Boolean get() = sp.getBoolean("remind", false); set(v) = sp.edit().putBoolean("remind", v).apply()
+    /** The win sheet has offered the daily reminder once (after a first daily solve); it doesn't ask twice. */
+    var reminderAsked: Boolean get() = sp.getBoolean("remindAsked", false); set(v) = sp.edit().putBoolean("remindAsked", v).apply()
     /** Day whose "yesterday's cube" card was already shown or dismissed. */
     /** Most cubes cleared in one endless run. */
     var endlessBest: Int get() = sp.getInt("endlessBest", 0); set(v) = sp.edit().putInt("endlessBest", v).apply()
@@ -280,7 +281,6 @@ class Prefs(ctx: Context) {
     /** Plain cubes: just the arrows and the cube (no bombs, locks, two-way arrows or wormholes). */
     var plainCubes: Boolean get() = sp.getBoolean("plain", false); set(v) = sp.edit().putBoolean("plain", v).apply()
     /** The one-time invitation to the online features (1.7) has been shown. */
-    var cloudAsked: Boolean get() = sp.getBoolean("cloudAsked", false); set(v) = sp.edit().putBoolean("cloudAsked", v).apply()
     /** The one-time Ko-fi line on the win sheet has been shown. */
     var koFiNudged: Boolean get() = sp.getBoolean("kofi", false); set(v) = sp.edit().putBoolean("kofi", v).apply()
     /** The first bomb arrow explains itself once. */
@@ -328,8 +328,6 @@ class Prefs(ctx: Context) {
     var friendCode: String? get() = sp.getString("friendCode", null); set(v) = sp.edit().putString("friendCode", v).apply()
     /** Friends removed while the board couldn't be reached: removed there on the next sync, so it can't hand them back. */
     var friendsToDrop: Set<String> get() = sp.getStringSet("friendsToDrop", emptySet())!!; set(v) = sp.edit().putStringSet("friendsToDrop", HashSet(v)).apply()
-    /** Your bio as the board last had it (Social). */
-    var bio: String get() = sp.getString("bio", "")!!; set(v) = sp.edit().putString("bio", v).apply()
     /** Cubit reached its player goal (Road to 1,000): the Gold colourway is open for good. */
     var goalReached: Boolean get() = sp.getBoolean("goalReached", false); set(v) = sp.edit().putBoolean("goalReached", v).apply()
     /** The friend who invited this player has been told to the board (or there was none to tell). */
@@ -381,8 +379,6 @@ class Prefs(ctx: Context) {
 
     val theme get() = THEMES[themeIndex]
 
-    fun powerupOn(p: Powerup) = sp.getBoolean("pu_" + p.name, true)
-    fun setPowerup(p: Powerup, on: Boolean) = sp.edit().putBoolean("pu_" + p.name, on).apply()
 
     fun scores(): List<ScoreEntry> {
         val arr = runCatching { JSONArray(sp.getString("scores", "[]")) }.getOrElse { JSONArray() }

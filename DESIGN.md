@@ -42,27 +42,30 @@ Sizes are in sp, so text follows the system font scale.
 - **Secondary button:** the panel colour with a 1dp hairline.
 - **Icons:** one stroke family on a 24-unit grid with 2-unit round strokes (`Glyph`). Never emoji.
 - **Touch targets:** at least 48dp.
-- **Navigation:** a bottom bar with Play, Modes, Social and Settings. The open tab carries an accent platform-edge rule. Play is home; each page has its own heading.
-- **Play screen:** the wordmark and player plate (tap for profile) at the top; the cube filling the screen; one split-flap line (`LEVEL 001`, or `SAVED RUN`) and one quiet rules line; Play; then Mode and Clean plates, with the daily and weekly cubes below. **Clean** is the only setting on the screen itself, and toggling it previews the glass cube live. **Mode** opens a sheet with the difficulties and Full clear. The bottom bar reaches the daily, weekly, community and free-roam ways to play.
+- **Navigation:** a bottom bar with Play, Explore, Ranks and You. The open tab carries an accent platform-edge rule; tapping it again returns to its top. Play is the campaign and today's cubes, Explore every other way to play, Ranks the boards, league and friends, You the profile, stats, badges and settings.
+- **Pages, not pop-ups:** anything with more than a choice or two (packs, past dailies, the cube maker, stats, badges, each settings group) is a page inside its tab, with a back arrow beside the heading. Back closes the page and returns to the same scroll position. Sheets are for a single choice or a confirm.
+- **Cards say what they do:** a card with a labelled plate (Play, Join) does that right away; a card with a chevron opens a page. A row is only pressable when it opens something.
+- **Play screen:** the wordmark and player plate (tap for the You tab) at the top; the cube; one split-flap line (`LEVEL 001`, or `SAVED RUN`) and one quiet rules line; Play; the Mode plate; then **Today**: the week as seven day plates with the streak, the daily cube and the weekly challenge. **Mode** opens the one sheet with the difficulties (Clean included) and Full clear. Starting another cube while a level is saved asks first.
 - **Sheets and confirms:** bottom sheets in the panel colour, closed by tapping outside or pressing back. Confirms make the safe choice the yellow button and the risky one a red secondary. No stock dialogs.
-- **In a level:** hints and powerups sit in a tray behind the bolt button. The counter shows arrows **left**. Leaving with progress asks first.
-- **Settings:** grouped panels (Profile, Look, Sound and touch, Progress), open rather than folded.
+- **In a level:** one lamp button by the clock is the hint, with the number of hints left on a badge (none on Nightmare). Zen has Undo beside the camera button. The counter shows arrows **left**. Leaving with progress asks first.
+- **Win sheet:** the XP earned and the bar to the next level, score, time and taps against par, then at most four lines for what changed (badge, level, streak). Next is the yellow button; below it Menu, Share and, while today's cube is still open, a button for it.
+- **Settings:** cards on the You tab, each showing its current state and opening a page: Look, Sound and touch, Daily reminder, Accessibility, Rankings and privacy, Backup and reset, About.
 - **Lives:** shown as indicator lamps (`LampsView`).
 
-## Modes, powerups, touch
+## Modes, hints, touch
 - **Goal:** free the pink arrow. The generator rerolls until at least an eighth of the arrows stand in its way. **Full clear**, a switch in the Mode sheet, changes the goal to clearing every arrow, with the pink one last; tapping it early counts as a bump. Full-clear runs are labelled on the board. Levels start at 10×10 with about 100 winding arrows and grow to 18×18.
 - **Find the last arrows:** when 6 or fewer arrows are left, the recenter button turns the cube to a face with a free arrow and highlights it.
 - **Clean:** a difficulty with no lives and no timer, and only the cube plus a muted X on screen. The cube is drawn as glass in the colourway: no face fill, flat arrows at full weight that fade toward the background with depth, and back faces visible through the front. Clean runs are marked on the board.
-- **Powerups:** Scan, Shield, Freeze, Spare life and Undo (Undo takes back the last bump). They appear as accent-coloured icon plates beside the lamps, one charge each per level, and dim once used. Each can be switched off.
-- **Haptics:** the `Haptics` helper in `Ui.kt` gives a tick for UI, a click when an arrow leaves, a heavy click on a bump, a double click for powerups, and patterns for a win or a loss.
+- **Nightmare** opens with a win on Expert; the Mode sheet says so until then.
+- **Powerups** were removed in 1.12.0. The `Powerup` enum stays so runs already on the board, and levels saved before the update, still read.
+- **Haptics:** the `Haptics` helper in `Ui.kt` gives a tick for UI, a click when an arrow leaves, a heavy click on a bump, and patterns for a win or a loss.
 - **Daily cube:** one 12×12 cube per UTC day, the same for everyone (`dailySpec`, pinned by golden tests on the app and the server).
-- **Run details:** tap a Best runs row to open a sheet with flap rows for score, time, cube size, arrows cleared and mistakes, plus the powerups used and a perfect-run badge.
-- **Badges:** 14 achievements, checked after every win, shown under Rankings → Badges. They're stored on the phone only.
+- **Run details:** tap a Best runs row to open a sheet with flap rows for score, time, cube size, arrows cleared and mistakes, plus a perfect-run badge.
+- **Badges:** 14 achievements, checked after every win, shown under You → Badges. They're stored on the phone only.
 - **Daily streak:** a flame glyph and an accent-coloured button while the streak is alive. The streak lapses after a whole UTC day is missed.
 - **Replays:** every ranked run stores its taps, and the run details sheet can play them back (`GET /v1/runs/{id}/replay`). Gaps longer than 1.5 s are cut down to 1.5 s.
 - **Share card:** a 1080×1350 PNG of the cube with the score, sent through `ShareProvider`, so no storage permission is needed.
-- **Settings:** grouped panels: Profile, Powerups, Look, Sound and touch, Progress.
-- **First launch:** a five-step sheet (Welcome, Mode, Feel, Power, Ranks), with each step named on the split-flap sign.
+- **First launch:** the tutorial cube first, then one Welcome sheet: a name, and Join rankings or Play offline.
 
 ## Motion
 - **Screens:** fade and rise 10dp over 220ms with ease-out.

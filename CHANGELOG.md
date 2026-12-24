@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.12.0 (2026-12-24)
+
+Cubit had grown a lot of corners. This release puts everything in one of four places and takes out what almost nobody used.
+
+- **Four tabs: Play, Explore, Ranks, You.** Play is the campaign and today's cubes. Explore holds every other way to play: the World Cube, community cubes, endless runs, puzzle packs, past dailies and custom cubes. Ranks is the boards, your league and your friends. You is your profile, stats, badges and every setting.
+- **Pages instead of pop-ups**: packs, past dailies, the cube maker, stats, badges and each group of settings now open as a page with a back arrow, and Back takes you to where you came from.
+- **Buttons you can read**: a card with a Play button starts that cube; a card with a chevron opens a page. Rows on the boards only react when they open something.
+- **Today on the Play screen**: the daily cube, the weekly challenge, this week's days and your streak sit right under Play.
+- **A win tells you more**: the XP you earned and how far the next level is, the things that changed (a badge, a level, your streak), and a button for today's cube if it's still waiting. After your first daily cube it offers a reminder for tomorrow.
+- **Ranks opens on Today**, then League, Friends, Players and Best. If you haven't played today's cube yet, it's one tap from there.
+- **One sheet for the mode**: Zen to Expert, Twist, Clean and the Full clear switch. After a loss, Change mode is on the sheet.
+- **Nightmare is earned**: it opens with a win on Expert. If you already play it, nothing changes.
+- **Hints by the clock**: one lamp button with your hint count, instead of a tray. Zen keeps Undo next to the camera button.
+- **A shorter start**: the tutorial cube first, then one step for your name and whether to join the rankings.
+- **Saved levels are safe**: starting another cube while a level is saved asks first.
+- **Rankings and privacy** is one page under You: global rankings, public profile, crash reports, the privacy policy and how to have your data removed from the board.
+- **Removed**: powerups (Scan, Shield, Freeze, Spare life, Undo), clubs, friend messages and profile bios. Each was used by fewer than 3 in 100 players. Hints and the hold-to-see-the-way-out gesture stay, and a level saved with a powerup running still finishes with it.
+
 ## 1.11.2 (2026-12-20)
 
 - **Runs survive the app closing**: the level you're playing is now saved within a quarter of a second of every move, so an update, a crash, swiping the app away or a flat battery costs a tap or two at most. Endless runs are saved between cubes too, from the "Cube cleared" screen through the pick for the next cube. Continue on the Play screen picks the run up where it was.
