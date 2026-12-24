@@ -78,6 +78,10 @@ class MainActivity : Activity(), GameView.Listener {
     private var packRun: Pair<Pack, Int>? = null
     /** The advent door being played: calendar year and door (1–24). */
     private var adventRun: Pair<Int, Int>? = null
+    /** The monthly series cube being played: the month's id (202701) and the cube, 1–10 (Series.kt). */
+    private var seriesRun: Pair<Int, Int>? = null
+    /** The lesson being played (Lessons.kt). A lesson runs like the tutorial, so [tutorial] is on as well. */
+    private var lesson: Lesson? = null
     /** Fewest taps that can win this cube (everything blocking the pink one, plus the pink one; or every arrow). */
     private var par = 0
     /** The cube has bombs, which can take several arrows in one tap and so beat [par]. */
@@ -1057,6 +1061,10 @@ class MainActivity : Activity(), GameView.Listener {
             val done = prefs.adventDoors(year)
             card(col, Glyph.CALENDAR, "Advent calendar", Advent.status(open, done), highlight = open !in done) { adventPage() }
         }
+        Series.on(day)?.let { m ->
+            val done = prefs.seriesDone(m.id)
+            card(col, Glyph.BADGE, "${m.name} series", Series.status(m.open, done), highlight = m.open !in done) { seriesPage() }
+        }
         WrappedYear.season(day)?.let { y ->
             card(col, Glyph.BADGE, "Your $y in Cubit", if (prefs.wrappedSeen == y) "Your year in numbers" else "Your year is ready!", highlight = prefs.wrappedSeen != y) { wrappedPage(y) }
         }
@@ -1412,6 +1420,10 @@ class MainActivity : Activity(), GameView.Listener {
     private fun helpPage() = openPage("How to play") { c ->
         c.add(body("Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.", th.muted), 6)
         c.add(primary("Play the tutorial") { startTutorial() }, Gap.BLOCK)
+        // The special arrows first turn up together on an 11×11. Here each one has a small cube to itself.
+        c.add(label("Lessons · the special arrows"), Gap.SECTION)
+        val lessons = board(c)
+        Lesson.entries.forEach { l -> boardLine(lessons, Glyph.HINT, l.title, l.about + if (l.name in prefs.lessonsDone) " · done" else "", action = "Play") { startLesson(l) } }
         c.add(label("Controls"), Gap.SECTION)
         listOf(
             "Tap an arrow" to "It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.",
@@ -1812,7 +1824,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** Your numbers, wins and times per mode, and a five-week calendar of daily solves. All from this phone. */
     private fun statsPage() = openPage("Stats") { c ->
         val today = utcDay(); val solved = prefs.dailyDays
-        listOf("Cubes cleared" to "${prefs.solved}", "Arrows cleared" to "${prefs.totalArrows}", "Campaign level" to "${prefs.level}", "Full-size stars" to "${Climb.stars(prefs.level)}", "Days with all goals done" to "${prefs.goalDays}",
+        listOf("Cubes cleared" to "${prefs.solved}", "Arrows cleared" to "${prefs.totalArrows}", "Campaign level" to "${prefs.level}", "Full-size stars" to "${Climb.stars(prefs.level)}", "Monthly series finished" to "${prefs.seriesStamps.size}", "Days with all goals done" to "${prefs.goalDays}",
             "Wins on par" to "${prefs.parWins}", "Best daily streak" to "${prefs.bestStreak}").forEachIndexed { i, (k, v) ->
             val r = row().apply { minimumHeight = dp(44) }
             r.add(title(k).apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
@@ -2584,6 +2596,8 @@ class MainActivity : Activity(), GameView.Listener {
         boardLine(links, null, "Privacy policy") { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
         // A store listing doesn't point at another store, so the Play build leaves F-Droid out.
         if (BuildConfig.FLAVOR != "play") boardLine(links, null, "Cubit on F-Droid") { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }
+        // The clone build says what it is, so two Cubits on one phone can be told apart from the inside too.
+        if (BuildConfig.FLAVOR == "clone") about.add(detail("This is the clone build (${BuildConfig.APPLICATION_ID}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.", 6), Gap.ITEM)
         // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
         if (BuildConfig.DONATE) {
             about.add(label("Support Cubit"), Gap.SECTION)
@@ -2836,7 +2850,8 @@ class MainActivity : Activity(), GameView.Listener {
         val tb = column().apply { setPadding(dp(14), 0, dp(8), 0) }
         tb.add(label("Replay")); tb.add(tv(title, 17f, Fonts.bodyMedium), 4)
         bar.add(tb, 0, 0, WRAP_CONTENT, 1f)
-        bar.add(iconButton(Glyph.REPLAY, "Watch again") { showReplay(s, mv, title, full) }, 0, dp(48), dp(48))
+        bar.add(iconButton(Glyph.SHARE, "Share as a clip") { shareClip(s, mv, full, title, "A solve in Cubit · $title\n${Links.WEB}") }, 0, dp(48), dp(48))
+        bar.add(iconButton(Glyph.REPLAY, "Watch again") { showReplay(s, mv, title, full) }, 0, dp(48), dp(48)).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
         layer.addView(bar, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
 
         // Transport: play/pause, speed, and a scrub bar over the taps. Seeking rebuilds the cube up to that tap.
@@ -2942,6 +2957,89 @@ class MainActivity : Activity(), GameView.Listener {
         startActivity(android.content.Intent.createChooser(send, "Share your run"))
     }
 
+    /** A clip is being drawn: one at a time. */
+    private var clipBusy = false
+
+    /**
+     * Shares a solve as a short looping clip (a GIF): the cube turns once round while its arrows leave in the order
+     * they were tapped, at an even beat (ClipPlan). Drawn off screen on a clock of its own, on a thread of its own,
+     * with the colours picked from every eighth frame first (Gif.palette).
+     */
+    private fun shareClip(s: LevelSpec, mv: List<LongArray>, full: Boolean, line: String, text: String) {
+        if (clipBusy || mv.isEmpty()) return
+        if (!PuzzleCache.has(s)) { whenBuilt(s) { shareClip(s, mv, full, line, text) }; return }
+        clipBusy = true
+        toast("Making the clip…")
+        val size = 400; val foot = 56; val w = size; val h = size + foot
+        var t = 0L
+        fun cube() = GameView(this).apply {
+            applyStyle(this); clock = { t }; transparent = true; markTarget = prefs.markTarget
+            load(PuzzleCache.get(s).forPlay()); inputEnabled = false; pinkLast = full; settle()
+            measure(View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(size, View.MeasureSpec.EXACTLY)); layout(0, 0, size, size)
+        }
+        val views = listOf(cube(), cube()) // one to find the colours, one to draw the clip
+        val bg = th.bg; val panel = th.panel; val accent = th.accent; val ink = th.text; val muted = th.muted
+        val frames = ClipPlan.frames(mv.size)
+        Thread {
+            val file = runCatching {
+                val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                val c = android.graphics.Canvas(bmp)
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                /** Plays the clip on [gv], handing every frame that [wanted] to [each]. */
+                fun run(gv: GameView, wanted: (Int) -> Boolean, each: (IntArray, Int) -> Unit) {
+                    var done = 0
+                    val px = IntArray(w * h)
+                    for (f in 0 until frames) {
+                        t = 1000L + f * ClipPlan.FRAME_MS
+                        val upTo = ClipPlan.tapsBy(f, mv.size)
+                        while (done < upTo) {
+                            val a = mv[done++][0].toInt()
+                            when {
+                                a >= 0 -> gv.playTap(a)
+                                a == UNDO_TAP -> gv.undoLast()
+                                a <= TWIST_TAP && a > TWIST_TAP - 6 -> gv.twist(TWIST_TAP - a, show = false)
+                            }
+                        }
+                        gv.spinBy((2 * Math.PI / frames).toFloat())
+                        if (!wanted(f)) continue
+                        c.drawColor(bg); gv.draw(c)
+                        p.color = panel; c.drawRect(0f, size.toFloat(), w.toFloat(), h.toFloat(), p)
+                        p.color = accent; c.drawRect(16f, size + 20f, 32f, size + 36f, p)
+                        p.letterSpacing = 0.02f
+                        p.color = ink; p.typeface = Fonts.display; p.textSize = 24f; p.textAlign = android.graphics.Paint.Align.LEFT; c.drawText("CUBIT", 42f, size + 37f, p)
+                        p.color = muted; p.typeface = Fonts.label; p.textSize = 15f; p.textAlign = android.graphics.Paint.Align.RIGHT
+                        c.drawText(android.text.TextUtils.ellipsize(line.uppercase(), android.text.TextPaint(p), 250f, android.text.TextUtils.TruncateAt.END).toString(), w - 16f, size + 34f, p)
+                        bmp.getPixels(px, 0, w, 0, 0, w, h)
+                        each(px, f)
+                    }
+                }
+                val samples = ArrayList<IntArray>()
+                run(views[0], { it % 8 == 0 || it == frames - 1 }) { px, _ -> samples.add(px.copyOf()) }
+                val out = java.io.File(java.io.File(cacheDir, "share").apply { mkdirs() }, "cubit-solve.gif")
+                out.outputStream().buffered().use { o ->
+                    val gif = Gif(o, w, h, Gif.palette(samples), ClipPlan.FRAME_MS)
+                    samples.clear()
+                    // The last frame stays a moment before the loop starts over.
+                    run(views[1], { true }) { px, f -> gif.frame(px, if (f == frames - 1) 1500 else ClipPlan.FRAME_MS) }
+                    gif.finish()
+                }
+                out
+            }.getOrNull()
+            handler.post {
+                clipBusy = false
+                if (isFinishing || isDestroyed) return@post
+                if (file == null) { toast("Couldn't make the clip"); return@post }
+                val uri = android.net.Uri.parse("content://${ShareProvider.AUTHORITY}/${file.name}")
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "image/gif"; putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    clipData = android.content.ClipData.newRawUri("Cubit solve", uri)
+                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(android.content.Intent.createChooser(send, "Share the clip"))
+            }
+        }.apply { priority = Thread.MIN_PRIORITY }.start()
+    }
+
     // ---------- game ----------
 
     private fun applyStyle(g: GameView) {
@@ -2950,7 +3048,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** Leaves endless and the archive behind: every way into a round but those two starts here. */
-    private fun plainRound() { endless = -1; archiveDay = null; endlessDay = null; endlessId = null; adventRun = null; communityRun = null }
+    private fun plainRound() { endless = -1; archiveDay = null; endlessDay = null; endlessId = null; adventRun = null; seriesRun = null; lesson = null; communityRun = null }
 
     /** The community cube being played, and whether it's its maker's playtest. Played exactly as published (Plain
      *  cubes doesn't strip its special arrows), so the board knows which cube it was. */
@@ -3009,13 +3107,43 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
+    /** This month's ten cubes in two rows of five: done, open (the newest is lit) and still to come. */
+    private fun seriesPage() {
+        val m = Series.on(utcDay()) ?: return
+        openPage("${m.name} series") { c ->
+            val done = prefs.seriesDone(m.id)
+            c.add(body("${m.kind.title}. ${m.kind.about} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the ${m.name} stamp, two hints and a streak freeze.", th.muted), 6)
+            c.add(label("${done.size} of ${Series.CUBES} done"), Gap.BLOCK)
+            var line: LinearLayout? = null
+            for (i in 1..Series.CUBES) {
+                if ((i - 1) % 5 == 0) { line = row(); c.add(line, if (i == 1) Gap.ITEM else 8) }
+                val isDone = i in done; val isOpen = i <= m.open
+                val spec = Series.spec(m.id, m.kind, i)
+                val cell = column().apply {
+                    gravity = Gravity.CENTER; minimumHeight = dp(72)
+                    background = rect(if (isDone) th.accent else th.tile, stroke = if (i == m.open && !isDone) th.accent else if (isOpen) th.hairline else 0)
+                    alpha = if (isOpen) 1f else 0.4f
+                    contentDescription = "Cube $i, ${spec.n} by ${spec.n}, " + if (isDone) "done" else if (isOpen) "open" else "opens on ${Series.opensOn(i)} ${m.name}"
+                }
+                cell.add(tv("$i", 24f, Fonts.display, if (isDone) th.onAccent else th.text).apply { gravity = Gravity.CENTER }, 0, WRAP_CONTENT)
+                cell.add(tv(if (isDone) "Done" else if (isOpen) "${spec.n}×${spec.n}" else "${Series.opensOn(i)} ${m.name.take(3)}", 10f, Fonts.label, if (isDone) th.onAccent else th.muted, caps = true, track = 0.08f).apply { gravity = Gravity.CENTER }, 2, WRAP_CONTENT)
+                if (isOpen) cell.pressable { startSeries(m, i) }
+                line!!.add(cell, 0, 0, WRAP_CONTENT, 1f).let { if ((i - 1) % 5 > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
+            }
+            val stamps = prefs.seriesStamps.size
+            c.add(label("Stamps"), Gap.SECTION)
+            c.add(body(if (stamps == 0) "No stamps yet. A finished month earns one, and the first earns the Full set badge."
+                else "$stamps month${if (stamps == 1) "" else "s"} finished so far.", th.muted), 8)
+        }
+    }
+
     private fun endlessLabel(k: Int) = (if (endlessDay != null) "Daily endless " else "Endless ") + (k + 1)
 
     /** A new endless run. Ranked ones get their seed (and id) from the server, which then counts the cubes; offline
      *  ones pick their own. A daily one has the day's seed either way, so it's the same cubes for everyone. */
     private fun startEndless(daily: Boolean = false) {
         freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; archiveDay = null
-        endless = 0; carryLives = -1; carryBonus = 0; endlessId = null; communityRun = null; adventRun = null
+        endless = 0; carryLives = -1; carryBonus = 0; endlessId = null; communityRun = null; adventRun = null; seriesRun = null; lesson = null
         endlessDay = if (daily) utcDay() else null
         endlessSeed = if (daily) dailyEndlessSeed(utcDay()) else Random.nextLong()
         if (!prefs.postOnline) { startRound(endlessSpec(endlessSeed, 0), endlessLabel(0)); return }
@@ -3060,6 +3188,12 @@ class MainActivity : Activity(), GameView.Listener {
     private fun startPack(p: Pack, i: Int) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = p to i; tutorial = false; challenge = null; startRound(p.levels[i], "${p.name} ${i + 1}/${p.levels.size}") }
 
     /** A tiny 3×3 cube with a coach line that reacts to what you do. Zen rules, nothing ranked or saved. */
+    private fun startLesson(l: Lesson) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = true; lesson = l; challenge = null; startRound(l.spec, "Lesson · ${l.title}") }
+    private fun startSeries(m: Series.Month, i: Int) {
+        plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null
+        seriesRun = m.id to i
+        startRound(Series.spec(m.id, m.kind, i), "${m.name} series $i")
+    }
     private fun startTutorial() { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = true; challenge = null; startRound(LevelSpec(3, 3, 4242), "How to play") }
 
     private fun coachSay(text: String) {
@@ -3086,7 +3220,7 @@ class MainActivity : Activity(), GameView.Listener {
             .put("elapsed", elapsedMillis()).put("mistakes", mistakes).put("lives", livesLeft).put("limit", timeLimit)
             .put("shield", shield).put("hinted", hinted).put("used", org.json.JSONArray(usedPowerups.map { it.name })).put("run", runId ?: "")
             .put("left", g.remaining).put("level", prefs.level)
-            .apply { packRun?.let { (pk, i) -> put("pack", pk.name).put("packIdx", i) }; adventRun?.let { (y, d) -> put("advent", y * 100 + d) }; challenge?.let { put("challenge", Links.challengePayload(it)) } }
+            .apply { packRun?.let { (pk, i) -> put("pack", pk.name).put("packIdx", i) }; adventRun?.let { (y, d) -> put("advent", y * 100 + d) }; seriesRun?.let { (id, i) -> put("series", id * 100L + i) }; challenge?.let { put("challenge", Links.challengePayload(it)) } }
             .put("moves", org.json.JSONArray().apply { moves.forEach { put(org.json.JSONArray().put(it[0]).put(it[1])) } })
         prefs.savedRun = o.toString()
         savedMoves = moves.size
@@ -3098,6 +3232,7 @@ class MainActivity : Activity(), GameView.Listener {
         packRun = prefs.allPacks().firstOrNull { it.name == o.optString("pack") }?.let { pk -> o.optInt("packIdx", -1).takeIf { it in pk.levels.indices }?.let { pk to it } }
         endless = o.optInt("endless", -1); endlessSeed = o.optLong("eseed"); endlessDay = o.optInt("eday", -1).takeIf { it >= 0 }; endlessId = o.optString("eid").ifEmpty { null }; archiveDay = o.optInt("archive", -1).takeIf { it >= 0 }
         adventRun = o.optInt("advent", 0).takeIf { it > 0 }?.let { it / 100 to it % 100 }
+        seriesRun = o.optLong("series", 0).takeIf { it > 0 }?.let { (it / 100).toInt() to (it % 100).toInt() }
         communityRun = o.optString("label").let { l ->
             if (l.startsWith("Playtest · ")) l.removePrefix("Playtest · ") to true else if (l.startsWith("Community · ")) l.removePrefix("Community · ") to false else null
         }
@@ -3173,7 +3308,7 @@ class MainActivity : Activity(), GameView.Listener {
         roundFull = if (tutorial) false else resume?.optBoolean("full") ?: challenge?.full ?: roundFull.takeIf { endless > 0 } ?: prefs.fullClear
         spec = s; baseLabel = label; roundLabel = if (roundFull) "$label · full clear" else label
         // Twist turns arrowheads, so it plays on its own copy and never on the cube the cache shares.
-        val puzzle = PuzzleCache.get(s).let { if (mode == Difficulty.TWIST) it.forPlay() else it }
+        val puzzle = PuzzleCache.get(s).let { if (mode == Difficulty.TWIST) it.forPlay() else it }.let { lesson?.build(it) ?: it }
         val layer = FrameLayout(this)
         gameLayer = layer
         val gv = GameView(this).apply { applyStyle(this); listener = this@MainActivity; load(puzzle); pinkLast = roundFull; markTarget = prefs.markTarget; chromeY = dp(144).toFloat() }
@@ -3189,7 +3324,7 @@ class MainActivity : Activity(), GameView.Listener {
         val sized = freeRoam || dailyDay != null || weekNo != null // the HUD shows the cube's size, not a campaign level
         val levelFlap = flap(if (sized) 5 else 4, hudFlapSp(24f))
         val lvlBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        lvlBox.add(hudLabel(if (endless >= 0) "Endless" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (dailyDay != null) "Daily" else if (weekNo != null) "Weekly" else if (freeRoam) "Free roam" else "Level", compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
+        lvlBox.add(hudLabel(if (endless >= 0) "Endless" else if (lesson != null) "Lesson" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (seriesRun != null) "Series" else if (dailyDay != null) "Daily" else if (weekNo != null) "Weekly" else if (freeRoam) "Free roam" else "Level", compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
         strip.add(lvlBox, 0, WRAP_CONTENT)
         strip.space(0, 1f)
         val timerFlap = flap(5, hudFlapSp(24f), right = true).apply { haptics = false; sound = false; maxFlips = 1 }
@@ -3251,7 +3386,7 @@ class MainActivity : Activity(), GameView.Listener {
             }
             coach = c
             ui.addView(c, 2, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(12), dp(16), 0) })
-            coachSay("Arrows slide forward along their path. Tap one whose way to the edge is clear.")
+            coachSay(lesson?.coach ?: "Arrows slide forward along their path. Tap one whose way to the edge is clear.")
         } else coach = null
         if (prefs.leftHanded) listOf(strip, lampsRow, bottom).forEach { it.layoutDirection = View.LAYOUT_DIRECTION_RTL }
         if (diff == Difficulty.CLEAN) {
@@ -3340,7 +3475,7 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.start(); Music.game()
         handler.post(tick)
         if (demoOn) handler.postDelayed(demoStep, 1600) // the demo starts tapping once the cube has spun in
-        if (!demoOn && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
+        if (!demoOn && lesson == null && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
             prefs.bombSeen = true
             newArrowsSheet()
         }
@@ -3351,7 +3486,7 @@ class MainActivity : Activity(), GameView.Listener {
         pauseClock(); handler.removeCallbacks(tick); tipOpen = true
         val c = openSheet()
         c.add(display("New arrows", 30f))
-        c.add(body("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.", th.muted), 8)
+        c.add(body("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.", th.muted), 8)
         c.add(primary("Got it") { closeSheet() }, 20)
         // Any way out (button, tap outside, back) detaches the sheet, so restart the clock there.
         (c.parent.parent as View).addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
@@ -3432,7 +3567,7 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.combo(combo)
         lastClearAt = now; bestCombo = maxOf(bestCombo, combo)
         if (combo >= 3 && diff != Difficulty.CLEAN && !tutorial && running) showCombo(combo)
-        if (tutorial) coachSay(if (total - left >= 3) "Now find the pink arrow. Clear its way out and tap it to win." else "That's it. Keep clearing. Drag to turn the cube, pinch to zoom.")
+        if (tutorial) coachSay(lesson?.afterFirst ?: if (total - left >= 3) "Now find the pink arrow. Clear its way out and tap it to win." else "That's it. Keep clearing. Drag to turn the cube, pinch to zoom.")
     }
 
     /** "×5" floating up over the cube; every fifth one is bigger and gets a tick you can feel. */
@@ -3498,7 +3633,8 @@ class MainActivity : Activity(), GameView.Listener {
     override fun onMistake() {
         if (!running) return
         Sfx.bump(); Haptics.bump()
-        if (tutorial) coachSay("That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.")
+        if (tutorial) coachSay(if (lesson != null) "That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked."
+            else "That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.")
         if (shield) { shield = false; return } // a level saved before 1.12 with its shield still up
         mistakes++
         combo = 0
@@ -3513,6 +3649,15 @@ class MainActivity : Activity(), GameView.Listener {
     private fun win() {
         val g = game ?: return
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // the result sheet may sit there a while
+        lesson?.let { l ->
+            // A lesson's first win earns a hint: a small thank-you for learning a rule before it costs a life.
+            val first = l.name !in prefs.lessonsDone
+            if (first) { prefs.lessonsDone = prefs.lessonsDone + l.name; prefs.hints = prefs.hints + 1 }
+            val next = l.next
+            showSheet("Lesson done", emptyList(), listOfNotNull(l.learnt, if (first) "Hint earned · you hold ${prefs.hints}" else null),
+                if (next != null) "Next: ${next.title}" else "Play level ${prefs.level}") { if (next != null) startLesson(next) else startCampaign() }
+            return
+        }
         if (tutorial) {
             prefs.tutorialDone = true
             showSheet("You've got it", emptyList(), listOf(
@@ -3587,6 +3732,10 @@ class MainActivity : Activity(), GameView.Listener {
         prefs.recordRun(diff, true, mistakes, elapsedSec().toInt())
         packRun?.let { (pk, i) -> if (prefs.packSolved(pk) <= i) prefs.setPackSolved(pk, i + 1) }
         val adventNew = adventRun?.let { (y, d) -> (d !in prefs.adventDoors(y)).also { prefs.addAdventDoor(y, d) } } ?: false
+        // A monthly series cube: the tenth one earns the month's stamp, two hints and a streak freeze.
+        var seriesStamp = false
+        val seriesNew = seriesRun?.let { (id, i) -> (i !in prefs.seriesDone(id)).also { if (it) seriesStamp = prefs.addSeriesCube(id, i) } } ?: false
+        if (seriesStamp) { prefs.hints = prefs.hints + 2; prefs.streakFreezes = prefs.streakFreezes + 1 }
         val taps = moves.count { it[0] >= 0 || it[0] <= TWIST_TAP } // twists count against par too
         val atPar = taps <= par
         if (atPar) prefs.parWins = prefs.parWins + 1
@@ -3638,6 +3787,9 @@ class MainActivity : Activity(), GameView.Listener {
                 })
             }
             adventRun?.let { (y, _) -> if (adventNew) add("Advent · ${prefs.adventDoors(y).size} of ${Advent.DOORS} doors done") }
+            val sr = seriesRun
+            if (sr != null && seriesStamp) add("Series finished · the ${Series.MONTHS[sr.first % 100 - 1]} stamp, 2 hints and a streak freeze")
+            else if (sr != null && seriesNew) add("Series · ${prefs.seriesDone(sr.first).size} of ${Series.CUBES} cubes done")
             if (archiveDay != null) add("Marked solved in Past dailies")
             if (dailyBest) add("Your best daily score yet")
             if (ghost.isNotEmpty()) add(when {
@@ -3670,6 +3822,7 @@ class MainActivity : Activity(), GameView.Listener {
         val nextText = when {
             endless > 0 -> "Next cube"
             adventRun != null -> "Advent calendar"
+            seriesRun != null -> "${Series.MONTHS[seriesRun!!.first % 100 - 1]} series"
             communityRun != null -> if (communityRun!!.second) "Your cubes" else "Community cubes"
             pk != null -> if (pk.second + 1 < pk.first.levels.size) "Next in ${pk.first.name}" else "Play level ${prefs.level}"
             freeRoam -> "Another cube"
@@ -3694,6 +3847,11 @@ class MainActivity : Activity(), GameView.Listener {
                     setReminder(true); toast("One reminder a day at ${hourName(prefs.reminderHour)}, only if the cube isn't solved. You → Daily reminder changes it.")
                 })
             }
+            // The solve as a looping clip: the cube turning while the arrows leave in the order they were tapped.
+            if (moves.isNotEmpty() && diff != Difficulty.CLEAN) {
+                val taken = moves.map { it.copyOf() }; val cube = spec; val goal = roundFull
+                add(SheetAction("Share as a clip", Glyph.REPLAY, keep = true) { shareClip(cube, taken, goal, shareLine, "My solve in Cubit · $shareLine\n${Links.WEB}") })
+            }
             if (freeRoam && endless < 0 && packRun?.first?.name != MY_PACK)
                 add(SheetAction("Save cube to $MY_PACK", Glyph.BADGE) { prefs.myPack = prefs.myPack.filter { it != spec.copy(lap = false) } + spec.copy(lap = false); toast("Saved to $MY_PACK in Explore → Puzzle packs") })
         }
@@ -3707,6 +3865,7 @@ class MainActivity : Activity(), GameView.Listener {
             when {
                 endless > 0 -> endlessShop()
                 adventRun != null -> { leaveGame(); adventPage() }
+                seriesRun != null -> { leaveGame(); seriesPage() }
                 communityRun != null -> { val test = communityRun!!.second; leaveGame(); communityPage(if (test) 2 else 0) }
                 pk != null && pk.second + 1 < pk.first.levels.size -> startPack(pk.first, pk.second + 1)
                 pk == null && freeRoam -> startFree(LevelSpec(spec.n, spec.maxLen, Random.nextLong()))
@@ -3763,7 +3922,7 @@ class MainActivity : Activity(), GameView.Listener {
         dailyDay != null -> RoundKind.DAILY
         weekNo != null -> RoundKind.WEEKLY
         packRun != null -> RoundKind.PACK
-        challenge != null || adventRun != null || communityRun != null -> RoundKind.OTHER
+        challenge != null || adventRun != null || seriesRun != null || communityRun != null -> RoundKind.OTHER
         freeRoam -> RoundKind.CUSTOM
         else -> RoundKind.CAMPAIGN
     }

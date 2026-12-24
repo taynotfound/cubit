@@ -1,8 +1,9 @@
 - New layout: four tabs (Play, Explore, Ranks, You), pages instead of pop-ups
-- Cube sizes as chapters: a reward at every new size, then stars at 18×18
-- Three goals a day, in the Today section
+- Cube sizes as chapters, with a reward at every new size
+- Three goals a day; a monthly series of ten cubes
+- A short lesson for each special arrow
+- Share a solve as a looping clip
 - New players start on Easy, with no timer
-- Careful taps (You, Accessibility): tap twice to send an arrow
-- Hints are one button by the clock; a win shows your XP and what to play next
+- Careful taps: tap twice to send an arrow
 - Removed: powerups, clubs, friend messages and profile bios
 - Update notices in the F-Droid and Play builds too

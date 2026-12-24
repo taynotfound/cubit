@@ -52,17 +52,21 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 - **Hints** are earned for levelling up, perfect runs and daily cubes. One lamp button by the clock lights an arrow that can leave.
 - **Cube sizes as chapters.** The cube grows from 10×10 to 18×18 as you win. Each new size earns a hint, and at full size every five levels earn a star.
 - **Three goals a day,** the same for everyone, worth XP and a hint.
+- **A monthly series:** ten cubes a month with one idea behind them, a new one every three days, and a stamp for finishing all ten. In December, an advent calendar.
+- **Lessons for the special arrows:** bombs, two-way arrows and wormholes each have a small practice cube of their own.
 - **Four tabs:** Play (the campaign and today's cubes), Explore (every other way to play), Ranks (boards, league, friends) and You (profile, stats, badges, settings).
 - **Leaving is safe.** Leave a level and it's saved; continue it from the home screen.
 - **Global rankings** (optional). Every ranked run is verified on the server by replaying your taps, so scores can't simply be posted. There are boards for players, best runs and today's daily cube, and you can watch any run back.
 - **Badges, XP and a daily streak.** Seven colourways are earned with badges, and an opt-in reminder warns you the evening before a streak would end.
 - **15 colourways** with arrow colour and weight options. Sound effects, a small synthesized soundtrack and real haptics.
 - **Accessibility:** a striped target that doesn't rely on colour, a left-handed layout, careful taps (the first tap shows an arrow's way out, the second sends it), arrows up to weight 14 and an optional grid of dots on the empty cells. It follows the system's Remove animations setting.
-- **A share card** for your best runs.
+- **A share card** for your best runs, and any solve as a short looping clip (a GIF made on the phone).
 
 ## Install
 
 Download `Cubit.apk` from the [latest release](https://github.com/taynotfound/cubit/releases/latest) and open it on your phone. Android 7.0 or newer.
+
+Already have Cubit from Google Play or F-Droid and want a second one beside it? From the next release on, `Cubit-clone.apk` on the same page is the same app under its own package name: it installs next to the other one and keeps its own progress.
 
 Or get it from [F-Droid](https://f-droid.org/en/packages/de.taymaerz.cubit/), which keeps it updated for you.
 

@@ -42,6 +42,9 @@ class GameView(ctx: Context) : View(ctx) {
     }
 
     var listener: Listener? = null
+    /** The clock the animations run on. A clip of a solve is drawn frame by frame on a clock of its own (shareClip). */
+    var clock: (() -> Long)? = null
+    private fun clockMs() = clock?.invoke() ?: SystemClock.uptimeMillis()
     var theme: Theme = THEMES[0]
     var tintSides = true
     var sideMarkers = true
@@ -127,7 +130,7 @@ class GameView(ctx: Context) : View(ctx) {
         resetView()
         // Intro: start half-size and turned away, then coast into the resting pose.
         rotateBy(0f, -1.2f); spinY = 6f // coasts 6/5 = 1.2 rad back to rest
-        introStart = SystemClock.uptimeMillis()
+        introStart = clockMs()
     }
 
     /** Turns the cube so a face with arrows still on it faces you (free ones first), for finding the last few. */
@@ -224,14 +227,14 @@ class GameView(ctx: Context) : View(ctx) {
     /** After a bump, the arrow that was in the way glows red for a moment, so you see what stopped it. */
     private var blocker = -1
     private var blockerAt = 0L
-    private val blockerFlashing get() = blocker >= 0 && SystemClock.uptimeMillis() - blockerAt < BLOCKER_MS
+    private val blockerFlashing get() = blocker >= 0 && clockMs() - blockerAt < BLOCKER_MS
 
     private fun tapArrow(a: Int) {
         if (anims.any { it.arrow == a }) return
         if (a == hintArrow) hintArrow = -1
         listener?.onTap(a)
         val way = wayOf(a)
-        val now = SystemClock.uptimeMillis()
+        val now = clockMs()
         if (way != Puzzle.STUCK) {
             val group = take(a, occ, removed)
             remaining -= group.size; history.add(group)
@@ -301,7 +304,7 @@ class GameView(ctx: Context) : View(ctx) {
 
     /** World Cube: arrows other players cleared. They fly off (or just vanish when [animate] is off), with no callbacks. */
     fun removeExternal(list: List<Int>, animate: Boolean) {
-        val now = SystemClock.uptimeMillis()
+        val now = clockMs()
         for (a in list) {
             if (a !in tracks.indices || removed[a]) continue
             puzzle.paths[a].forEach { occ[it] = -1 }; removed[a] = true; remaining--
@@ -353,13 +356,13 @@ class GameView(ctx: Context) : View(ctx) {
     fun playTap(a: Int) { if (a in tracks.indices && !removed[a]) tapArrow(a) }
 
     /** Scan powerup: every arrow that could leave right now glows for a few seconds. */
-    fun scan() { scanUntil = SystemClock.uptimeMillis() + 3000; invalidate() }
+    fun scan() { scanUntil = clockMs() + 3000; invalidate() }
 
     // ---- projection ----
 
     private var introStart = 0L
     private val introScale: Float get() {
-        val t = ((SystemClock.uptimeMillis() - introStart) / 700f).coerceIn(0f, 1f) - 1f
+        val t = ((clockMs() - introStart) / 700f).coerceIn(0f, 1f) - 1f
         return 0.5f + 0.5f * (1f + 2.70158f * t * t * t + 1.70158f * t * t) // ease-out-back
     }
     /** Height the screen's header and footer cover where this view runs under them (the play screen); in landscape
@@ -395,6 +398,9 @@ class GameView(ctx: Context) : View(ctx) {
     private val p1 = FloatArray(2)
     private val p2 = FloatArray(2)
 
+    /** Turntable: turns the cube by [a] radians about its own vertical axis, not the screen's. */
+    fun spinBy(a: Float) { mul(rot, floatArrayOf(cos(a), 0f, sin(a), 0f, 1f, 0f, -sin(a), 0f, cos(a)), r2); r2.copyInto(rot) }
+
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         // The glow fades out before the view's edges, so no box shows on the home screen.
         bgPaint.shader = RadialGradient(w / 2f, h / 2f, minOf(w, h) * 0.5f, mix(theme.bg, if (theme.isLight) Color.WHITE else theme.face, 0.14f), theme.bg, Shader.TileMode.CLAMP)
@@ -403,7 +409,7 @@ class GameView(ctx: Context) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         if (transparent) {} else if (glass) canvas.drawColor(theme.bg) else canvas.drawPaint(bgPaint)
         if (!::puzzle.isInitialized || width == 0) return
-        val now = SystemClock.uptimeMillis()
+        val now = clockMs()
         val dt = ((now - lastFrame).coerceIn(0, 50)) / 1000f
         lastFrame = now
         val shakeT = now - shakeStart
@@ -416,9 +422,7 @@ class GameView(ctx: Context) : View(ctx) {
         stepSpin(dt)
         stepTurn(now)
         if (autoSpin && !dragging) {
-            // Turntable: spin about the cube's own vertical axis, not the screen's.
-            val a = 0.005f
-            mul(rot, floatArrayOf(cos(a), 0f, sin(a), 0f, 1f, 0f, -sin(a), 0f, cos(a)), r2); r2.copyInto(rot)
+            spinBy(0.005f)
         }
 
         if (glass) { drawGlass(canvas, now, dt, shakeT); return }
@@ -942,7 +946,7 @@ class GameView(ctx: Context) : View(ctx) {
         if (a >= 0) {
             // Careful taps: the first tap only shows the arrow's way out. A second tap on the same arrow sends it.
             if (carefulTaps && a != armed) {
-                armed = a; preview = a; previewAt = SystemClock.uptimeMillis()
+                armed = a; preview = a; previewAt = clockMs()
                 performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP); invalidate(); return
             }
             armed = -1; tapArrow(a); return
@@ -950,7 +954,7 @@ class GameView(ctx: Context) : View(ctx) {
         armed = -1
         // Two quick taps beside the cube flip it round to its far side.
         if (faceUnder(x, y, faceOutlines()) >= 0) return
-        val now = SystemClock.uptimeMillis()
+        val now = clockMs()
         if (now - lastMissAt < DOUBLE_TAP_MS) { lastMissAt = 0L; flip() } else lastMissAt = now
     }
 
@@ -965,7 +969,7 @@ class GameView(ctx: Context) : View(ctx) {
         // Half a turn about y, as a quaternion product, so the cube always turns the same way round.
         quat(rot, turnFrom)
         turnTo[0] = -turnFrom[2]; turnTo[1] = turnFrom[3]; turnTo[2] = turnFrom[0]; turnTo[3] = -turnFrom[1]
-        turnStart = SystemClock.uptimeMillis(); spinX = 0f; spinY = 0f
+        turnStart = clockMs(); spinX = 0f; spinY = 0f
         invalidate()
     }
 
@@ -1140,7 +1144,7 @@ class GameView(ctx: Context) : View(ctx) {
             val hit = pick(downX, downY, hits)
             preview = if (hit in 0 until PORTAL_HIT) hit else -1
             previewPortal = if (hit >= PORTAL_HIT) hit - PORTAL_HIT else -1
-            previewAt = SystemClock.uptimeMillis()
+            previewAt = clockMs()
             if (hit >= 0) performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             invalidate()
         }
@@ -1182,7 +1186,7 @@ class GameView(ctx: Context) : View(ctx) {
         }
         faceMode = SEEN
         // Through a wormhole: the two rings it passes, joined straight through the cube.
-        if (out != null) drawLink(canvas, SystemClock.uptimeMillis(), tr.rayCells[tr.outAt - 2])
+        if (out != null) drawLink(canvas, clockMs(), tr.rayCells[tr.outAt - 2])
     }
 
     // ---- demo autoplay (debug builds only, for recording footage) ----
@@ -1221,13 +1225,13 @@ class GameView(ctx: Context) : View(ctx) {
     private var turnStart = 0L
     private val turnMs = 650L
     /** The demo is turning the cube to an arrow; it waits for that before tapping. */
-    val turning get() = SystemClock.uptimeMillis() - turnStart < turnMs
+    val turning get() = clockMs() - turnStart < turnMs
 
     /** Turns the cube smoothly until arrow [a]'s head face is towards you. */
     fun demoLookAt(a: Int) {
         val to = FloatArray(9); faceOn(tracks[a].headFace, to, tb = -0.65f + (rnd.nextFloat() - 0.5f) * 0.5f)
         quat(rot, turnFrom); quat(to, turnTo)
-        turnStart = SystemClock.uptimeMillis(); spinX = 0f; spinY = 0f
+        turnStart = clockMs(); spinX = 0f; spinY = 0f
         invalidate()
     }
 
@@ -1265,7 +1269,7 @@ class GameView(ctx: Context) : View(ctx) {
     /** The demo's tap: the ring, then the real tap. */
     fun demoTap(a: Int) {
         pointAt(tracks[a], tracks[a].headT - 0.5f, p1)
-        ringX = p1[0]; ringY = p1[1]; ringAt = SystemClock.uptimeMillis()
+        ringX = p1[0]; ringY = p1[1]; ringAt = clockMs()
         playTap(a)
     }
 

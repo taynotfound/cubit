@@ -32,6 +32,7 @@ The debug build installs next to the release app as a separate, debug-signed app
 | Flavour | What it is |
 |---|---|
 | `github` | The normal build (`Cubit.apk`). It checks GitHub for new versions. |
+| `clone` | The `github` build under a second package name, `de.taymaerz.cubit.clone` (`Cubit-clone.apk`, shown as "Cubit Clone"). It installs next to a Cubit from any store, keeps its own progress and updates from GitHub. It shares `src/github`. |
 | `fdroid` | The same game for F-Droid (`Cubit-fdroid.apk`). It asks f-droid.org for new versions and opens F-Droid to update. It must stay reproducible, and free of Google code. |
 | `play` | The Google Play build. It asks the Play Store app for new versions through Play's in-app update library, the only dependency in the project and only in this flavour. No Ko-fi or Sponsors links. |
 

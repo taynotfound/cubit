@@ -271,7 +271,9 @@ fun dailySpec(day: Int) = LevelSpec(12, 10, if (day < DAILY_V2) day * 1_000_003L
 const val DAILY_V2 = 20791
 /** The first daily cube (2 Nov 2026, Cubit 1.0.0); the archive starts here. */
 const val FIRST_DAILY = 20759
-fun utcDay() = (System.currentTimeMillis() / 86_400_000L).toInt()
+/** The wall clock the calendar reads (today's daily, the advent doors, the monthly series). Tests set another day. */
+var wallClock: () -> Long = { System.currentTimeMillis() }
+fun utcDay() = (wallClock() / 86_400_000L).toInt()
 
 /** The weekly challenge: one big cube for everyone, Monday to Sunday (UTC). Mirrors weekSpec in puzzle.go. */
 fun weekSpec(week: Int) = LevelSpec(16, 12, week * 7_000_003L + 5, special = false)

@@ -18,14 +18,26 @@ android {
         targetSdk = 36
         versionCode = 33
         versionName = "1.12.0"
+        manifestPlaceholders["appLabel"] = "Cubit"
     }
     buildFeatures { buildConfig = true }
     // Three stores, one app. Each build asks its own store, and only that one, whether there's a newer version: its
     // copy of StoreUpdates.kt is in src/github, src/fdroid or src/play. Play also doesn't allow links to outside
     // payments, so its build has no Ko-fi or Sponsors buttons.
+    // "clone" is the GitHub build under a second package name (Cubit-clone.apk on the releases page), for a second
+    // Cubit next to the one from a store: its own icon label, its own progress, updates from GitHub.
     flavorDimensions += "store"
     productFlavors {
-        create("github") { dimension = "store"; buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "true") }
+        create("github") {
+            dimension = "store"; buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "true")
+            buildConfigField("String", "APK", "\"Cubit.apk\"")
+        }
+        create("clone") {
+            dimension = "store"; buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "false")
+            buildConfigField("String", "APK", "\"Cubit-clone.apk\"")
+            applicationIdSuffix = ".clone"
+            manifestPlaceholders["appLabel"] = "Cubit Clone"
+        }
         create("fdroid") { dimension = "store"; buildConfigField("boolean", "DONATE", "true"); buildConfigField("boolean", "TESTER_ASK", "false") }
         create("play") { dimension = "store"; buildConfigField("boolean", "DONATE", "false"); buildConfigField("boolean", "TESTER_ASK", "false") }
     }
@@ -65,4 +77,6 @@ dependencies {
 val changelogDir = layout.buildDirectory.dir("generated/changelog")
 val copyChangelog = tasks.register<Copy>("copyChangelog") { from(rootProject.file("CHANGELOG.md")); into(changelogDir) }
 android.sourceSets["main"].assets.srcDir(changelogDir)
+// The clone is the GitHub build: same code, same place to ask for updates.
+android.sourceSets["clone"].java.srcDir("src/github/java")
 tasks.named("preBuild") { dependsOn(copyChangelog) }

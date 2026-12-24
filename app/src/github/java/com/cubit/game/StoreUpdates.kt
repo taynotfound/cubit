@@ -6,7 +6,8 @@ import android.net.Uri
 
 /**
  * Where this build's updates come from. Each store's build has its own copy of this file (src/github, src/fdroid,
- * src/play), so a build only ever asks the place it was installed from. This one: GitHub releases.
+ * src/play), so a build only ever asks the place it was installed from. This one: GitHub releases. The clone build
+ * (a second Cubit under its own package name) uses this file too and downloads its own APK.
  */
 object StoreUpdates {
     const val STORE = "GitHub"
@@ -26,6 +27,6 @@ object StoreUpdates {
     fun button(latest: String) = "Download $latest"
 
     fun open(activity: Activity) {
-        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/taynotfound/cubit/releases/latest/download/Cubit.apk"))) }
+        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/taynotfound/cubit/releases/latest/download/${BuildConfig.APK}"))) }
     }
 }

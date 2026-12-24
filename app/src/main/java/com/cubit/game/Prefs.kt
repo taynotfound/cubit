@@ -87,6 +87,7 @@ enum class Achievement(val title: String, val blurb: String, val check: (Prefs, 
     ENDLESS_10("End of the line", "Clear 10 cubes in one endless run.", { _, r -> r.endless >= 10 }),
     FULL_MONTH("Every day this month", "Solve every daily cube of a month, on the day or from the archive.", { p, _ -> p.fullMonth() }),
     ADVENT("Advent calendar", "Open all 24 doors of an advent calendar.", { p, _ -> p.adventDone }),
+    SERIES("Full set", "Finish all ten cubes of a monthly series.", { p, _ -> p.seriesStamps.isNotEmpty() }),
 }
 
 class Theme(
@@ -352,6 +353,21 @@ class Prefs(ctx: Context) {
         sp.edit().putStringSet("advent$year", all.map { "$it" }.toHashSet()).apply()
         if (all.size >= Advent.DOORS) adventDone = true
     }
+    /** Cubes solved in a monthly series (Series.kt), by the month's id (202701). */
+    fun seriesDone(id: Int): Set<Int> = sp.getStringSet("series$id", emptySet())!!.mapNotNull { it.toIntOrNull() }.toSet()
+    /** Marks cube [i] of month [id] solved. True when that finished the month: its stamp is new. */
+    fun addSeriesCube(id: Int, i: Int): Boolean {
+        val all = seriesDone(id) + i
+        sp.edit().putStringSet("series$id", all.map { "$it" }.toHashSet()).apply()
+        if (all.size < Series.CUBES || "$id" in seriesStamps) return false
+        seriesStamps = seriesStamps + "$id"
+        return true
+    }
+    /** The months whose series was finished, as ids. One stamp each. */
+    var seriesStamps: Set<String> get() = sp.getStringSet("seriesStamps", emptySet())!!; set(v) = sp.edit().putStringSet("seriesStamps", HashSet(v)).apply()
+    /** Lessons (Lessons.kt) finished, by name. */
+    var lessonsDone: Set<String> get() = sp.getStringSet("lessons", emptySet())!!; set(v) = sp.edit().putStringSet("lessons", HashSet(v)).apply()
+
     /** Which of a door's candidates won (Advent.pick), once worked out, so it's only built once. */
     fun adventPick(year: Int, door: Int): Int = sp.getInt("adventPick${year}_$door", -1)
     fun setAdventPick(year: Int, door: Int, k: Int) = sp.edit().putInt("adventPick${year}_$door", k).apply()
@@ -425,7 +441,8 @@ class Prefs(ctx: Context) {
             .remove("dailyDone").remove("dailyStreak").remove("bestStreak").remove("totalArrows").remove("noPuStreak").remove("cleanSolved").remove("ach")
             .remove("weeklyDone").remove("parWins").remove("freezes").remove("dailyBest").remove("dailyBestDay").remove("dailyDays").remove("stats")
             .remove("endlessBest").remove("archiveDays").remove("dEndBest").remove("dEndDay").remove("savedRun")
-            .apply { allPacks().forEach { remove("pack_" + it.name) } }.apply()
+            .apply { allPacks().forEach { remove("pack_" + it.name) } }
+            .apply { sp.all.keys.filter { it == "lessons" || it.startsWith("series") }.forEach { remove(it) } }.apply()
         live.edit().clear().apply()
     }
 }
