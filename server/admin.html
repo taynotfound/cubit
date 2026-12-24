@@ -179,6 +179,36 @@ code { font-family: var(--mono); font-size: .92em; }
 .maker .nm .chip { margin-left: 4px; }
 .maker .sub { display: block; margin-top: 1px; color: var(--dim); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ---------- analytics ---------- */
+.chart .hit { fill: transparent; }
+.chart .col:hover .hit { fill: var(--accent-soft); }
+.chart .s1 { fill: var(--series-1); }
+.chart .s2 { fill: var(--series-2); }
+.a-note { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); max-width: 78ch; }
+.a-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
+.a-head:first-child { margin-top: 0; }
+.a-head h2 { margin: 0; font-size: 15.5px; }
+.a-head .sp { flex: 1; }
+.grid-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; margin-top: 14px; }
+.grid-eq > .card { margin-top: 0; }
+.a-table th, .a-table td { padding: 7px 10px; }
+.a-table th:first-child, .a-table td:first-child { padding-left: 0; }
+.a-table th:last-child, .a-table td:last-child { padding-right: 0; }
+.a-table tbody tr:hover { background: transparent; }
+.a-table td.dash { color: var(--dim); }
+.a-table td.heat { position: relative; }
+.a-table td.heat i { position: absolute; inset: 3px 2px; border-radius: 3px; background: var(--series-2); }
+.a-table td.heat span { position: relative; }
+.a-table td.soon span { color: var(--dim); }
+.a-scroll { overflow-x: auto; }
+.meter { display: grid; grid-template-columns: minmax(40px, 1fr) 40px; gap: 10px; align-items: center; }
+.meter .track { height: 8px; border-radius: 2px; background: var(--tile); overflow: hidden; }
+.meter .fill { display: block; height: 100%; border-radius: 2px; background: var(--series-1); }
+.meter b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hbars.wide .hbar { grid-template-columns: 96px minmax(0, 1fr) 92px; }
+.hbar b small { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+details.flow .a-scroll { margin-top: 6px; }
+
 /* ---------- switch ---------- */
 .switch { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -570,6 +600,7 @@ const chip = (text, tone) => el("span", { class: "chip " + (tone || "") }, text)
 /* ---------- state ---------- */
 const TABS = {
   overview: { label: "Overview" },
+  analytics: { label: "Analytics" },
   cubes: { label: "Community cubes", nav: "Cubes" },
   runs: { label: "Held runs" },
   bios: { label: "Bios" },
@@ -585,6 +616,9 @@ const S = {
   playerQ: "",
   playerFilter: "all",
   days: 14,
+  aDays: 30,
+  aApp: "all",
+  aAllLevels: false,
   stats: {},
   lastFetch: 0,
   seq: 0,
@@ -965,6 +999,218 @@ views.overview = async () => {
     el("div", { class: "grid-3" }, levelsCard(devices), sizesCard(cubes), makersCard(cubes)),
     settingsCard,
     flow)];
+};
+
+/* ---------- analytics ---------- */
+// Anonymous totals from /v1/admin/analytics. Counts by day, level, mode and app build; nothing per player.
+const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const MODE_NAMES = { campaign: "Campaign", daily: "Daily cube", weekly: "Weekly", free: "Free play", endless: "Endless", community: "Community" };
+const appName = k => (k === "all" ? "All apps" : k === "old" ? "Before 1.12" : "Build " + k);
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many || one + "s"}`;
+
+// Columns over an ordered axis. rows: [{ label, tip, v: [n, ...] }]; series: CSS classes, one per value.
+// A column's hit area is the whole plot height, so the pointer never has to land on a thin bar.
+function columns(rows, series, opt = {}) {
+  const W = Math.max(280, Math.min(opt.w || 520, innerWidth - 80)), H = 184, L = 34, R = 6, T = 10, B = 24;
+  const pw = W - L - R, ph = H - T - B, n = rows.length;
+  const sum = r => r.v.reduce((a, b) => a + b, 0);
+  const max = Math.max(1, ...rows.map(r => (opt.stacked ? sum(r) : Math.max(...r.v))));
+  const step = niceStep(max), top = Math.ceil(max / step) * step;
+  const svg = svgEl("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opt.aria });
+  const yOf = v => T + ph - (v / top) * ph;
+  for (let v = 0; v <= top + 0.001; v += step) {
+    const y = yOf(v);
+    svg.append(svgEl("line", { class: "grid-line", x1: L, x2: W - R, y1: y.toFixed(1), y2: y.toFixed(1) }));
+    svg.append(svgEl("text", { class: "ylab", x: L - 7, y: (y + 3.5).toFixed(1), "text-anchor": "end" }, fmt(v)));
+  }
+  const gw = pw / n, k = opt.stacked ? 1 : series.length, gap = 1.6;
+  const bw = Math.max(1.5, Math.min(14, (gw * 0.72 - (k - 1) * gap) / k));
+  const every = opt.every || Math.ceil(n / Math.max(3, Math.floor(W / 80)));
+  rows.forEach((r, i) => {
+    const cx = L + i * gw + gw / 2;
+    const g = svgEl("g", { class: "col" }, svgEl("title", {}, r.tip),
+      svgEl("rect", { class: "hit", x: (L + i * gw).toFixed(1), y: T, width: gw.toFixed(1), height: ph }));
+    let y = T + ph;
+    r.v.forEach((v, si) => {
+      if (!v) return;
+      const h = Math.max(1.5, (v / top) * ph);
+      if (opt.stacked) {
+        y -= h;
+        const cut = si < r.v.length - 1 && r.v.slice(si + 1).some(Boolean) && h > 4 ? 1.5 : 0; // a sliver of card between segments
+        g.append(svgEl("rect", { class: series[si], x: (cx - bw / 2).toFixed(1), y: (y + cut).toFixed(1), width: bw.toFixed(1), height: (h - cut).toFixed(1), rx: Math.min(2, bw / 2) }));
+      } else {
+        const x = cx - (k * bw + (k - 1) * gap) / 2 + si * (bw + gap);
+        g.append(svgEl("rect", { class: series[si], x: x.toFixed(1), y: (T + ph - h).toFixed(1), width: bw.toFixed(1), height: h.toFixed(1), rx: Math.min(2, bw / 2) }));
+      }
+    });
+    svg.append(g);
+    if (i % every === 0) svg.append(svgEl("text", { class: "xlab", x: cx.toFixed(1), y: H - 7, "text-anchor": "middle" }, r.label));
+  });
+  return svg;
+}
+
+const swatch = (v, text) => el("span", {}, el("i", { style: `background:var(${v})` }), text);
+const waiting = text => el("p", { class: "hint" }, text);
+
+function shareRows(rows, total) {
+  const max = Math.max(1, ...rows.map(r => r.n));
+  return el("div", { class: "hbars wide" }, ...rows.map(r =>
+    el("div", { class: "hbar", title: r.tip || `${r.l}: ${fmt(r.n)}` },
+      el("span", {}, r.l),
+      el("span", { class: "track" }, el("span", { class: "fill" + (r.alt ? " alt" : ""), style: `width:${(r.n / max * 100).toFixed(1)}%` })),
+      el("b", {}, fmt(r.n), el("small", {}, r.note != null ? r.note : pctOf(r.n, total) + "%")))));
+}
+
+function tallyCard(title, list, name, hint) {
+  const total = list.reduce((a, t) => a + t.starts, 0);
+  return el("div", { class: "card" },
+    el("div", { class: "section-head" }, cardTitle(title)),
+    total ? shareRows(list.map(t => ({ l: name(t.name), n: t.starts, note: pctOf(t.wins, t.starts) + "% won",
+      tip: `${name(t.name)}: ${plural(t.starts, "run")} started, ${fmt(t.wins)} won` })), total)
+      : waiting("No runs counted in this period yet."),
+    total ? el("p", { class: "hint", style: "padding-top:10px" }, hint) : null);
+}
+
+function levelsTable(A) {
+  const builds = Object.keys(A.levels).filter(k => k !== "all" && A.levels[k].length)
+    .sort((a, b) => (a === "old") - (b === "old") || Number(b) - Number(a));
+  const pick = A.levels[S.aApp] && A.levels[S.aApp].length ? S.aApp : "all";
+  const all = A.levels[pick] || [], rows = S.aAllLevels ? all : all.slice(0, 12);
+  const hardest = all.filter(r => r.starts >= 20).sort((a, b) => a.wins / a.starts - b.wins / b.starts)[0];
+  const lv = r => (r.level >= A.levelCap ? A.levelCap + "+" : String(r.level));
+  const seg = builds.length > 1 ? el("div", { class: "seg sm", role: "group", "aria-label": "App version" }, ...["all", ...builds].map(k =>
+    el("button", { class: pick === k ? "on" : "", "aria-pressed": pick === k ? "true" : "false", "data-app": k,
+      onclick: () => { S.aApp = k; render().then(() => $("#view .seg button[data-app='" + k + "']")?.focus()); } }, appName(k)))) : null;
+  return el("div", { class: "card" },
+    el("div", { class: "section-head" }, cardTitle("Campaign levels"), el("span", { class: "sp" }), seg),
+    !all.length ? waiting("No campaign runs counted in this period yet.") : el("div", { class: "a-scroll" },
+      el("table", { class: "a-table" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Level"), el("th", { class: "num" }, "Started"), el("th", {}, "Won"),
+          el("th", { class: "num" }, "Bumps per win"), el("th", { class: "num" }, "Time per win"))),
+        el("tbody", {}, ...rows.map(r => el("tr", {},
+          el("td", {}, lv(r)),
+          el("td", { class: "num" }, fmt(r.starts)),
+          el("td", { title: `${fmt(r.wins)} of ${plural(r.starts, "started run")} won` }, el("div", { class: "meter" },
+            el("span", { class: "track" }, el("span", { class: "fill", style: `width:${Math.min(100, pctOf(r.wins, r.starts))}%` })),
+            el("b", {}, pctOf(r.wins, r.starts) + "%"))),
+          el("td", { class: "num" }, r.wins ? (r.bumps / r.wins).toFixed(1) : "–"),
+          el("td", { class: "num" }, r.wins ? clock(r.secs / r.wins * 1000) : "–")))))),
+    all.length > 12 ? el("button", { class: "btn ghost sm", style: "margin-top:12px",
+      onclick: () => { S.aAllLevels = !S.aAllLevels; render(); } }, S.aAllLevels ? "First 12 levels" : `All ${all.length} levels`) : null,
+    all.length ? el("p", { class: "hint", style: "padding-top:10px" },
+      (hardest ? `Hardest: level ${lv(hardest)}, ${pctOf(hardest.wins, hardest.starts)}% of started runs won. ` : "") +
+      "A run that was started and not won was lost or left: the server only hears about wins.") : null);
+}
+
+function cohortTable(A, head, cells, note) {
+  return el("div", { class: "a-scroll" },
+    el("table", { class: "a-table" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Signed up, week of"), el("th", { class: "num" }, "New"), ...head.map(h => el("th", { class: "num" }, h)))),
+      el("tbody", {}, ...A.cohorts.filter(c => c.size).map(c => el("tr", {},
+        el("td", {}, dayLabel(c.day)),
+        el("td", { class: "num" }, fmt(c.size)),
+        ...cells(c).map(x => x.den
+          ? el("td", { class: "num heat" + (x.soon ? " soon" : ""), title: `${fmt(x.num)} of ${fmt(x.den)}` + (x.soon ? " so far: the week isn't old enough yet" : "") },
+              el("i", { style: `opacity:${(0.06 + 0.5 * Math.min(1, x.num / x.den)).toFixed(2)}` }), el("span", {}, pctOf(x.num, x.den) + "%"))
+          : el("td", { class: "num dash", title: note }, "–")))))));
+}
+
+views.analytics = async () => {
+  const A = await api("GET", "/v1/admin/analytics?days=" + S.aDays);
+  const days = A.byDay, today = days[days.length - 1] || {};
+  const tot = k => days.reduce((a, d) => a + d[k], 0);
+  const starts = tot("starts"), wins = tot("wins"), signups = tot("signups"), fresh = tot("fresh"), firstWins = tot("firstWins");
+  const counted = A.since > 0;
+  const sinceText = counted ? "Runs are counted since " + dayLabel(A.since) + "." : "Run counts start with the first run after this update.";
+  const fact = (n, l) => el("div", { class: "fact" }, el("b", {}, n), el("span", {}, l));
+
+  const period = el("div", { class: "a-head" }, el("h2", {}, `Last ${A.days} days`), el("span", { class: "sp" }),
+    el("div", { class: "seg sm", role: "group", "aria-label": "Period" }, ...[7, 30, 90].map(d =>
+      el("button", { class: S.aDays === d ? "on" : "", "aria-pressed": S.aDays === d ? "true" : "false", "data-adays": d,
+        onclick: () => { S.aDays = d; render().then(() => $("#view .seg button[data-adays='" + d + "']")?.focus()); } }, d + " days"))));
+
+  const kpis = el("div", { class: "card" }, el("div", { class: "facts" },
+    fact(fmt(today.active), "played today"),
+    fact(fmt(A.won7), "won a run in the last 7 days"),
+    fact(fmt(A.won30), "won a run in the last 30 days"),
+    fact(fmt(signups), "new players"),
+    fact(fmt(starts), "runs started"),
+    fact(starts ? pctOf(wins, starts) + "%" : "–", "of started runs won")));
+
+  const playersCard = el("div", { class: "card" },
+    el("div", { class: "section-head" }, cardTitle("Players per day")),
+    el("div", { class: "kpi-line" }, el("span", { class: "sp" }),
+      el("div", { class: "legend2" }, swatch("--series-1", "Played"), swatch("--series-2", "New"))),
+    columns(days.map(d => ({ label: dayLabel(d.day), v: [d.active, d.signups],
+      tip: `${dayLabel(d.day)} · ${fmt(d.active)} played · ${fmt(d.signups)} new` })), ["s1", "s2"],
+      { aria: `Players who played and new players per day over the last ${A.days} days` }),
+    el("p", { class: "hint", style: "padding-top:8px" }, "Played: started at least one ranked run that day. New: turned rankings on."));
+
+  const runsCard = el("div", { class: "card" },
+    el("div", { class: "section-head" }, cardTitle("Runs per day")),
+    el("div", { class: "kpi-line" }, el("span", { class: "sp" }),
+      el("div", { class: "legend2" }, swatch("--series-1", "Won"), swatch("--series-2", "Lost or left"))),
+    columns(days.map(d => ({ label: dayLabel(d.day), v: [d.wins, Math.max(0, d.starts - d.wins)],
+      tip: `${dayLabel(d.day)} · ${fmt(d.starts)} started · ${fmt(d.wins)} won` })), ["s1", "s2"],
+      { stacked: true, aria: `Runs started and won per day over the last ${A.days} days` }),
+    el("p", { class: "hint", style: "padding-top:8px" }, starts ? `${fmt(starts)} started, ${fmt(wins)} won. ${plural(tot("rejected"), "submitted run")} didn't verify.` : sinceText));
+
+  const firstCard = el("div", { class: "card" },
+    el("div", { class: "section-head" }, cardTitle("First win")),
+    fresh ? shareRows([
+      { l: "Newcomers", n: fresh, note: "", tip: `${fmt(fresh)} days played by players without a verified run` },
+      { l: "First win", n: firstWins, alt: true, note: pctOf(firstWins, fresh) + "%", tip: `${fmt(firstWins)} players got their first verified run` },
+    ], fresh) : waiting("No newcomers counted in this period yet."),
+    el("p", { class: "hint", style: "padding-top:10px" }, "A newcomer has no verified run yet. They are counted once for each day they play until the first win, so one who needs three days counts three times."));
+
+  const hoursTotal = A.hours.reduce((a, b) => a + b, 0);
+  const peak = A.hours.indexOf(Math.max(...A.hours));
+  const hoursCard = el("div", { class: "card" },
+    el("div", { class: "section-head" }, cardTitle("Time of day")),
+    hoursTotal ? columns(A.hours.map((n, h) => ({ label: String(h).padStart(2, "0"), v: [n], tip: `${String(h).padStart(2, "0")}:00 UTC · ${plural(n, "run")} started` })), ["s1"],
+      { every: 3, aria: "Runs started by hour of the day, UTC" }) : waiting("No runs counted in this period yet."),
+    hoursTotal ? el("p", { class: "hint", style: "padding-top:8px" }, `Runs started by hour, UTC. Busiest: ${String(peak).padStart(2, "0")}:00.`) : null);
+
+  const numbers = el("details", { class: "flow" }, el("summary", {}, "The numbers per day"),
+    el("div", { class: "a-scroll" }, el("table", { class: "a-table" },
+      el("thead", {}, el("tr", {}, el("th", {}, "Day"), ...["New", "Played", "Newcomers", "First wins", "Started", "Won"].map(h => el("th", { class: "num" }, h)))),
+      el("tbody", {}, ...days.slice().reverse().map(d => el("tr", {}, el("td", {}, dayLabel(d.day)),
+        ...[d.signups, d.active, d.fresh, d.firstWins, d.starts, d.wins].map(n => el("td", { class: "num" }, fmt(n)))))))));
+
+  const back = cohortTable(A, A.cohortAges.map(a => "Day " + a),
+    c => c.back.map(([num, den]) => ({ num, den })),
+    "Not counted yet");
+  const kept = cohortTable(A, A.keptAges.map(a => a === 1 ? "1+ day later" : a + "+ days later"),
+    c => A.keptAges.map((age, i) => ({ num: c.kept ? c.kept[i] : 0, den: c.kept && c.day + age <= A.today ? c.size : 0, soon: c.day + 6 + age > A.today })),
+    "Too early, or no data for that week");
+
+  const steps = [{ l: "Signed up", n: A.registered, note: "" }].concat(A.runSteps.map((s, i) => ({
+    l: plural(s, "run") + (s === 1 ? "" : " or more"), n: A.atLeast[i], note: pctOf(A.atLeast[i], A.registered) + "%",
+    tip: `${fmt(A.atLeast[i])} of ${fmt(A.registered)} players have at least ${plural(s, "verified run")}` })));
+  steps[1].l = "1 run or more";
+
+  return [
+    el("p", { class: "a-note" }, "Totals only. Nothing on this page is stored per player: the server keeps counts per day, and reads sign-up dates and run counts from the profiles it already has. Only players with rankings on are seen. " + sinceText),
+    period, kpis,
+    el("div", { class: "grid-eq" }, playersCard, runsCard),
+    el("div", { style: "margin-top:14px" }, levelsTable(A)),
+    el("div", { class: "grid-eq" },
+      tallyCard("Where runs are played", A.modes, n => MODE_NAMES[n] || n, "Free play is packs, the archive, custom cubes and replayed levels."),
+      tallyCard("Difficulty", A.diffs, n => n, "Share of started runs, and how many of them were won."),
+      tallyCard("App version", A.apps, appName, "Apps before 1.12 don't say which version they are.")),
+    el("div", { class: "grid-eq" }, firstCard, hoursCard),
+    el("div", { class: "card", style: "margin-top:14px" }, numbers),
+    el("div", { class: "a-head" }, el("h2", {}, "Coming back")),
+    el("div", { class: "grid-eq" },
+      el("div", { class: "card" }, el("div", { class: "section-head" }, cardTitle("Played again on")), back,
+        el("p", { class: "hint", style: "padding-top:10px" }, "Of the players who signed up that week, the share who started a run exactly that many days later. " + sinceText)),
+      el("div", { class: "card" }, el("div", { class: "section-head" }, cardTitle("Still winning runs")), kept,
+        el("p", { class: "hint", style: "padding-top:10px" }, "The share whose latest verified run came at least that long after signing up. This one reads the profiles, so it also covers weeks from before runs were counted. Grey: the week is too recent to be final."))),
+    el("div", { class: "a-head" }, el("h2", {}, "All players")),
+    el("div", { class: "card" }, el("div", { class: "section-head" }, cardTitle("How far players get")),
+      shareRows(steps, A.registered),
+      el("p", { class: "hint", style: "padding-top:10px" }, "Verified ranked runs per player, all time.")),
+  ];
 };
 
 views.cubes = async () => {
@@ -1397,7 +1643,7 @@ addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     if (Math.abs(innerWidth - chartW) < 40) return;
     chartW = innerWidth;
-    if (!$("#app").hidden && S.tab === "overview" && !$(".backdrop") && document.activeElement?.tagName !== "INPUT") render();
+    if (!$("#app").hidden && (S.tab === "overview" || S.tab === "analytics") && !$(".backdrop") && document.activeElement?.tagName !== "INPUT") render();
     requestAnimationFrame(revealNav);
   }, 160);
 });

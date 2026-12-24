@@ -44,6 +44,9 @@ type Run struct {
 	K                       int    // which cube of the endless run (from 0)
 	Lives                   int    // endless: lives carried in from the last cube (0: the mode's own)
 	BonusSec                int    // endless: seconds bought between cubes
+	// For the anonymous totals (analytics.go): where the run was played, the app build, and the campaign level.
+	Mode, App string
+	Level     int
 }
 
 type App struct {
@@ -236,6 +239,7 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 		NoLocks                bool  // app 1.7.4+: those cubes come without locked arrows
 		Endless                string
 		Lives, BonusSec        int
+		App                    int // app 1.12+: its build number, only ever counted in the anonymous totals (analytics.go)
 	}
 	if !decode(w, r, 1024, &b) {
 		return
@@ -244,7 +248,7 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "unknown difficulty")
 		return
 	}
-	run := &Run{ID: randID(16), Device: dev, Diff: b.Difficulty, Started: a.now()}
+	run := &Run{ID: randID(16), Device: dev, Diff: b.Difficulty, Started: a.now(), Mode: b.Mode, App: appKey(b.App), Level: b.Level}
 	switch b.Mode {
 	case "campaign":
 		if b.Level < 1 || b.Level > 100_000 {
@@ -310,7 +314,7 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 	if run.Free {
 		a.store.mu.Lock()
 		if c := a.store.cubeBySpec(run.Spec); c != nil && !run.Spec.Lap {
-			run.Label = "Community · " + c.Title
+			run.Label, run.Mode = "Community · "+c.Title, "community"
 			if c.State == stateTesting && c.Author == dev {
 				run.Label = "Playtest · " + c.Title
 			}
@@ -336,6 +340,9 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 			a.store.markDirty()
 		}
 	}
+	a.store.mu.Lock()
+	a.store.countStart(dev, d, run, a.now())
+	a.store.mu.Unlock()
 	a.mu.Lock()
 	// Keep at most 5 open runs per player: starting a sixth drops the oldest.
 	var mine []*Run
@@ -398,6 +405,11 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	rep, err := replay(p, diff, moves, run.All)
 	if err != nil {
 		log.Printf("reject %s run %s: %v", dev[:8], run.ID[:8], err)
+		a.store.mu.Lock()
+		ds, _ := a.store.statsFor(a.now())
+		ds.Rejected++
+		a.store.statsChanged = true
+		a.store.mu.Unlock()
 		fail(w, http.StatusUnprocessableEntity, "run did not verify: "+err.Error())
 		return
 	}
@@ -414,6 +426,7 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 		if len(a.store.db.Held) < 1000 {
 			a.store.db.Held = append(a.store.db.Held, Held{entry, why})
 		}
+		a.store.countWin(run, rep.Mistakes, rep.LastMs, false, a.now())
 		if run.Endless != "" {
 			a.store.endlessCleared(run.Endless, run.K, d, dev, a.now().Unix(), true)
 		}
@@ -425,6 +438,7 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	}
 	a.store.mu.Lock()
 	before := playerLevel(d.XP)
+	a.store.countWin(run, rep.Mistakes, rep.LastMs, d.Runs == 0, a.now())
 	d.credit(entry)
 	a.store.afterRun(dev, d, entry, before, a.now())
 	if run.Endless != "" {
@@ -713,6 +727,7 @@ func (a *App) routes() http.Handler {
 	m.HandleFunc("GET /v1/admin/held", a.admin(a.adminHeld))
 	m.HandleFunc("POST /v1/admin/held/{run}", a.admin(a.adminDecide))
 	m.HandleFunc("GET /v1/admin/stats", a.admin(a.adminStats))
+	m.HandleFunc("GET /v1/admin/analytics", a.admin(a.adminAnalytics))
 	m.HandleFunc("GET /v1/admin/devices", a.admin(a.adminDevices))
 	m.HandleFunc("POST /v1/admin/devices/{id}", a.admin(a.adminDevice))
 	return a.wrap(m)
@@ -760,6 +775,7 @@ func main() {
 		log.Fatal("cubit-db.json is unreadable, refusing to start so it isn't overwritten: ", err)
 	}
 	go store.saver()
+	go store.statsSaver()
 	go store.backups()
 	a := &App{store: store, limits: newLimiter(), adminToken: adminTokenFrom("admin.token"),
 		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), now: time.Now, runs: map[string]*Run{}}

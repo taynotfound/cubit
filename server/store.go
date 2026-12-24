@@ -114,6 +114,7 @@ type DB struct {
 	Settings     *Settings                 `json:"settings,omitempty"`    // the admin panel's switches (community.go)
 	Crashes      []Crash                   `json:"crashes,omitempty"`     // anonymous crash reports from the app (crash.go)
 	Testers      []Tester                  `json:"testers,omitempty"`     // Google Play test volunteers from the website (testers.go)
+	Stats        map[int]*DayStats         `json:"stats,omitempty"`       // anonymous totals per UTC day (analytics.go)
 }
 
 const maxScores = 5000
@@ -123,6 +124,10 @@ type Store struct {
 	db    DB
 	file  string
 	dirty chan struct{}
+	// Who started a run today, so a day's players are counted once (analytics.go). In memory only: never saved.
+	seenDay      int
+	seen         map[string]bool
+	statsChanged bool
 }
 
 func openStore(file string) (*Store, error) {

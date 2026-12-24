@@ -11,6 +11,7 @@ Cubit had grown a lot of corners. This release puts everything in one of four pl
 - **Three goals a day**, in the Today section, the same for everyone: one for playing, one for playing well and one somewhere else in the game. Each is worth 50 XP, and all three earn a hint.
 - **A gentler start**: new players begin on Easy, with five lives and no timer. A few levels in, a win offers the step up to Normal. If you already play, your mode stays as it is.
 - **Careful taps** (You → Accessibility): the first tap on an arrow only shows its way out, and a second tap sends it, so a slip of the finger never costs a life.
+- **One number more to the board**: with global rankings on, a ranked run now says which app version it came from. The server only counts it in anonymous totals (runs per version) and doesn't keep it with your profile. The privacy policy says so.
 - **Today on the Play screen**: the daily cube, the weekly challenge, this week's days and your streak sit right under Play.
 - **A win tells you more**: the XP you earned and how far the next level is, the things that changed (a badge, a level, your streak), and a button for today's cube if it's still waiting. After your first daily cube it offers a reminder for tomorrow.
 - **Ranks opens on Today**, then League, Friends, Players and Best. If you haven't played today's cube yet, it's one tap from there.

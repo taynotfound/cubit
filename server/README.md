@@ -21,6 +21,7 @@ The token is in `admin.token`, created with 0600 permissions on first start. Sen
 | `GET /v1/admin/held` | List held runs with their reasons |
 | `POST /v1/admin/held/{run}` | `{"action":"approve"}` or `{"action":"reject"}` |
 | `GET /v1/admin/stats` | Player counts: `registered` (turned rankings on), `ranked` (has a verified run), `banned`, `newLast7Days`, `heldRuns` |
+| `GET /v1/admin/analytics?days=30` | Anonymous totals for the admin page's Analytics tab (7, 30 or 90 days): players and runs per day, campaign levels started and won, runs by mode, difficulty and app build, sign-up weeks and how many came back. See `analytics.go` |
 | `GET /v1/admin/devices` | List all players |
 | `POST /v1/admin/devices/{id}` | `{"banned":true}` and/or `{"name":"New name"}` |
 

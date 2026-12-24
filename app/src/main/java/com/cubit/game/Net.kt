@@ -84,6 +84,7 @@ object Net {
                 else body.put("mode", "free").put("n", spec.n).put("maxLen", spec.maxLen).put("seed", spec.seed)
                 if (spec.hasSpecial) body.put("special", true) // the server only plays special arrows where the app does
                 if (spec.hasSpecial && !spec.locks) body.put("noLocks", true) // 1.7.4+: no locked arrows (a resumed older run keeps them)
+                body.put("app", BuildConfig.VERSION_CODE) // 1.12+: only counted in the server's anonymous totals, never kept with the player
                 JSONObject(authed(p, "POST", "/v1/runs", body.toString())).getString("run")
             }
             main.post { done(id) }
