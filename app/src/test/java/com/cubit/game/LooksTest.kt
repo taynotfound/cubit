@@ -18,6 +18,7 @@ class LooksTest {
         assertArrayEquals(night, back.colors); assertEquals(2, back.corners); assertEquals(3, back.font)
         // In a link or a whole message, the code is found.
         assertNotNull(Looks.decode("cubit://look/$code"))
+        assertNotNull(Looks.decode("https://taynotfound.github.io/cubit/open.html?look=$code"))
         assertNotNull(Looks.decode("My Cubit look: ${code.uppercase()} try it"))
     }
 

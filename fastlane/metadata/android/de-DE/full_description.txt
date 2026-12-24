@@ -6,7 +6,8 @@
 <ul>
 <li>Eine endlose Kampagne mit fünf Modi, von Zen (keine Leben, kein Timer) bis Experte (ein Fehler und es ist vorbei)</li>
 <li>Der Würfel wächst mit deinen Siegen, von 10×10 bis 18×18, mit einer Belohnung für jede neue Größe</li>
-<li>Drei kleine Tagesziele</li>
+<li>Eine Medaille für jedes Level, von Bronze bis Gold, und jedes Level noch einmal für eine bessere</li>
+<li>Drei kleine Tagesziele und jeden Monat eine Serie aus zehn Würfeln</li>
 <li>Albtraum, für alle, die auf Experte gewinnen: Jeder Pfeil muss einmal ganz um den Würfel laufen, bevor er ihn verlässt</li>
 <li>Twist: Dreh eine Seite, und jede Pfeilspitze darauf dreht sich mit</li>
 <li>Der World Cube: ein riesiger Würfel, den alle Spieler gemeinsam und live abräumen</li>
@@ -19,11 +20,13 @@
 <p><b>Außerdem</b></p>
 <ul>
 <li>Par für jeden Würfel, Abzeichen, XP, eine Tagesserie und Farbschemata zum Freispielen</li>
+<li>Dein eigener Look: Wähle jede Farbe, die Ecken und die Schrift und teile ihn als Code</li>
 <li>Tritt gegen den Geist des Führenden an, oder gegen den eines Freundes aus einem geteilten Link</li>
 <li>Teile dein Ergebnis als Bild oder als Text; Freunde ohne Android spielen geteilte Würfel im Browser</li>
 <li>Tipps, die du dir durch gutes Spielen verdienst; halte einen Pfeil gedrückt, um seinen Weg zu sehen</li>
 <li>Optionale weltweite Bestenlisten, auf dem Server durch Nachspielen jedes Laufs geprüft</li>
 <li>Barrierefreiheit: gestreiftes Ziel, Linkshänder-Layout, dickere Pfeile und vorsichtiges Tippen (zweimal tippen schickt den Pfeil los)</li>
+<li>In elf Sprachen</li>
 </ul>
 
 <p>Keine Werbung, keine Konten, kein Tracking. Das Netzwerk wird nur für die Bestenlisten genutzt, wenn du sie einschaltest, und für eine tägliche Prüfung auf neue Versionen, die du ausschalten kannst.</p>

@@ -1,0 +1,32 @@
+<p>Cubit, kıvrımlı oklarla kaplı bir küptür. Bir oka dokun, önünde başka bir ok yoksa küpten kayıp çıkar. Canların bitmeden pembe oku kurtar.</p>
+
+<p>Bölümler yüz başına 10×10 ve yaklaşık yüz okla başlar, 18×18'e kadar büyür; pembe ok her bölümde daha derine gömülür. Oklar kenarlardan öteki yüze geçer; küpü çevir, yaklaştır ve ileriyi düşün. Büyük küplerde zincirleme tepkime başlatan bombalar, çift yönlü oklar ve küpün içinden geçen solucan delikleri vardır.</p>
+
+<p><b>Oyun türleri</b></p>
+<ul>
+<li>Beş modlu sonsuz bir macera: Zen'den (can yok, süre yok) Uzman'a (tek çarpma ve biter)</li>
+<li>Kazandıkça küp büyür, 10×10'dan 18×18'e; her yeni boyutta bir ödül</li>
+<li>Her bölüm için bronzdan altına bir madalya; daha iyisi için her bölüm yeniden oynanabilir</li>
+<li>Günde üç küçük görev ve her ay on küplük bir set</li>
+<li>Kâbus, Uzman'da kazananlar için: her ok ayrılmadan önce küpün çevresinde tam bir tur atmalı</li>
+<li>Twist: bir yüzü çevir, üstündeki bütün ok başları onunla birlikte döner</li>
+<li>Dünya Küpü: bütün oyuncuların birlikte, canlı temizlediği dev bir küp</li>
+<li>Sonsuz: art arda küpler ve herkes için ortak günün turu</li>
+<li>Herkes için aynı olan günlük küp ve haftalık mücadele, her birinin kendi sıralaması ve geçmiş günlerin arşivi</li>
+<li>Clean modu: yalnızca senin renklerinde, içi görünen cam bir küp</li>
+<li>Bulmaca paketleri, isim küpleri ve serbest oyun: 2×2'den 18×18'e her küp</li>
+</ul>
+
+<p><b>Ayrıca</b></p>
+<ul>
+<li>Her küp için par, rozetler, XP, günlük seri ve kazanılan temalar</li>
+<li>Kendi tarzın: her rengi, köşeleri ve yazı tipini seç, kod olarak paylaş</li>
+<li>Liderin turunun hayaletiyle ya da paylaşılan bağlantıdan bir arkadaşınla yarış</li>
+<li>Sonucunu resim ya da metin olarak paylaş; Android'i olmayan arkadaşların paylaşılan küpleri tarayıcıda oynayabilir</li>
+<li>İyi oynayarak kazanılan ipuçları ve basılı tutunca her okun çıkış yolunu gösteren özellik</li>
+<li>İsteğe bağlı genel sıralama: her tur sunucuda yeniden oynatılarak doğrulanır</li>
+<li>Erişilebilirlik: çizgili hedef, solak düzeni, kalın oklar ve dikkatli dokunuş (oku göndermek için iki kez dokun)</li>
+<li>On bir dilde</li>
+</ul>
+
+<p>Reklam yok, hesap yok, izleme yok. Ağ yalnızca açarsan sıralama için ve kapatabileceğin günlük yeni sürüm denetimi için kullanılır.</p>

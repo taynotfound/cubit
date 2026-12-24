@@ -7,7 +7,8 @@ class Challenge(val spec: LevelSpec, val full: Boolean, val mode: Difficulty, va
 
 /**
  * Shareable links, with no server needed: cubit://challenge/<payload>, cubit://pack/<payload> and cubit://friend/<code>,
- * or the same through open.html (?c=, ?pack=, ?f=) for chat apps that don't linkify custom schemes.
+ * or the same through open.html (?c=, ?pack=, ?f=, and ?look= for cubit://look/<code>, see Looks) for chat apps that
+ * don't linkify custom schemes.
  * Payloads are fields joined by "_", lists by "~", numbers in base 36, and the free-text name always last, so it may
  * hold anything. [parseChallenge] and [parsePack] take the payload already URL-decoded (as Uri.lastPathSegment gives it).
  */

@@ -6,7 +6,8 @@
 <ul>
 <li>Une campagne sans fin avec cinq modes, de Zen (ni vies, ni chrono) à Expert (un choc et c'est fini)</li>
 <li>Le cube grandit au fil de tes victoires, de 10×10 à 18×18, avec une récompense à chaque nouvelle taille</li>
-<li>Trois petits objectifs par jour</li>
+<li>Une médaille pour chaque niveau, du bronze à l'or, et n'importe quel niveau à rejouer pour faire mieux</li>
+<li>Trois petits objectifs par jour et une série mensuelle de dix cubes</li>
 <li>Cauchemar, pour ceux qui gagnent en Expert : chaque flèche doit faire un tour complet du cube avant de sortir</li>
 <li>Twist : tourne une face et toutes ses pointes de flèche tournent avec elle</li>
 <li>Le World Cube : un cube géant que tous les joueurs vident ensemble, en direct</li>
@@ -19,11 +20,13 @@
 <p><b>Et aussi</b></p>
 <ul>
 <li>Un par pour chaque cube, des badges, de l'XP, une série quotidienne et des palettes à débloquer</li>
+<li>Ton propre style : choisis chaque couleur, les coins et le lettrage, et partage-le sous forme de code</li>
 <li>Affronte le fantôme du meneur, ou celui d'un ami grâce à un lien</li>
 <li>Partage ton résultat en image ou en texte ; tes amis sans Android jouent les cubes partagés dans le navigateur</li>
 <li>Des indices gagnés en jouant bien ; maintiens une flèche pour voir sa sortie</li>
 <li>Classement mondial facultatif, vérifié sur le serveur en rejouant chaque partie</li>
 <li>Accessibilité : cible rayée, disposition pour gauchers, flèches plus épaisses, et appui prudent (deux appuis pour envoyer une flèche)</li>
+<li>En onze langues</li>
 </ul>
 
 <p>Pas de pubs, pas de comptes, pas de pistage. Le réseau n'est utilisé que pour le classement, si tu l'actives, et pour vérifier une fois par jour s'il existe une nouvelle version, ce que tu peux désactiver.</p>

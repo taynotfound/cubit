@@ -6,7 +6,8 @@
 <ul>
 <li>Uma campanha sem fim com cinco modos, do Zen (sem vidas, sem cronômetro) ao Expert (uma batida e acabou)</li>
 <li>O cubo cresce a cada vitória, de 10×10 a 18×18, com uma recompensa a cada novo tamanho</li>
-<li>Três pequenas metas por dia</li>
+<li>Uma medalha para cada nível, do bronze ao ouro, e qualquer nível de novo para melhorar a sua</li>
+<li>Três pequenas metas por dia e uma série mensal de dez cubos</li>
 <li>Pesadelo, para quem vence no Expert: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
 <li>Twist: gire uma face e todas as pontas de seta nela giram junto</li>
 <li>O World Cube: um cubo gigante que todos os jogadores limpam juntos, ao vivo</li>
@@ -19,11 +20,13 @@
 <p><b>E mais</b></p>
 <ul>
 <li>Par em cada cubo, emblemas, XP, sequência diária e paletas de cores para desbloquear</li>
+<li>Seu próprio visual: escolha cada cor, os cantos e as letras, e envie como um código</li>
 <li>Dispute com o fantasma do líder, ou de um amigo a partir de um link</li>
 <li>Compartilhe seu resultado como imagem ou texto; amigos sem Android jogam os cubos compartilhados no navegador</li>
 <li>Dicas ganhas jogando bem; segure uma seta para ver a saída dela</li>
 <li>Ranking global opcional, verificado no servidor repetindo cada partida</li>
 <li>Acessibilidade: alvo listrado, layout para canhotos, setas mais grossas e toque cuidadoso (dois toques para enviar uma seta)</li>
+<li>Em onze idiomas</li>
 </ul>
 
 <p>Sem anúncios, sem contas e sem rastreamento. A rede só é usada para o ranking, se você ativar, e para verificar uma vez por dia se há uma versão nova, o que você pode desativar.</p>

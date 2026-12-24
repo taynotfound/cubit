@@ -2571,7 +2571,7 @@ class MainActivity : Activity(), GameView.Listener {
             c.add(body(tr("A look is a short code: colours, corners and lettering. Anyone with Cubit can wear yours."), th.muted), 8)
             c.add(secondary(tr("Share my look"), glyph = Glyph.SHARE) {
                 val code = Looks.encode(Look(picked, prefs.corners, prefs.lettering))
-                shareText(tr("My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:") + "\ncubit://look/$code", tr("Share my look"))
+                shareText(tr("My Cubit look. Open the link on a phone with Cubit, or paste it under You → Look → My look:") + "\n${Links.WEB}?look=$code", tr("Share my look"))
             }, Gap.ITEM)
             val code = field("", tr("A look code or link")).apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS }
             val line = row()
