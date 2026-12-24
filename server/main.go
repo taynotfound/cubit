@@ -42,6 +42,8 @@ type Run struct {
 	Started                 time.Time
 	Endless                 string // endless run id, for mode "endless"
 	K                       int    // which cube of the endless run (from 0)
+	Guess                   bool   // endless: the app didn't say which cube, so K is the one the server expects
+	AskLives, AskSec        int    // endless, with Guess: what the app asked for, should it be on a later cube
 	Lives                   int    // endless: lives carried in from the last cube (0: the mode's own)
 	BonusSec                int    // endless: seconds bought between cubes
 	// For the anonymous totals (analytics.go): where the run was played, the app build, and the campaign level.
@@ -239,6 +241,7 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 		Special                bool  // app 1.7+: special arrows on campaign, free and endless cubes; older apps never send it
 		NoLocks                bool  // app 1.7.4+: those cubes come without locked arrows
 		Endless                string
+		K                      *int // app 1.12.1+: which cube of the endless run this is (from 0)
 		Lives, BonusSec        int
 		App                    int // app 1.12+: its build number, only ever counted in the anonymous totals (analytics.go)
 	}
@@ -286,23 +289,32 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 		a.store.mu.Lock()
 		e := a.store.db.Endless[b.Endless]
 		var spec LevelSpec
-		k := 0
-		if e != nil && e.Device == dev {
-			k, spec = e.Cleared, endlessSpec(e.Seed, e.Cleared)
+		k, day, mine := 0, 0, e != nil && e.Device == dev
+		if mine {
+			k, day = e.next(), e.Day
+			if b.K != nil {
+				// The phone says which cube it is on. It may be past the one we expect (a result never got here),
+				// never before it: a cube counts once.
+				if *b.K < k || *b.K > 1_000_000 {
+					a.store.mu.Unlock()
+					fail(w, http.StatusConflict, "that cube is already counted")
+					return
+				}
+				k = *b.K
+			}
+			spec = endlessSpec(e.Seed, k)
 		}
 		a.store.mu.Unlock()
-		if e == nil || e.Device != dev {
+		if !mine {
 			fail(w, http.StatusNotFound, "endless run not found")
 			return
 		}
 		// Lives carry over. A cleared cube can add two (the +1 life pick after it, and a life powerup used on it)
 		// and 15 seconds: never more than that.
-		run.Spec, run.Free, run.Endless, run.K = spec, true, b.Endless, k
-		run.Lives, run.BonusSec = max(0, min(b.Lives, difficulties[b.Difficulty].Lives+2*k)), max(0, min(b.BonusSec, 15*k))
-		run.Label = fmt.Sprintf("Endless cube %d", k+1)
-		if e.Day > 0 {
-			run.Label = "Daily endless · cube " + strconv.Itoa(k+1)
-		}
+		run.Spec, run.Free, run.Endless, run.K, run.Guess = spec, true, b.Endless, k, b.K == nil
+		run.AskLives, run.AskSec = max(0, b.Lives), max(0, b.BonusSec)
+		run.Lives, run.BonusSec = min(run.AskLives, difficulties[b.Difficulty].Lives+2*k), min(run.AskSec, 15*k)
+		run.Label = endlessLabel(day, k)
 	default:
 		fail(w, http.StatusBadRequest, "unknown mode")
 		return
@@ -404,6 +416,35 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	}
 	p := generate(run.Spec)
 	rep, err := replay(p, diff, moves, run.All)
+	if err != nil && run.Guess {
+		// An endless cube from an app that doesn't say which one it is. If an earlier cube's result never got here,
+		// the phone is on a later cube than the one we expected: try the next few before giving up.
+		a.store.mu.Lock()
+		e := a.store.db.Endless[run.Endless]
+		seed, day, ok := int64(0), 0, e != nil && e.Device == dev
+		if ok {
+			seed, day = e.Seed, e.Day
+		}
+		a.store.mu.Unlock()
+		for j := 1; ok && err != nil && j <= endlessLookahead; j++ {
+			k := run.K + j
+			spec, s := run.Spec, endlessSpec(seed, k)
+			spec.N, spec.MaxLen, spec.Seed = s.N, s.MaxLen, s.Seed
+			later := difficulties[run.Diff]
+			if lives := min(run.AskLives, later.Lives+2*k); lives > 0 && later.Lives > 0 {
+				later.Lives = lives
+			}
+			q := generate(spec)
+			if r2, err2 := replay(q, later, moves, run.All); err2 == nil {
+				p, rep, diff, err = q, r2, later, nil
+				run.Spec, run.K, run.Label = spec, k, endlessLabel(day, k)
+				run.Lives, run.BonusSec = later.Lives, min(run.AskSec, 15*k)
+				if run.All {
+					run.Label += " · full clear"
+				}
+			}
+		}
+	}
 	if err != nil {
 		log.Printf("reject %s run %s: %v", dev[:8], run.ID[:8], err)
 		a.store.mu.Lock()
@@ -425,7 +466,7 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	if why := suspicion(rep, moves, limit, serverMs); len(why) > 0 {
 		a.store.mu.Lock()
 		if len(a.store.db.Held) < 1000 {
-			a.store.db.Held = append(a.store.db.Held, Held{entry, why})
+			a.store.db.Held = append(a.store.db.Held, Held{entry, why, run.Endless})
 		}
 		a.store.countWin(run, rep.Mistakes, rep.LastMs, false, a.now())
 		if run.Endless != "" {
@@ -514,6 +555,9 @@ func (a *App) adminDecide(w http.ResponseWriter, r *http.Request) {
 				a.store.afterRun(h.Score.Device, d, h.Score, before, a.now())
 				a.store.addScore(h.Score)
 			}
+		}
+		if h.Endless != "" {
+			a.store.endlessReviewed(h.Endless, b.Action == "approve", a.now().Unix())
 		}
 		a.store.markDirty()
 		send(w, http.StatusOK, map[string]string{"ok": b.Action})
@@ -760,11 +804,15 @@ func tokenFrom(env, file string) string {
 	return t
 }
 
+// How long a started run may stay open. A level put down in the evening and finished the next day still counts:
+// at three hours, as it was, its result was refused, and for an endless run that used to end the counting.
+const openRunFor = 48 * time.Hour
+
 func (a *App) janitor() {
 	for range time.Tick(10 * time.Minute) {
 		a.mu.Lock()
 		for id, r := range a.runs {
-			if a.now().Sub(r.Started) > 3*time.Hour {
+			if a.now().Sub(r.Started) > openRunFor {
 				delete(a.runs, id)
 			}
 		}
@@ -788,7 +836,7 @@ func main() {
 	go store.statsSaver()
 	go store.backups()
 	a := &App{store: store, limits: newLimiter(), adminToken: tokenFrom("ADMIN_TOKEN", "admin.token"), statsToken: tokenFrom("STATS_TOKEN", "stats.token"),
-		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), now: time.Now, runs: map[string]*Run{}}
+		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), now: time.Now, runs: store.takeOpen()}
 	go a.janitor()
 	a.worldNext = make(chan int64, 1)
 	go a.worldSeeds()
@@ -812,6 +860,17 @@ func main() {
 	shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	srv.Shutdown(shut)
+	// Runs being played right now go into the file, so a restart (every deploy is one) doesn't cost anyone the
+	// level they are on. openStore's caller picks them up again.
+	a.mu.Lock()
+	open := make(map[string]*Run, len(a.runs))
+	for id, r := range a.runs {
+		open[id] = r
+	}
+	a.mu.Unlock()
+	store.mu.Lock()
+	store.db.Open = open
+	store.mu.Unlock()
 	if err := store.save(); err != nil {
 		log.Println("final save failed:", err)
 	}

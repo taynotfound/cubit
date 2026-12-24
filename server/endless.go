@@ -14,10 +14,30 @@ type EndlessRun struct {
 	Device  string `json:"device"`
 	Seed    int64  `json:"seed"`
 	Day     int    `json:"day,omitempty"` // daily endless: days since 1970
-	Cleared int    `json:"cleared"`
-	Started int64  `json:"started"`
-	// Held: one of its cubes is waiting for review. The run goes on, but stays off the endless boards.
+	Cleared int    `json:"cleared"`       // cubes the server has seen cleared: the run's length on the boards
+	// Next is the cube the run goes on with (from 0). It runs ahead of Cleared once a cube's result never got here:
+	// the phone was offline, the open run timed out over a long pause, the server restarted. The phone plays on
+	// either way, so the count has to as well; before this, one lost cube made every later one fail to verify.
+	Next    int   `json:"next,omitempty"`
+	Started int64 `json:"started"`
+	// Waiting: how many of its cubes are held for review. Until they are approved the run stays off the boards.
+	Waiting int `json:"waiting,omitempty"`
+	// Held: a cube of the run was rejected in review (or held before Waiting existed). Off the boards for good.
 	Held bool `json:"held,omitempty"`
+}
+
+// How many cubes past the expected one a result is tried against, for apps that don't say which cube they are on
+// (before 1.12.1): enough for a few cubes in a row played without a connection.
+const endlessLookahead = 6
+
+// next is the cube the run goes on with. Runs stored before Next existed never skipped a cube.
+func (e *EndlessRun) next() int { return max(e.Next, e.Cleared) }
+
+func endlessLabel(day, k int) string {
+	if day > 0 {
+		return "Daily endless · cube " + strconv.Itoa(k+1)
+	}
+	return "Endless cube " + strconv.Itoa(k+1)
 }
 
 // EndlessScore is a player's best daily endless run on one day.
@@ -82,17 +102,42 @@ func (a *App) startEndless(w http.ResponseWriter, r *http.Request) {
 	send(w, http.StatusOK, map[string]any{"id": id, "seed": strconv.FormatInt(e.Seed, 10), "day": e.Day})
 }
 
-// endlessCleared books cube k of endless run id as cleared, if it is the next one. Call with the store's mu held.
-// A cube held for review still moves the run on (the app is already on the next cube, and every later one would
-// fail to verify against the old one), but from then on the run no longer counts for a best or a board.
+// endlessCleared books cube k of endless run id as cleared, unless the run is already past it: a cube counts once.
+// Call with the store's mu held. A cube held for review still moves the run on (the app is already on the next
+// cube), but the run counts for no best and no board while one of its cubes waits.
 func (s *Store) endlessCleared(id string, k int, d *Device, dev string, now int64, held bool) {
 	e := s.db.Endless[id]
-	if e == nil || e.Device != dev || e.Cleared != k {
+	if e == nil || e.Device != dev || k < e.next() {
 		return
 	}
+	e.Next = k + 1
 	e.Cleared++
 	e.Started = now // pruning counts from the last cleared cube
-	if e.Held = e.Held || held; e.Held {
+	if held {
+		e.Waiting++
+	}
+	s.endlessBook(e, d, dev, now)
+}
+
+// endlessReviewed settles a held cube of endless run id: approved, the run is back on the boards once none of its
+// cubes wait any more; rejected, it stays off them. Call with the store's mu held.
+func (s *Store) endlessReviewed(id string, approved bool, now int64) {
+	e := s.db.Endless[id]
+	if e == nil {
+		return
+	}
+	e.Waiting = max(0, e.Waiting-1)
+	if !approved {
+		e.Held = true
+	}
+	if d := s.db.Devices[e.Device]; d != nil {
+		s.endlessBook(e, d, e.Device, now)
+	}
+}
+
+// endlessBook puts the run's length on the player's best and the day's board, unless it is held or under review.
+func (s *Store) endlessBook(e *EndlessRun, d *Device, dev string, now int64) {
+	if e.Held || e.Waiting > 0 {
 		return
 	}
 	if e.Day == 0 && e.Cleared > d.EndlessBest {
@@ -139,12 +184,13 @@ func (s *Store) endlessBoard(day int) []endlessView {
 	return out
 }
 
-// pruneEndless drops endless runs untouched for two days and daily scores older than 60 days.
+// pruneEndless drops endless runs untouched for 30 days and daily scores older than 60 days. A long run is played
+// over weeks, with days off in between: at two days, as it was, a weekend away ended the counting.
 func (s *Store) pruneEndless(now int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for id, e := range s.db.Endless {
-		if now-e.Started > 2*86400 {
+		if now-e.Started > 30*86400 {
 			delete(s.db.Endless, id)
 		}
 	}

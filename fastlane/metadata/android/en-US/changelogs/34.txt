@@ -1,0 +1,3 @@
+- Long endless runs keep counting: one cube that didn't reach the board no longer stops the count for the rest of the run
+- A cube put down and picked up the next day still counts
+- "Endless over" shows runs of 1,000 cubes and more

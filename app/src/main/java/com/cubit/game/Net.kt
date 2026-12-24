@@ -31,7 +31,9 @@ data class FriendRequest(val code: String, val name: String, val level: Int)
  *  (and nothing was added) when the board said no, such as for a code nobody has. */
 class FriendAdd(val name: String, val mutual: Boolean, val error: String? = null)
 /** A ranked endless run's next cube: the server's run id, the lives carried in and the seconds bought. */
-class EndlessCube(val id: String, val lives: Int, val bonusSec: Int)
+/** One cube of a ranked endless run. [k] says which (from 0): the server may be a cube behind when a result never
+ *  reached it, and without [k] it checked every later cube against the wrong one. */
+class EndlessCube(val id: String, val lives: Int, val bonusSec: Int, val k: Int)
 
 /**
  * Client for the Cubit leaderboard (server/). Ranked runs are verified server-side: the app opens a run, records
@@ -77,7 +79,7 @@ object Net {
         runs.execute {
             val id = call {
                 val body = JSONObject().put("difficulty", difficulty).put("name", name).put("goal", if (fullClear) "all" else "pink")
-                if (endless != null) body.put("mode", "endless").put("endless", endless.id).put("lives", endless.lives).put("bonusSec", endless.bonusSec)
+                if (endless != null) body.put("mode", "endless").put("endless", endless.id).put("k", endless.k).put("lives", endless.lives).put("bonusSec", endless.bonusSec)
                 else if (week != null) body.put("mode", "weekly").put("week", week)
                 else if (dailyDay != null) body.put("mode", "daily").put("day", dailyDay).put("seed", spec.seed) // 1.10.1+: says which daily cube (see dailySpec)
                 else if (campaignLevel != null) body.put("mode", "campaign").put("level", campaignLevel)

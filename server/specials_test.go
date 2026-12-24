@@ -294,3 +294,119 @@ func TestWormholesLeavePinkLast(t *testing.T) {
 		}
 	}
 }
+
+// A cube whose result never reaches the server (the phone was offline, the open run timed out during a long pause,
+// the server restarted) must not end the counting: the run goes on with the next cube.
+func TestEndlessRunSurvivesALostCube(t *testing.T) {
+	for _, sendsK := range []bool{false, true} { // apps before 1.12.1 don't say which cube they are on
+		h := newHarness(t)
+		_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Runner"})
+		tok := reg["token"].(string)
+		_, e := h.call("POST", "/v1/endless", tok, map[string]any{})
+		id := e["id"].(string)
+		seed, _ := strconv.ParseInt(e["seed"].(string), 10, 64)
+		play := func(k int, finish bool) (int, map[string]any) {
+			h.now = h.now.Add(time.Minute)
+			spec := endlessSpec(seed, k)
+			spec.Special = spec.N >= 11
+			body := map[string]any{"mode": "endless", "endless": id, "special": spec.Special, "difficulty": "Easy", "lives": 5}
+			if sendsK {
+				body["k"] = k
+			}
+			code, st := h.call("POST", "/v1/runs", tok, body)
+			if code != 200 || !finish {
+				return code, st
+			}
+			h.now = h.now.Add(10 * time.Minute)
+			return h.call("POST", "/v1/runs/"+st["run"].(string)+"/finish", tok, map[string]any{"moves": playOut(generate(spec), false)})
+		}
+		accepted := func(k int) {
+			t.Helper()
+			if code, out := play(k, true); code != 200 || out["status"] != "accepted" {
+				t.Fatalf("sendsK %v, cube %d: %d %v", sendsK, k, code, out)
+			}
+		}
+		accepted(0)
+		play(1, false) // opened, never finished
+		accepted(2)
+		accepted(3)
+		// Three cubes in a row that never reached the server at all, then back online.
+		accepted(7)
+		accepted(8)
+		// Only cubes the server saw cleared count: 0, 2, 3, 7 and 8.
+		_, all := h.call("GET", "/v1/endless", "", nil)
+		if p := all["players"].([]any); len(p) != 1 || p[0].(map[string]any)["cubes"] != float64(5) {
+			t.Fatalf("sendsK %v, endless board: %v", sendsK, all)
+		}
+		// A cube counts once: going back to one that is already booked is refused or doesn't verify.
+		if code, out := play(3, true); code == 200 && out["status"] == "accepted" {
+			t.Fatalf("sendsK %v: cube 3 counted twice", sendsK)
+		}
+	}
+}
+
+// One cube held for review used to take the whole run off the boards for good, also once it was approved.
+func TestEndlessRunIsBackOnTheBoardOnceItsHeldCubeIsApproved(t *testing.T) {
+	h := newHarness(t)
+	_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Runner"})
+	tok := reg["token"].(string)
+	_, e := h.call("POST", "/v1/endless", tok, map[string]any{})
+	id := e["id"].(string)
+	seed, _ := strconv.ParseInt(e["seed"].(string), 10, 64)
+	play := func(k int, wait time.Duration) map[string]any {
+		h.now = h.now.Add(time.Minute)
+		_, st := h.call("POST", "/v1/runs", tok, map[string]any{"mode": "endless", "endless": id, "k": k, "difficulty": "Easy"})
+		h.now = h.now.Add(wait)
+		code, out := h.call("POST", "/v1/runs/"+st["run"].(string)+"/finish", tok, map[string]any{"moves": playOut(generate(endlessSpec(seed, k)), false)})
+		if code != 200 {
+			t.Fatalf("cube %d: %d %v", k, code, out)
+		}
+		return out
+	}
+	cubes := func() float64 {
+		_, all := h.call("GET", "/v1/endless", "", nil)
+		if p := all["players"].([]any); len(p) == 1 {
+			return p[0].(map[string]any)["cubes"].(float64)
+		}
+		return 0
+	}
+	play(0, 10*time.Minute)
+	if out := play(1, time.Second); out["status"] != "review" { // far too fast for its taps
+		t.Fatalf("cube 1 wasn't held: %v", out)
+	}
+	play(2, 10*time.Minute)
+	if cubes() != 1 {
+		t.Fatalf("a run under review is on the board with %v cubes", cubes())
+	}
+	h.app.store.mu.Lock()
+	held := h.app.store.db.Held[0].Score.RunID
+	h.app.store.mu.Unlock()
+	if code, _ := h.call("POST", "/v1/admin/held/"+held, "admin-token-for-tests-123456", map[string]string{"action": "approve"}); code != 200 {
+		t.Fatalf("approve: %d", code)
+	}
+	if cubes() != 3 {
+		t.Fatalf("approved, the run has %v cubes on the board, not 3", cubes())
+	}
+}
+
+// Runs in play are kept over a restart: the map goes into the file and comes back out of it.
+func TestOpenRunsSurviveARestart(t *testing.T) {
+	file := t.TempDir() + "/db.json"
+	st, _ := openStore(file)
+	started := time.Unix(1_800_000_000, 0).UTC()
+	st.db.Open = map[string]*Run{"abc": {ID: "abc", Device: "dev", Diff: "Easy", Spec: endlessSpec(5, 9), Endless: "e1", K: 9, Lives: 7, Started: started}}
+	if err := st.save(); err != nil {
+		t.Fatal(err)
+	}
+	st2, err := openStore(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := st2.takeOpen()
+	if r := runs["abc"]; r == nil || r.K != 9 || r.Lives != 7 || r.Spec != endlessSpec(5, 9) || !r.Started.Equal(started) {
+		t.Fatalf("open run after a restart: %+v", r)
+	}
+	if st2.db.Open != nil || len(st.takeOpen()) != 1 || len(st.takeOpen()) != 0 {
+		t.Fatal("open runs stayed in the store after being handed over")
+	}
+}

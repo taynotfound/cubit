@@ -95,6 +95,7 @@ type Score struct {
 type Held struct {
 	Score   Score    `json:"score"`
 	Reasons []string `json:"reasons"`
+	Endless string   `json:"endless,omitempty"` // the endless run this cube belongs to
 }
 
 type DB struct {
@@ -102,6 +103,7 @@ type DB struct {
 	Scores  []Score            `json:"scores"` // sorted by score, best first
 	Held    []Held             `json:"held"`
 	// Open endless runs by id, and each player's best daily endless run per day.
+	Open         map[string]*Run        `json:"open,omitempty"` // runs in play when the server last stopped (main.go)
 	Endless      map[string]*EndlessRun `json:"endless,omitempty"`
 	EndlessDaily []EndlessScore         `json:"endlessDaily,omitempty"`
 	World        *World                 `json:"world,omitempty"` // the shared World Cube
@@ -182,6 +184,24 @@ func (s *Store) markDirty() {
 }
 
 // saver batches writes so a burst of submissions costs one disk write.
+// takeOpen hands over the runs that were in play when the server last stopped, and takes them out of the file.
+func (s *Store) takeOpen() map[string]*Run {
+	s.mu.Lock()
+	open := s.db.Open
+	s.db.Open = nil
+	s.mu.Unlock()
+	if open == nil {
+		return map[string]*Run{}
+	}
+	for id, r := range open {
+		if r == nil {
+			delete(open, id)
+		}
+	}
+	s.markDirty()
+	return open
+}
+
 func (s *Store) saver() {
 	for range s.dirty {
 		time.Sleep(300 * time.Millisecond)

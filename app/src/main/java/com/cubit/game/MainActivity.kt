@@ -3640,7 +3640,7 @@ class MainActivity : Activity(), GameView.Listener {
         val eid = endlessId
         if (prefs.postOnline && !tutorial && resume == null && (endless < 0 || eid != null))
             Net.startRun(prefs, s, if (freeRoam || weekNo != null) null else prefs.level, dailyDay, diff.label, roundFull, weekNo,
-                eid?.let { EndlessCube(it, if (diff.lives > 0) livesLeft else 0, bonus) }) { id -> if (serial == roundSerial) { runId = id; if (worthSaving()) saveRun() } }
+                eid?.let { EndlessCube(it, if (diff.lives > 0) livesLeft else 0, bonus, endless) }) { id -> if (serial == roundSerial) { runId = id; if (worthSaving()) saveRun() } }
         timeLimit = diff.timeLimitSec(puzzle.paths.size) + (if (diff.secPerArrow > 0) bonus else 0)
         par = if (roundFull) puzzle.paths.size else mustClear(puzzle) + 1
         parBombs = puzzle.bombs.any { it }
@@ -4143,7 +4143,7 @@ class MainActivity : Activity(), GameView.Listener {
             val n = endless
             val top = if (endlessDay != null) prefs.dailyEndlessBest else prefs.endlessBest
             val best = n > 0 && n >= top
-            showSheet(tr("Endless over"), listOf(tr("Cubes") to (flap(3, 26f, right = true) to "%d".format(n.coerceAtMost(999)))),
+            showSheet(tr("Endless over"), listOf(tr("Cubes") to (flap(maxOf(3, n.toString().length), 26f, right = true) to n.toString())),
                 listOf(tr("{0} on cube {1}.", reason, n + 1), if (best) tr("Your best endless run yet") else (if (top == 1) tr("Your best: {0} cube", top) else tr("Your best: {0} cubes", top))) + goalLine,
                 if (endlessDay != null) tr("Try today's again") else tr("New endless run")) { startEndless(daily = endlessDay != null) }
             return
