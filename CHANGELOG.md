@@ -2,7 +2,7 @@
 
 ## 1.12.1 (2026-12-24)
 
-- **Long endless runs keep counting.** If one cube's result never reached the board (no connection for a moment, a cube put down for hours, a server restart), every cube after it was refused too: the run went on in the app, but nothing more was counted. Now only that one cube is missed and the run carries on. The fix is on the server, so it also helps older versions of the app; this version adds to it by telling the server which cube it is on.
+- Long endless runs keep counting. If one cube's result never reached the board (no connection for a moment, a cube put down for hours, a server restart), every cube after it was refused too: the run went on in the app, but nothing more was counted. Now only that one cube is missed and the run carries on. The fix is on the server, so it also helps older versions of the app; this version adds to it by telling the server which cube it is on.
 - A cube you put down and pick up the next day still counts; before, its result was refused after three hours.
 - An endless run now stays open for 30 days without a cube, not two.
 - "Endless over" shows runs of 1,000 cubes and more in full.
