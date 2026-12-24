@@ -1,6 +1,11 @@
 package main
 
-import "testing"
+import (
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
 
 func (h *harness) player(name string) (token, code string) {
 	h.app.limits = newLimiter() // tests sign up more players from one address than the real limit allows
@@ -105,5 +110,31 @@ func TestFriendAddRejects(t *testing.T) {
 	h.app.store.mu.Unlock()
 	if _, r := h.requests(ann); len(r) != 0 {
 		t.Fatalf("banned player's request shown: %v", r)
+	}
+}
+
+// Past 50 friends the list used to be refused whole and nobody could be accepted any more.
+func TestMoreThanFiftyFriends(t *testing.T) {
+	h := newHarness(t)
+	_, me := h.call("POST", "/v1/register", "", map[string]string{"name": "Popular"})
+	tok := me["token"].(string)
+	var codes []string
+	for i := 0; i < 60; i++ {
+		h.now = h.now.Add(time.Hour) // registering is rate-limited per address
+		h.app.limits = newLimiter()
+		_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Friend " + strconv.Itoa(i)})
+		_, who := h.call("GET", "/v1/me", reg["token"].(string), nil)
+		codes = append(codes, who["code"].(string))
+		if code, out := h.call("POST", "/v1/friends/"+who["code"].(string), tok, nil); code != 200 {
+			t.Fatalf("friend %d: %d %v", i, code, out)
+		}
+	}
+	code, out := h.call("GET", "/v1/friends?codes="+strings.Join(append(codes, codes[0]), ","), "", nil)
+	if f, _ := out["friends"].([]any); code != 200 || len(f) != 60 {
+		t.Fatalf("friends list: %d, %d entries", code, len(f))
+	}
+	_, mine := h.call("GET", "/v1/me/friends", tok, nil)
+	if f := mine["friends"].([]any); len(f) != 60 {
+		t.Fatalf("the server kept %d friends", len(f))
 	}
 }

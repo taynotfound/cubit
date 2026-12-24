@@ -511,22 +511,39 @@ func (s *Store) friends(codes []string) []friendView {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	out := []friendView{}
+	// One pass over the players and one over the board (best first), not one of each per friend.
+	ids, best := map[string]string{}, map[string]*Score{}
 	for _, c := range codes {
-		id := s.byCode(c)
+		ids[c] = ""
+	}
+	for id, d := range s.db.Devices {
+		if _, ok := ids[d.Code]; ok {
+			ids[d.Code] = id
+		}
+	}
+	for _, id := range ids {
+		best[id] = nil
+	}
+	for i := range s.db.Scores {
+		if b, ok := best[s.db.Scores[i].Device]; ok && b == nil {
+			best[s.db.Scores[i].Device] = &s.db.Scores[i]
+		}
+	}
+	seen := map[string]bool{}
+	for _, c := range codes {
+		id := ids[c]
 		d := s.db.Devices[id]
-		if d == nil || d.Banned {
+		if d == nil || d.Banned || seen[id] {
 			continue
 		}
+		seen[id] = true
 		f := friendView{Code: c, Name: d.Name, Level: playerLevel(d.XP), XP: d.XP, CleanRuns: d.CleanRuns, Public: d.publicCode() != "", Bio: d.publicBio(), Dev: d.Dev}
-		for _, sc := range s.db.Scores {
-			if sc.Device == id {
-				pu := sc.Powerups
-				if pu == nil {
-					pu = []string{}
-				}
-				f.Best = &publicScore{sc.RunID, d.Name, f.Level, sc.Score, sc.Label, sc.Difficulty, sc.Time, sc.Arrows, sc.Ms, sc.Mistakes, sc.Size, pu, d.publicCode(), d.Dev}
-				break
+		if sc := best[id]; sc != nil {
+			pu := sc.Powerups
+			if pu == nil {
+				pu = []string{}
 			}
+			f.Best = &publicScore{sc.RunID, d.Name, f.Level, sc.Score, sc.Label, sc.Difficulty, sc.Time, sc.Arrows, sc.Ms, sc.Mistakes, sc.Size, pu, d.publicCode(), d.Dev}
 		}
 		out = append(out, f)
 	}

@@ -10,7 +10,9 @@ import (
 // tell them: their app shows a request to add you back. Requests carry only the name, level and code of the player
 // who sent them, which the receiver needs to add them back anyway.
 
-const maxFriends = 50  // matches the cap on GET /v1/friends
+// 500, up from 50: a player whose code is public (the developer's is on the website) passed 50, and from then on
+// could accept nobody and saw no friends at all, because GET /v1/friends refused the whole list.
+const maxFriends = 500 // matches the cap on GET /v1/friends
 const maxRequests = 50 // pending requests kept per player; the oldest go first
 
 type friendBrief struct {
@@ -33,7 +35,7 @@ func (s *Store) addFriend(me string, code string) (friendBrief, bool, int, strin
 	}
 	if !slices.Contains(d.Friends, code) {
 		if len(d.Friends) >= maxFriends {
-			return friendBrief{}, false, http.StatusBadRequest, "at most 50 friends"
+			return friendBrief{}, false, http.StatusBadRequest, "at most 500 friends"
 		}
 		d.Friends = append(d.Friends, code)
 	}

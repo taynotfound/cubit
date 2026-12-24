@@ -733,9 +733,9 @@ func (a *App) routes() http.Handler {
 				codes = append(codes, c)
 			}
 		}
-		if len(codes) > 50 {
-			fail(w, http.StatusBadRequest, "at most 50 friends")
-			return
+		// A list longer than the cap is cut, not refused: a refusal showed the player no friends at all.
+		if len(codes) > maxFriends {
+			codes = codes[:maxFriends]
 		}
 		w.Header().Set("Cache-Control", "public, max-age=10")
 		send(w, 200, map[string]any{"friends": a.store.friends(codes)})
