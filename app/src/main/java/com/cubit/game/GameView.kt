@@ -109,7 +109,7 @@ class GameView(ctx: Context) : View(ctx) {
                         val outAt: Int = 0)
 
     fun load(p: Puzzle) {
-        puzzle = p
+        puzzle = p; armed = -1
         val cube = p.cube
         occ = IntArray(cube.size) { -1 }
         p.paths.forEachIndexed { i, path -> path.forEach { occ[it] = i } }
@@ -939,7 +939,15 @@ class GameView(ctx: Context) : View(ctx) {
         clearPreview() // any tap puts a held way out away
         if (twistArmed) { val f = faceAt(x, y); if (f >= 0) { twistArmed = false; listener?.onTwist(f) }; return }
         val a = arrowAt(x, y)
-        if (a >= 0) { tapArrow(a); return }
+        if (a >= 0) {
+            // Careful taps: the first tap only shows the arrow's way out. A second tap on the same arrow sends it.
+            if (carefulTaps && a != armed) {
+                armed = a; preview = a; previewAt = SystemClock.uptimeMillis()
+                performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP); invalidate(); return
+            }
+            armed = -1; tapArrow(a); return
+        }
+        armed = -1
         // Two quick taps beside the cube flip it round to its far side.
         if (faceUnder(x, y, faceOutlines()) >= 0) return
         val now = SystemClock.uptimeMillis()
@@ -947,6 +955,9 @@ class GameView(ctx: Context) : View(ctx) {
     }
 
     private var lastMissAt = 0L
+    /** You → Accessibility → Careful taps: nothing leaves on a single tap, so a slip of the finger costs nothing. */
+    var carefulTaps = false
+    private var armed = -1
 
     /** Turns the cube half way round, about the screen's upright axis: what was straight through the cube from a
      *  spot is now where that spot was, mirrored left to right. */

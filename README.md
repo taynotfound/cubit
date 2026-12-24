@@ -50,12 +50,14 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 - **Par for every cube:** the fewest taps that can win. Hit it for a star.
 - **Ghost race:** on the daily and weekly cubes, the leader's run plays out faintly on your cube as you go.
 - **Hints** are earned for levelling up, perfect runs and daily cubes. One lamp button by the clock lights an arrow that can leave.
+- **The line.** The campaign is a line with stations: every fifth level is a stop with a reward, and every fourth stop an interchange.
+- **Three goals a day,** the same for everyone, worth XP and a hint.
 - **Four tabs:** Play (the campaign and today's cubes), Explore (every other way to play), Ranks (boards, league, friends) and You (profile, stats, badges, settings).
 - **Leaving is safe.** Leave a level and it's saved; continue it from the home screen.
 - **Global rankings** (optional). Every ranked run is verified on the server by replaying your taps, so scores can't simply be posted. There are boards for players, best runs and today's daily cube, and you can watch any run back.
 - **Badges, XP and a daily streak.** Seven colourways are earned with badges, and an opt-in reminder warns you the evening before a streak would end.
 - **15 colourways** with arrow colour and weight options. Sound effects, a small synthesized soundtrack and real haptics.
-- **Accessibility:** a striped target that doesn't rely on colour, a left-handed layout, arrows up to weight 14 and an optional grid of dots on the empty cells. It follows the system's Remove animations setting.
+- **Accessibility:** a striped target that doesn't rely on colour, a left-handed layout, careful taps (the first tap shows an arrow's way out, the second sends it), arrows up to weight 14 and an optional grid of dots on the empty cells. It follows the system's Remove animations setting.
 - **A share card** for your best runs.
 
 ## Install

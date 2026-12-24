@@ -57,6 +57,10 @@ Sizes are in sp, so text follows the system font scale.
 - **Find the last arrows:** when 6 or fewer arrows are left, the recenter button turns the cube to a face with a free arrow and highlights it.
 - **Clean:** a difficulty with no lives and no timer, and only the cube plus a muted X on screen. The cube is drawn as glass in the colourway: no face fill, flat arrows at full weight that fade toward the background with depth, and back faces visible through the front. Clean runs are marked on the board.
 - **Nightmare** opens with a win on Expert; the Mode sheet says so until then.
+- **A new player starts on Easy** (five lives, no timer), like the rest of the genre. The first station offers Normal, once.
+- **The line** (`Line` in `Journey.kt`): every fifth campaign level is a station, every fourth station an interchange. A strip map (`LineView`) under the level sign shows the leg you're on and opens the line map. Arriving puts the station's name on its own sign on the win sheet and hands over a hint (an interchange: two and a streak freeze).
+- **Today's goals** (`Goals` in `Journey.kt`): three a day, picked by UTC day so they're the same for everyone: one done by playing, one by playing well, one somewhere else in the game (that one's row opens the place). 50 XP each, a hint for all three. Lost rounds count their arrows and combo.
+- **Careful taps:** an accessibility switch. The first tap on an arrow shows its way out, the second sends it.
 - **Powerups** were removed in 1.12.0. The `Powerup` enum stays so runs already on the board, and levels saved before the update, still read.
 - **Haptics:** the `Haptics` helper in `Ui.kt` gives a tick for UI, a click when an arrow leaves, a heavy click on a bump, and patterns for a win or a loss.
 - **Daily cube:** one 12×12 cube per UTC day, the same for everyone (`dailySpec`, pinned by golden tests on the app and the server).

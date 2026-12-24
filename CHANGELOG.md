@@ -2,11 +2,15 @@
 
 ## 1.12.0 (2026-12-24)
 
-Cubit had grown a lot of corners. This release puts everything in one of four places and takes out what almost nobody used.
+Cubit had grown a lot of corners. This release puts everything in one of four places, takes out what almost nobody used, and adds a few reasons to come back.
 
 - **Four tabs: Play, Explore, Ranks, You.** Play is the campaign and today's cubes. Explore holds every other way to play: the World Cube, community cubes, endless runs, puzzle packs, past dailies and custom cubes. Ranks is the boards, your league and your friends. You is your profile, stats, badges and every setting.
 - **Pages instead of pop-ups**: packs, past dailies, the cube maker, stats, badges and each group of settings now open as a page with a back arrow, and Back takes you to where you came from.
 - **Buttons you can read**: a card with a Play button starts that cube; a card with a chevron opens a page. Rows on the boards only react when they open something.
+- **The line**: the campaign is now a line with stations. Every fifth level is a stop: arriving earns a hint, and every fourth stop is an interchange with two hints and a streak freeze. The Play screen shows how far the next one is, and tapping it opens the line map.
+- **Three goals a day**, in the Today section, the same for everyone: one for playing, one for playing well and one somewhere else in the game. Each is worth 50 XP, and all three earn a hint.
+- **A gentler start**: new players begin on Easy, with five lives and no timer. The first station offers the step up to Normal. If you already play, your mode stays as it is.
+- **Careful taps** (You → Accessibility): the first tap on an arrow only shows its way out, and a second tap sends it, so a slip of the finger never costs a life.
 - **Today on the Play screen**: the daily cube, the weekly challenge, this week's days and your streak sit right under Play.
 - **A win tells you more**: the XP you earned and how far the next level is, the things that changed (a badge, a level, your streak), and a button for today's cube if it's still waiting. After your first daily cube it offers a reminder for tomorrow.
 - **Ranks opens on Today**, then League, Friends, Players and Best. If you haven't played today's cube yet, it's one tap from there.

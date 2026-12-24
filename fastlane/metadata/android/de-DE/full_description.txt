@@ -5,6 +5,8 @@
 <p><b>Spielweisen</b></p>
 <ul>
 <li>Eine endlose Kampagne mit fünf Modi, von Zen (keine Leben, kein Timer) bis Expert (ein Fehler und es ist vorbei)</li>
+<li>Die Kampagne als Linie mit Stationen: Jedes fünfte Level ist ein Halt mit Belohnung</li>
+<li>Drei kleine Tagesziele</li>
 <li>Nightmare, für alle, die auf Expert gewinnen: Jeder Pfeil muss einmal ganz um den Würfel laufen, bevor er ihn verlässt</li>
 <li>Twist: Dreh eine Seite, und jede Pfeilspitze darauf dreht sich mit</li>
 <li>Der World Cube: ein riesiger Würfel, den alle Spieler gemeinsam und live abräumen</li>
@@ -21,7 +23,7 @@
 <li>Teile dein Ergebnis als Bild oder als Text; Freunde ohne Android spielen geteilte Würfel im Browser</li>
 <li>Tipps, die du dir durch gutes Spielen verdienst; halte einen Pfeil gedrückt, um seinen Weg zu sehen</li>
 <li>Optionale weltweite Bestenlisten, auf dem Server durch Nachspielen jedes Laufs geprüft</li>
-<li>Barrierefreiheit: gestreiftes Ziel, Linkshänder-Layout, dickere Pfeile</li>
+<li>Barrierefreiheit: gestreiftes Ziel, Linkshänder-Layout, dickere Pfeile und vorsichtiges Tippen (zweimal tippen schickt den Pfeil los)</li>
 </ul>
 
 <p>Keine Werbung, keine Konten, kein Tracking. Das Netzwerk wird nur genutzt, wenn du die Bestenlisten oder die Update-Prüfung einschaltest.</p>

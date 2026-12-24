@@ -5,6 +5,8 @@
 <p><b>Façons de jouer</b></p>
 <ul>
 <li>Une campagne sans fin avec cinq modes, de Zen (ni vies, ni chrono) à Expert (un choc et c'est fini)</li>
+<li>La campagne comme une ligne avec ses stations : un niveau sur cinq est un arrêt avec une récompense</li>
+<li>Trois petits objectifs par jour</li>
 <li>Nightmare, pour ceux qui gagnent en Expert : chaque flèche doit faire un tour complet du cube avant de sortir</li>
 <li>Twist : tourne une face et toutes ses pointes de flèche tournent avec elle</li>
 <li>Le World Cube : un cube géant que tous les joueurs vident ensemble, en direct</li>
@@ -21,7 +23,7 @@
 <li>Partage ton résultat en image ou en texte ; tes amis sans Android jouent les cubes partagés dans le navigateur</li>
 <li>Des indices gagnés en jouant bien ; maintiens une flèche pour voir sa sortie</li>
 <li>Classement mondial facultatif, vérifié sur le serveur en rejouant chaque partie</li>
-<li>Accessibilité : cible rayée, disposition pour gauchers, flèches plus épaisses</li>
+<li>Accessibilité : cible rayée, disposition pour gauchers, flèches plus épaisses, et appui prudent (deux appuis pour envoyer une flèche)</li>
 </ul>
 
 <p>Pas de pubs, pas de comptes, pas de pistage. Le réseau n'est utilisé que si tu actives le classement ou la recherche de mises à jour.</p>

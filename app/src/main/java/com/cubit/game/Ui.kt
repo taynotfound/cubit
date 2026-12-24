@@ -72,7 +72,7 @@ object Haptics {
 fun motionEnabled() = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
 
 /** One stroke icon family on a 24-unit grid, 2-unit round strokes. */
-enum class Glyph { CUBE, ROAM, RANKS, SETTINGS, CLOSE, HINT, RECENTER, ARROW, DICE, REPLAY, SHIELD, FREEZE, LIFE, SCAN, UNDO, FLAME, BADGE, SHARE, BOLT, MORE, PERSON, CHEVRON, CALENDAR, BELL }
+enum class Glyph { CUBE, ROAM, RANKS, SETTINGS, CLOSE, HINT, RECENTER, ARROW, DICE, REPLAY, SHIELD, FREEZE, LIFE, SCAN, UNDO, FLAME, BADGE, SHARE, BOLT, MORE, PERSON, CHEVRON, CALENDAR, BELL, CHECK }
 
 class IconView(ctx: Context, var glyph: Glyph, color: Int, private val sizeDp: Int = 24) : View(ctx) {
     var color = color; set(v) { field = v; invalidate() }
@@ -116,6 +116,7 @@ class IconView(ctx: Context, var glyph: Glyph, color: Int, private val sizeDp: I
             Glyph.MORE -> { poly(4f, 7f, 20f, 7f); poly(4f, 12f, 20f, 12f); poly(4f, 17f, 14f, 17f) }
             Glyph.PERSON -> { path.addCircle(12f, 8f, 4f, Path.Direction.CW); path.moveTo(4.5f, 20.5f); path.cubicTo(4.5f, 16f, 8f, 14.5f, 12f, 14.5f); path.cubicTo(16f, 14.5f, 19.5f, 16f, 19.5f, 20.5f) }
             Glyph.CHEVRON -> poly(9f, 5.5f, 15.5f, 12f, 9f, 18.5f)
+            Glyph.CHECK -> poly(5f, 12.5f, 10f, 17.5f, 19f, 7f)
             Glyph.CALENDAR -> { path.addRoundRect(RectF(4f, 5.5f, 20f, 20f), 2f, 2f, Path.Direction.CW); poly(4f, 10f, 20f, 10f); poly(8.5f, 3f, 8.5f, 7f); poly(15.5f, 3f, 15.5f, 7f) }
             Glyph.BELL -> { path.moveTo(6f, 17f); path.lineTo(6f, 11f); path.cubicTo(6f, 7f, 8.5f, 4.5f, 12f, 4.5f); path.cubicTo(15.5f, 4.5f, 18f, 7f, 18f, 11f); path.lineTo(18f, 17f); poly(4f, 17f, 20f, 17f); poly(10.5f, 20.5f, 13.5f, 20.5f) }
             Glyph.SCAN -> { path.moveTo(2.5f, 12f); path.quadTo(12f, 3f, 21.5f, 12f); path.quadTo(12f, 21f, 2.5f, 12f); path.close(); path.addCircle(12f, 12f, 3f, Path.Direction.CW) }
@@ -263,6 +264,48 @@ class LampsView(ctx: Context, private val lit: Int, private val off: Int) : View
             c.drawRoundRect(r, 3 * dp, 3 * dp, p)
             if (i < on) { p.color = withAlpha(0xFFFFFFFF.toInt(), 90); r.set(x + 3 * dp, 3 * dp, x + 7 * dp, 6 * dp); c.drawRoundRect(r, dp, dp, p) }
         }
+    }
+}
+
+/**
+ * One leg of the campaign line, drawn like a strip map: a dot for each of its [count] levels, the last one the
+ * station. [done] of them are won; the next one to play is ringed.
+ */
+class LineView(ctx: Context, private val done: Int, private val count: Int, private val on: Int, private val off: Int,
+               private val here: Int, private val bg: Int, private val interchange: Boolean) : View(ctx) {
+    private val dp = resources.displayMetrics.density
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension((((count - 1) * 22 + 18) * dp).toInt(), (18 * dp).toInt())
+    override fun onDraw(c: Canvas) {
+        val y = height / 2f
+        fun x(i: Int) = (9 + i * 22) * dp
+        fun dot(i: Int, r: Float, color: Int) { p.style = Paint.Style.FILL; p.color = color; c.drawCircle(x(i), y, r * dp, p) }
+        fun ring(i: Int, r: Float, color: Int) { dot(i, r + 1f, bg); p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp; p.color = color; c.drawCircle(x(i), y, r * dp, p) }
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp
+        for (i in 0 until count - 1) { p.color = if (i < done) on else off; c.drawLine(x(i), y, x(i + 1), y, p) }
+        for (i in 0 until count) when {
+            i == count - 1 -> { ring(i, 6f, on); if (interchange || i == done) dot(i, 2.5f, if (i == done) here else on) }
+            i < done -> dot(i, 4f, on)
+            i == done -> ring(i, 4f, here)
+            else -> dot(i, 3f, off)
+        }
+    }
+}
+
+/** A stop on the line map: the line running down through its row, and the stop's mark on it. */
+class StopMark(ctx: Context, private val passed: Boolean, private val next: Boolean, private val interchange: Boolean, private val first: Boolean,
+               private val on: Int, private val off: Int, private val bg: Int) : View(ctx) {
+    private val dp = resources.displayMetrics.density
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun onDraw(c: Canvas) {
+        val x = width / 2f; val y = height / 2f
+        p.style = Paint.Style.STROKE; p.strokeWidth = 3 * dp
+        if (!first) { p.color = if (passed || next) on else off; c.drawLine(x, 0f, x, y, p) }
+        p.color = if (passed) on else off; c.drawLine(x, y, x, height.toFloat(), p)
+        val r = (if (interchange) 8f else 6f) * dp
+        p.style = Paint.Style.FILL; p.color = if (passed) on else bg; c.drawCircle(x, y, r, p)
+        if (!passed) { p.style = Paint.Style.STROKE; p.strokeWidth = (if (next) 3f else 2f) * dp; p.color = if (next) on else off; c.drawCircle(x, y, r, p) }
+        if (interchange) { p.style = Paint.Style.FILL; p.color = if (passed) bg else if (next) on else off; c.drawCircle(x, y, 3 * dp, p) }
     }
 }
 

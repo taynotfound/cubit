@@ -167,6 +167,18 @@ class Prefs(ctx: Context) {
     var difficulty: Difficulty
         get() = Difficulty.entries.getOrElse(sp.getInt("diff", Difficulty.NORMAL.ordinal)) { Difficulty.NORMAL }
         set(v) = sp.edit().putInt("diff", v.ordinal).apply { if (v != Difficulty.CLEAN) putInt("lastMode", v.ordinal) }.apply()
+    /** Whether a mode was ever picked. A new player starts on Easy; anyone from before 1.12 keeps what they had. */
+    val modePicked: Boolean get() = sp.contains("diff")
+    /** The offer to step up from an easy mode, made once, at the first station. */
+    var stepUpAsked: Boolean get() = sp.getBoolean("stepUpAsked", false); set(v) = sp.edit().putBoolean("stepUpAsked", v).apply()
+    /** The first tap on an arrow shows its way out, a second tap sends it (You → Accessibility). */
+    var carefulTaps: Boolean get() = sp.getBoolean("carefulTaps", false); set(v) = sp.edit().putBoolean("carefulTaps", v).apply()
+    /** Progress on the three goals of UTC day [day], one number per goal. A new day starts from nothing. */
+    fun goalProgress(day: Int): IntArray = runCatching { JSONObject(sp.getString("goals", "{}")) }.getOrNull()
+        ?.takeIf { it.optInt("d", -1) == day }?.optJSONArray("p")?.let { a -> IntArray(3) { a.optInt(it) } } ?: IntArray(3)
+    fun setGoalProgress(day: Int, p: IntArray) = sp.edit().putString("goals", JSONObject().put("d", day).put("p", JSONArray(p.toList())).toString()).apply()
+    /** Days on which all three goals were done. */
+    var goalDays: Int get() = sp.getInt("goalDays", 0); set(v) = sp.edit().putInt("goalDays", v).apply()
     /** The mode Clean switches back to. */
     val lastMode: Difficulty get() = Difficulty.entries.getOrElse(sp.getInt("lastMode", Difficulty.NORMAL.ordinal)) { Difficulty.NORMAL }
     var themeIndex: Int get() = sp.getInt("theme", 0).coerceIn(THEMES.indices); set(v) = sp.edit().putInt("theme", v).apply()
