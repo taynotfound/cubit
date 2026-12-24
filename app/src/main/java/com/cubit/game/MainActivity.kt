@@ -141,7 +141,7 @@ class MainActivity : Activity(), GameView.Listener {
         // Reopened from Recents, the intent is still the link that first started the app: don't follow it a second time.
         val fromRecents = intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         // A newcomer plays first: the tutorial cube, then one sheet (a name, and whether to join the boards).
-        // And on Easy: five lives and no clock, the way the genre starts people off. The first station offers the step up.
+        // And on Easy: five lives and no clock, the way the genre starts people off. A few levels in, a win offers the step up.
         if (!prefs.tutorialDone && prefs.solved == 0 && !prefs.modePicked) prefs.difficulty = Difficulty.EASY
         val firstRun = { if (prefs.tutorialDone) showSetup { handleLink(intent) } else startTutorial() }
         if (savedInstanceState == null) showIntro { if (!prefs.onboarded) firstRun() else { if (!fromRecents) handleLink(intent); maybeWhatsNew() } } else if (!prefs.onboarded) firstRun()
@@ -964,7 +964,7 @@ class MainActivity : Activity(), GameView.Listener {
         handler.postDelayed({ sign.text = if (saved != null) "SAVED RUN" else "LEVEL %03d".format(level % 1000) }, 200)
         val rules = tv("", 14f, Fonts.body, th.muted).apply { gravity = Gravity.CENTER }
         col.add(rules, 6)
-        if (saved == null) col.add(lineStrip(level), 2)
+        if (saved == null) col.add(climbStrip(level), 2)
         col.add(primary(if (saved != null) "Continue" else "Play") {
             if (saved != null) resumeRun(saved) else if (prefs.tutorialDone) startCampaign() else startTutorial()
         }.apply { minimumHeight = dp(64) }, if (saved != null) 16 else 6)
@@ -1073,52 +1073,63 @@ class MainActivity : Activity(), GameView.Listener {
         when (p) { GoalPlace.ENDLESS -> endlessPage(); GoalPlace.PACKS -> packsPage(); GoalPlace.ARCHIVE -> { archiveBack = 0; archivePage() }; GoalPlace.CUSTOM -> customPage() }
     }
 
-    /** The campaign as a line: the levels left to the next station. Opens the line map. */
-    private fun lineStrip(level: Int): View {
-        val st = Line.next(level); val left = st.level - level + 1
+    /** How many levels until [m], as it reads on the Play screen and the win sheet. */
+    private fun toGo(m: Milestone, level: Int) = (m.level - level + 1).let { if (it == 1) "Win this for ${m.name}" else "$it levels to ${m.name}" }
+
+    /** Where the campaign is heading: the levels left on this cube size before it grows. Opens the page of sizes. */
+    private fun climbStrip(level: Int): View {
+        val m = Climb.next(level); val left = m.level - level + 1
         val r = row().apply {
             gravity = Gravity.CENTER; minimumHeight = dp(48)
-            contentDescription = "Next stop: ${st.name}, $left level${if (left == 1) "" else "s"} away. Arriving earns ${st.reward}. Opens the line"
-            pressable { linePage() }
+            contentDescription = (if (m.star > 0) "Next star: ${m.name}" else "Next cube size: ${m.name}") + ", $left level${if (left == 1) "" else "s"} away. It earns ${m.reward}. Opens cube sizes"
+            pressable { climbPage() }
         }
-        r.add(LineView(this, Line.done(level), Line.LEG, th.accent, th.hairline, th.text, th.bg, st.interchange), 0, WRAP_CONTENT)
-        r.add(tv(if (left == 1) "Next stop · ${st.name}" else "$left to ${st.name}", 13f, Fonts.label, th.accent, caps = true, track = 0.06f).apply {
-            setPadding(dp(10), 0, dp(2), 0); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+        r.add(LegView(this, Climb.done(level), Climb.legLength(level), th.accent, th.hairline, th.text, th.bg), 0, WRAP_CONTENT)
+        r.add(tv(toGo(m, level), 13f, Fonts.label, th.accent, caps = true, track = 0.06f).apply {
+            setPadding(dp(8), 0, dp(2), 0); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         }, 0, WRAP_CONTENT)
         r.add(IconView(this, Glyph.CHEVRON, th.accent, 16), 0, WRAP_CONTENT)
         return r
     }
 
-    /** The line map: the stops behind you, the next one, and what's further down the line. */
-    private fun linePage() = openPage("The line") { c ->
-        val level = prefs.level; val next = Line.next(level); val left = next.level - level + 1
-        c.add(body("Every fifth level is a station, and arriving earns a hint. Every fourth station is an interchange: two hints and a streak freeze.", th.muted), 6)
+    /** The campaign as the cube growing: every size from the first to the full one, then the stars. */
+    private fun climbPage() = openPage("Cube sizes") { c ->
+        val level = prefs.level; val next = Climb.next(level); val left = next.level - level + 1
+        val sizes = Climb.sizes; val small = sizes.first().size; val big = Climb.maxSize
+        c.add(body("The cube grows as you win, from $small×$small to $big×$big. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every ${Climb.STAR_LEG} levels earn a star.", th.muted), 6)
         val box = column().apply {
             background = rect(th.panel, stroke = th.accent); setPadding(dp(16), dp(14), dp(16), dp(16))
-            contentDescription = "Next stop: ${next.name}, $left level${if (left == 1) "" else "s"} away, ${next.reward}"
+            contentDescription = "Next: ${next.name}, $left level${if (left == 1) "" else "s"} away, ${next.reward}"
         }
-        box.add(label("Next stop", th.accent))
-        box.add(display(next.name, 28f).apply { maxLines = 1; fitWidth(28f) }, 4)
+        box.add(label(if (next.star > 0) "Next star" else "Next size", th.accent))
+        box.add(display(next.name, 30f), 4)
         box.add(tv("$left level${if (left == 1) "" else "s"} away · ${next.reward}", 14f, Fonts.body, th.muted), 4)
-        box.add(LineView(this, Line.done(level), Line.LEG, th.accent, th.hairline, th.text, th.panel, next.interchange), 12, WRAP_CONTENT)
+        box.add(LegView(this, Climb.done(level), Climb.legLength(level), th.accent, th.hairline, th.text, th.panel), 12, WRAP_CONTENT)
         c.add(box, 16)
         c.add(primary("Play level $level") { startCampaign() }, 12)
-        c.add(label("Down the line"), 24)
-        val first = (next.index - 3).coerceAtLeast(1)
-        for (i in first..next.index + 8) {
-            val st = Line.station(i); val passed = i < next.index; val isNext = i == next.index
+        c.add(label("Sizes"), 24)
+        sizes.forEachIndexed { i, st ->
+            val reached = level >= st.first; val current = reached && (st.last == null || level <= st.last)
+            val reward = if (i == 0) "where it starts" else Milestone(st.first - 1, st.size, 0, st.size == big || st.size == (small + big) / 2).reward
             val r = row().apply {
-                minimumHeight = dp(58)
-                contentDescription = "${st.name}, level ${st.level}" + (if (st.interchange) ", interchange" else "") + if (passed) ", passed" else ", ${st.reward}"
+                minimumHeight = dp(52)
+                contentDescription = "${st.size} by ${st.size}, " + (if (st.last != null) "levels ${st.first} to ${st.last}" else "from level ${st.first}") + if (current) ", you are here" else if (reached) ", reached" else ", $reward"
             }
-            r.add(StopMark(this, passed, isNext, st.interchange, i == first, th.accent, th.hairline, th.bg), 0, dp(32), MATCH_PARENT)
-            val t = column().apply { setPadding(dp(12), dp(8), dp(8), dp(8)) }
-            t.add(tv(st.name, 17f, Fonts.label, if (passed || isNext) th.text else th.muted, caps = true, track = 0.03f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            t.add(tv("Level ${st.level} · " + if (passed) "passed" else st.reward, 13.5f, Fonts.body, th.muted), 1)
+            r.add(SizeMark(this, (st.size - small).toFloat() / (big - small).coerceAtLeast(1), reached, current, th.accent, th.hairline), 0, dp(40), dp(40))
+            val t = column().apply { setPadding(dp(12), dp(4), dp(8), dp(4)) }
+            t.add(tv("${st.size}×${st.size}", 17f, Fonts.label, if (reached) th.text else th.muted, caps = true, track = 0.03f))
+            t.add(tv((if (st.last != null) "Levels ${st.first}–${st.last}" else "From level ${st.first}") + if (reached) "" else " · $reward", 13.5f, Fonts.body, th.muted), 1)
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
-            if (isNext) r.add(label(if (left == 1) "Next" else "$left to go", th.accent), 0, WRAP_CONTENT)
-            c.add(r, if (i == first) 8 else 0)
+            if (current) r.add(label("You are here", th.accent), 0, WRAP_CONTENT)
+            c.add(r, if (i == 0) 6 else 0)
         }
+        c.add(label("Stars"), 24)
+        val stars = Climb.stars(level)
+        c.add(body(when {
+            level < Climb.full -> "Stars start at $big×$big: one for every ${Climb.STAR_LEG} levels you win there."
+            stars == 0 -> "No stars yet. The first is $left level${if (left == 1) "" else "s"} away."
+            else -> "$stars star${if (stars == 1) "" else "s"} so far. Every fourth one earns two hints and a streak freeze."
+        }, th.muted), 6)
     }
 
     /** Monday to Sunday: filled when that day's cube was solved on the day, ringed for today. A streak you can see. */
@@ -1357,7 +1368,7 @@ class MainActivity : Activity(), GameView.Listener {
             "Pinch" to "Zooms in and out. Two fingers together move the cube around.",
             "Double-tap beside the cube" to "Flips it round, so you see the three sides that were hidden.",
             "Two-finger tap" to "In Zen and Clean: takes back your last move.",
-            "The lamp button" to "A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned at stations, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.",
+            "The lamp button" to "A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.",
             "The target button" to "Resets the camera. With six arrows or fewer left, it turns the cube to them instead.",
         ).forEachIndexed { i, (what, how) ->
             c.add(title(what), if (i == 0) 10 else 18)
@@ -1748,7 +1759,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** Your numbers, wins and times per mode, and a five-week calendar of daily solves. All from this phone. */
     private fun statsPage() = openPage("Stats") { c ->
         val today = utcDay(); val solved = prefs.dailyDays
-        listOf("Cubes cleared" to "${prefs.solved}", "Arrows cleared" to "${prefs.totalArrows}", "Campaign level" to "${prefs.level}", "Stations reached" to "${(prefs.level - 1) / Line.LEG}", "Days with all goals done" to "${prefs.goalDays}",
+        listOf("Cubes cleared" to "${prefs.solved}", "Arrows cleared" to "${prefs.totalArrows}", "Campaign level" to "${prefs.level}", "Full-size stars" to "${Climb.stars(prefs.level)}", "Days with all goals done" to "${prefs.goalDays}",
             "Wins on par" to "${prefs.parWins}", "Best daily streak" to "${prefs.bestStreak}").forEachIndexed { i, (k, v) ->
             val r = row().apply { minimumHeight = dp(44) }
             r.add(title(k).apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
@@ -3505,10 +3516,10 @@ class MainActivity : Activity(), GameView.Listener {
         }
         val dailyBest = dailyDay != null && score > prefs.dailyBest
         if (dailyBest) { prefs.dailyBest = score; prefs.dailyBestDay = dailyDay!! }
-        // A campaign win moves you down the line, and every fifth level is a station with something waiting.
+        // A campaign win is a step up the cube sizes: a new size, or a star at full size, has something waiting.
         val campaign = dailyDay == null && weekNo == null && !freeRoam
-        val arrived = if (campaign) Line.arrival(prefs.level) else null
-        val arrivalFreeze = arrived?.interchange == true && prefs.streakFreezes < MAX_FREEZES
+        val arrived = if (campaign) Climb.arrival(prefs.level) else null
+        val arrivalFreeze = arrived?.big == true && prefs.streakFreezes < MAX_FREEZES
         if (arrived != null) { prefs.hints = prefs.hints + arrived.hints; if (arrivalFreeze) prefs.addFreezes(1, utcDay()) }
         if (campaign) prefs.level = prefs.level + 1
         // The first finish of each week's challenge earns a streak freeze.
@@ -3581,18 +3592,18 @@ class MainActivity : Activity(), GameView.Listener {
             if (taps < par) add("Under par by ${par - taps} · a bomb cleared the way")
             else if (atPar) add(if (parBombs) "On par · a well-placed bomb can beat it" else "On par · nobody can do it in fewer taps")
             if (bestCombo >= 5) add("Best combo ×$bestCombo")
-            if (campaign && arrived == null) Line.next(prefs.level).let { st -> (st.level - prefs.level + 1).let { add(if (it == 1) "Next stop · ${st.name}" else "$it levels to ${st.name}") } }
+            if (campaign && arrived == null) Climb.next(prefs.level).let { m -> (m.level - prefs.level + 1).let { add(if (it == 1) "One more win for ${m.name}" else "$it levels to ${m.name}") } }
         }.take(4)
         if (unlocked.isNotEmpty() || arrived != null) handler.postDelayed({ Sfx.hint(); Haptics.double() }, 1400)
-        // Pulling in: the station's name on its own sign, with what it handed over.
-        val arrivalSign = arrived?.let { st ->
+        // The cube just grew (or a star landed): say so on its own sign, with what it handed over.
+        val arrivalSign = arrived?.let { m ->
             column().apply {
                 background = rect(th.bg, stroke = th.accent); setPadding(dp(14), dp(10), dp(14), dp(12))
-                val got = "+${st.hints} hint${if (st.hints == 1) "" else "s"}" + if (arrivalFreeze) " and a streak freeze" else ""
-                contentDescription = "Now arriving at ${st.name}. $got"
-                add(label(if (st.interchange) "Now arriving · interchange" else "Now arriving", th.accent))
-                add(display(st.name, 24f).apply { maxLines = 1; fitWidth(24f) }, 2)
-                add(tv("Station ${st.index} · $got", 14f, Fonts.body, th.muted), 2)
+                val got = "+${m.hints} hint${if (m.hints == 1) "" else "s"}" + if (arrivalFreeze) " and a streak freeze" else ""
+                contentDescription = (if (m.star > 0) "${m.name} earned" else "The cube grows to ${m.name}") + ". $got"
+                add(label(if (m.star > 0) "Star earned" else if (m.size == Climb.maxSize) "Full size" else "The cube grows", th.accent))
+                add(display(m.name, 26f), 2)
+                add(tv((if (m.star > 0) "${Climb.STAR_LEG} more levels at ${m.size}×${m.size}" else "From the next level") + " · $got", 14f, Fonts.body, th.muted), 2)
             }
         }
         val shareLine = "${roundLabel} · ${modeName(diff.label)}"
@@ -3609,8 +3620,8 @@ class MainActivity : Activity(), GameView.Listener {
         // Beyond the next level: today's cube while it's still open, the reminder (offered once, after a first daily),
         // and keeping a cube you liked.
         val more = buildList {
-            // Easy got you to the first station: time to hear about the clock. Offered once.
-            if (arrived != null && !prefs.stepUpAsked && (diff == Difficulty.EASY || diff == Difficulty.ZEN) && prefs.difficulty == diff) {
+            // Easy got you through the first two sizes: time to hear about the clock. Offered once.
+            if (arrived != null && arrived.level >= 6 && !prefs.stepUpAsked && (diff == Difficulty.EASY || diff == Difficulty.ZEN) && prefs.difficulty == diff) {
                 prefs.stepUpAsked = true
                 add(SheetAction("Step up to Normal · ×${Difficulty.NORMAL.xpMult} XP", Glyph.SETTINGS) {
                     prefs.difficulty = Difficulty.NORMAL; toast("Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.")

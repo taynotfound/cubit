@@ -50,7 +50,7 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 - **Par for every cube:** the fewest taps that can win. Hit it for a star.
 - **Ghost race:** on the daily and weekly cubes, the leader's run plays out faintly on your cube as you go.
 - **Hints** are earned for levelling up, perfect runs and daily cubes. One lamp button by the clock lights an arrow that can leave.
-- **The line.** The campaign is a line with stations: every fifth level is a stop with a reward, and every fourth stop an interchange.
+- **Cube sizes as chapters.** The cube grows from 10×10 to 18×18 as you win. Each new size earns a hint, and at full size every five levels earn a star.
 - **Three goals a day,** the same for everyone, worth XP and a hint.
 - **Four tabs:** Play (the campaign and today's cubes), Explore (every other way to play), Ranks (boards, league, friends) and You (profile, stats, badges, settings).
 - **Leaving is safe.** Leave a level and it's saved; continue it from the home screen.

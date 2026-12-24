@@ -5,7 +5,7 @@
 <p><b>Spielweisen</b></p>
 <ul>
 <li>Eine endlose Kampagne mit fünf Modi, von Zen (keine Leben, kein Timer) bis Expert (ein Fehler und es ist vorbei)</li>
-<li>Die Kampagne als Linie mit Stationen: Jedes fünfte Level ist ein Halt mit Belohnung</li>
+<li>Der Würfel wächst mit deinen Siegen, von 10×10 bis 18×18, mit einer Belohnung für jede neue Größe</li>
 <li>Drei kleine Tagesziele</li>
 <li>Nightmare, für alle, die auf Expert gewinnen: Jeder Pfeil muss einmal ganz um den Würfel laufen, bevor er ihn verlässt</li>
 <li>Twist: Dreh eine Seite, und jede Pfeilspitze darauf dreht sich mit</li>

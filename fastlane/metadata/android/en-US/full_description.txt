@@ -5,7 +5,7 @@
 <p><b>Ways to play</b></p>
 <ul>
 <li>An endless campaign with five modes, from Zen (no lives, no timer) to Expert (one bump and it's over)</li>
-<li>A line of stations through the campaign: every fifth level is a stop with a reward</li>
+<li>The cube grows as you win, from 10×10 to 18×18, with a reward at every new size</li>
 <li>Three small goals a day</li>
 <li>Nightmare, for those who win on Expert: every arrow has to run a full lap of the cube before it leaves</li>
 <li>Twist: turn a face and every arrowhead on it turns with it</li>

@@ -1,5 +1,5 @@
 - New layout: four tabs (Play, Explore, Ranks, You), pages instead of pop-ups
-- The line: every fifth level is a station with a reward
+- Cube sizes as chapters: a reward at every new size, then stars at 18×18
 - Three goals a day, in the Today section
 - New players start on Easy, with no timer
 - Careful taps (You, Accessibility): tap twice to send an arrow

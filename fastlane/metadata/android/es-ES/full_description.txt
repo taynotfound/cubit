@@ -5,7 +5,7 @@
 <p><b>Formas de jugar</b></p>
 <ul>
 <li>Una campaña sin fin con cinco modos, de Zen (sin vidas ni reloj) a Experto (un choque y se acabó)</li>
-<li>La campaña como una línea con estaciones: cada quinto nivel es una parada con recompensa</li>
+<li>El cubo crece con tus victorias, de 10×10 a 18×18, con una recompensa en cada nuevo tamaño</li>
 <li>Tres pequeños objetivos al día</li>
 <li>Nightmare, para quien gana en Expert: cada flecha tiene que dar una vuelta completa al cubo antes de salir</li>
 <li>Twist: gira una cara y todas sus puntas de flecha giran con ella</li>

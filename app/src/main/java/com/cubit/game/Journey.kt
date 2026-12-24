@@ -1,53 +1,64 @@
 package com.cubit.game
 
-// The campaign as a line with stations, and three goals a day. Kept apart from Prefs.kt, which needs Android to
-// load, so the tests can run these on a plain JVM.
+// The campaign as a climb through cube sizes, and three goals a day. Kept apart from Prefs.kt, which needs Android
+// to load, so the tests can run these on a plain JVM.
 
-/** A stop on the campaign line. Winning [level] arrives there. Every fourth stop is an interchange. */
-class Station(val index: Int, val level: Int, val name: String, val interchange: Boolean) {
-    /** Hints handed over on arrival. */
-    val hints get() = if (interchange) 2 else 1
-    /** What arriving earns, as it reads on a sign. */
-    val reward get() = if (interchange) "+2 hints and a streak freeze" else "+1 hint"
+/**
+ * What the campaign is heading for next: the cube's next size or, once it's full size, the next star. Winning
+ * [level] reaches it. [star] is 0 for a size.
+ */
+class Milestone(val level: Int, val size: Int, val star: Int, val big: Boolean) {
+    val name get() = if (star > 0) "Star $star" else "$size×$size"
+    /** Hints handed over on reaching it. A big one also brings a streak freeze. */
+    val hints get() = if (big) 2 else 1
+    val reward get() = if (big) "+2 hints and a streak freeze" else "+1 hint"
 }
 
-object Line {
-    /** Levels from one station to the next. */
-    const val LEG = 5
-    private const val INTERCHANGE_EVERY = 4
+/** One cube size of the campaign and the levels played on it. The last size has no [last] level: it goes on. */
+class SizeStep(val size: Int, val first: Int, val last: Int?)
 
-    // Every fourth name is an interchange, so those are the grander ones.
-    private val NAMES = listOf(
-        "Harbour", "Mill Lane", "Old Town", "Kingsbridge Junction",
-        "Riverside", "Market Square", "Northgate", "Central",
-        "Foundry Road", "Elm Park", "Canal Street", "Four Corners",
-        "Quarry Hill", "Lantern Row", "Weavers Yard", "Exchange",
-        "Saltmarsh", "Ferry Lane", "Abbey Fields", "Union Square",
-        "Copper Works", "Greenway", "Tanners Bridge", "Parkside Interchange",
-        "Lighthouse", "Orchard Road", "Stonegate", "Grand Arcade",
-        "Windmill Hill", "Brewery Quay", "Clocktower", "Summit",
-        "Foxglove", "Tidewater", "Ironbridge", "Meridian",
-        "Observatory", "Glasshouse", "Signal Hill", "Crown Gate",
-        "Whitewater", "Long Acre", "Starling Wood", "Seven Arches",
-        "Cinder Path", "Highfield", "Moorland", "Terminus",
-    )
+object Climb {
+    /** At full size, a star every this many levels. */
+    const val STAR_LEG = 5
+    private const val BIG_STAR_EVERY = 4
 
-    /** The [index]th station, counting from 1. The campaign never ends, so past the last name the line goes round again. */
-    fun station(index: Int): Station {
-        val i = index.coerceAtLeast(1) - 1
-        val lap = i / NAMES.size
-        val name = NAMES[i % NAMES.size] + if (lap > 0) " ${lap + 1}" else ""
-        return Station(i + 1, (i + 1) * LEG, name, (i + 1) % INTERCHANGE_EVERY == 0)
+    /** Every cube size the campaign passes through, smallest first, read off [specForLevel] so the two can't drift apart. */
+    val sizes: List<SizeStep> by lazy {
+        val firsts = ArrayList<Pair<Int, Int>>()
+        for (level in 1..400) { val n = specForLevel(level).n; if (firsts.isEmpty() || firsts.last().first != n) firsts.add(n to level) }
+        firsts.mapIndexed { i, (n, first) -> SizeStep(n, first, firsts.getOrNull(i + 1)?.second?.minus(1)) }
+    }
+    val maxSize get() = sizes.last().size
+    /** The first level on the full-size cube. */
+    val full get() = sizes.last().first
+
+    private fun step(level: Int) = sizes.last { it.first <= level.coerceAtLeast(1) }
+
+    /** What [level], the next one to play, is heading for. */
+    fun next(level: Int): Milestone {
+        val lv = level.coerceAtLeast(1); val st = step(lv)
+        if (st.last != null) {
+            val size = sizes[sizes.indexOf(st) + 1].size
+            return Milestone(st.last, size, 0, size == maxSize || size == (sizes.first().size + maxSize) / 2)
+        }
+        val star = (lv - full) / STAR_LEG + 1
+        return Milestone(full + star * STAR_LEG - 1, maxSize, star, star % BIG_STAR_EVERY == 0)
     }
 
-    /** The station that [level], the next one to play, is heading for. */
-    fun next(level: Int) = station((level.coerceAtLeast(1) - 1) / LEG + 1)
+    /** What a win on [level] reaches, or null in between. */
+    fun arrival(level: Int) = next(level).takeIf { it.level == level }
 
-    /** The station a win on [level] arrives at, or null between stations. */
-    fun arrival(level: Int) = if (level > 0 && level % LEG == 0) station(level / LEG) else null
+    /** The first level of the stretch [level] is on: its cube size or, at full size, its run-up to the next star. */
+    fun legStart(level: Int): Int {
+        val lv = level.coerceAtLeast(1); val st = step(lv)
+        return if (st.last != null) st.first else full + (lv - full) / STAR_LEG * STAR_LEG
+    }
+    fun legLength(level: Int) = next(level).level - legStart(level) + 1
+    /** How many levels of that stretch are already won, with [level] the next one to play. */
+    fun done(level: Int) = level.coerceAtLeast(1) - legStart(level)
 
-    /** How many levels of the current leg are already won, 0 until [LEG] - 1, with [level] the next one to play. */
-    fun done(level: Int) = (level.coerceAtLeast(1) - 1) % LEG
+    /** Stars earned so far, with [level] the next one to play. */
+    fun stars(level: Int) = ((level - full) / STAR_LEG).coerceAtLeast(0)
 }
 
 /** Where a round was played, as far as the day's goals care. */

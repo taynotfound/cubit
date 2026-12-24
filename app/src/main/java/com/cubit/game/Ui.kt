@@ -267,45 +267,40 @@ class LampsView(ctx: Context, private val lit: Int, private val off: Int) : View
     }
 }
 
-/**
- * One leg of the campaign line, drawn like a strip map: a dot for each of its [count] levels, the last one the
- * station. [done] of them are won; the next one to play is ringed.
- */
-class LineView(ctx: Context, private val done: Int, private val count: Int, private val on: Int, private val off: Int,
-               private val here: Int, private val bg: Int, private val interchange: Boolean) : View(ctx) {
+/** The levels on the way to the next cube size, left to right: a dot each. [done] of them are won, the next is ringed. */
+class LegView(ctx: Context, private val done: Int, private val count: Int, private val on: Int, private val off: Int,
+              private val here: Int, private val bg: Int) : View(ctx) {
     private val dp = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension((((count - 1) * 22 + 18) * dp).toInt(), (18 * dp).toInt())
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(((count * 22 + 8) * dp).toInt(), (16 * dp).toInt())
     override fun onDraw(c: Canvas) {
         val y = height / 2f
-        fun x(i: Int) = (9 + i * 22) * dp
-        fun dot(i: Int, r: Float, color: Int) { p.style = Paint.Style.FILL; p.color = color; c.drawCircle(x(i), y, r * dp, p) }
-        fun ring(i: Int, r: Float, color: Int) { dot(i, r + 1f, bg); p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp; p.color = color; c.drawCircle(x(i), y, r * dp, p) }
+        fun x(i: Int) = (7 + i * 22) * dp
         p.style = Paint.Style.STROKE; p.strokeWidth = 2 * dp
-        for (i in 0 until count - 1) { p.color = if (i < done) on else off; c.drawLine(x(i), y, x(i + 1), y, p) }
-        for (i in 0 until count) when {
-            i == count - 1 -> { ring(i, 6f, on); if (interchange || i == done) dot(i, 2.5f, if (i == done) here else on) }
-            i < done -> dot(i, 4f, on)
-            i == done -> ring(i, 4f, here)
-            else -> dot(i, 3f, off)
+        // The line runs on past the last level, toward what's next.
+        for (i in 0 until count) { p.color = if (i < done) on else off; c.drawLine(x(i), y, if (i == count - 1) width.toFloat() else x(i + 1), y, p) }
+        for (i in 0 until count) {
+            p.style = Paint.Style.FILL
+            when {
+                i < done -> { p.color = on; c.drawCircle(x(i), y, 4 * dp, p) }
+                i == done -> { p.color = bg; c.drawCircle(x(i), y, 6 * dp, p); p.style = Paint.Style.STROKE; p.color = here; c.drawCircle(x(i), y, 4.5f * dp, p) }
+                else -> { p.color = off; c.drawCircle(x(i), y, 3 * dp, p) }
+            }
         }
     }
 }
 
-/** A stop on the line map: the line running down through its row, and the stop's mark on it. */
-class StopMark(ctx: Context, private val passed: Boolean, private val next: Boolean, private val interchange: Boolean, private val first: Boolean,
-               private val on: Int, private val off: Int, private val bg: Int) : View(ctx) {
+/** A cube face that grows with the cube: [scale] 0 for the smallest size, 1 for the full one. Filled once reached. */
+class SizeMark(ctx: Context, private val scale: Float, private val reached: Boolean, private val current: Boolean,
+               private val on: Int, private val off: Int) : View(ctx) {
     private val dp = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
     override fun onDraw(c: Canvas) {
-        val x = width / 2f; val y = height / 2f
-        p.style = Paint.Style.STROKE; p.strokeWidth = 3 * dp
-        if (!first) { p.color = if (passed || next) on else off; c.drawLine(x, 0f, x, y, p) }
-        p.color = if (passed) on else off; c.drawLine(x, y, x, height.toFloat(), p)
-        val r = (if (interchange) 8f else 6f) * dp
-        p.style = Paint.Style.FILL; p.color = if (passed) on else bg; c.drawCircle(x, y, r, p)
-        if (!passed) { p.style = Paint.Style.STROKE; p.strokeWidth = (if (next) 3f else 2f) * dp; p.color = if (next) on else off; c.drawCircle(x, y, r, p) }
-        if (interchange) { p.style = Paint.Style.FILL; p.color = if (passed) bg else if (next) on else off; c.drawCircle(x, y, 3 * dp, p) }
+        val half = (7 + 9 * scale) * dp
+        r.set(width / 2f - half, height / 2f - half, width / 2f + half, height / 2f + half)
+        if (reached && !current) { p.style = Paint.Style.FILL; p.color = on; c.drawRoundRect(r, 3 * dp, 3 * dp, p) }
+        else { p.style = Paint.Style.STROKE; p.strokeWidth = (if (current) 3f else 2f) * dp; p.color = if (current) on else off; c.drawRoundRect(r, 3 * dp, 3 * dp, p) }
     }
 }
 

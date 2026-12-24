@@ -5,7 +5,7 @@
 <p><b>Modos de jogar</b></p>
 <ul>
 <li>Uma campanha sem fim com cinco modos, do Zen (sem vidas, sem cronômetro) ao Expert (uma batida e acabou)</li>
-<li>A campanha como uma linha com estações: a cada cinco níveis, uma parada com recompensa</li>
+<li>O cubo cresce a cada vitória, de 10×10 a 18×18, com uma recompensa a cada novo tamanho</li>
 <li>Três pequenas metas por dia</li>
 <li>Nightmare, para quem vence no Expert: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
 <li>Twist: gire uma face e todas as pontas de seta nela giram junto</li>

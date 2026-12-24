@@ -169,7 +169,7 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putInt("diff", v.ordinal).apply { if (v != Difficulty.CLEAN) putInt("lastMode", v.ordinal) }.apply()
     /** Whether a mode was ever picked. A new player starts on Easy; anyone from before 1.12 keeps what they had. */
     val modePicked: Boolean get() = sp.contains("diff")
-    /** The offer to step up from an easy mode, made once, at the first station. */
+    /** The offer to step up from an easy mode, made once, a few levels in. */
     var stepUpAsked: Boolean get() = sp.getBoolean("stepUpAsked", false); set(v) = sp.edit().putBoolean("stepUpAsked", v).apply()
     /** The first tap on an arrow shows its way out, a second tap sends it (You → Accessibility). */
     var carefulTaps: Boolean get() = sp.getBoolean("carefulTaps", false); set(v) = sp.edit().putBoolean("carefulTaps", v).apply()
