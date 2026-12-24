@@ -61,6 +61,9 @@ class MainActivity : Activity(), GameView.Listener {
     private var runId: String? = null
     private var roundSerial = 0
     private val moves = ArrayList<LongArray>()
+    /** Where the camera was at each of [moves], by index, so a clip of the solve can follow it. Only kept for the
+     *  round being played: a level picked up again has none for the taps before, and no replay from a board has any. */
+    private val poses = HashMap<Int, FloatArray>()
     // Powerups left Cubit in 1.12. A level saved before that keeps the ones it had used, so its replay still matches.
     private val usedPowerups = HashSet<Powerup>()
     private var shield = false
@@ -2961,13 +2964,15 @@ class MainActivity : Activity(), GameView.Listener {
     private var clipBusy = false
 
     /**
-     * Shares a solve as a short looping clip (a GIF): the cube turns once round while its arrows leave in the order
-     * they were tapped, at an even beat (ClipPlan). Drawn off screen on a clock of its own, on a thread of its own,
+     * Shares a solve as a short looping clip (a GIF): the arrows leave in the order they were tapped, at an even beat
+     * (ClipPlan), seen through the player's camera. [cams] is where the camera was at each tap, as the round just
+     * played recorded it; without it (a replay from a board, a saved run) the camera does what a player has to do
+     * and turns to each arrow that isn't in view. Drawn off screen on a clock of its own, on a thread of its own,
      * with the colours picked from every eighth frame first (Gif.palette).
      */
-    private fun shareClip(s: LevelSpec, mv: List<LongArray>, full: Boolean, line: String, text: String) {
+    private fun shareClip(s: LevelSpec, mv: List<LongArray>, full: Boolean, line: String, text: String, cams: List<FloatArray>? = null) {
         if (clipBusy || mv.isEmpty()) return
-        if (!PuzzleCache.has(s)) { whenBuilt(s) { shareClip(s, mv, full, line, text) }; return }
+        if (!PuzzleCache.has(s)) { whenBuilt(s) { shareClip(s, mv, full, line, text, cams) }; return }
         clipBusy = true
         toast("Making the clip…")
         val size = 400; val foot = 56; val w = size; val h = size + foot
@@ -2989,9 +2994,22 @@ class MainActivity : Activity(), GameView.Listener {
                 fun run(gv: GameView, wanted: (Int) -> Boolean, each: (IntArray, Int) -> Unit) {
                     var done = 0
                     val px = IntArray(w * h)
+                    // The camera glides from where it was at the last tap ([from], at frame [since]) to where the
+                    // next tap needs it ([to]), and is there on the frame that tap is played.
+                    var from = gv.pose(); var since = -1
+                    fun aim(): FloatArray {
+                        val a = mv[done][0].toInt()
+                        return cams?.get(done) ?: if (a < 0 || gv.demoSees(a)) from else gv.lookPose(a)
+                    }
+                    var to = aim()
                     for (f in 0 until frames) {
                         t = 1000L + f * ClipPlan.FRAME_MS
                         val upTo = ClipPlan.tapsBy(f, mv.size)
+                        if (done < mv.size) {
+                            var due = f; while (ClipPlan.tapsBy(due, mv.size) <= done) due++
+                            val k = if (due <= since) 1f else ((f - since).toFloat() / (due - since)).coerceIn(0f, 1f)
+                            gv.setPose(from, to, k * k * (3f - 2f * k))
+                        } else gv.spinBy(0.03f) // solved: a slow turn to show the cube off
                         while (done < upTo) {
                             val a = mv[done++][0].toInt()
                             when {
@@ -2999,8 +3017,9 @@ class MainActivity : Activity(), GameView.Listener {
                                 a == UNDO_TAP -> gv.undoLast()
                                 a <= TWIST_TAP && a > TWIST_TAP - 6 -> gv.twist(TWIST_TAP - a, show = false)
                             }
+                            from = gv.pose(); since = f
+                            if (done < mv.size) to = aim()
                         }
-                        gv.spinBy((2 * Math.PI / frames).toFloat())
                         if (!wanted(f)) continue
                         c.drawColor(bg); gv.draw(c)
                         p.color = panel; c.drawRect(0f, size.toFloat(), w.toFloat(), h.toFloat(), p)
@@ -3417,7 +3436,7 @@ class MainActivity : Activity(), GameView.Listener {
         val bonus = carryBonus; carryBonus = 0; maxBlast = 0; maxChain = 0; combo = 0; bestCombo = 0
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // no dimming mid-level
         lamps?.total = maxOf(diff.lives, livesLeft)
-        moves.clear(); runId = null
+        moves.clear(); poses.clear(); runId = null
         val serial = ++roundSerial
         val eid = endlessId
         if (prefs.postOnline && !tutorial && resume == null && (endless < 0 || eid != null))
@@ -3586,13 +3605,14 @@ class MainActivity : Activity(), GameView.Listener {
         }.start()
     }
 
-    override fun onTap(arrow: Int) { if (running) moves.add(longArrayOf(arrow.toLong(), elapsedMillis())) }
+    override fun onTap(arrow: Int) { if (running) { game?.let { poses[moves.size] = it.pose() }; moves.add(longArrayOf(arrow.toLong(), elapsedMillis())) } }
 
     override fun onTwoFingerTap() { if (diff.lives == 0) undoTap() }
 
     /** Twist mode: recorded like a tap (the server replays it), then the face turns. */
     override fun onTwist(f: Int) {
         if (!running) return
+        game?.let { poses[moves.size] = it.pose() }
         moves.add(longArrayOf((TWIST_TAP - f).toLong(), elapsedMillis()))
         game?.twist(f)
         twistButton?.background = rect(th.panel, stroke = th.hairline)
@@ -3614,6 +3634,7 @@ class MainActivity : Activity(), GameView.Listener {
         val g = game ?: return
         if (!running || diff.lives > 0) return
         if (g.undoLast() < 0) { toast("Nothing to take back"); return }
+        game?.let { poses[moves.size] = it.pose() }
         moves.add(longArrayOf(UNDO_TAP.toLong(), elapsedMillis()))
         Sfx.toggle(); Haptics.tick(); updateHud()
     }
@@ -3850,7 +3871,9 @@ class MainActivity : Activity(), GameView.Listener {
             // The solve as a looping clip: the cube turning while the arrows leave in the order they were tapped.
             if (moves.isNotEmpty() && diff != Difficulty.CLEAN) {
                 val taken = moves.map { it.copyOf() }; val cube = spec; val goal = roundFull
-                add(SheetAction("Share as a clip", Glyph.REPLAY, keep = true) { shareClip(cube, taken, goal, shareLine, "My solve in Cubit · $shareLine\n${Links.WEB}") })
+                // The camera as it was at every tap, if the whole round was played in one go.
+                val cams = taken.indices.map { poses[it] ?: return@map null }.takeIf { all -> all.none { it == null } }?.filterNotNull()
+                add(SheetAction("Share as a clip", Glyph.REPLAY, keep = true) { shareClip(cube, taken, goal, shareLine, "My solve in Cubit · $shareLine\n${Links.WEB}", cams) })
             }
             if (freeRoam && endless < 0 && packRun?.first?.name != MY_PACK)
                 add(SheetAction("Save cube to $MY_PACK", Glyph.BADGE) { prefs.myPack = prefs.myPack.filter { it != spec.copy(lap = false) } + spec.copy(lap = false); toast("Saved to $MY_PACK in Explore → Puzzle packs") })

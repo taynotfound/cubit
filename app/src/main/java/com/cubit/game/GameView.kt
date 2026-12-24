@@ -1235,6 +1235,32 @@ class GameView(ctx: Context) : View(ctx) {
         invalidate()
     }
 
+    /** The camera as numbers, for a clip that follows it: the turn as a quaternion (w, x, y, z), the zoom, and the pan
+     *  as a share of the cube's room on screen, so it fits a view of another size. */
+    fun pose(): FloatArray {
+        val q = FloatArray(4); quat(rot, q)
+        val s = fit.coerceAtLeast(1f)
+        return floatArrayOf(q[0], q[1], q[2], q[3], zoom, panX / s, panY / s)
+    }
+
+    /** Puts the camera [t] of the way from pose [a] to pose [b], turning the short way round. */
+    fun setPose(a: FloatArray, b: FloatArray, t: Float) {
+        var d = 0f; for (i in 0 until 4) d += a[i] * b[i]
+        val sign = if (d < 0f) -1f else 1f
+        val q = FloatArray(4) { a[it] + (sign * b[it] - a[it]) * t }
+        val l = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); for (i in 0 until 4) q[i] /= l
+        matrix(q, rot)
+        zoom = lerp(a[4], b[4], t); panX = lerp(a[5], b[5], t) * fit; panY = lerp(a[6], b[6], t) * fit
+        spinX = 0f; spinY = 0f; turnStart = 0L
+    }
+
+    /** The pose that looks straight at arrow [a]'s head, as [demoLookAt] turns to, with the zoom and pan at rest. */
+    fun lookPose(a: Int): FloatArray {
+        val to = FloatArray(9); faceOn(tracks[a].headFace, to, tb = -0.65f)
+        val q = FloatArray(4); quat(to, q)
+        return floatArrayOf(q[0], q[1], q[2], q[3], 1f, 0f, 0f)
+    }
+
     private fun stepTurn(now: Long) {
         val e = (now - turnStart).toFloat() / turnMs
         if (e < 0f || e > 1.05f || turnStart == 0L) return
