@@ -340,7 +340,12 @@ class MainActivity : Activity(), GameView.Listener {
                 }
                 toast(tr("{0} is in your puzzle packs", pk.title)); showTab(Tab.EXPLORE); packsPage()
             }
-            "friend" -> Links.cleanCode(arg)?.let { addFriend(it) { ranksMode = 5; showTab(Tab.RANKS) } }
+            // Any page can open this link, and adding someone tells them your name and code: ask first.
+            "friend" -> Links.cleanCode(arg)?.let { code ->
+                confirm(tr("Add as a friend"), fmtCode(code), tr("Not now"), tr("Add")) {
+                    closeSheet(); addFriend(code) { ranksMode = 5; showTab(Tab.RANKS) }
+                }
+            }
             "name" -> arg.trim().take(32).takeIf { it.isNotEmpty() }?.let { startFree(nameSpec(it), "Cube of $it") }
             "look" -> Looks.decode(arg)?.let { tryLook(it) } ?: toast(tr("That look link is broken"))
             "world" -> openWorld()

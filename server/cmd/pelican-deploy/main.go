@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -72,6 +73,9 @@ func loadConfig(allowNoToken bool) (config, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return c, fmt.Errorf("PELICAN_URL must be an http(s) URL, got %q", c.panelURL)
 	}
+	if u.Scheme == "http" && !isLoopback(u.Hostname()) {
+		return c, fmt.Errorf("PELICAN_URL must be https, got %q: the token would cross the network in the clear", c.panelURL)
+	}
 	if !allowNoToken && c.token == "" {
 		return c, errors.New("PELICAN_TOKEN is empty; create a Pelican Client API key with file write/power permissions")
 	}
@@ -109,6 +113,11 @@ func loadConfig(allowNoToken bool) (config, error) {
 		return c, fmt.Errorf("CUBIT_HEALTH_URL must be an http(s) URL, got %q", c.healthURL)
 	}
 	return c, nil
+}
+
+func isLoopback(host string) bool {
+	ip := net.ParseIP(host)
+	return host == "localhost" || ip != nil && ip.IsLoopback()
 }
 
 func isHex(s string) bool {

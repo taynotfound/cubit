@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -56,6 +57,7 @@ type App struct {
 	statsToken  string // reads the Analytics page's totals and nothing else (analytics.go)
 	allowDirect bool   // accept requests that bypass the HTTPS proxy (tests / local dev only)
 	serverIP    string // our own public IP: the proxy on this host connects from it
+	proxyIP     net.IP // the proxy's address, if pinned (CUBIT_PROXY_IP): then nothing else is taken for it
 	now         func() time.Time
 
 	mu   sync.Mutex
@@ -124,20 +126,42 @@ func cleanName(s string) (string, bool) {
 
 func isPrivate(ip net.IP) bool { return ip != nil && (ip.IsLoopback() || ip.IsPrivate()) }
 
+// isProxy says whether a connection from this address is the HTTPS proxy's: the pinned one if there is one, else
+// anything on this host or its private network.
+func (a *App) isProxy(host string) bool {
+	ip := net.ParseIP(host)
+	if a.proxyIP != nil {
+		return a.proxyIP.Equal(ip)
+	}
+	return isPrivate(ip) || host == a.serverIP
+}
+
+// ipKey is the address as a rate limit counts it. One IPv6 customer has at least a whole /64 to pick addresses from, so
+// those count as one.
+func ipKey(ip string) string {
+	p := net.ParseIP(ip)
+	if p == nil || p.To4() != nil {
+		return ip
+	}
+	return p.Mask(net.CIDRMask(64, 128)).String() + "/64"
+}
+
 // clientIP trusts forwarding headers only from the proxy on this host; viaProxy reports whether it came through it.
 func (a *App) clientIP(r *http.Request) (ip string, viaProxy bool) {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		host = r.RemoteAddr
 	}
-	if !isPrivate(net.ParseIP(host)) && host != a.serverIP {
+	if !a.isProxy(host) {
 		return host, false
 	}
-	if v := strings.TrimSpace(r.Header.Get("X-Real-IP")); v != "" {
-		return v, true
+	if v := net.ParseIP(strings.TrimSpace(r.Header.Get("X-Real-IP"))); v != nil {
+		return v.String(), true
 	}
-	if v := r.Header.Get("X-Forwarded-For"); v != "" {
-		return strings.TrimSpace(strings.Split(v, ",")[0]), true
+	// The proxy adds the address it saw at the end; whatever stands before that came from the client.
+	hops := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
+	if v := net.ParseIP(strings.TrimSpace(hops[len(hops)-1])); v != nil {
+		return v.String(), true
 	}
 	return host, false
 }
@@ -185,7 +209,7 @@ func (a *App) wrap(h http.Handler) http.Handler {
 			fail(w, http.StatusForbidden, "use "+publicURL)
 			return
 		}
-		if !a.limits.allow("all:"+ip, 120, 240) {
+		if !a.limits.allow("all:"+ipKey(ip), 120, 240) {
 			fail(w, http.StatusTooManyRequests, "slow down")
 			return
 		}
@@ -197,7 +221,7 @@ func (a *App) wrap(h http.Handler) http.Handler {
 
 func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	ip, _ := a.clientIP(r)
-	if !a.limits.allow("reg:"+ip, 3, 0.05) || !a.limits.allow("reg:*", 30, 30) {
+	if !a.limits.allow("reg:"+ipKey(ip), 3, 0.05) || !a.limits.allow("reg:*", 30, 30) {
 		fail(w, http.StatusTooManyRequests, "too many new players from here, try later")
 		return
 	}
@@ -422,12 +446,15 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	entry := Score{RunID: run.ID, Device: dev, Score: sc, XP: xp, Label: run.Label, Difficulty: run.Diff, Arrows: rep.Cleared, Ms: rep.LastMs, Time: a.now().UnixMilli(),
 		Mistakes: rep.Mistakes, Size: run.Spec.N, Powerups: rep.Powerups, Spec: run.Spec, Moves: b.Moves, Day: run.Day, Week: run.Week}
 
-	if why := suspicion(rep, moves, limit, serverMs); len(why) > 0 {
-		a.store.mu.Lock()
-		if len(a.store.db.Held) < 1000 {
-			a.store.db.Held = append(a.store.db.Held, Held{entry, why})
+	why := suspicion(rep, moves, limit, serverMs)
+	a.store.mu.Lock()
+	if of := a.store.copyOf(dev, run.Spec, b.Moves); of != "" {
+		why = append(why, "same taps at the same times as another player's run "+of)
+	}
+	if len(why) > 0 {
+		if !d.Banned { // banned while this was being checked: their held runs were just cleared
+			a.store.hold(Held{entry, why})
 		}
-		a.store.countWin(run, rep.Mistakes, rep.LastMs, false, a.now())
 		if run.Endless != "" {
 			a.store.endlessCleared(run.Endless, run.K, d, dev, a.now().Unix(), true)
 		}
@@ -437,9 +464,8 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 		send(w, http.StatusOK, map[string]any{"status": "review", "score": sc, "xp": xp})
 		return
 	}
-	a.store.mu.Lock()
 	before := playerLevel(d.XP)
-	a.store.countWin(run, rep.Mistakes, rep.LastMs, d.Runs == 0, a.now())
+	a.store.countWin(run, rep.Mistakes, min(rep.LastMs, serverMs), d.Runs == 0, a.now())
 	d.credit(entry)
 	a.store.afterRun(dev, d, entry, before, a.now())
 	if run.Endless != "" {
@@ -466,7 +492,7 @@ func (a *App) guarded(h http.HandlerFunc, stats bool) http.HandlerFunc {
 			ok = a.statsToken != "" && subtle.ConstantTimeCompare([]byte(tok), []byte(a.statsToken)) == 1
 		}
 		if !ok {
-			if !a.limits.allow("adminfail:"+ip, 5, 5) {
+			if !a.limits.allow("adminfail:"+ipKey(ip), 5, 5) {
 				fail(w, http.StatusTooManyRequests, "slow down")
 				return
 			}
@@ -585,6 +611,9 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 	}
 	if b.Banned != nil {
 		d.Banned = *b.Banned
+		if d.Banned { // nobody needs to review a banned player's runs
+			a.store.db.Held = slices.DeleteFunc(a.store.db.Held, func(h Held) bool { return h.Score.Device == r.PathValue("id") })
+		}
 	}
 	if b.Dev != nil {
 		d.Dev = *b.Dev
@@ -669,8 +698,18 @@ func (a *App) routes() http.Handler {
 			fail(w, http.StatusBadRequest, "at most 50 friends")
 			return
 		}
+		// No app sends its token here, so this stays open to anyone with a code. Codes nobody has cost extra: a friends
+		// list has a few at most, someone trying codes has almost only those.
+		ip, _ := a.clientIP(r)
+		key := "friendmiss:" + ipKey(ip)
+		if !a.limits.spend(key, 300, 30, 0) {
+			fail(w, http.StatusTooManyRequests, "slow down")
+			return
+		}
+		found := a.store.friends(codes)
+		a.limits.spend(key, 300, 30, float64(len(codes)-len(found)))
 		w.Header().Set("Cache-Control", "public, max-age=10")
-		send(w, 200, map[string]any{"friends": a.store.friends(codes)})
+		send(w, 200, map[string]any{"friends": found})
 	})
 	m.HandleFunc("POST /v1/friends/{code}", a.friendAdd)
 	m.HandleFunc("DELETE /v1/friends/{code}", a.friendDrop)
@@ -787,8 +826,14 @@ func main() {
 	go store.saver()
 	go store.statsSaver()
 	go store.backups()
+	var proxyIP net.IP
+	if v := strings.TrimSpace(os.Getenv("CUBIT_PROXY_IP")); v != "" {
+		if proxyIP = net.ParseIP(v); proxyIP == nil {
+			log.Fatalf("CUBIT_PROXY_IP is not an IP address: %q", v)
+		}
+	}
 	a := &App{store: store, limits: newLimiter(), adminToken: tokenFrom("ADMIN_TOKEN", "admin.token"), statsToken: tokenFrom("STATS_TOKEN", "stats.token"),
-		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), now: time.Now, runs: map[string]*Run{}}
+		allowDirect: os.Getenv("CUBIT_ALLOW_DIRECT") == "1", serverIP: os.Getenv("SERVER_IP"), proxyIP: proxyIP, now: time.Now, runs: map[string]*Run{}}
 	go a.janitor()
 	a.worldNext = make(chan int64, 1)
 	go a.worldSeeds()

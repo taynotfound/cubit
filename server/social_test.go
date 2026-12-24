@@ -42,7 +42,8 @@ func TestBioReportsHideAndAdmin(t *testing.T) {
 	}
 	var reporters []string
 	for _, n := range []string{"Bob", "Cat", "Dan"} {
-		tok, _ := h.player(n)
+		tok, code := h.player(n)
+		h.seasoned(code)
 		reporters = append(reporters, tok)
 	}
 	h.call("POST", "/v1/report/"+annCode, reporters[0], nil)

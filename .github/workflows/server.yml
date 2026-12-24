@@ -32,8 +32,10 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time. Pull requests and other branches each have a group of their own, so their runs can't hold up a
+# deploy of main or take its place in the queue.
 concurrency:
-  group: cubit-server
+  group: cubit-server-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -44,7 +46,8 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
+          go-version: "1.27.x"
+          check-latest: true # the newest patch release, not the one the runner image came with
           cache-dependency-path: server/go.mod
 
       - name: Test, vet and build
@@ -54,6 +57,10 @@ jobs:
           go test -race ./...
           go vet ./...
           CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
+
+      - name: Known vulnerabilities
+        working-directory: server
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
   deploy:
     needs: test
@@ -67,8 +74,9 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
-          cache-dependency-path: server/go.mod
+          go-version: "1.27.x"
+          check-latest: true # the newest patch release, not the one the runner image came with
+          cache: false # build from the source alone, not from what the test job's tools left in the cache
 
       - name: Build leaderboard
         working-directory: server

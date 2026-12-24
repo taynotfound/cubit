@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -209,6 +210,63 @@ func TestDirectAccessBlocked(t *testing.T) {
 		if via != want || (want && ip != "198.51.100.7") || (!want && ip != "203.0.113.9") {
 			t.Errorf("%s: ip=%s via=%v", remote, ip, via)
 		}
+	}
+}
+
+func TestClientIPHeaders(t *testing.T) {
+	cases := []struct {
+		pin, remote, real string
+		fwd               []string
+		ip                string
+		via               bool
+	}{
+		{"", "172.18.0.1:5000", "not-an-ip", nil, "172.18.0.1", false},
+		{"", "172.18.0.1:5000", "junk", []string{"1.2.3.4, 198.51.100.7"}, "198.51.100.7", true}, // the client wrote 1.2.3.4 itself
+		{"", "172.18.0.1:5000", "", []string{"1.2.3.4", "198.51.100.7"}, "198.51.100.7", true},
+		{"", "172.18.0.1:5000", "", []string{"198.51.100.7, junk"}, "172.18.0.1", false},
+		{"", "172.18.0.1:5000", "2001:DB8::1", nil, "2001:db8::1", true},
+		{"10.0.0.2", "10.0.0.2:5000", "198.51.100.7", nil, "198.51.100.7", true},
+		{"10.0.0.2", "[::ffff:10.0.0.2]:5000", "198.51.100.7", nil, "198.51.100.7", true},
+		{"10.0.0.2", "172.18.0.1:5000", "198.51.100.7", nil, "172.18.0.1", false},
+		{"10.0.0.2", "45.131.65.248:5000", "198.51.100.7", nil, "45.131.65.248", false},
+	}
+	for _, c := range cases {
+		a := &App{serverIP: "45.131.65.248", proxyIP: net.ParseIP(c.pin)}
+		r := httptest.NewRequest("GET", "/", nil)
+		r.RemoteAddr = c.remote
+		if c.real != "" {
+			r.Header.Set("X-Real-IP", c.real)
+		}
+		for _, f := range c.fwd {
+			r.Header.Add("X-Forwarded-For", f)
+		}
+		if ip, via := a.clientIP(r); ip != c.ip || via != c.via {
+			t.Errorf("%+v: got %s, %v", c, ip, via)
+		}
+	}
+	for in, want := range map[string]string{"198.51.100.7": "198.51.100.7", "2001:db8:1:2:3:4:5:6": "2001:db8:1:2::/64", "::ffff:198.51.100.7": "::ffff:198.51.100.7", "odd": "odd"} {
+		if got := ipKey(in); got != want {
+			t.Errorf("ipKey(%s) = %s, want %s", in, got, want)
+		}
+	}
+}
+
+// Moving about inside one IPv6 network doesn't get round a limit.
+func TestLimitsCountAnIPv6NetworkOnce(t *testing.T) {
+	h := newHarness(t)
+	codes := []int{}
+	for i := 0; i < 4; i++ {
+		req, _ := http.NewRequest("POST", h.srv.URL+"/v1/register", strings.NewReader(`{"name":"Six"}`))
+		req.Header.Set("X-Real-IP", fmt.Sprintf("2001:db8:0:1:%x::1", i+1))
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		codes = append(codes, res.StatusCode)
+	}
+	if fmt.Sprint(codes) != "[200 200 200 429]" {
+		t.Fatalf("four sign-ups from one /64: %v", codes)
 	}
 }
 
