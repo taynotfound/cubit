@@ -144,5 +144,10 @@ class I18nTest {
         assertEquals("fr", I18n.pick("fr", listOf("de")))
         assertEquals("de", I18n.pick("xx", listOf("de")))
         assertEquals("en", I18n.pick(null, emptyList()))
+        assertEquals("zh", I18n.code("zh", "Hans", "CN"))
+        assertEquals("zh", I18n.code("zh", "", "SG"))
+        assertEquals("zh-TW", I18n.code("zh", "Hant", "HK"))
+        assertEquals("zh-TW", I18n.code("zh", "", "TW"))
+        assertEquals("pt", I18n.code("pt", "", "PT"))
     }
 }

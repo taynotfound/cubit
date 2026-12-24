@@ -1842,7 +1842,7 @@ class MainActivity : Activity(), GameView.Listener {
         val days = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
         c.add(body(tr("Tap a day to play its cube. Past ones don't touch your streak."), th.muted), 6)
         val head = row()
-        head.add(title(java.text.SimpleDateFormat("MMMM yyyy", I18n.locale).apply { timeZone = cal.timeZone }.format(cal.time)), 0, 0, WRAP_CONTENT, 1f)
+        head.add(title(I18n.monthYear().apply { timeZone = cal.timeZone }.format(cal.time)), 0, 0, WRAP_CONTENT, 1f)
         if (first > FIRST_DAILY) head.add(plainIcon(Glyph.CHEVRON, tr("Earlier month")) { archiveBack++; refresh() }.apply { rotation = 180f }, 0, dp(48), dp(48))
         if (archiveBack > 0) head.add(plainIcon(Glyph.CHEVRON, tr("Later month")) { archiveBack--; refresh() }, 0, dp(48), dp(48))
         c.add(head, Gap.BLOCK)
@@ -2027,7 +2027,7 @@ class MainActivity : Activity(), GameView.Listener {
             head.add(avatar(pp.name, 60), 0, dp(60), dp(60))
             val t = column().apply { setPadding(dp(14), 0, 0, 0) }
             t.add(display(pp.name, 30f)); t.add(label(tr("Player LV {0} · {1} XP", pp.level, pp.xp) + if (pp.since > 0) tr(" · since ") +
-                java.text.SimpleDateFormat("MMM yyyy", I18n.locale).format(java.util.Date(pp.since * 1000)) else ""), 4)
+                I18n.monthYear(short = true).format(java.util.Date(pp.since * 1000)) else ""), 4)
             if (pp.dev) t.add(devLine(), 6)
             head.add(t, 0, 0, WRAP_CONTENT, 1f)
             c.add(head)
@@ -2541,7 +2541,7 @@ class MainActivity : Activity(), GameView.Listener {
 
     /** English, German, Spanish, French and Portuguese, or whatever the phone is set to if Cubit speaks it. */
     private fun languagePage() = openPage(tr("Language")) { c ->
-        c.add(body(tr("Cubit speaks five languages. The names of other players, their cubes and the changelog stay as they were written."), th.muted), 6)
+        c.add(body(tr("The names of other players, their cubes and the changelog stay as they were written."), th.muted), 6)
         val list = board(c, Gap.BLOCK)
         fun choose(code: String?) {
             if (prefs.language == code) return

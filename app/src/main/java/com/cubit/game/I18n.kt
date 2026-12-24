@@ -23,7 +23,7 @@ object I18n {
 
     var lang = "en"; private set
     private var table: Map<String, String> = emptyMap()
-    val locale: Locale get() = if (lang == "en") Locale.ENGLISH else Locale(lang)
+    val locale: Locale get() = when (lang) { "en" -> Locale.ENGLISH; "zh" -> Locale.SIMPLIFIED_CHINESE; "zh-TW" -> Locale.TRADITIONAL_CHINESE; else -> Locale(lang) }
 
     /** The language to use: the player's choice, or else the first of the phone's languages that Cubit speaks (a phone
      *  set to Japanese, then German, gets German), or else English. */
@@ -31,7 +31,11 @@ object I18n {
 
     /** The phone's languages in the owner's order. On Android 13 and later this starts with the one picked for Cubit
      *  in the system's settings, if any. */
-    fun system(ctx: Context): List<String> = ctx.resources.configuration.locales.let { l -> (0 until l.size()).map { l[it].language } }
+    fun system(ctx: Context): List<String> = ctx.resources.configuration.locales.let { l -> (0 until l.size()).map { code(l[it].language, l[it].script, l[it].country) } }
+
+    /** A phone language as one of Cubit's codes. Chinese comes in two scripts: Traditional for Taiwan, Hong Kong and Macau. */
+    fun code(language: String, script: String, country: String) =
+        if (language == "zh" && (script == "Hant" || (script.isEmpty() && country in setOf("TW", "HK", "MO")))) "zh-TW" else language
 
     /** Loads the table for the chosen language. Called before any screen is built (ShareProvider.onCreate), and again
      *  when the language is changed. */
@@ -88,8 +92,12 @@ object I18n {
         val (day, mon) = d.split(' ').let { it[0] to MONTHS.indexOf(it.getOrElse(1) { "" }) }
         if (lang == "en" || mon < 0) return d
         val cal = java.util.Calendar.getInstance().apply { clear(); set(2024, mon, day.toIntOrNull() ?: 1) }
-        return java.text.SimpleDateFormat(if (lang == "de") "d. MMM" else "d MMM", locale).format(cal.time)
+        return java.text.SimpleDateFormat(when (lang) { "de" -> "d. MMM"; "zh", "zh-TW", "ja" -> "M月d日"; "ko" -> "M월 d일"; else -> "d MMM" }, locale).format(cal.time)
     }
+
+    /** A month and its year as a heading ("December 2026"), or short ("Dec 2026"), the way this language writes it. */
+    fun monthYear(short: Boolean = false) = java.text.SimpleDateFormat(
+        when (lang) { "zh", "zh-TW", "ja" -> "yyyy年M月"; "ko" -> "yyyy년 M월"; else -> if (short) "MMM yyyy" else "LLLL yyyy" }, locale)
 
     /**
      * A round's label as it is shown. Labels are made and kept in English ("Daily 5 Dec · full clear"), because they
