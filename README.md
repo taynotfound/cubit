@@ -88,7 +88,7 @@ The app is plain Kotlin with no AndroidX: Activities, programmatic Views and a h
 
 ## Leaderboard server
 
-`server/` is a small Go service with no dependencies. It regenerates each cube from its seed (`puzzle.go` is a bit-identical port of `Puzzle.kt`, pinned by fingerprint tests on both sides), replays every ranked run, computes the score itself, and holds suspicious runs for review. It saves to disk atomically and keeps daily backups. See [server/README.md](server/README.md).
+`server/` is a small Go service with no dependencies. It regenerates each cube from its seed (`puzzle.go` is a bit-identical port of `Puzzle.kt`, pinned by fingerprint tests on both sides), replays every ranked run, computes the score itself, and holds suspicious runs for review. It saves to disk atomically and keeps daily backups. See [server/README.md](server/README.md). Its admin page has an Analytics tab fed by anonymous daily totals (`analytics.go`), and `tools/analytics-check.py` reads the same totals and prints what looks off.
 
 ```bash
 cd server && go test ./... && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o cubit-leaderboard .
