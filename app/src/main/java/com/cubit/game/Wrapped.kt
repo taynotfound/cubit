@@ -32,23 +32,23 @@ object WrappedYear {
 
     /** The recap's big numbers, in order: (label, value). Empty ones are left out. */
     fun lines(w: Wrapped): List<Pair<String, String>> = buildList {
-        add("Cubes cleared" to "%,d".format(java.util.Locale.ENGLISH, w.wins))
-        add("Arrows freed" to "%,d".format(java.util.Locale.ENGLISH, w.arrows))
-        if (w.dailies > 0) add("Daily cubes" to "${w.dailies}")
-        if (w.bestStreak > 1) add("Best streak" to "${w.bestStreak} days")
-        add("Player level" to "LV ${w.level}")
-        if (w.parWins > 0) add("Wins on par" to "${w.parWins}")
-        w.favouriteMode?.let { add("Favourite mode" to it) }
-        w.fastest?.let { (_, ms) -> add("Fastest win" to "%d:%02d.%d".format(ms / 60000, ms / 1000 % 60, ms / 100 % 10)) }
-        w.topScore?.let { (_, sc) -> add("Top score" to "%,d".format(java.util.Locale.ENGLISH, sc)) }
-        if (w.endlessBest > 0) add("Endless record" to "${w.endlessBest} cubes")
-        if (w.adventDoors > 0) add("Advent doors" to "${w.adventDoors} of ${Advent.DOORS}")
-        if (w.badges > 0) add("Badges" to "${w.badges}")
-        if (w.secondsSolving >= 60) add("Time solving" to if (w.secondsSolving >= 3600) "%dh %02dm".format(w.secondsSolving / 3600, w.secondsSolving % 3600 / 60) else "${w.secondsSolving / 60} min")
+        add(tr("Cubes cleared") to "%,d".format(I18n.locale, w.wins))
+        add(tr("Arrows freed") to "%,d".format(I18n.locale, w.arrows))
+        if (w.dailies > 0) add(tr("Daily cubes") to "${w.dailies}")
+        if (w.bestStreak > 1) add(tr("Best streak") to tr("{0} days", w.bestStreak))
+        add(tr("Player level") to tr("LV {0}", w.level))
+        if (w.parWins > 0) add(tr("Wins on par") to "${w.parWins}")
+        w.favouriteMode?.let { add(tr("Favourite mode") to tr(it)) }
+        w.fastest?.let { (_, ms) -> add(tr("Fastest win") to "%d:%02d.%d".format(ms / 60000, ms / 1000 % 60, ms / 100 % 10)) }
+        w.topScore?.let { (_, sc) -> add(tr("Top score") to "%,d".format(I18n.locale, sc)) }
+        if (w.endlessBest > 0) add(tr("Endless record") to tr("{0} cubes", w.endlessBest))
+        if (w.adventDoors > 0) add(tr("Advent doors") to tr("{0} of {1}", w.adventDoors, Advent.DOORS))
+        if (w.badges > 0) add(tr("Badges") to "${w.badges}")
+        if (w.secondsSolving >= 60) add(tr("Time solving") to if (w.secondsSolving >= 3600) tr("%dh %02dm").format(w.secondsSolving / 3600, w.secondsSolving % 3600 / 60) else tr("{0} min", w.secondsSolving / 60))
     }
 
     /** One line to go with the picture. */
-    fun shareText(w: Wrapped, link: String) = "My ${w.year} in Cubit 🟪 ${"%,d".format(java.util.Locale.ENGLISH, w.wins)} cubes cleared, " +
-        "${"%,d".format(java.util.Locale.ENGLISH, w.arrows)} arrows freed" + (if (w.bestStreak > 1) ", best streak ${w.bestStreak} days 🔥" else "") +
-        ". What was yours?\n#CubitWrapped\n$link"
+    fun shareText(w: Wrapped, link: String) = tr("My {0} in Cubit 🟪 {1} cubes cleared, ", w.year, "%,d".format(I18n.locale, w.wins)) +
+        tr("{0} arrows freed", "%,d".format(I18n.locale, w.arrows)) + (if (w.bestStreak > 1) tr(", best streak {0} days 🔥", w.bestStreak) else "") +
+        tr(". What was yours?\n#CubitWrapped\n{0}", link)
 }

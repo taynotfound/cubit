@@ -17,7 +17,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 object StoreUpdates {
     const val STORE = "Google Play"
     /** The button on the update card and on the About page. */
-    const val GET = "Update"
+    val GET get() = tr("Update")
     val WHATS_NEW: String? = null
     private const val REQUEST = 7412
 
@@ -39,8 +39,8 @@ object StoreUpdates {
     /** True when [latest], as [latest] gave it, is newer than this install. */
     fun newer(latest: String, appVersion: String) = (latest.toIntOrNull() ?: 0) > BuildConfig.VERSION_CODE
 
-    fun notice(latest: String) = "A new version of Cubit is on Google Play."
-    fun detail(latest: String) = "A new version is on Google Play. It installs over this one and keeps your progress."
+    fun notice(latest: String) = tr("A new version of Cubit is on Google Play.")
+    fun detail(latest: String) = tr("A new version is on Google Play. It installs over this one and keeps your progress.")
     fun button(latest: String) = GET
 
     /** Play's own update screen, right over the game. If Play won't show it, its store page for Cubit instead. */

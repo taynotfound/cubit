@@ -8,6 +8,7 @@
         android:label="${appLabel}"
         android:appCategory="game"
         android:isGame="true"
+        android:localeConfig="@xml/locales_config"
         android:icon="@drawable/ic_launcher"
         android:theme="@style/Theme.Cubit">
         <receiver android:name=".ReminderReceiver" android:exported="false">

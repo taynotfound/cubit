@@ -26,7 +26,7 @@ class ReminderReceiver : BroadcastReceiver() {
         val streak = p.liveStreak(today)
         if (!p.streakReminder || p.dailyDone == today) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
-        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, "Daily reminder", NotificationManager.IMPORTANCE_DEFAULT))
+        if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel(CHANNEL, tr("Daily reminder"), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(ctx, 0, Intent(Intent.ACTION_VIEW, Uri.parse("cubit://daily/today"), ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, CHANNEL) else @Suppress("DEPRECATION") Notification.Builder(ctx))
@@ -59,14 +59,14 @@ class ReminderReceiver : BroadcastReceiver() {
 
 /** The reminder's title: the streak when there is one ("ends tonight" from 5 pm on), otherwise the cube. */
 fun reminderTitle(streak: Int, hour: Int) = when {
-    streak > 0 && hour >= 17 -> "Your $streak-day streak ends tonight"
-    streak > 0 -> "Keep your $streak-day streak going"
-    else -> "Today's daily cube is ready"
+    streak > 0 && hour >= 17 -> tr("Your {0}-day streak ends tonight", streak)
+    streak > 0 -> tr("Keep your {0}-day streak going", streak)
+    else -> tr("Today's daily cube is ready")
 }
 
 /** The line under it: [adventDoor] is today's unsolved advent door, if there is one. */
 fun reminderText(@Suppress("UNUSED_PARAMETER") today: Int, adventDoor: Int?) =
-    if (adventDoor != null) "Advent door $adventDoor is open too." else "One cube, the same for everyone. A minute or two."
+    if (adventDoor != null) tr("Advent door {0} is open too.", adventDoor) else tr("One cube, the same for everyone. A minute or two.")
 
 /** The hours the reminder can be set to. */
 val REMINDER_HOURS = intArrayOf(8, 12, 17, 19, 21)

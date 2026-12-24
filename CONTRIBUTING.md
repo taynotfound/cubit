@@ -46,10 +46,27 @@ Each flavour has its own `StoreUpdates.kt` (`app/src/<flavour>/`), so a build on
 | `GameView.kt` | The renderer (hand-rolled 3D on Canvas), camera, touch input and rules |
 | `MainActivity.kt` | Screens, sheets, rounds, saving and settings |
 | `Ui.kt`, `Sfx.kt`, `Net.kt`, `Prefs.kt` | Design kit (fonts, icons, flap boards), sound and haptics, the leaderboard client, settings and badges |
+| `I18n.kt`, `app/src/main/assets/i18n/` | Translations: `tr("…")` and one table a language |
 | `server/` | The Go leaderboard, which verifies every ranked run by replaying it |
 | `tools/` | Python scripts that synthesize the swoosh and the music |
 | `docs/` | The website (GitHub Pages) |
 | `fastlane/` | The store listing F-Droid reads |
+
+## Text and translations
+
+Cubit has no `strings.xml`. The English sentence in the code is the key:
+
+```kotlin
+toast(tr("Door {0} is open", door))
+```
+
+`tr` looks the sentence up in the table of the player's language (`app/src/main/assets/i18n/de.tsv`, `es.tsv`, `fr.tsv`, `pt.tsv`: the English, a tab, the translation) and fills in `{0}`, `{1}`… A sentence without a line is shown in English.
+
+- **Every text a player can read goes through `tr`**, with a line in each of the four tables. `I18nTest` fails until it has one, and names the lines that are missing or no longer used.
+- **Hand values over as `{0}`**, never as `$name` inside the text, and write each plural as its own sentence (`tr("{0} cube")`, `tr("{0} cubes")`) rather than adding an "s".
+- **Names kept as data stay English**: a round's label (`"Daily 5 Dec · full clear"`), a mode's name on the board, a pack's or a colourway's name in the settings. They are saved, compared and sent to the server that way. Show them with `trLabel(label)`, `mode.title`, `pack.title`, `theme.title`.
+- A space at the start or end of a text is written `\s` in a table, a line break `\n`.
+- To add a language: add it to `I18n.LANGS`, add its table, and check the split-flap signs still fit (`I18nTest.signsFitTheirCells`).
 
 ## House rules
 

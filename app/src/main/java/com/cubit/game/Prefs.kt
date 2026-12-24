@@ -6,7 +6,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** lives = 0 means unlimited; secPerArrow = 0 means no timer. */
-enum class Difficulty(val label: String, val lives: Int, val secPerArrow: Float, val xpMult: Float, val blurb: String) {
+enum class Difficulty(val label: String, val lives: Int, val secPerArrow: Float, val xpMult: Float, private val blurbEn: String) {
     ZEN("Zen", 0, 0f, 0.5f, "No lives · no timer"),
     EASY("Easy", 5, 0f, 1f, "5 lives · no timer"),
     NORMAL("Normal", 3, 4f, 1.3f, "3 lives · relaxed timer"),
@@ -21,6 +21,9 @@ enum class Difficulty(val label: String, val lives: Int, val secPerArrow: Float,
      *  "Twist" in server/verify.go; after Nightmare so saved ordinals stay put. */
     TWIST("Twist", 3, 4f, 1.5f, "Twist a face to turn its arrowheads · 3 lives · relaxed timer");
 
+    /** [label] is the mode's name as data: the boards and saved runs know it by that. [title] is what a screen shows. */
+    val title get() = tr(label)
+    val blurb get() = tr(blurbEn)
     fun timeLimitSec(arrows: Int) = if (secPerArrow == 0f) 0 else (10 + arrows * secPerArrow).toInt()
 }
 
@@ -45,7 +48,12 @@ val THEME_UNLOCKS = mapOf(6 to Achievement.TEN, 7 to Achievement.PERFECT, 8 to A
     14 to Achievement.ADVENT)
 
 /** A named set of hand-picked cubes (seeds chosen offline for how deep the pink arrow sits). */
-class Pack(val name: String, val blurb: String, val levels: List<LevelSpec>)
+class Pack(val name: String, private val blurbEn: String, val levels: List<LevelSpec>) {
+    /** [name] is the pack as data (progress is kept under it, links carry it); [title] is what a screen shows. A
+     *  player's own pack name isn't in any table and stays as typed. */
+    val title get() = tr(name)
+    val blurb get() = tr(blurbEn)
+}
 
 private fun pack(name: String, blurb: String, n: Int, maxLen: Int, vararg seeds: Long) = Pack(name, blurb, seeds.map { LevelSpec(n, maxLen, it) })
 
@@ -62,7 +70,7 @@ val PACKS = listOf(
 )
 
 /** Badges, checked after every win. [check] sees the prefs after this run's stats were added. */
-enum class Achievement(val title: String, val blurb: String, val check: (Prefs, RunFacts) -> Boolean) {
+enum class Achievement(private val titleEn: String, private val blurbEn: String, val check: (Prefs, RunFacts) -> Boolean) {
     FIRST("First train out", "Win your first level.", { p, _ -> p.solved >= 1 }),
     TEN("Regular", "Win 10 levels.", { p, _ -> p.solved >= 10 }),
     HUNDRED("Season ticket", "Win 100 levels.", { p, _ -> p.solved >= 100 }),
@@ -88,6 +96,10 @@ enum class Achievement(val title: String, val blurb: String, val check: (Prefs, 
     FULL_MONTH("Every day this month", "Solve every daily cube of a month, on the day or from the archive.", { p, _ -> p.fullMonth() }),
     ADVENT("Advent calendar", "Open all 24 doors of an advent calendar.", { p, _ -> p.adventDone }),
     SERIES("Full set", "Finish all ten cubes of a monthly series.", { p, _ -> p.seriesStamps.isNotEmpty() }),
+    GOLDS("First class", "Hold 10 gold medals on campaign levels.", { p, _ -> p.medals.count { it == '0' + Medals.GOLD } >= 10 });
+
+    val title get() = tr(titleEn)
+    val blurb get() = tr(blurbEn)
 }
 
 class Theme(
@@ -95,6 +107,8 @@ class Theme(
     /** Per-face transit-line colours used when "lines per side" is on, indexed by face (+x,-x,+y,-y,+z,-z). */
     val tints: IntArray = LINE_COLORS,
 ) {
+    /** [name] is the colourway as data (badges and settings know it by that); [title] is what a screen shows. */
+    val title get() = tr(name)
     val onAccent get() = if (Color.luminance(accent) > 0.45f) Color.rgb(14, 27, 61) else Color.WHITE
     val muted get() = mix(text, bg, 0.38f)
     val hairline get() = mix(text, bg, 0.82f)
@@ -163,6 +177,10 @@ class Prefs(ctx: Context) {
 
     var level: Int get() = sp.getInt("level", 1); set(v) = sp.edit().putInt("level", v).apply()
     var xp: Int get() = sp.getInt("xp", 0); set(v) = sp.edit().putInt("xp", v).apply()
+    /** The medal of every campaign level, a character each (see [Medals]). */
+    var medals: String get() = sp.getString("medals", "")!!; set(v) = sp.edit().putString("medals", v).apply()
+    /** The language the player picked (I18n.LANGS), or null to follow the phone. */
+    var language: String? get() = sp.getString(I18n.PREF, null); set(v) { sp.edit().apply { if (v == null) remove(I18n.PREF) else putString(I18n.PREF, v) }.commit() }
     var hints: Int get() = sp.getInt("hints", 5); set(v) = sp.edit().putInt("hints", v).apply()
     var name: String get() = sp.getString("name", "Player")!!; set(v) = sp.edit().putString("name", v).apply()
     var difficulty: Difficulty
@@ -442,7 +460,7 @@ class Prefs(ctx: Context) {
             .remove("weeklyDone").remove("parWins").remove("freezes").remove("dailyBest").remove("dailyBestDay").remove("dailyDays").remove("stats")
             .remove("endlessBest").remove("archiveDays").remove("dEndBest").remove("dEndDay").remove("savedRun")
             .apply { allPacks().forEach { remove("pack_" + it.name) } }
-            .apply { sp.all.keys.filter { it == "lessons" || it.startsWith("series") }.forEach { remove(it) } }.apply()
+            .apply { sp.all.keys.filter { it == "lessons" || it == "medals" || it.startsWith("series") }.forEach { remove(it) } }.apply()
         live.edit().clear().apply()
     }
 }

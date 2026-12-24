@@ -36,7 +36,7 @@ class TodayWidget : AppWidgetProvider() {
             val streak = p.liveStreak(today)
             return RemoteViews(ctx.packageName, R.layout.widget_today).apply {
                 setTextViewText(R.id.widget_streak, if (streak > 0) "🔥$streak" else "🟪")
-                setTextViewText(R.id.widget_streak_label, if (streak > 0) "day streak" else "Cubit")
+                setTextViewText(R.id.widget_streak_label, if (streak > 0) tr("day streak") else "Cubit")
                 setTextViewText(R.id.widget_title, title)
                 setTextViewText(R.id.widget_text, text)
                 setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(ctx, 2,
@@ -49,7 +49,7 @@ class TodayWidget : AppWidgetProvider() {
 
 /** The widget's two lines: what to do today, and a nudge (the advent door in December). */
 fun widgetLines(streak: Int, doneToday: Boolean, adventDoor: Int?): Pair<String, String> = when {
-    doneToday -> "Daily done ✓" to (if (adventDoor != null) "Advent door $adventDoor is still open." else "See you tomorrow for the next cube.")
-    streak > 0 -> "Daily cube waiting" to "Solve it to make it ${streak + 1} days." + if (adventDoor != null) " Door $adventDoor too." else ""
-    else -> "Today's daily cube" to (if (adventDoor != null) "And advent door $adventDoor. Tap to play." else "Same cube for everyone. Tap to play.")
+    doneToday -> tr("Daily done ✓") to (if (adventDoor != null) tr("Advent door {0} is still open.", adventDoor) else tr("See you tomorrow for the next cube."))
+    streak > 0 -> tr("Daily cube waiting") to tr("Solve it to make it {0} days.", streak + 1) + if (adventDoor != null) tr(" Door {0} too.", adventDoor) else ""
+    else -> tr("Today's daily cube") to (if (adventDoor != null) tr("And advent door {0}. Tap to play.", adventDoor) else tr("Same cube for everyone. Tap to play."))
 }

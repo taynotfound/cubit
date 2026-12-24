@@ -7,12 +7,12 @@
 <li>Uma campanha sem fim com cinco modos, do Zen (sem vidas, sem cronômetro) ao Expert (uma batida e acabou)</li>
 <li>O cubo cresce a cada vitória, de 10×10 a 18×18, com uma recompensa a cada novo tamanho</li>
 <li>Três pequenas metas por dia</li>
-<li>Nightmare, para quem vence no Expert: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
+<li>Pesadelo, para quem vence no Expert: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
 <li>Twist: gire uma face e todas as pontas de seta nela giram junto</li>
 <li>O World Cube: um cubo gigante que todos os jogadores limpam juntos, ao vivo</li>
 <li>Partidas sem fim, cubo após cubo, com uma partida compartilhada do dia</li>
 <li>Um cubo diário e um desafio semanal, iguais para todos, cada um com seu ranking, e um arquivo dos cubos passados</li>
-<li>Modo limpo: só um cubo de vidro transparente nas suas cores</li>
+<li>Modo Clean: só um cubo de vidro transparente nas suas cores</li>
 <li>Pacotes de quebra-cabeças, cubos de nome e jogo livre: qualquer cubo de 2×2 a 18×18</li>
 </ul>
 
@@ -28,4 +28,3 @@
 
 <p>Sem anúncios, sem contas e sem rastreamento. A rede só é usada para o ranking, se você ativar, e para verificar uma vez por dia se há uma versão nova, o que você pode desativar.</p>
 
-<p>Por enquanto o app está em inglês.</p>

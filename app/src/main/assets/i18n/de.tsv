@@ -1,0 +1,1077 @@
+# Cubit in German. One text a line: the English as the code has it, a tab, the translation.
+# {0}, {1} and %d are filled in by the app and must stay. \n is a line break, \s a space at the start or end.
+# A text with no line here is shown in English. The test I18nTest checks this file against the code.
+Open F-Droid	F-Droid öffnen
+Cubit {0} is on F-Droid.	Cubit {0} ist bei F-Droid.
+Version {0} is on F-Droid. Update it there, like any other app.	Version {0} ist bei F-Droid. Aktualisiere sie dort wie jede andere App.
+Get it	Holen
+Cubit {0} is out.	Cubit {0} ist da.
+Version {0} is out. It installs over this one and keeps your progress.	Version {0} ist da. Sie wird über diese installiert, dein Fortschritt bleibt.
+Download {0}	{0} laden
+All {0} doors done · Happy holidays!	Alle {0} Türchen fertig · Frohe Feiertage!
+Door {0} done · next one tomorrow	Türchen {0} fertig · morgen das nächste
+Door {0} is open	Türchen {0} ist offen
+\s· {0} to catch up	\s· {0} nachzuholen
+{0} door to catch up	{0} Türchen nachzuholen
+{0} doors to catch up	{0} Türchen nachzuholen
+Level {0}	Level {0}
+Daily {0}	Tageswürfel {0}
+Week of {0}	Woche vom {0}
+Free {0}	Frei {0}
+Advent door {0}	Adventstürchen {0}
+{0} series {1}	{0}-Reihe {1}
+Daily endless {0}	Tages-Endlos {0}
+Endless {0}	Endlos {0}
+{0}'s challenge	Challenge von {0}
+Cube of {0}	Namenswürfel {0}
+Star {0}	Stern {0}
++2 hints and a streak freeze	+2 Tipps und ein Serienschutz
++1 hint	+1 Tipp
+Clear 60 arrows	60 Pfeile abräumen
+Win 2 cubes	2 Würfel gewinnen
+Clear 120 arrows	120 Pfeile abräumen
+Win a campaign level	Kampagnenlevel gewinnen
+Win a cube without a bump	Würfel ohne Rempler gewinnen
+Clear 8 arrows in one combo	8 Pfeile in einer Combo abräumen
+Win 2 cubes without a hint	2 Würfel ohne Tipp gewinnen
+Clear 30 arrows in one cube	30 Pfeile in einem Würfel abräumen
+Clear 2 cubes in an endless run	2 Würfel in einem Endlos-Lauf abräumen
+Win a puzzle pack cube	Rätselpaket-Würfel gewinnen
+Solve a past daily cube	Früheren Tageswürfel lösen
+Win a custom cube	Wunschwürfel gewinnen
+Bombs	Bomben
+An orange core takes its neighbours along	Ein oranger Kern nimmt die Nachbarn mit
+The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.	Pfeile mit orangem Kern sind Bomben. Schick eine los, und jeder Pfeil, der sie berührt, geht mit.
+Look for a bomb in a crowded spot: one tap can open up a whole side.	Such eine Bombe an einer vollen Stelle: Einmal tippen kann eine ganze Seite freilegen.
+A bomb clears every arrow touching it, and a bomb caught in the blast goes off too. They never take the pink arrow's win away: use them to open up a crowded side.	Eine Bombe räumt jeden Pfeil ab, der sie berührt, und eine Bombe in der Explosion geht auch hoch. Den Sieg mit dem pinken Pfeil nehmen sie dir nie: Nutze sie, um eine volle Seite freizulegen.
+Two-way arrows	Doppelpfeile
+Two heads: it leaves either way	Zwei Spitzen: raus in beide Richtungen
+An arrow with two heads can leave either way. If its front is blocked, it backs out tail first.	Ein Pfeil mit zwei Spitzen kann in beide Richtungen hinaus. Ist er vorn blockiert, fährt er rückwärts raus.
+A two-way arrow only bumps when both of its ways are blocked.	Ein Doppelpfeil stößt nur an, wenn beide Richtungen blockiert sind.
+A two-way arrow leaves head first if it can and tail first if it can't. Hold one to see which way it will go.	Ein Doppelpfeil fährt vorwärts hinaus, wenn er kann, sonst rückwärts. Halte ihn gedrückt, um zu sehen, wohin er fährt.
+Wormholes	Wurmlöcher
+A ring leads straight through the cube	Ein Ring führt quer durch den Würfel
+A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.	Ein farbiger Ring ist ein Wurmloch. Ein Pfeil, der ihn erreicht, taucht durch den Würfel und kommt auf der anderen Seite aus dem gleichfarbigen Ring.
+Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.	Halte einen Pfeil gedrückt, um seinen ganzen Weg zu sehen, durch den Ring und weiter. Halte einen Ring gedrückt, um zu sehen, wohin er führt.
+An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.	Ein Pfeil behält im Wurmloch seine Richtung, also kann das Hindernis auf der anderen Würfelseite liegen. Halte den Pfeil gedrückt, und sein Weg scheint durch den Würfel.
+A friend	Ein Freund
+Shared pack	Geteiltes Paket
+Shared with you · {0} cubes	Mit dir geteilt · {0} Würfel
+cleared	abgeräumt
+freed	befreit
+{0} 🟪 {1} in {2} tap (par {3})	{0} 🟪 {1} in {2} Zug (Par {3})
+{0} 🟪 {1} in {2} taps (par {3})	{0} 🟪 {1} in {2} Zügen (Par {3})
+\s⭐ under par	\s⭐ unter Par
+💥 {0} bump	💥 {0} Rempler
+💥 {0} bumps	💥 {0} Rempler
+{0} pts	{0} Pkt.
+🔥 {0}-day streak	🔥 {0}-Tage-Serie
+Add me on Cubit: {0}	Füg mich bei Cubit hinzu: {0}
+Join the World Cube?	Beim World Cube mitmachen?
+It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.	Er läuft über die Cubit-Bestenliste, das schaltet also die weltweiten Bestenlisten ein: Auch dein Name und Level stehen dann dort.
+Turn on and join	Einschalten und mitmachen
+Not now	Nicht jetzt
+Fetching the World Cube…	Lade den World Cube…
+Couldn't reach the World Cube ({0})	World Cube nicht erreichbar ({0})
+Leave the World Cube	World Cube verlassen
+World Cube	World Cube
+Arrows left	Pfeile übrig
+Every arrow you clear is gone for everyone. Free the pink one to win the cube.	Jeder Pfeil, den du abräumst, ist für alle weg. Befreie den pinken, um den Würfel zu gewinnen.
+Reset camera, or find the last arrows	Kamera zurücksetzen oder letzte Pfeile finden
+Nobody has cleared an arrow on this cube yet. Be first.	Auf diesem Würfel hat noch niemand einen Pfeil abgeräumt. Mach den Anfang.
+{0} player on this cube	{0} Spieler auf diesem Würfel
+{0} players on this cube	{0} Spieler auf diesem Würfel
+\s· most:\s	\s· Top:\s
+\s· #{0} was freed by {1}	\s· #{0} befreit von {1}
+You freed World Cube #{0}! Your name is on it for good.	Du hast World Cube #{0} befreit! Dein Name steht für immer darauf.
+Someone just freed that one. Here's the new World Cube.	Den hat gerade jemand befreit. Hier ist der neue World Cube.
+World Cube #{0} was freed{1}. On to #{2}.	World Cube #{0} wurde{1} befreit. Weiter mit #{2}.
+\sby {0}	\svon {0}
+That challenge link is broken	Dieser Challenge-Link ist defekt
+That pack link is broken	Dieser Paket-Link ist defekt
+You already have a pack called {0}	Du hast schon ein Paket namens {0}
+{0} is in your puzzle packs	{0} ist in deinen Rätselpaketen
+That's your own code	Das ist dein eigener Code
+Friend added. Turn on global rankings to see their runs.	Freund hinzugefügt. Mit weltweiten Bestenlisten siehst du die Läufe.
+Friend added. They'll get your request once Cubit reaches the board.	Freund hinzugefügt. Die Anfrage geht raus, sobald Cubit die Bestenliste erreicht.
+No player has the code {0}. Check it with your friend.	Kein Spieler hat den Code {0}. Frag noch einmal nach.
+You and {0} are friends now	Du und {0} seid jetzt befreundet
+Added {0} · they'll get a request to add you back	{0} hinzugefügt · bekommt eine Anfrage, dich auch hinzuzufügen
+Cubit reached {0} players! The {1} colourway is yours: You → Look	Cubit hat {0} Spieler erreicht! Das Farbschema {1} gehört dir: Du → Aussehen
+Invite reward: +{0} hints and {1}. Thanks for bringing a friend!	Einladungsprämie: +{0} Tipps und {1}. Danke fürs Mitbringen!
+a streak freeze	ein Serienschutz
+{0} streak freezes	{0}× Serienschutz
+A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}	Ein Cubit-Rätselpaket für dich: {0}, {1} Würfel. {2}?pack={3}
+Share {0}	{0} teilen
+Cubit	Cubit
+Free the pink arrow	Befreie den pinken Pfeil
+Building a {0}×{1} cube	Baue {0}×{1}-Würfel
+LOADING	LADEN
+, selected	, ausgewählt
+, {0} friend request	, {0} Freundschaftsanfrage
+, {0} friend requests	, {0} Freundschaftsanfragen
+Back	Zurück
+{0}, level {1}. Your stats, badges and settings	{0}, Level {1}. Deine Statistik, Abzeichen und Einstellungen
+LV {0}	LV {0}
+Preview of level {0}	Vorschau auf Level {0}
+Saved level	Gespeichertes Level
+SAVED RUN	PAUSIERT
+LEVEL %03d	LEVEL %03d
+Continue	Weiter
+Play	Spielen
+{0} cube cleared	{0} Würfel abgeräumt
+{0} cubes cleared	{0} Würfel abgeräumt
+{0} arrows left	{0} Pfeile übrig
+Building the cube…	Baue den Würfel…
+{0} arrows	{0} Pfeile
+par {0}	Par {0}
+no lives	keine Leben
+{0} life	{0} Leben
+{0} lives	{0} Leben
+Discard saved level	Level verwerfen
+Discard saved level?	Gespeichertes Level verwerfen?
+Its progress is lost.	Der Fortschritt geht verloren.
+Keep it	Behalten
+Discard	Verwerfen
+Mode: {0}	Modus: {0}
+, full clear	, alles abräumen
+. {0}. Change it	. {0}. Ändern
+Mode	Modus
+\s· Full clear	\s· Alles abräumen
+Change	Ändern
+Today	Heute
+{0}-day streak	{0}-Tage-Serie
+Daily cube #{0}	Tageswürfel #{0}
+Done · next in {0}	Fertig · nächster in {0}
+Streak ends in {0}	Serie endet in {0}
+One cube for everyone	Ein Würfel für alle
+Again	Nochmal
+Weekly challenge	Wochenwürfel
+Done · resets Monday	Fertig · neu am Montag
+16×16 · earns a streak freeze	16×16 · bringt einen Serienschutz
+Advent calendar	Adventskalender
+{0} series	{0}-Reihe
+Your {0} in Cubit	Dein {0} in Cubit
+Your year in numbers	Dein Jahr in Zahlen
+Your year is ready!	Dein Jahr ist da!
+Today's goals	Tagesziele
+All done · +{0} hint	Alle fertig · +{0} Tipp
+{0} of {1} · +{2} XP each	{0} von {1} · je +{2} XP
+, done	, fertig
+, {0} of {1}	, {0} von {1}
+, not done yet	, noch offen
+. Opens it	. Öffnet die Seite
+Done	Fertig
+Win this for {0}	Dieser Sieg bringt {0}
+{0} levels to {1}	{0} Level bis {1}
+Next star: {0}	Nächster Stern: {0}
+Next cube size: {0}	Nächste Würfelgröße: {0}
+, {0} level away. It earns {1}. Opens cube sizes	, noch {0} Level. Bringt {1}. Öffnet Würfelgrößen
+, {0} levels away. It earns {1}. Opens cube sizes	, noch {0} Level. Bringt {1}. Öffnet Würfelgrößen
+Cube sizes	Würfelgrößen
+The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.	Der Würfel wächst mit deinen Siegen, von {0}×{1} bis {2}×{3}. Jede neue Größe bringt einen Tipp, die halbe und die volle Größe bringen zwei und einen Serienschutz. Bei voller Größe gibt es alle {4} Level einen Stern.
+Next: {0}, {1} level away, {2}	Als Nächstes: {0}, noch {1} Level, {2}
+Next: {0}, {1} levels away, {2}	Als Nächstes: {0}, noch {1} Level, {2}
+Next star	Nächster Stern
+Next size	Nächste Größe
+{0} level away · {1}	Noch {0} Level · {1}
+{0} levels away · {1}	Noch {0} Level · {1}
+Play level {0}	Level {0} spielen
+Levels and medals	Level und Medaillen
+{0} gold · {1} silver · {2} bronze	{0} Gold · {1} Silber · {2} Bronze
+Sizes	Größen
+where it starts	hier geht es los
+{0} by {1},\s	{0} mal {1},\s
+levels {0} to {1}	Level {0} bis {1}
+from level {0}	ab Level {0}
+, you are here	, du bist hier
+, reached	, erreicht
+Levels {0}–{1}	Level {0}–{1}
+From level {0}	Ab Level {0}
+You are here	Du bist hier
+Stars	Sterne
+Stars start at {0}×{1}: one for every {2} levels you win there.	Sterne gibt es ab {0}×{1}: einen für je {2} Level, die du dort gewinnst.
+No stars yet. The first is {0} level away.	Noch keine Sterne. Bis zum ersten ist es noch {0} Level.
+No stars yet. The first is {0} levels away.	Noch keine Sterne. Bis zum ersten sind es noch {0} Level.
+{0} star so far. Every fourth one earns two hints and a streak freeze.	Bisher {0} Stern. Jeder vierte bringt zwei Tipps und einen Serienschutz.
+{0} stars so far. Every fourth one earns two hints and a streak freeze.	Bisher {0} Sterne. Jeder vierte bringt zwei Tipps und einen Serienschutz.
+Levels	Level
+Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one.	Jedes gewonnene Level behält eine Medaille: Bronze für einen Sieg, Silber ohne Rempler, Gold ohne Rempler und ohne Tipp mit Par-Zügen. Tippe ein Level an, um es für eine bessere noch einmal zu spielen.
+Win your first level and it shows up here.	Gewinne dein erstes Level, dann erscheint es hier.
+Gold	Gold
+Silver	Silber
+Bronze	Bronze
+{0}×{1} · levels {2}–{3}	{0}×{1} · Level {2}–{3}
+{0} of {1} gold	{0} von {1} Gold
+Level {0},\s	Level {0},\s
+gold medal	Goldmedaille
+silver medal	Silbermedaille
+bronze medal	Bronzemedaille
+. Plays it again	. Spielt es noch einmal
+This week: {0} of 7 daily cubes solved	Diese Woche: {0} von 7 Tageswürfeln gelöst
+MTWTFSS	MDMDFSS
+Explore	Entdecken
+Together	Gemeinsam
+One giant cube, cleared by everyone	Ein Riesenwürfel, von allen abgeräumt
+Join	Mitmachen
+Community cubes	Community-Würfel
+Made by players. Make your own too	Von Spielern gebaut. Bau auch einen
+On your own	Allein
+Endless	Endlos
+Cube after cube · best {0}	Würfel um Würfel · Rekord {0}
+Cube after cube, each a little bigger	Würfel um Würfel, jeder etwas größer
+Puzzle packs	Rätselpakete
+{0} packs of picked cubes	{0} Pakete ausgesuchter Würfel
+\s· {0} done	\s· {0} fertig
+Past dailies	Tagesarchiv
+{0} still open from the last 30 days	{0} noch offen aus den letzten 30 Tagen
+All caught up	Alles nachgeholt
+Custom cube	Wunschwürfel
+Any size, from a name, or a level again	Jede Größe, aus Namen oder ein altes Level
+Help	Hilfe
+How to play	So geht's
+The tutorial and every gesture	Das Tutorial und alle Gesten
+Dismiss	Ausblenden
+New version	Neue Version
+Testers wanted	Tester gesucht
+Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.	Cubit braucht Tester, um auf Google Play zu kommen: 15 Leute, die es 14 Tage installiert lassen. Hast du eine Minute? Der Link zum Mitmachen kommt per E-Mail von {0}.
+Help out	Mithelfen
+Signed up to test?	Zum Testen angemeldet?
+The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.	Der Link zum Google-Play-Test kommt per E-Mail von {0}. Nicht im Posteingang? Schau im Spam nach. Als Tester zählst du erst, wenn du über diesen Link beigetreten bist.
+How	Anleitung
+You finished #{0} of {1} on yesterday's cube.	Du warst #{0} von {1} beim gestrigen Würfel.
+{0} players solved yesterday's cube.	{0} Spieler haben den gestrigen Würfel gelöst.
+Yesterday	Gestern
+{0} Today's is waiting.	{0} Der heutige wartet.
+Friends	Freunde
+{0} added you as a friend.	{0} hat dich als Freund hinzugefügt.
+\s{0} more in Ranks → Friends.	\s{0} weitere unter Ränge → Freunde.
+Add back	Annehmen
+How many lives and how much time you get. It applies to every cube you start.	Wie viele Leben und wie viel Zeit du bekommst. Gilt für jeden Würfel, den du startest.
+×%.1f XP	×%.1f XP
+Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.	Gewinne ein Level auf Experte, und Albtraum öffnet sich: Jeder Pfeil läuft einmal ganz um den Würfel, bevor er ihn verlässt.
+Goal	Ziel
+Full clear	Alles abräumen
+Clear every arrow, not just the way out. The pink one has to leave last.	Räume jeden Pfeil ab, nicht nur den Weg hinaus. Der pinke muss als letzter gehen.
+Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.	Tippe einen Pfeil an, und er gleitet vom Würfel, wenn nichts im Weg ist. Räume dem pinken den Weg frei und tippe ihn dann an, um zu gewinnen.
+Play the tutorial	Tutorial spielen
+Lessons · the special arrows	Lektionen · die Spezialpfeile
+\s· done	\s· fertig
+Controls	Steuerung
+Tap an arrow	Pfeil antippen
+It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.	Er gleitet vom Würfel, wenn sein Weg frei ist. Wenn nicht, stößt er an, und was ihn aufhält, leuchtet rot.
+Hold an arrow	Pfeil halten
+Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.	Zeigt seinen Weg, ohne ihn anzutippen: grün, wenn er frei ist, rot, wenn etwas im Weg ist. Der Weg scheint durch den Würfel und bleibt beim Drehen sichtbar, bis du wieder tippst.
+Hold a wormhole	Wurmloch halten
+Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.	Zeigt den Ring, zu dem es führt, quer durch den Würfel. Ein Pfeil kommt dort in derselben Richtung heraus, in der er hineinging.
+Drag	Ziehen
+Turns the cube. Let go mid-swipe and it coasts.	Dreht den Würfel. Lass im Schwung los, und er dreht weiter.
+Pinch	Finger spreizen
+Zooms in and out. Two fingers together move the cube around.	Zoomt hinein und heraus. Zwei Finger zusammen verschieben den Würfel.
+Double-tap beside the cube	Doppelt neben den Würfel tippen
+Flips it round, so you see the three sides that were hidden.	Dreht ihn um, sodass du die drei verdeckten Seiten siehst.
+Two-finger tap	Mit zwei Fingern tippen
+In Zen and Clean: takes back your last move.	In Zen und Clean: nimmt deinen letzten Zug zurück.
+The lamp button	Die Lampentaste
+A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.	Ein Tipp: Er beleuchtet einen Pfeil, der hinaus kann, und dreht den Würfel zu ihm. Tipps verdienst du mit jeder neuen Würfelgröße, beim Levelaufstieg, mit perfekten Läufen, bei Tageswürfeln und mit den drei Tageszielen.
+The target button	Die Zieltaste
+Resets the camera. With six arrows or fewer left, it turns the cube to them instead.	Setzt die Kamera zurück. Sind höchstens sechs Pfeile übrig, dreht sie den Würfel stattdessen zu ihnen.
+You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.	Du → Aussehen hat ein Raster: ein Punkt auf jedem leeren Feld, um den Weg eines Pfeils zur Kante zu verfolgen. Du → Barrierefreiheit hat Vorsichtiges Tippen: Das erste Tippen zeigt den Weg eines Pfeils, das zweite schickt ihn los.
+Ten picked cubes each, easiest first, with the pink arrow buried deep.	Je zehn ausgesuchte Würfel, die leichtesten zuerst, mit tief vergrabenem pinkem Pfeil.
+{0}, {1} of {2} done. Play\s	{0}, {1} von {2} fertig. Spiele\s
+it again	es noch einmal
+cube {0}	Würfel {0}
+All {0} done	Alle {0} fertig
+{0} of {1} done	{0} von {1} fertig
+Share	Teilen
+Remove	Entfernen
+Remove {0}?	{0} entfernen?
+Its cubes and progress go. You can open its link again to get it back.	Die Würfel und der Fortschritt gehen verloren. Über den Link bekommst du es zurück.
+Save any cube you've won into My pack from the win sheet, then share the pack as a link.	Speichere gewonnene Würfel nach dem Sieg in „Mein Paket“ und teile das Paket dann als Link.
+Any cube you like. It doesn't move your level and earns 60% XP.	Jeder Würfel, den du magst. Er ändert dein Level nicht und bringt 60 % XP.
+Pick a size	Größe wählen
+Cube size	Würfelgröße
+Longest arrow	Längster Pfeil
+Play a random cube	Zufallswürfel spielen
+From a name	Aus einem Namen
+Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.	Jeder Name ergibt einen Würfel: denselben für alle, die ihn eintippen. Probier deinen und fordere dann jemanden heraus, dich darauf zu schlagen.
+A name, like {0}	Ein Name, etwa {0}
+Type a name first	Gib erst einen Namen ein
+Can you clear the Cubit cube made from "{0}"? {1}?n={2}	Schaffst du den Cubit-Würfel aus „{0}“? {1}?n={2}
+Share this name cube	Namenswürfel teilen
+A level again	Ein Level nochmal
+Any level you've reached, as free roam.	Jedes erreichte Level, als freies Spiel.
+Level 1 to {0}	Level 1 bis {0}
+Pick a level from 1 to {0}	Wähle ein Level von 1 bis {0}
+Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.	Würfel um Würfel, jeder etwas größer. Deine Leben nimmst du mit, und zwischen den Würfeln wählst du ein Leben, 15 Sekunden oder einen Tipp.
+{0} cube	{0} Würfel
+{0} cubes	{0} Würfel
+Can't reach the board ({0}).	Bestenliste nicht erreichbar ({0}).
+Player LV {0}	Spieler-LV {0}
+cube	Würfel
+cubes	Würfel
+Today's run · the same cubes for everyone	Lauf des Tages · dieselben Würfel für alle
+Today's run again	Lauf des Tages nochmal
+Play today's run	Lauf des Tages spielen
+Your best today: {0}.	Dein Rekord heute: {0}.
+A run of your own · random cubes	Dein eigener Lauf · Zufallswürfel
+New endless run	Neuer Endlos-Lauf
+Your best: {0}.	Dein Rekord: {0}.
+With global rankings on (You → Rankings and privacy), today's board shows up here.	Mit weltweiten Bestenlisten (Du → Bestenlisten und Datenschutz) erscheint hier die heutige Bestenliste.
+Loading today's board…	Lade die heutige Bestenliste…
+Nobody has played today's run yet. Be first.	Den Lauf des Tages hat noch niemand gespielt. Mach den Anfang.
+Your {0}	Dein {0}
+Cubit Wrapped	Cubit Wrapped
+You were one of %,d players on the board. Thank you for playing!	Du warst einer von %,d Spielern auf der Bestenliste. Danke fürs Spielen!
+Share my year	Mein Jahr teilen
+My {0}	Mein {0}
+Add me · {0}	Füg mich hinzu · {0}
+Share your year	Dein Jahr teilen
+Cube maker	Würfelwerkstatt
+Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.	Wähle die Regeln, würfle neu, bis er dir gefällt, und veröffentliche ihn dann für alle oder schick ihn Freunden.
+Preview of your cube	Vorschau deines Würfels
+Building…	Baue…
+{0}×{1}  ·  {2} arrows  ·  par {3}	{0}×{1}  ·  {2} Pfeile  ·  Par {3}
+\s ·  special arrows	\s ·  Spezialpfeile
+Special arrows	Spezialpfeile
+Bombs, two-way arrows and wormholes.	Bomben, Doppelpfeile und Wurmlöcher.
+Reroll	Neu würfeln
+Give it a title	Gib ihm einen Titel
+Play it	Spielen
+Publish to Community cubes	Für alle veröffentlichen
+Give it a title first (2 letters or more)	Gib ihm erst einen Titel (mindestens 2 Buchstaben)
+Publishing needs global rankings: You → Rankings and privacy	Veröffentlichen braucht weltweite Bestenlisten: Du → Bestenlisten und Datenschutz
+Now playtest {0}: clear it once and it goes live	Jetzt der Testlauf für {0}: Räume ihn einmal ab, dann geht er live
+Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.	Bevor ein Würfel live geht, räumst du ihn einmal selbst ab: dein Testlauf. Deine Zeit steht auf seiner Karte.
+Send as a link	Als Link senden
+A cube for you	Ein Würfel für dich
+I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}	Ich habe einen Cubit-Würfel gebaut: {0}. Schaffst du ihn?\n{1}?pack={2}
+Share your cube	Deinen Würfel teilen
+Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.	Würfel, die Spieler in der Würfelwerkstatt gebaut haben, jeder zuerst vom Erbauer abgeräumt. Tippe einen an, um ihn zu spielen, und sag dann, wie schwer er war.
+Top	Top
+New	Neu
+Mine	Meine
+Loading…	Lade…
+Make a cube	Würfel bauen
+Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish.	Deine Würfel liegen auf der Bestenliste: Schalte zum Veröffentlichen die weltweiten Bestenlisten ein (Du → Bestenlisten und Datenschutz).
+Can't reach the board ({0}). Try again later.	Bestenliste nicht erreichbar ({0}). Versuch es später noch einmal.
+You haven't published a cube yet.	Du hast noch keinen Würfel veröffentlicht.
+No cubes yet. Make the first one!	Noch keine Würfel. Bau den ersten!
+\s· page {0} of {1}	\s· Seite {0} von {1}
+Previous	Zurück
+More	Mehr
+{0} by {1}, {2} by {3}, {4} likes	{0} von {1}, {2} mal {3}, {4} Likes
+, cleared	, abgeräumt
+, needs your playtest	, braucht deinen Testlauf
+★ Pick	★ Auswahl
+by {0}	von {0}
+maker %d:%02d	Erbauer %d:%02d
+feels {0} ({1})	wirkt {0} ({1})
+{0} cleared	{0}× abgeräumt
+✓ you	✓ du
+Needs your playtest · tap to play it. It goes live once you clear it	Braucht deinen Testlauf · zum Spielen tippen. Geht live, sobald du ihn abräumst
+Playtested · waiting for a moderator before it goes live	Getestet · wartet auf einen Moderator, bevor er live geht
+Hidden after reports · a moderator will look	Nach Meldungen ausgeblendet · ein Moderator prüft es
+Unlike	Gefällt mir nicht mehr
+Like	Gefällt mir
+Likes need global rankings	Likes brauchen weltweite Bestenlisten
+Remove {0}	{0} entfernen
+Report {0}	{0} melden
+It leaves Community cubes for everyone.	Er verschwindet für alle aus den Community-Würfeln.
+Report {0}?	{0} melden?
+If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.	Ist der Titel unhöflich oder verletzend, wird er nach einigen Meldungen ausgeblendet, bis ein Moderator ihn prüft.
+Cancel	Abbrechen
+Report	Melden
+Thanks, reported	Danke, gemeldet
+How hard was it?	Wie schwer war er?
+Easy	Leicht
+Just right	Genau richtig
+Hard	Schwer
+{0}, rate {1}	{0}, {1} bewerten
+Tap a day to play its cube. Past ones don't touch your streak.	Tippe einen Tag an, um seinen Würfel zu spielen. Frühere ändern deine Serie nicht.
+Earlier month	Früherer Monat
+Later month	Späterer Monat
+solved on the day	am Tag gelöst
+solved later	später gelöst
+not solved, tap to play	nicht gelöst, zum Spielen tippen
+not available	nicht verfügbar
+{0} solved this month	{0} diesen Monat gelöst
+\s· {0} missed, still open	\s· {0} verpasst, noch offen
+\s· filled: on the day · ring: later	\s· gefüllt: am Tag · Ring: später
+Stats	Statistik
+Cubes cleared	Würfel abgeräumt
+Arrows cleared	Pfeile abgeräumt
+Campaign level	Kampagnenlevel
+Full-size stars	Sterne bei voller Größe
+Monthly series finished	Monatsreihen geschafft
+Days with all goals done	Tage mit allen Zielen
+Wins on par	Siege auf Par
+Best daily streak	Beste Tagesserie
+Daily cube · last five weeks	Tageswürfel · letzte fünf Wochen
+solved	gelöst
+not yet	noch nicht
+not solved	nicht gelöst
+{0} daily cube solved	{0} Tageswürfel gelöst
+{0} daily cubes solved	{0} Tageswürfel gelöst
+{0}-day streak (best {1})	{0}-Tage-Serie (Rekord {1})
+{0} streak freeze	{0}× Serienschutz
+\s· best {0} on {1}	\s· Bestwert {0} am {1}
+By mode	Nach Modus
+Finish a level and your record shows up here.	Beende ein Level, und deine Bilanz erscheint hier.
+{0} won · {1} lost	{0} gewonnen · {1} verloren
+best %d:%02d	Bestzeit %d:%02d
+avg %d:%02d	Ø %d:%02d
+%.1f bumps a win	%.1f Rempler pro Sieg
+Badges	Abzeichen
+, you	, du
+. Has a profile	. Hat ein Profil
+{0} (you)	{0} (du)
+Profile	Profil
+Dev	Dev
+Cubit's developer	Hat Cubit entwickelt
+Made Cubit	Hat Cubit gemacht
+Add the developer	Cubit-Dev hinzufügen
+{0} made Cubit and would love to be your friend · {1}	{0} hat Cubit gemacht und wäre gern mit dir befreundet · {1}
+Add	Hinzufügen
+Loading the profile…	Lade das Profil…
+No profile	Kein Profil
+This player hasn't made a public profile, or switched it off.	Dieser Spieler hat kein öffentliches Profil oder hat es abgeschaltet.
+Player LV {0} · {1} XP	Spieler-LV {0} · {1} XP
+\s· since\s	\s· seit\s
+Ranked runs	Wertungsläufe
+Levels won	Level gewonnen
+Daily cubes	Tageswürfel
+Daily streak	Tagesserie
+Endless best	Endlos-Rekord
+World Cubes cleared	World Cubes abgeräumt
+World Cubes won	World Cubes gewonnen
+Clean runs	Clean-Läufe
+Best runs	Beste Läufe
+{0} · {1}×{2} · {3} arrows	{0} · {1}×{2} · {3} Pfeile
+points	Punkte
+Badges · {0}	Abzeichen · {0}
+Developer	Cubit-Dev
+Add as a friend	Als Freund hinzufügen
+Share this profile	Profil teilen
+{0} on Cubit: {1}?c={2}	{0} bei Cubit: {1}?c={2}
+{0} of {1} badges. They live on this phone.	{0} von {1} Abzeichen. Sie liegen auf diesem Handy.
+, earned	, verdient
+, locked	, gesperrt
+Open profile	Profil öffnen
+Best run · {0} points	Bester Lauf · {0} Punkte
+{0} has no runs on the board yet.	{0} hat noch keine Läufe auf der Bestenliste.
+Remove friend	Freund entfernen
+You can add them again with their code.	Mit dem Code kannst du die Person wieder hinzufügen.
+Keep	Behalten
+Road to %,d	Nächster Halt: %,d
+We made it! The {0} colourway is open for everyone.	Geschafft! Das Farbschema {0} ist für alle offen.
+At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.	Bei %,d Spielern bekommen alle das Farbschema {0}. Lade jemanden ein, und ihr bekommt beide 2 Tipps und einen Serienschutz.
+Invite a friend	Freunde einladen
+Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}	Spiel Cubit mit mir! Ein kostenloses Rätselspiel ohne Werbung. Füg meinen Freundescode {0} hinzu, und wir bekommen beide eine Belohnung: {1}?f={2}
+Ranks	Ränge
+{0}, player level {1}, added you as a friend	{0}, Spielerlevel {1}, hat dich als Freund hinzugefügt
+Player LV {0} · added you	Spieler-LV {0} · hat dich hinzugefügt
+Ignore {0}	{0} ignorieren
+Your friend code {0}. Tap to copy	Dein Freundescode {0}. Zum Kopieren tippen
+Cubit friend code	Cubit-Freundescode
+Friend code copied	Freundescode kopiert
+Your friend code · tap to copy	Dein Freundescode · zum Kopieren tippen
+Add me on Cubit: my friend code is {0}. {1}?f={2}	Füg mich bei Cubit hinzu: Mein Freundescode ist {0}. {1}?f={2}
+Share your friend code	Freundescode teilen
+Friends need global rankings. Turn them on to swap codes.	Freunde brauchen weltweite Bestenlisten. Schalte sie ein, um Codes zu tauschen.
+Couldn't get your friend code ({0}). Try again later.	Freundescode nicht abrufbar ({0}). Versuch es später noch einmal.
+Getting your friend code…	Hole deinen Freundescode…
+Friend requests · {0}	Freundschaftsanfragen · {0}
+Friend's code, like AB12-CD34	Freundescode, etwa AB12-CD34
+A friend code is 8 letters and digits, like AB12-CD34	Ein Freundescode hat 8 Buchstaben und Ziffern, etwa AB12-CD34
+Already in your friends	Schon in deinen Freunden
+Your friends	Deine Freunde
+Loading your friends…	Lade deine Freunde…
+No friends yet. Share your code, or add theirs above.	Noch keine Freunde. Teile deinen Code oder gib oben einen ein.
+Player LV {0} ·\s	Spieler-LV {0} ·\s
+best {0} · {1}	Bestwert {0} · {1}
+no runs yet	noch keine Läufe
+Not found: {0}. Check the code with your friend.	Nicht gefunden: {0}. Frag noch einmal nach dem Code.
+This week	Diese Woche
+Leagues need global rankings. Turn them on to join one.	Ligen brauchen weltweite Bestenlisten. Schalte sie ein, um mitzumachen.
+Loading your league…	Lade deine Liga…
+{0} league · ends in {1}	{0}-Liga · endet in {1}
+Ends in {0}	Endet in {0}
+Last week you finished #{0} of {1}.	Letzte Woche warst du #{0} von {1}.
+{0} Promoted to {1}!	{0} Aufstieg in {1}!
+the next league	die nächste Liga
+{0} Down to {1}: win it back this week.	{0} Abstieg in {1}: Kämpf dich diese Woche zurück.
+the league below	die Liga darunter
+{0} You stay in {1}.	{0} Du bleibst in {1}.
+your league	deiner Liga
+League	Liga
+Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.	Sammle diese Woche XP in Wertungsläufen. Die besten {0} deiner Gruppe steigen eine Liga auf, die letzten {1} steigen ab. Eine Gruppe hat bis zu 20 Spieler.
+You're not in a group yet. Finish any ranked run this week to join one.	Du bist noch in keiner Gruppe. Beende diese Woche einen Wertungslauf, um in eine zu kommen.
+↑ Promotion zone above	↑ Aufstiegszone darüber
+↓ Relegation zone below	↓ Abstiegszone darunter
+\s· {0} clean run	\s· {0} Clean-Lauf
+\s· {0} clean runs	\s· {0} Clean-Läufe
+{0} XP	{0} XP
+Player LV {0} · this device	Spieler-LV {0} · dieses Gerät
+Nobody has solved today's cube yet. Be first.	Den heutigen Würfel hat noch niemand gelöst. Mach den Anfang.
+Nobody has finished this week's challenge yet.	Den Wochenwürfel hat noch niemand geschafft.
+No runs on the board yet. Clear a level to be first.	Noch keine Läufe auf der Bestenliste. Gewinne ein Level und mach den Anfang.
+The same cubes for everyone	Dieselben Würfel für alle
+\s· this device	\s· dieses Gerät
+Today's cube	Heutiger Würfel
+Play it to get on the board	Spiel ihn für die Bestenliste
+Daily cube · {0}	Tageswürfel · {0}
+Weekly challenge · week of {0}	Wochenwürfel · Woche vom {0}
+Global rankings are off. You're seeing this device only.	Die weltweiten Bestenlisten sind aus. Du siehst nur dieses Gerät.
+Daily and weekly boards	Tages- und Wochenlisten
+The same cube for everyone. See where your taps and time land.	Derselbe Würfel für alle. Sieh, wo du mit Zügen und Zeit landest.
+Leagues and friends	Ligen und Freunde
+A weekly league of 20 players, and friends to race as ghosts.	Eine Wochenliga mit 20 Spielern und Freunde, gegen deren Geister du antrittst.
+The World Cube	Der World Cube
+One giant cube every player clears together, live.	Ein Riesenwürfel, den alle Spieler gemeinsam live abräumen.
+Only your name, level and runs go to the board. No email, no account.	Nur dein Name, dein Level und deine Läufe gehen an die Bestenliste. Keine E-Mail, kein Konto.
+Turn on global rankings	Bestenlisten einschalten
+Loading the board…	Lade die Bestenliste…
+Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.	Cubit erreicht das Internet nicht. Wenn du online bist, ist wohl der Netzwerkzugriff der App aus: Erlaube unter GrapheneOS die Netzwerk-Berechtigung für Cubit. Vorerst siehst du dieses Gerät.
+Open app permissions	App-Berechtigungen öffnen
+Retry	Nochmal
+Can't reach the board ({0}). Showing this device.	Bestenliste nicht erreichbar ({0}). Du siehst dieses Gerät.
+Global board · top {0} of {1} players	Weltweite Bestenliste · Top {0} von {1} Spielern
+Global board · {0} players	Weltweite Bestenliste · {0} Spieler
+Players	Spieler
+Best	Beste
+You	Du
+Player level {0}	Spieler-LV {0}
+Rename	Umbenennen
+{0} / {1} XP to level {2}	{0} / {1} XP bis Level {2}
+Streak	Serie
+Cubes	Würfel
+Hints	Tipps
+Wins, times and your daily calendar	Siege, Zeiten und dein Tageskalender
+{0} of {1} earned	{0} von {1} verdient
+Settings	Einstellungen
+Look	Aussehen
+{0} colourway, arrows, grid	Farbschema {0}, Pfeile, Raster
+Sound and touch	Ton und Haptik
+Sound	Ton
+music	Musik
+vibration	Vibration
+{0} on	{0} an
+{0} off	{0} aus
+Language	Sprache
+\s· follows the phone	\s· wie das Handy
+Daily reminder	Tägliche Erinnerung
+On ·\s	An ·\s
+Off	Aus
+Accessibility	Barrierefreiheit
+Stripe, left-handed, high contrast	Streifen, Linkshänder, hoher Kontrast
+Rankings and privacy	Bestenlisten und Datenschutz
+Global rankings on	Bestenlisten an
+\s· public profile	\s· öffentliches Profil
+Rankings off · all stays on this phone	Bestenlisten aus · alles bleibt lokal
+Backup and reset	Backup und Zurücksetzen
+Move your progress to another phone	Fortschritt auf ein anderes Handy mitnehmen
+About	Info
+Version {0}, what's new, links	Version {0}, Neuigkeiten, Links
+Cubit {0} · by Tay März · MIT	Cubit {0} · von Tay März · MIT
+Cubit {0} by Tay März, taymaerz.de	Cubit {0} von Tay März, taymaerz.de
+{0} am	{0} Uhr
+noon	12 Uhr
+{0} pm	{0} Uhr nachm.
+Your name	Dein Name
+Up to 16 characters. It's the name on the boards when global rankings are on.	Bis zu 16 Zeichen. So heißt du auf den Bestenlisten, wenn die weltweiten Bestenlisten an sind.
+Save	Speichern
+Colourway	Farbschema
+{0} colourway	Farbschema {0}
+{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.	Farbschema {0}, gesperrt. Öffnet sich für alle, wenn Cubit {1} Spieler erreicht.
+Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!	Nächster Halt {0}: {1} öffnet sich für alle, wenn Cubit {2} Spieler hat. Lade Freunde ein unter Ränge → Freunde!
+{0} colourway, locked. Earn the {1} badge.	Farbschema {0}, gesperrt. Verdiene das Abzeichen {1}.
+Earn the "{0}" badge to unlock {1}: {2}	Verdiene das Abzeichen „{0}“ für {1}: {2}
+Faded colourways open as you earn badges.	Blasse Farbschemata öffnen sich mit Abzeichen.
+Arrow colour	Pfeilfarbe
+Colourway default	Standard des Farbschemas
+Arrow colour {0}	Pfeilfarbe {0}
+Arrow weight	Pfeilstärke
+Lines per side	Linien je Seite
+Colour each face like a transit line so you always know which side you're on.	Färbt jede Seite wie eine Bahnlinie, damit du immer weißt, auf welcher du bist.
+Side dots	Würfelaugen
+Faint dice dots on each face. Opposite sides add up to seven.	Blasse Würfelaugen auf jeder Seite. Gegenüberliegende Seiten ergeben zusammen sieben.
+Grid	Raster
+A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.	Ein blasser Punkt auf jedem leeren Feld, damit der Weg eines Pfeils zur Kante leicht zu verfolgen ist.
+Lighter effects	Weniger Effekte
+Fewer shadows, sparks and pulses, so the game runs smoother on older phones.	Weniger Schatten, Funken und Pulsieren, damit das Spiel auf älteren Handys flüssiger läuft.
+Plain cubes	Schlichte Würfel
+Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.	Nur Pfeile und Würfel: keine Bomben, Doppelpfeile oder Wurmlöcher. Der World Cube bleibt für alle, wie er ist.
+Sound effects	Soundeffekte
+Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.	Zischen, Rempler, klappernde Anzeigetafeln und die Fanfare, wenn der pinke Pfeil freikommt.
+Music	Musik
+A quiet loop under the menus and a slightly busier one while you play.	Eine ruhige Schleife in den Menüs und eine etwas lebhaftere beim Spielen.
+Music volume	Musiklautstärke
+Vibration	Vibration
+Taps, slides, bumps and the win, felt as well as heard.	Tippen, Gleiten, Rempler und der Sieg, spürbar und hörbar.
+Cubit speaks five languages. The names of other players, their cubes and the changelog stay as they were written.	Cubit spricht fünf Sprachen. Namen anderer Spieler, ihre Würfel und das Changelog bleiben, wie sie geschrieben wurden.
+Follow the phone	Wie das Handy
+One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.	Eine Benachrichtigung am Tag zur gewählten Zeit, nur wenn der heutige Würfel noch nicht gelöst ist, mit deiner Serie, falls du eine hast. Sonst nichts, niemals.
+Remind me at	Erinnere mich um
+Remind me	Erinnere mich
+Your streak is {0} day right now.	Deine Serie steht bei {0} Tag.
+Your streak is {0} days right now.	Deine Serie steht bei {0} Tagen.
+Mark the pink arrow	Pinken Pfeil markieren
+A stripe down the target, so it stands out without relying on colour.	Ein Streifen längs über das Ziel, damit es auch ohne Farbe auffällt.
+Left-handed	Linkshänder
+Mirror the in-game controls: close on the right, the camera button on the left.	Spiegelt die Bedienelemente im Spiel: Schließen rechts, Kamerataste links.
+Careful taps	Vorsichtiges Tippen
+The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.	Das erste Tippen auf einen Pfeil zeigt nur seinen Weg. Tippe noch einmal, um ihn loszuschicken, damit ein Ausrutscher nie ein Leben kostet.
+High contrast	Hoher Kontrast
+The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.	Das Farbschema Kontrast: schwarz-weiß, mit Linienfarben, die auch bei Farbenblindheit unterscheidbar bleiben.
+Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.	Die Pfeilstärke unter Aussehen geht für kleine Bildschirme bis 14. Cubit folgt auch der Schriftgröße des Systems und der Einstellung „Animationen entfernen“.
+Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.	Cubit funktioniert komplett offline: kein Konto, keine E-Mail, keine Werbung, keine Tracker. Dieses Handy verlässt nur, was du hier einschaltest.
+Global rankings	Weltweite Bestenlisten
+Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.	Sendet deinen Namen, dein Level und deine Läufe an die gemeinsame Cubit-Bestenliste: Tageslisten, Ligen, Freunde, Community-Würfel und der World Cube.
+Public profile	Öffentliches Profil
+A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.	Eine Seite, die jeder mit deinem Link sehen kann: Name, Level, Abzeichen, Serie und beste Läufe. Aus nimmt sie vom Netz.
+Couldn't reach the board ({0}). Try the switch again later.	Bestenliste nicht erreichbar ({0}). Versuch den Schalter später noch einmal.
+Share my profile	Mein Profil teilen
+My Cubit profile: {0}?c={1}	Mein Cubit-Profil: {0}?c={1}
+Share your profile	Dein Profil teilen
+Couldn't reach the board ({0})	Bestenliste nicht erreichbar ({0})
+Send crash reports	Absturzberichte senden
+If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.	Sendet bei einem Absturz, was schiefging (App- und Android-Version, Handymodell, der Fehler), ohne etwas, das dich identifiziert. Nur solange die weltweiten Bestenlisten an sind.
+One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.	Eines fragt das Netz von selbst: eine tägliche Prüfung auf eine neue Version. Sie sendet nichts über dich, und Du → Info schaltet sie aus.
+Your data	Deine Daten
+Privacy policy	Datenschutzerklärung
+Delete my data from the board	Meine Daten von der Bestenliste löschen
+Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.	Sind die weltweiten Bestenlisten aus, wird nichts Neues mehr gesendet. Die Löschseite erklärt, wie du entfernen lässt, was schon auf der Bestenliste steht.
+A backup holds your progress, settings and your place on the board. Keep it private.	Ein Backup enthält deinen Fortschritt, deine Einstellungen und deinen Platz auf der Bestenliste. Halte es privat.
+Save a backup file	Backup-Datei speichern
+Copy a backup code	Backup-Code kopieren
+Cubit backup	Cubit-Backup
+Backup code copied. Keep it private: it also moves your place on the board.	Backup-Code kopiert. Halte ihn privat: Er nimmt auch deinen Platz auf der Bestenliste mit.
+Restore a backup	Backup wiederherstellen
+Start over	Neu anfangen
+Reset progress	Fortschritt zurücksetzen
+Reset progress?	Fortschritt zurücksetzen?
+Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.	Level, XP, Tipps, Abzeichen, Serie und lokale Ergebnisse werden gelöscht. Einstellungen und dein Eintrag auf der weltweiten Bestenliste bleiben.
+Reset	Zurücksetzen
+Progress reset	Fortschritt zurückgesetzt
+Version	Version
+No ads, ever. Made by one person.	Keine Werbung, niemals. Von einer Person gemacht.
+Check for updates	Nach Updates suchen
+Checking {0}…	Prüfe {0}…
+Couldn't reach {0}. Check your connection, or Cubit's Network permission.	{0} nicht erreichbar. Prüf deine Verbindung oder Cubits Netzwerk-Berechtigung.
+What's new	Was ist neu
+You're on the latest version.	Du hast die neueste Version.
+Check automatically	Automatisch prüfen
+Once a day, ask {0} for a newer version and show a small card on the Play screen.	Fragt einmal am Tag bei {0} nach einer neueren Version und zeigt eine kleine Karte unter „Spielen“.
+What's new in {0}	Was ist neu in {0}
+Website	Website
+Made by Tay März	Von Tay März
+Add {0} as a friend	{0} als Freund hinzufügen
+Source code and licences	Quellcode und Lizenzen
+Changelog	Changelog
+Cubit on F-Droid	Cubit bei F-Droid
+This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.	Dies ist der Klon-Build ({0}). Er hat seinen eigenen Fortschritt neben einem anderen Cubit auf diesem Handy; Backup und Zurücksetzen überträgt den Fortschritt zwischen beiden.
+Support Cubit	Cubit unterstützen
+Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.	Cubit ist kostenlos und ohne Werbung. Wenn es dir gefällt, kannst du etwas beisteuern. Das hält den Bestenlisten-Server am Laufen.
+Sponsors	Sponsoren
+Everything on this phone (progress, settings and your place on the board) is replaced by the backup.	Alles auf diesem Handy (Fortschritt, Einstellungen und dein Platz auf der Bestenliste) wird durch das Backup ersetzt.
+Open a backup file	Backup-Datei öffnen
+Or paste a backup code	Oder Backup-Code einfügen
+Paste the code ({0}…)	Code einfügen ({0}…)
+Restore from the code	Aus Code wiederherstellen
+Restored	Wiederhergestellt
+That backup file stops part-way. Save a new one on the old phone.	Diese Backup-Datei bricht mittendrin ab. Speichere auf dem alten Handy eine neue.
+That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.	Dieser Code bricht mittendrin ab: Nur {0} Zeichen sind angekommen. Kopiere ihn noch einmal ganz oder nimm eine Backup-Datei.
+That file isn't a Cubit backup. Use a file made with Save a backup file.	Diese Datei ist kein Cubit-Backup. Nimm eine Datei aus „Backup-Datei speichern“.
+That code doesn't read. Copy it again, all of it, or use a backup file.	Dieser Code ist nicht lesbar. Kopiere ihn noch einmal ganz oder nimm eine Backup-Datei.
+Cubit backup {0}.txt	Cubit-Backup {0}.txt
+No file app to save to here. Copy a backup code instead.	Hier gibt es keine Datei-App zum Speichern. Kopiere stattdessen einen Backup-Code.
+No file app to open from here. Paste the code instead.	Hier gibt es keine Datei-App zum Öffnen. Füge stattdessen den Code ein.
+Backup saved. Keep it private: it also moves your place on the board.	Backup gespeichert. Halte es privat: Es nimmt auch deinen Platz auf der Bestenliste mit.
+Couldn't save the backup there. Try another place.	Das Backup ließ sich dort nicht speichern. Versuch einen anderen Ort.
+Couldn't open that file.	Diese Datei ließ sich nicht öffnen.
+Cubit {0}	Cubit {0}
+In {0}	In {0}
+Got it	Alles klar
+Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit wird von einer Person gemacht und bleibt kostenlos, ohne Werbung. Wenn es dir den Tag verschönert: Ein Kaffee hält die Bestenliste am Laufen.
+Check again	Erneut prüfen
+What should we call you?	Wie sollen wir dich nennen?
+Join the global rankings?	Bei den Bestenlisten mitmachen?
+Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.	Tageslisten, eine Wochenliga, Freunde und der World Cube. Dein Name, dein Level und deine Läufe gehen an die gemeinsame Cubit-Bestenliste. Kein Konto, keine E-Mail, und du kannst es jederzeit unter Du ausschalten.
+Join rankings	Mitmachen
+Play offline	Offline spielen
+WELCOME	HALLO
+Clean mode	Clean-Modus
+Score	Punkte
+Time	Zeit
+Cube	Würfel
+Mistakes	Fehler
+Powerups	Power-ups
+Perfect run	Perfekter Lauf
+This run was saved before Cubit kept run details.	Dieser Lauf wurde gespeichert, bevor Cubit Laufdetails festhielt.
+Watch replay	Replay ansehen
+No replay for this run. Runs keep their taps from this version on.	Kein Replay für diesen Lauf. Läufe speichern ihre Züge erst ab dieser Version.
+{0}'s profile	Profil von {0}
+Close	Schließen
+Close replay	Replay schließen
+Replay	Replay
+Share as a clip	Als Clip teilen
+A solve in Cubit · {0}\n{1}	Eine Lösung in Cubit · {0}\n{1}
+Watch again	Nochmal ansehen
+Replay position	Position im Replay
+Pause	Pause
+PLAY	START
+PAUSE	PAUSE
+%02d:%02d · %d arrows	%02d:%02d · %d Pfeile
+Cubit daily #{0}	Cubit-Tageswürfel #{0}
+Cubit weekly #{0}	Cubit-Wochenwürfel #{0}
+Cubit · {0}	Cubit · {0}
+Cubit run	Cubit-Lauf
+Share your run	Deinen Lauf teilen
+Making the clip…	Erstelle den Clip…
+Couldn't make the clip	Clip konnte nicht erstellt werden
+Cubit solve	Cubit-Lösung
+Share the clip	Clip teilen
+Unwrapping door {0}…	Öffne Türchen {0}…
+One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.	Vom 1. bis 24. Dezember jeden Tag ein Würfel. Cubit baut für jedes Türchen 8 und wählt den mit dem am tiefsten vergrabenen pinken Pfeil. Verpasste Türchen bleiben bis zum 6. Januar offen. Öffne alle 24 für ein Abzeichen und das Farbschema Stechpalme.
+Door {0},\s	Türchen {0},\s
+done	fertig
+open	offen
+opens on {0} December	öffnet am {0}. Dezember
+DONE	FERTIG
+OPEN	OFFEN
+{0} DEC	{0}. DEZ
+{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.	{0}. {1} Zehn Würfel, alle drei Tage ein neuer, für alle dieselben. Schaffe alle zehn in diesem Monat für den {2}-Stempel, zwei Tipps und einen Serienschutz.
+Cube {0}, {1} by {2},\s	Würfel {0}, {1} mal {2},\s
+opens on {0} {1}	öffnet am {0}. {1}
+Stamps	Stempel
+No stamps yet. A finished month earns one, and the first earns the Full set badge.	Noch keine Stempel. Ein geschaffter Monat bringt einen, und der erste das Abzeichen „Kompletter Satz“.
+{0} month finished so far.	Bisher {0} Monat geschafft.
+{0} months finished so far.	Bisher {0} Monate geschafft.
+Starting your endless run…	Starte deinen Endlos-Lauf…
+Pick one for cube {0}	Wähle eins für Würfel {0}
+It lasts for the next cube only, except the hint, which you keep.	Es gilt nur für den nächsten Würfel, außer dem Tipp, den du behältst.
++1 life ({0} in all)	+1 Leben (insgesamt {0})
++15 seconds on the clock	+15 Sekunden auf der Uhr
++1 hint (you have {0})	+1 Tipp (du hast {0})
+Leave this level?	Level verlassen?
+Save it and pick up where you left off from the Play screen.	Speichere es und mach unter „Spielen“ da weiter, wo du aufgehört hast.
+Keep playing	Weiterspielen
+Save and leave	Speichern und gehen
+Quit level	Level abbrechen
+Replace your saved level?	Gespeichertes Level ersetzen?
+{0} is saved. Starting {1} throws it away.	{0} ist gespeichert. {1} zu starten verwirft es.
+A level	Ein Level
+Continue saved level	Level fortsetzen
+Start {0}	{0} starten
+Leave level	Level verlassen
+Lesson	Lektion
+Challenge	Challenge
+Advent	Advent
+Series	Reihe
+Daily	Tageswürfel
+Weekly	Woche
+Free roam	Freies Spiel
+Level	Level
+Time left	Restzeit
+Use a hint	Tipp nutzen
+Lives	Leben
+Zen · no lives	Zen · keine Leben
+Clear all · pink last	Alle Pfeile · Pink zuletzt
+Left	Übrig
+Take back the last move	Letzten Zug zurücknehmen
+Twist a face: then tap the face to turn its arrowheads	Seite drehen: Tippe dann die Seite an, um ihre Pfeilspitzen zu drehen
+Tap a face to twist its arrowheads	Tippe eine Seite an, um ihre Pfeilspitzen zu drehen
+Arrows slide forward along their path. Tap one whose way to the edge is clear.	Pfeile gleiten auf ihrer Bahn vorwärts. Tippe einen an, dessen Weg zur Kante frei ist.
+Your best	Dein Bestlauf
+New arrows	Neue Pfeile
+An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.	Ein oranger Kern ist eine Bombe: Sie nimmt die Pfeile mit, die sie berühren.\n\nZwei Spitzen heißt: Er kann in beide Richtungen hinaus.\n\nEin farbiger Ring ist ein Wurmloch: Ein Pfeil, der ihn erreicht, taucht quer durch den Würfel und kommt auf der Gegenseite aus dem gleichfarbigen Ring, weiter in seiner Richtung.\n\nHalte einen Pfeil gedrückt, um seinen ganzen Weg zu sehen, auch durch den Würfel. Halte einen Ring gedrückt, um zu sehen, wohin er führt.\n\nEntdecken → So geht's hat für jeden eine kurze Lektion.
+Time's up	Zeit um
+{0} freed it at %d:%02d	{0}: befreit bei %d:%02d
+Ghost: your best	Geist: dein Bestlauf
+Ghost: {0}	Geist: {0}
+Use a hint. You have {0}	Tipp nutzen. Du hast {0}
+No hints left. You earn them by levelling up, with perfect runs and on daily cubes.	Keine Tipps mehr. Du verdienst sie beim Levelaufstieg, mit perfekten Läufen und bei Tageswürfeln.
+Now find the pink arrow. Clear its way out and tap it to win.	Jetzt finde den pinken Pfeil. Räume seinen Weg frei und tippe ihn an, um zu gewinnen.
+That's it. Keep clearing. Drag to turn the cube, pinch to zoom.	Genau so. Räum weiter ab. Ziehe, um den Würfel zu drehen, und zoome mit zwei Fingern.
+Combo {0}	Combo {0}
+Chain reaction · {0} bombs, {1} arrows	Kettenreaktion · {0} Bomben, {1} Pfeile
+Nothing to take back	Nichts zurückzunehmen
+That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Der ist blockiert. Halte einen Pfeil gedrückt, um vor dem Tippen seinen Weg zu sehen: Grün ist frei, Rot ist blockiert.
+That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Der ist blockiert: Etwas liegt in seiner Bahn, also prallt er zurück. Halte einen Pfeil gedrückt, um vor dem Tippen seinen Weg zu sehen: Grün ist frei, Rot ist blockiert.
+Out of lives	Keine Leben mehr
+Lesson done	Lektion geschafft
+Hint earned · you hold {0}	Tipp verdient · du hast {0}
+Next: {0}	Weiter: {0}
+You've got it	Du hast es raus
+Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.	Befreie den pinken Pfeil, um zu gewinnen. Rempler kosten Leben, und der Timer hängt vom Modus ab.
+Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.	Steckst du fest? Die Lampentaste bei der Uhr ist ein Tipp: Sie beleuchtet einen Pfeil, der hinaus kann.
+Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.	Unsicher, ob ein Pfeil hinaus kann? Halte ihn gedrückt, um seinen Weg zu sehen. Entdecken → So geht's zeigt alle Gesten.
+Taps / par	Züge / Par
+Global rank	Weltrang
+Plus {0} XP. Player level {1}, {2} XP to the next level	Plus {0} XP. Spielerlevel {1}, {2} XP bis zum nächsten Level
++{0} XP	+{0} XP
+\s· perfect run	\s· perfekter Lauf
+Level up · LV {0}	Levelaufstieg · LV {0}
+LV {0} · {1} XP to go	LV {0} · noch {1} XP
+Gold medal	Goldmedaille
+Silver medal · gold takes {0} tap and no hint	Silbermedaille · Gold braucht {0} Zug und keinen Tipp
+Silver medal · gold takes {0} taps and no hint	Silbermedaille · Gold braucht {0} Züge und keinen Tipp
+Bronze medal · silver takes a win without a bump	Bronzemedaille · Silber braucht einen Sieg ohne Rempler
+Badge earned · {0}	Abzeichen verdient · {0}
+\s· unlocks the {0} colourway	\s· öffnet das Farbschema {0}
+Daily streak · {0} day	Tagesserie · {0} Tag
+Daily streak · {0} days	Tagesserie · {0} Tage
+\s· a streak freeze covered {0} missed day	\s· ein Serienschutz deckte {0} verpassten Tag
+\s· a streak freeze covered {0} missed days	\s· ein Serienschutz deckte {0} verpasste Tage
+\s· next cube in {0}	\s· nächster Würfel in {0}
+Level up · you're now LV {0} · +{1} hint	Levelaufstieg · du bist jetzt LV {0} · +{1} Tipp
+Streak freeze earned · it covers one missed daily cube (you hold {0})	Serienschutz verdient · er deckt einen verpassten Tageswürfel (du hast {0})
+Daily endless	Tages-Endlos
+\s· {0} cube cleared · your best is {1}	\s· {0} Würfel abgeräumt · dein Rekord ist {1}
+\s· {0} cubes cleared · your best is {1}	\s· {0} Würfel abgeräumt · dein Rekord ist {1}
+\s· {0} life carry over	\s· {0} Leben kommt mit
+\s· {0} lives carry over	\s· {0} Leben kommen mit
+Community cubes count with global rankings on	Community-Würfel zählen mit weltweiten Bestenlisten
+Playtest done · {0} goes live once the board checks your run	Testlauf geschafft · {0} geht live, sobald die Bestenliste deinen Lauf geprüft hat
+\s(not on Nightmare: play it on another mode)	\s(nicht auf Albtraum: Spiel ihn in einem anderen Modus)
+Say how hard {0} was in Community cubes	Sag unter Community-Würfel, wie schwer {0} war
+Advent · {0} of {1} doors done	Advent · {0} von {1} Türchen fertig
+Series finished · the {0} stamp, 2 hints and a streak freeze	Reihe geschafft · der {0}-Stempel, 2 Tipps und ein Serienschutz
+Series · {0} of {1} cubes done	Reihe · {0} von {1} Würfeln fertig
+Marked solved in Past dailies	Im Tagesarchiv als gelöst markiert
+Your best daily score yet	Dein bisher bestes Tagesergebnis
+Your best run was faster	Dein Bestlauf war schneller
+Faster than your best run	Schneller als dein Bestlauf
+{0} was faster this time	{0} war diesmal schneller
+You beat {0}'s run	Schneller als {0}
+{0} mistake · a run without one earns 25% more XP	{0} Fehler · ein Lauf ohne bringt 25 % mehr XP
+{0} mistakes · a run without one earns 25% more XP	{0} Fehler · ein Lauf ohne bringt 25 % mehr XP
++{0} hint for a perfect daily	+{0} Tipp für einen perfekten Tageswürfel
++{0} hint for the daily cube	+{0} Tipp für den Tageswürfel
++{0} hint for a perfect run	+{0} Tipp für einen perfekten Lauf
+Under par by {0} · a bomb cleared the way	{0} unter Par · eine Bombe hat den Weg geräumt
+On par · a well-placed bomb can beat it	Auf Par · eine gut platzierte Bombe kann es schlagen
+On par · nobody can do it in fewer taps	Auf Par · niemand schafft es mit weniger Zügen
+Best combo ×{0}	Beste Combo ×{0}
+One more win for {0}	Noch ein Sieg bis {0}
++{0} hint	+{0} Tipp
++{0} hints	+{0} Tipps
+\sand a streak freeze	\sund ein Serienschutz
+{0} earned	{0} verdient
+The cube grows to {0}	Der Würfel wächst auf {0}
+Star earned	Stern verdient
+Full size	Volle Größe
+The cube grows	Der Würfel wächst
+{0} more levels at {1}×{2}	{0} weitere Level bei {1}×{2}
+From the next level	Ab dem nächsten Level
+Next cube	Nächster Würfel
+Your cubes	Deine Würfel
+Next in {0}	Weiter in {0}
+Another cube	Noch ein Würfel
+Next level	Nächstes Level
+Step up to Normal · ×{0} XP	Wechsel zu Normal · ×{0} XP
+Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.	Normal ab dem nächsten Level: 3 Leben und ein lockerer Timer. Unter „Spielen“ stellst du es bei Modus zurück.
+Today's cube · {0}-day streak	Heutiger Würfel · {0}-Tage-Serie
+Play today's cube	Heutigen Würfel spielen
+Remind me tomorrow	Erinnere mich morgen
+One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.	Eine Erinnerung am Tag um {0}, nur wenn der Würfel nicht gelöst ist. Ändern unter Du → Tägliche Erinnerung.
+My solve in Cubit · {0}\n{1}	Meine Lösung in Cubit · {0}\n{1}
+Save cube to {0}	Würfel in {0} speichern
+Saved to {0} in Explore → Puzzle packs	In {0} gespeichert, unter Entdecken → Rätselpakete
+Cube {0} cleared	Würfel {0} abgeräumt
+Cube cleared	Würfel abgeräumt
+Pink arrow freed	Pinker Pfeil befreit
+20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	20 Level gewonnen! Cubit ist kostenlos und werbefrei; wenn es dir gefällt, hilft ein Kaffee auf Ko-fi →
+HELD	HALT
+Cleared	Abgeräumt
+Endless over	Endlos vorbei
+{0} on cube {1}.	{0} bei Würfel {1}.
+Your best endless run yet	Dein bisher bester Endlos-Lauf
+Your best: {0} cube	Dein Rekord: {0} Würfel
+Your best: {0} cubes	Dein Rekord: {0} Würfel
+Try today's again	Lauf des Tages nochmal
+The cube isn't clear yet.	Der Würfel ist noch nicht leer.
+The pink arrow is still stuck.	Der pinke Pfeil steckt noch fest.
+\sAn easier mode gives more lives and time.	\sEin leichterer Modus gibt mehr Leben und Zeit.
+Try again	Neuer Versuch
+Change mode	Modus ändern
+Goal done ·\s	Ziel erreicht ·\s
+Goals done ·\s	Ziele erreicht ·\s
+\s· +{0} XP	\s· +{0} XP
+\s· all three today: +{0} hint	\s· alle drei heute: +{0} Tipp
+Menu	Menü
+Zen	Zen
+No lives · no timer	Keine Leben · kein Timer
+5 lives · no timer	5 Leben · kein Timer
+Normal	Normal
+3 lives · relaxed timer	3 Leben · lockerer Timer
+3 lives · tight timer	3 Leben · knapper Timer
+Expert	Experte
+1 life · brutal timer	1 Leben · brutaler Timer
+Clean	Clean
+Just the cube · no lives · no timer	Nur der Würfel · keine Leben · kein Timer
+Nightmare	Albtraum
+Arrows lap the whole cube before leaving · 1 life · no help	Pfeile umrunden den ganzen Würfel, bevor sie gehen · 1 Leben · keine Hilfe
+Twist	Twist
+Twist a face to turn its arrowheads · 3 lives · relaxed timer	Dreh eine Seite, um ihre Pfeilspitzen zu drehen · 3 Leben · lockerer Timer
+Scan	Scan
+Shield	Schild
+Freeze	Einfrieren
+Spare life	Extraleben
+Undo	Rückgängig
+Pocket	Taschenformat
+Tiny 5×5 cubes with the pink arrow at the very bottom.	Winzige 5×5-Würfel mit dem pinken Pfeil ganz unten.
+Needlework	Nadelarbeit
+Short, stubby arrows packed tight on 9×9 faces.	Kurze, stummelige Pfeile, dicht gepackt auf 9×9-Seiten.
+Long lines	Langstrecke
+Few arrows, all of them long and winding round the cube.	Wenige Pfeile, alle lang und rund um den Würfel gewunden.
+Monster	Monster
+18×18 faces. The last one has 63 arrows in the pink one's way.	18×18-Seiten. Beim letzten stehen dem pinken Pfeil 63 Pfeile im Weg.
+First train out	Erste Abfahrt
+Win your first level.	Gewinne dein erstes Level.
+Regular	Stammgast
+Win 10 levels.	Gewinne 10 Level.
+Season ticket	Jahreskarte
+Win 100 levels.	Gewinne 100 Level.
+Spotless	Makellos
+Win without a single bump.	Gewinne ohne einen einzigen Rempler.
+Signal master	Stellwerk
+A perfect run on Expert.	Ein perfekter Lauf auf Experte.
+Night shift	Nachtschicht
+Win a level on Nightmare.	Gewinne ein Level auf Albtraum.
+Rush hour	Stoßzeit
+Clear 100 arrows in total.	Räume insgesamt 100 Pfeile ab.
+Terminus	Kopfbahnhof
+Clear 1,000 arrows in total.	Räume insgesamt 1.000 Pfeile ab.
+Express	Express
+Win with 20 or more arrows cleared in under 30 seconds.	Gewinne mit mindestens 20 abgeräumten Pfeilen in unter 30 Sekunden.
+Purist	Purist
+Win 10 levels in a row without a hint.	Gewinne 10 Level in Folge ohne Tipp.
+Quiet carriage	Ruheabteil
+Win 10 runs in Clean mode.	Gewinne 10 Läufe im Clean-Modus.
+Commuter	Pendler
+Solve a daily cube.	Löse einen Tageswürfel.
+On fire	Unter Dampf
+Solve the daily cube 7 days in a row.	Löse den Tageswürfel 7 Tage in Folge.
+Grand central	Hauptbahnhof
+Win on a 14×14 cube or bigger.	Gewinne auf einem Würfel ab 14×14.
+Long haul	Fernverkehr
+Reach player level 25.	Erreiche Spielerlevel 25.
+On par	Planmäßig
+Win in par or fewer taps.	Gewinne mit Par oder weniger Zügen.
+Weekender	Wochenendticket
+Finish a weekly challenge.	Schaffe einen Wochenwürfel.
+Collector	Sammler
+Finish every level in a puzzle pack.	Schaffe jedes Level eines Rätselpakets.
+Demolition	Sprengung
+Clear 10 arrows with one bomb.	Räume 10 Pfeile mit einer Bombe ab.
+Chain reaction	Kettenreaktion
+Set off 3 bombs in one chain.	Zünde 3 Bomben in einer Kette.
+End of the line	Endstation
+Clear 10 cubes in one endless run.	Räume 10 Würfel in einem Endlos-Lauf ab.
+Every day this month	Jeden Tag im Monat
+Solve every daily cube of a month, on the day or from the archive.	Löse jeden Tageswürfel eines Monats, am Tag selbst oder aus dem Tagesarchiv.
+Open all 24 doors of an advent calendar.	Öffne alle 24 Türchen eines Adventskalenders.
+Full set	Kompletter Satz
+Finish all ten cubes of a monthly series.	Schaffe alle zehn Würfel einer Monatsreihe.
+First class	Erste Klasse
+Hold 10 gold medals on campaign levels.	Halte 10 Goldmedaillen auf Kampagnenleveln.
+Signal	Signal
+Platform	Bahnsteig
+Metro	Metro
+Night line	Nachtlinie
+Daylight	Tageslicht
+Arcade	Arcade
+Candy	Bonbon
+Lavender	Lavendel
+Ocean	Ozean
+Sunset	Abendrot
+Forest	Wald
+Mono	Mono
+Contrast	Kontrast
+Holly	Stechpalme
+Cubes you saved from the win sheet.	Würfel, die du nach einem Sieg gespeichert hast.
+My pack	Mein Paket
+Your {0}-day streak ends tonight	Deine {0}-Tage-Serie endet heute Nacht
+Keep your {0}-day streak going	Halte deine {0}-Tage-Serie am Laufen
+Today's daily cube is ready	Der Tageswürfel von heute ist da
+Advent door {0} is open too.	Adventstürchen {0} ist auch offen.
+One cube, the same for everyone. A minute or two.	Ein Würfel, für alle derselbe. Ein, zwei Minuten.
+All {0} done · stamp earned	Alle {0} fertig · Stempel verdient
+Cube {0} done · more to come	Würfel {0} fertig · weitere folgen
+Cube {0} is open	Würfel {0} ist offen
+{0} cube to catch up	{0} Würfel nachzuholen
+{0} cubes to catch up	{0} Würfel nachzuholen
+Short hops	Kurzstrecke
+Short, stubby arrows, packed tight.	Kurze, stummelige Pfeile, dicht gepackt.
+Few arrows, each one winding half round the cube.	Wenige Pfeile, jeder windet sich halb um den Würfel.
+Full house	Volles Haus
+Bombs, two-way arrows and wormholes from the first cube on.	Bomben, Doppelpfeile und Wurmlöcher ab dem ersten Würfel.
+Pocket cubes	Taschenwürfel
+Small cubes with the pink arrow buried deep.	Kleine Würfel mit tief vergrabenem pinkem Pfeil.
+Giants	Riesen
+Big cubes. Take your time.	Große Würfel. Lass dir Zeit.
+January	Januar
+February	Februar
+March	März
+April	April
+May	Mai
+June	Juni
+July	Juli
+August	August
+September	September
+October	Oktober
+November	November
+December	Dezember
+Daily cube	Tageswürfel
+Daily cube · solved today	Tageswürfel · heute gelöst
+just now	gerade eben
+{0} min ago	vor {0} Min.
+{0} h ago	vor {0} Std.
+yesterday	gestern
+{0} days ago	vor {0} Tagen
+reached LV {0}	LV {0} erreicht
+cleared {0}	{0} abgeräumt
+a cube	einen Würfel
+\sin %d:%02d	\sin %d:%02d
+\s· %,d pts	\s· %,d Pkt.
+easy	leicht
+just right	genau richtig
+hard	schwer
+day streak	Tage in Serie
+Daily done ✓	Heute gelöst ✓
+Advent door {0} is still open.	Adventstürchen {0} ist noch offen.
+See you tomorrow for the next cube.	Bis morgen zum nächsten Würfel.
+Daily cube waiting	Tageswürfel wartet
+Solve it to make it {0} days.	Löse ihn, dann sind es {0} Tage.
+\sDoor {0} too.	\sTürchen {0} auch.
+Today's daily cube	Tageswürfel von heute
+And advent door {0}. Tap to play.	Und Adventstürchen {0}. Zum Spielen tippen.
+Same cube for everyone. Tap to play.	Derselbe Würfel für alle. Zum Spielen tippen.
+Arrows freed	Pfeile befreit
+Best streak	Beste Serie
+{0} days	{0} Tage
+Player level	Spielerlevel
+Favourite mode	Lieblingsmodus
+Fastest win	Schnellster Sieg
+Top score	Bestwert
+Endless record	Endlos-Rekord
+Advent doors	Adventstürchen
+{0} of {1}	{0} von {1}
+Time solving	Rätselzeit
+%dh %02dm	%d Std. %02d Min.
+{0} min	{0} Min.
+My {0} in Cubit 🟪 {1} cubes cleared,\s	Mein {0} in Cubit 🟪 {1} Würfel abgeräumt,\s
+{0} arrows freed	{0} Pfeile befreit
+, best streak {0} days 🔥	, beste Serie {0} Tage 🔥
+. What was yours?\n#CubitWrapped\n{0}	. Und bei dir?\n#CubitWrapped\n{0}
+Update	Aktualisieren
+A new version of Cubit is on Google Play.	Eine neue Version von Cubit ist bei Google Play.
+A new version is on Google Play. It installs over this one and keeps your progress.	Eine neue Version ist bei Google Play. Sie wird über diese installiert, dein Fortschritt bleibt.
+full clear	alles abräumen
+Playtest	Testlauf
+Community	Community
+Your cube	Dein Würfel
+Platinum	Platin
+Diamond	Diamant

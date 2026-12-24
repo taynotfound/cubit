@@ -12,7 +12,9 @@ import java.io.File
 class ShareProvider : ContentProvider() {
     private fun file(uri: Uri) = File(File(context!!.cacheDir, "share"), uri.lastPathSegment ?: "").takeIf { it.parentFile?.name == "share" && it.exists() }
 
-    override fun onCreate() = true
+    /** Android creates a provider before anything else in the app, so this is where the language table is loaded:
+     *  every screen, the widget and the reminder find it ready. */
+    override fun onCreate(): Boolean { context?.let { I18n.init(it) }; return true }
     override fun getType(uri: Uri) = if (uri.lastPathSegment?.endsWith(".gif") == true) "image/gif" else "image/png"
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? =
         file(uri)?.let { ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }

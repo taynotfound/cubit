@@ -72,7 +72,7 @@ object Haptics {
 fun motionEnabled() = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
 
 /** One stroke icon family on a 24-unit grid, 2-unit round strokes. */
-enum class Glyph { CUBE, ROAM, RANKS, SETTINGS, CLOSE, HINT, RECENTER, ARROW, DICE, REPLAY, SHIELD, FREEZE, LIFE, SCAN, UNDO, FLAME, BADGE, SHARE, BOLT, MORE, PERSON, CHEVRON, CALENDAR, BELL, CHECK }
+enum class Glyph { CUBE, ROAM, RANKS, SETTINGS, CLOSE, HINT, RECENTER, ARROW, DICE, REPLAY, SHIELD, FREEZE, LIFE, SCAN, UNDO, FLAME, BADGE, SHARE, BOLT, MORE, PERSON, CHEVRON, CALENDAR, BELL, CHECK, NONE }
 
 class IconView(ctx: Context, var glyph: Glyph, color: Int, private val sizeDp: Int = 24) : View(ctx) {
     var color = color; set(v) { field = v; invalidate() }
@@ -117,6 +117,7 @@ class IconView(ctx: Context, var glyph: Glyph, color: Int, private val sizeDp: I
             Glyph.PERSON -> { path.addCircle(12f, 8f, 4f, Path.Direction.CW); path.moveTo(4.5f, 20.5f); path.cubicTo(4.5f, 16f, 8f, 14.5f, 12f, 14.5f); path.cubicTo(16f, 14.5f, 19.5f, 16f, 19.5f, 20.5f) }
             Glyph.CHEVRON -> poly(9f, 5.5f, 15.5f, 12f, 9f, 18.5f)
             Glyph.CHECK -> poly(5f, 12.5f, 10f, 17.5f, 19f, 7f)
+            Glyph.NONE -> {} // keeps the icon's place in a list where only some rows carry one
             Glyph.CALENDAR -> { path.addRoundRect(RectF(4f, 5.5f, 20f, 20f), 2f, 2f, Path.Direction.CW); poly(4f, 10f, 20f, 10f); poly(8.5f, 3f, 8.5f, 7f); poly(15.5f, 3f, 15.5f, 7f) }
             Glyph.BELL -> { path.moveTo(6f, 17f); path.lineTo(6f, 11f); path.cubicTo(6f, 7f, 8.5f, 4.5f, 12f, 4.5f); path.cubicTo(15.5f, 4.5f, 18f, 7f, 18f, 11f); path.lineTo(18f, 17f); poly(4f, 17f, 20f, 17f); poly(10.5f, 20.5f, 13.5f, 20.5f) }
             Glyph.SCAN -> { path.moveTo(2.5f, 12f); path.quadTo(12f, 3f, 21.5f, 12f); path.quadTo(12f, 21f, 2.5f, 12f); path.close(); path.addCircle(12f, 12f, 3f, Path.Direction.CW) }
@@ -287,6 +288,31 @@ class LegView(ctx: Context, private val done: Int, private val count: Int, priva
                 else -> { p.color = off; c.drawCircle(x(i), y, 3 * dp, p) }
             }
         }
+    }
+}
+
+/** A campaign level on the Levels page: its number over three pips, as many lit as its medal is worth. */
+class LevelCell(ctx: Context, private val level: Int, private val medal: Int, private val ink: Int, private val tile: Int, private val line: Int) : View(ctx) {
+    private val dp = resources.displayMetrics.density
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = RectF()
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), (56 * dp).toInt())
+    override fun onDraw(c: Canvas) {
+        r.set(2 * dp, 2 * dp, width - 2 * dp, height - 2 * dp)
+        p.style = Paint.Style.FILL; p.color = tile; c.drawRoundRect(r, 6 * dp, 6 * dp, p)
+        if (medal == Medals.GOLD) { p.style = Paint.Style.STROKE; p.strokeWidth = 1.5f * dp; p.color = COLORS[2]; c.drawRoundRect(r, 6 * dp, 6 * dp, p); p.style = Paint.Style.FILL }
+        p.color = ink; p.typeface = Fonts.label; p.textAlign = Paint.Align.CENTER
+        p.textSize = (if (level > 999) 15 else 18) * dp * resources.configuration.fontScale.coerceAtMost(1.15f)
+        c.drawText("$level", width / 2f, 27 * dp, p)
+        for (i in 0 until 3) {
+            p.color = if (i < medal) COLORS[medal - 1] else line
+            c.drawCircle(width / 2f + (i - 1) * 10 * dp, 40 * dp, 3 * dp, p)
+        }
+    }
+
+    companion object {
+        /** Bronze, silver, gold. The pips say the same by their number, so nothing hangs on telling the colours apart. */
+        val COLORS = intArrayOf(android.graphics.Color.rgb(205, 138, 92), android.graphics.Color.rgb(196, 204, 216), android.graphics.Color.rgb(240, 190, 62))
     }
 }
 

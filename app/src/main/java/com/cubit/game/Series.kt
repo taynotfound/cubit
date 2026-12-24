@@ -13,18 +13,23 @@ object Series {
     const val EVERY_DAYS = 3
 
     /** What a month's cubes have in common. [spec] is cube [i] (1–10) of that kind; they grow as the month goes on. */
-    enum class Kind(val title: String, val about: String) {
+    enum class Kind(private val titleEn: String, private val aboutEn: String) {
         SHORT_HOPS("Short hops", "Short, stubby arrows, packed tight."),
         LONG_LINES("Long lines", "Few arrows, each one winding half round the cube."),
         FULL_HOUSE("Full house", "Bombs, two-way arrows and wormholes from the first cube on."),
         POCKET("Pocket cubes", "Small cubes with the pink arrow buried deep."),
-        GIANTS("Giants", "Big cubes. Take your time."),
+        GIANTS("Giants", "Big cubes. Take your time.");
+
+        val title get() = tr(titleEn)
+        val about get() = tr(aboutEn)
     }
 
     class Month(val year: Int, val month: Int, /** Cubes open so far, 1–10. */ val open: Int, val kind: Kind) {
         /** 202701 for January 2027: what a month's progress is stored under. */
         val id get() = year * 100 + month
+        /** The month in English, as the round's label carries it ("January series 3"). [title] is what a screen shows. */
         val name: String get() = MONTHS[month - 1]
+        val title get() = tr(name)
     }
 
     val MONTHS = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
@@ -57,12 +62,12 @@ object Series {
 
     /** "Cube 3 is open", "All 10 done", for the home card. */
     fun status(open: Int, done: Set<Int>): String = when {
-        done.size >= CUBES -> "All $CUBES done · stamp earned"
-        (1..open).all { it in done } -> if (open >= CUBES) "All $CUBES done · stamp earned" else "Cube $open done · more to come"
+        done.size >= CUBES -> tr("All {0} done · stamp earned", CUBES)
+        (1..open).all { it in done } -> if (open >= CUBES) tr("All {0} done · stamp earned", CUBES) else tr("Cube {0} done · more to come", open)
         else -> {
             val todo = (1..open).count { it !in done }
-            if (open !in done) "Cube $open is open" + (if (todo > 1) " · ${todo - 1} to catch up" else "")
-            else "$todo cube${if (todo == 1) "" else "s"} to catch up"
+            if (open !in done) tr("Cube {0} is open", open) + (if (todo > 1) tr(" · {0} to catch up", todo - 1) else "")
+            else (if (todo == 1) tr("{0} cube to catch up", todo) else tr("{0} cubes to catch up", todo))
         }
     }
 }

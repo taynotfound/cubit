@@ -47,12 +47,12 @@ object Advent {
 
     /** "Door 3 is open", "All 24 done", for the home card. */
     fun status(open: Int, done: Set<Int>): String = when {
-        done.size >= DOORS -> "All $DOORS doors done · Happy holidays!"
-        (1..open).all { it in done } -> "Door $open done · next one tomorrow"
+        done.size >= DOORS -> tr("All {0} doors done · Happy holidays!", DOORS)
+        (1..open).all { it in done } -> tr("Door {0} done · next one tomorrow", open)
         else -> {
             val todo = (1..open).count { it !in done }
-            if (open !in done) "Door $open is open" + (if (todo > 1) " · ${todo - 1} to catch up" else "")
-            else "$todo door${if (todo == 1) "" else "s"} to catch up"
+            if (open !in done) tr("Door {0} is open", open) + (if (todo > 1) tr(" · {0} to catch up", todo - 1) else "")
+            else (if (todo == 1) tr("{0} door to catch up", todo) else tr("{0} doors to catch up", todo))
         }
     }
 }

@@ -29,8 +29,9 @@ import kotlin.random.Random
 
 class MainActivity : Activity(), GameView.Listener {
 
-    private enum class Tab(val label: String, val glyph: Glyph) {
-        PLAY("Play", Glyph.CUBE), EXPLORE("Explore", Glyph.ROAM), RANKS("Ranks", Glyph.RANKS), YOU("You", Glyph.PERSON)
+    private enum class Tab(private val en: String, val glyph: Glyph) {
+        PLAY("Play", Glyph.CUBE), EXPLORE("Explore", Glyph.ROAM), RANKS("Ranks", Glyph.RANKS), YOU("You", Glyph.PERSON);
+        val label get() = tr(en)
     }
 
     private lateinit var prefs: Prefs
@@ -45,6 +46,8 @@ class MainActivity : Activity(), GameView.Listener {
     private var gameLayer: FrameLayout? = null
     private var game: GameView? = null
     private var freeRoam = false
+    /** A campaign level being played again from the Levels page, for a better medal. */
+    private var replayLevel: Int? = null
     /** UTC day when the current round is the daily cube. */
     private var dailyDay: Int? = null
     private var spec = specForLevel(1)
@@ -128,6 +131,7 @@ class MainActivity : Activity(), GameView.Listener {
     private class Hud(val level: FlapView, val timer: FlapView, val lamps: LampsView?, val cleared: FlapView, val hints: TextView, val sheet: FrameLayout)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        I18n.init(this) // already loaded when the app started (ShareProvider); this is for a process that skipped it
         super.onCreate(savedInstanceState)
         CrashReports.install(this)
         Fonts.load(this)
@@ -166,16 +170,16 @@ class MainActivity : Activity(), GameView.Listener {
         if (!prefs.postOnline) {
             // Joining is the point here, so it's the big button (confirm() would make it look risky).
             val c = openSheet()
-            c.add(display("Join the World Cube?", 30f))
-            c.add(body("It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.", th.muted), 8)
-            c.add(primary("Turn on and join", Glyph.CUBE) { closeSheet(); prefs.postOnline = true; openWorld() }, 20)
-            c.add(secondary("Not now") { closeSheet() }, 10)
+            c.add(display(tr("Join the World Cube?"), 30f))
+            c.add(body(tr("It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too."), th.muted), 8)
+            c.add(primary(tr("Turn on and join"), Glyph.CUBE) { closeSheet(); prefs.postOnline = true; openWorld() }, 20)
+            c.add(secondary(tr("Not now")) { closeSheet() }, 10)
             return
         }
         val serial = ++worldSerial
-        toast("Fetching the World Cube…")
+        toast(tr("Fetching the World Cube…"))
         // A level started while this was loading keeps the screen.
-        Net.world(null, 0) { st -> if (serial == worldSerial && gameLayer == null) { if (st == null) toast("Couldn't reach the World Cube (${Net.lastError})") else showWorld(st) } }
+        Net.world(null, 0) { st -> if (serial == worldSerial && gameLayer == null) { if (st == null) toast(tr("Couldn't reach the World Cube ({0})", Net.lastError)) else showWorld(st) } }
     }
 
     private fun closeWorld() {
@@ -196,30 +200,30 @@ class MainActivity : Activity(), GameView.Listener {
         layer.addView(gv, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         val ui = column()
         val strip = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
-        strip.add(iconButton(Glyph.CLOSE, "Leave the World Cube") { closeWorld() }, 0, dp(48), dp(48))
+        strip.add(iconButton(Glyph.CLOSE, tr("Leave the World Cube")) { closeWorld() }, 0, dp(48), dp(48))
         val compactWorld = resources.configuration.screenWidthDp < 350 && resources.configuration.fontScale > 1.5f
         val tBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        tBox.add(hudLabel("World Cube", compactWorld)); tBox.add(flap(5, hudFlapSp(24f)).apply { setInstant("#%04d".format(id % 10000)) }, 4, WRAP_CONTENT)
+        tBox.add(hudLabel(tr("World Cube"), compactWorld)); tBox.add(flap(5, hudFlapSp(24f)).apply { setInstant("#%04d".format(id % 10000)) }, 4, WRAP_CONTENT)
         strip.add(tBox, 0, WRAP_CONTENT); strip.space(0, 1f)
         val leftFlap = flap(5, hudFlapSp(24f), right = true).apply { haptics = false; sound = false; setInstant("%5d".format(first.left)) }
         val lBox = column().apply { gravity = Gravity.END; setPadding(0, 0, dp(6), 0) }
-        lBox.add(hudLabel("Arrows left", compactWorld), 0, WRAP_CONTENT); lBox.add(leftFlap, 4, WRAP_CONTENT)
+        lBox.add(hudLabel(tr("Arrows left"), compactWorld), 0, WRAP_CONTENT); lBox.add(leftFlap, 4, WRAP_CONTENT)
         strip.add(lBox, 0, WRAP_CONTENT)
         ui.add(strip)
         val who = tv("", 14f, Fonts.body, th.muted).apply { setPadding(dp(16), dp(10), dp(16), 0) }
         ui.add(who)
         ui.space(0, 1f)
         val foot = row().apply { setPadding(dp(16), dp(10), dp(12), dp(16)) }
-        foot.add(tv("Every arrow you clear is gone for everyone. Free the pink one to win the cube.", 14f, Fonts.body, th.muted), 0, 0, WRAP_CONTENT, 1f)
-        foot.add(iconButton(Glyph.RECENTER, "Reset camera, or find the last arrows") { if (gv.remaining <= 6) gv.findNext() else gv.resetView() }, 0, dp(48), dp(48))
+        foot.add(tv(tr("Every arrow you clear is gone for everyone. Free the pink one to win the cube."), 14f, Fonts.body, th.muted), 0, 0, WRAP_CONTENT, 1f)
+        foot.add(iconButton(Glyph.RECENTER, tr("Reset camera, or find the last arrows")) { if (gv.remaining <= 6) gv.findNext() else gv.resetView() }, 0, dp(48), dp(48))
         ui.add(foot)
         layer.addView(ui, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(layer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         systemBars(th.panel, th.bg, th.isLight); Music.game()
         fun describe(st: WorldState) {
-            who.text = (if (st.players == 0) "Nobody has cleared an arrow on this cube yet. Be first." else "${st.players} player${if (st.players == 1) "" else "s"} on this cube") +
-                (st.top.takeIf { it.isNotEmpty() }?.joinToString(", ", " · most: ") { (n, k) -> "$n $k" } ?: "") +
-                (st.lastWinner?.let { " · #${st.lastId} was freed by $it" } ?: "")
+            who.text = (if (st.players == 0) tr("Nobody has cleared an arrow on this cube yet. Be first.") else (if (st.players == 1) tr("{0} player on this cube", st.players) else tr("{0} players on this cube", st.players))) +
+                (st.top.takeIf { it.isNotEmpty() }?.joinToString(", ", tr(" · most: ")) { (n, k) -> "$n $k" } ?: "") +
+                (st.lastWinner?.let { tr(" · #{0} was freed by {1}", st.lastId, it) } ?: "")
             leftFlap.text = "%5d".format(st.left)
         }
         describe(first)
@@ -234,9 +238,9 @@ class MainActivity : Activity(), GameView.Listener {
                     if (serial != worldSerial || res == null) return@worldTap
                     if (res.optBoolean("won")) {
                         gv.celebrate(); gv.inputEnabled = false
-                        toast("You freed World Cube #$id! Your name is on it for good.")
+                        toast(tr("You freed World Cube #{0}! Your name is on it for good.", id))
                         handler.postDelayed({ if (serial == worldSerial) openWorld() }, 3000) // then the next one
-                    } else if (res.optString("why") == "new cube") { toast("Someone just freed that one. Here's the new World Cube."); openWorld() }
+                    } else if (res.optString("why") == "new cube") { toast(tr("Someone just freed that one. Here's the new World Cube.")); openWorld() }
                 }
             }
         }
@@ -246,7 +250,7 @@ class MainActivity : Activity(), GameView.Listener {
                 if (serial != worldSerial) return
                 Net.world(id, v) { st ->
                     if (serial != worldSerial) return@world
-                    if (st != null && st.id != id) { toast("World Cube #$id was freed${st.lastWinner?.let { " by $it" } ?: ""}. On to #${st.id}."); showWorld(st); return@world }
+                    if (st != null && st.id != id) { toast(tr("World Cube #{0} was freed{1}. On to #{2}.", id, st.lastWinner?.let { tr(" by {0}", it) } ?: "", st.id)); showWorld(st); return@world }
                     if (st != null) { gv.removeExternal(st.removed, animate = true); v = st.v; describe(st) }
                     handler.postDelayed(this, 2500)
                 }
@@ -324,15 +328,17 @@ class MainActivity : Activity(), GameView.Listener {
             // "today": the widget and the reminder, which may be tapped after midnight UTC and must not open yesterday's.
             "daily" -> if (arg == "today" || n == utcDay()) startDaily() else if (n == null) return else startFree(dailySpec(n), "Daily " + dailyDate(n))
             "week" -> if (n == null) return else if (n == utcWeek()) startWeekly() else startFree(weekSpec(n), "Week of " + dailyDate(weekStart(n)))
-            "challenge" -> Links.parseChallenge(arg)?.let { startChallenge(it) } ?: toast("That challenge link is broken")
+            // The home-screen shortcut: the level that was left half done, or else the next one.
+            "play" -> prefs.savedRun?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }?.let { resumeRun(it) } ?: startCampaign()
+            "challenge" -> Links.parseChallenge(arg)?.let { startChallenge(it) } ?: toast(tr("That challenge link is broken"))
             "pack" -> {
-                val pk = Links.parsePack(arg) ?: run { toast("That pack link is broken"); return }
+                val pk = Links.parsePack(arg) ?: run { toast(tr("That pack link is broken")); return }
                 when {
                     prefs.allPacks().any { it.name == pk.name && it.levels == pk.levels } -> {}
-                    prefs.allPacks().any { it.name == pk.name } -> { toast("You already have a pack called ${pk.name}"); return }
+                    prefs.allPacks().any { it.name == pk.name } -> { toast(tr("You already have a pack called {0}", pk.title)); return }
                     else -> prefs.sharedPacks = prefs.sharedPacks + arg
                 }
-                toast("${pk.name} is in your puzzle packs"); showTab(Tab.EXPLORE); packsPage()
+                toast(tr("{0} is in your puzzle packs", pk.title)); showTab(Tab.EXPLORE); packsPage()
             }
             "friend" -> Links.cleanCode(arg)?.let { addFriend(it) { ranksMode = 5; showTab(Tab.RANKS) } }
             "name" -> arg.trim().take(32).takeIf { it.isNotEmpty() }?.let { startFree(nameSpec(it), "Cube of $it") }
@@ -354,17 +360,17 @@ class MainActivity : Activity(), GameView.Listener {
     /** Adds a friend: on this phone, and on the board, which sends them a request to add you back (or accepts the one
      *  they sent you). A code nobody has isn't added. [then] runs once it's settled. */
     private fun addFriend(code: String, then: () -> Unit = {}) {
-        if (code == prefs.friendCode) { toast("That's your own code"); return }
-        if (!prefs.postOnline) { prefs.friends = prefs.friends + code; toast("Friend added. Turn on global rankings to see their runs."); then(); return }
+        if (code == prefs.friendCode) { toast(tr("That's your own code")); return }
+        if (!prefs.postOnline) { prefs.friends = prefs.friends + code; toast(tr("Friend added. Turn on global rankings to see their runs.")); then(); return }
         Net.addFriend(prefs, code) { r ->
             when {
-                r == null -> { prefs.friends = prefs.friends + code; toast("Friend added. They'll get your request once Cubit reaches the board.") }
-                r.error != null -> { toast(if (r.error.startsWith("no player")) "No player has the code ${fmtCode(code)}. Check it with your friend." else r.error.replaceFirstChar { it.uppercase() }); return@addFriend }
+                r == null -> { prefs.friends = prefs.friends + code; toast(tr("Friend added. They'll get your request once Cubit reaches the board.")) }
+                r.error != null -> { toast(if (r.error.startsWith("no player")) tr("No player has the code {0}. Check it with your friend.", fmtCode(code)) else r.error.replaceFirstChar { it.uppercase() }); return@addFriend }
                 else -> {
                     prefs.friends = prefs.friends + code; prefs.friendsToDrop = prefs.friendsToDrop - code
                     friendInbox = friendInbox?.filter { it.code != code }
                     maybeInvitedBy(code)
-                    toast(if (r.mutual) "You and ${r.name} are friends now" else "Added ${r.name} · they'll get a request to add you back")
+                    toast(if (r.mutual) tr("You and {0} are friends now", r.name) else tr("Added {0} · they'll get a request to add you back", r.name))
                 }
             }
             then()
@@ -406,7 +412,7 @@ class MainActivity : Activity(), GameView.Listener {
         claimInviteRewards()
         if (playerCount == null) Net.stats { st -> st?.let { (n, goal) ->
             playerCount = n; playerGoal = goal
-            if (n >= goal && !prefs.goalReached) { prefs.goalReached = true; toast("Cubit reached $goal players! The $GOLD_THEME colourway is yours: You → Look") }
+            if (n >= goal && !prefs.goalReached) { prefs.goalReached = true; toast(tr("Cubit reached {0} players! The {1} colourway is yours: You → Look", goal, tr(GOLD_THEME))) }
         } }
     }
 
@@ -424,7 +430,7 @@ class MainActivity : Activity(), GameView.Listener {
             if (n <= 0) return@claimRewards
             prefs.hints = prefs.hints + 2 * n
             prefs.addFreezes(n, utcDay())
-            toast("Invite reward: +${2 * n} hints and ${if (n == 1) "a streak freeze" else "$n streak freezes"}. Thanks for bringing a friend!")
+            toast(tr("Invite reward: +{0} hints and {1}. Thanks for bringing a friend!", 2 * n, if (n == 1) tr("a streak freeze") else tr("{0} streak freezes", n)))
         }
     }
 
@@ -440,7 +446,7 @@ class MainActivity : Activity(), GameView.Listener {
         android.content.Intent(android.content.Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(android.content.Intent.EXTRA_TEXT, text) }, title))
 
     private fun sharePack(pk: Pack) =
-        shareText("A Cubit puzzle pack for you: ${pk.name}, ${pk.levels.size} cubes. ${Links.WEB}?pack=${Links.packPayload(pk.name, pk.levels)}", "Share ${pk.name}")
+        shareText(tr("A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}", pk.name, pk.levels.size, Links.WEB, Links.packPayload(pk.name, pk.levels)), tr("Share {0}", pk.title))
 
     /**
      * The opening: a small cube spins in, CUBIT clatters onto the flap board, the line fades up, then it all fades
@@ -456,9 +462,9 @@ class MainActivity : Activity(), GameView.Listener {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         col.add(cube, 0, dp(280), dp(280))
-        val sign = FlapView(this, 5, 46f, th.tile, th.text, false).apply { haptics = prefs.haptics; setInstant("     "); contentDescription = "Cubit" }
+        val sign = FlapView(this, 5, 46f, th.tile, th.text, false).apply { haptics = prefs.haptics; setInstant("     "); contentDescription = tr("Cubit") }
         col.add(sign, 18, WRAP_CONTENT)
-        val line = label("Free the pink arrow", th.muted).apply { alpha = 0f }
+        val line = label(tr("Free the pink arrow"), th.muted).apply { alpha = 0f }
         col.add(line, 16, WRAP_CONTENT)
         layer.addView(col, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER).apply { bottomMargin = dp(40) })
         root.addView(layer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -487,12 +493,12 @@ class MainActivity : Activity(), GameView.Listener {
         val col = column().apply { gravity = Gravity.CENTER_HORIZONTAL }
         val sign = FlapView(this, 7, 34f, th.tile, th.text, false).apply { haptics = false; setInstant("       ") }
         col.add(sign, 0, WRAP_CONTENT)
-        col.add(label("Building a ${s.n}×${s.n} cube"), 16, WRAP_CONTENT)
+        col.add(label(tr("Building a {0}×{1} cube", s.n, s.n)), 16, WRAP_CONTENT)
         layer.addView(col, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
         val show = Runnable {
             root.addView(layer, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             layer.animate().alpha(1f).setDuration(160).start()
-            sign.text = "LOADING"
+            sign.text = tr("LOADING")
         }
         handler.postDelayed(show, 150)
         bg.execute {
@@ -506,7 +512,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     // The tick stops while we're in the background, or it would count that time and could end the level.
-    override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.foreground = false; Music.pause(); TodayWidget.refresh(this); if (worthSaving()) saveRun() }
+    override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.foreground = false; Music.pause(); TodayWidget.refresh(this); if (worthSaving()) saveRun(); if (prefs.onboarded) Shortcuts.refresh(this, prefs.level, prefs.savedRun != null, prefs.dailyDone == utcDay()) }
     override fun onResume() { super.onResume(); if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }; Music.foreground = true; Music.resume() }
 
     @Deprecated("Deprecated in Java")
@@ -645,7 +651,7 @@ class MainActivity : Activity(), GameView.Listener {
         fun paint(sel: Int) = items.forEachIndexed { i, t ->
             t.background = if (i == sel) rect(th.accent) else null
             t.setTextColor(if (i == sel) th.onAccent else th.muted)
-            t.contentDescription = options[i] + if (i == sel) ", selected" else ""
+            t.contentDescription = options[i] + if (i == sel) tr(", selected") else ""
         }
         items.forEachIndexed { i, t ->
             t.setOnClickListener { Sfx.click(); Haptics.tick(); paint(i); onSelect(i) }
@@ -747,7 +753,7 @@ class MainActivity : Activity(), GameView.Listener {
             val color = if (on) th.accent else th.muted
             val badge = if (t == Tab.RANKS && asks > 0) asks else 0
             val item = FrameLayout(this).apply {
-                contentDescription = t.label + (if (badge > 0) ", $badge friend request${if (badge == 1) "" else "s"}" else "") + if (on) ", selected" else ""
+                contentDescription = t.label + (if (badge > 0) (if (badge == 1) tr(", {0} friend request", badge) else tr(", {0} friend requests", badge)) else "") + if (on) tr(", selected") else ""
                 minimumHeight = dp(48)
                 pressable { if (tab != t || pages.isNotEmpty()) showTab(t, 0) }
             }
@@ -892,7 +898,7 @@ class MainActivity : Activity(), GameView.Listener {
         val pg = pages.last()
         val (scroll, col) = page()
         val head = row()
-        head.add(plainIcon(Glyph.ARROW, "Back") { closePage() }.apply { rotation = 180f }, 0, dp(48), dp(48))
+        head.add(plainIcon(Glyph.ARROW, tr("Back")) { closePage() }.apply { rotation = 180f }, 0, dp(48), dp(48))
         head.add(header(pg.name).apply { setPadding(dp(4), 0, 0, 0); maxLines = 1; fitWidth(34f) }, 0, 0, dp(48), 1f) // a long heading shrinks to fit rather than being cut
         col.add(head)
         (head.layoutParams as LinearLayout.LayoutParams).marginStart = -dp(12) // the arrow lines up with the page's text, its touch target reaches past it
@@ -956,15 +962,15 @@ class MainActivity : Activity(), GameView.Listener {
         // Top: the wordmark, and you (level and XP) on a plate that opens the You tab.
         val top = row()
         top.add(IconView(this, Glyph.CUBE, th.accent, 26), 0, WRAP_CONTENT)
-        top.add(display("Cubit", 30f).apply { setPadding(dp(8), 0, 0, 0) }, 0, 0, WRAP_CONTENT, 1f)
+        top.add(display(tr("Cubit"), 30f).apply { setPadding(dp(8), 0, 0, 0) }, 0, 0, WRAP_CONTENT, 1f)
         val (lvl, into, need) = playerLevel(prefs.xp)
         val me = row().apply {
             background = rect(th.panel, stroke = th.hairline); setPadding(dp(5), dp(5), dp(14), dp(5)); minimumHeight = dp(48)
-            contentDescription = "${prefs.name}, level $lvl. Your stats, badges and settings"; pressable { showTab(Tab.YOU) }
+            contentDescription = tr("{0}, level {1}. Your stats, badges and settings", prefs.name, lvl); pressable { showTab(Tab.YOU) }
         }
         me.add(avatar(prefs.name, 34), 0, dp(34), dp(34))
         val meText = column().apply { setPadding(dp(8), 0, 0, 0) }
-        meText.add(tv("LV $lvl", 14f, Fonts.label, th.text, caps = true, track = 0.06f))
+        meText.add(tv(tr("LV {0}", lvl), 14f, Fonts.label, th.text, caps = true, track = 0.06f))
         meText.add(xpBar(into.toFloat() / need), 4, dp(60), dp(3))
         me.add(meText, 0, WRAP_CONTENT)
         top.add(me, 0, WRAP_CONTENT)
@@ -973,35 +979,35 @@ class MainActivity : Activity(), GameView.Listener {
         // The cube is the screen: open the app, see the next level, tap Play.
         val saved = prefs.savedRun?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
         val level = prefs.level
-        val demo = GameView(this).apply { applyStyle(this); markTarget = prefs.markTarget; contentDescription = "Preview of level $level"; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        val demo = GameView(this).apply { applyStyle(this); markTarget = prefs.markTarget; contentDescription = tr("Preview of level {0}", level); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
         val cubeH = (resources.displayMetrics.heightPixels * 0.33f).toInt().coerceIn(dp(190), dp(400))
         col.add(demo, 6, MATCH_PARENT, cubeH)
-        if (saved != null) col.add(label("Saved level").apply { gravity = Gravity.CENTER }, 2)
+        if (saved != null) col.add(label(tr("Saved level")).apply { gravity = Gravity.CENTER }, 2)
         // The split-flap sign is Cubit's signature; the next level clatters into place like a departure board.
         val sign = flap(9, fitFlapSp(9, 30f)).apply {
             setInstant("         ")
-            contentDescription = if (saved != null) "Saved level" else "Level $level"
+            contentDescription = if (saved != null) tr("Saved level") else tr("Level {0}", level)
         }
         col.add(row().apply { gravity = Gravity.CENTER_HORIZONTAL; addView(sign) }, 2)
         if (saved != null && saved.optString("label").isNotEmpty())
-            col.add(tv(saved.optString("label"), 18f, Fonts.label, th.text, caps = true, track = 0.03f).apply {
+            col.add(tv(trLabel(saved.optString("label")), 18f, Fonts.label, th.text, caps = true, track = 0.03f).apply {
                 gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
             }, 4)
-        handler.postDelayed({ sign.text = if (saved != null) "SAVED RUN" else "LEVEL %03d".format(level % 1000) }, 200)
+        handler.postDelayed({ sign.text = if (saved != null) tr("SAVED RUN") else tr("LEVEL %03d").format(level % 1000) }, 200)
         val rules = tv("", 14f, Fonts.body, th.muted).apply { gravity = Gravity.CENTER }
         col.add(rules, 6)
         if (saved == null) col.add(climbStrip(level), 2)
-        col.add(primary(if (saved != null) "Continue" else "Play") {
+        col.add(primary(if (saved != null) tr("Continue") else tr("Play")) {
             if (saved != null) resumeRun(saved) else if (prefs.tutorialDone) startCampaign() else startTutorial()
         }.apply { minimumHeight = dp(64) }, if (saved != null) 16 else 8)
         var puzzle: Puzzle? = null
         fun describe() {
-            if (saved != null) { rules.text = if (saved.optBoolean("shop")) saved.optInt("endless").let { "$it cube${if (it == 1) "" else "s"} cleared" } else "${saved.optInt("left")} arrows left"; return }
-            val pz = puzzle ?: run { rules.text = "Building the cube…"; return }
+            if (saved != null) { rules.text = if (saved.optBoolean("shop")) saved.optInt("endless").let { (if (it == 1) tr("{0} cube cleared", it) else tr("{0} cubes cleared", it)) } else tr("{0} arrows left", saved.optInt("left")); return }
+            val pz = puzzle ?: run { rules.text = tr("Building the cube…"); return }
             val d = prefs.difficulty; val n = pz.cube.n
             val t = d.timeLimitSec(pz.paths.size)
-            rules.text = listOfNotNull("$n×$n", "${pz.paths.size} arrows", "par ${if (prefs.fullClear) pz.paths.size else mustClear(pz) + 1}",
-                if (d == Difficulty.CLEAN) null else if (d.lives == 0) "no lives" else "${d.lives} ${if (d.lives == 1) "life" else "lives"}",
+            rules.text = listOfNotNull("$n×$n", tr("{0} arrows", pz.paths.size), tr("par {0}", if (prefs.fullClear) pz.paths.size else mustClear(pz) + 1),
+                if (d == Difficulty.CLEAN) null else if (d.lives == 0) tr("no lives") else if (d.lives == 1) tr("{0} life", d.lives) else tr("{0} lives", d.lives),
                 if (t > 0) "%d:%02d".format(t / 60, t % 60) else null).joinToString("  ·  ")
         }
         describe()
@@ -1010,9 +1016,9 @@ class MainActivity : Activity(), GameView.Listener {
             val pz = PuzzleCache.get(specForLevel(level).let { it.copy(lap = prefs.difficulty == Difficulty.NIGHTMARE, special = it.special && !prefs.plainCubes) })
             handler.post { puzzle = pz; demo.load(pz); demo.inputEnabled = false; demo.autoSpin = true; demo.glass = prefs.difficulty == Difficulty.CLEAN; describe() }
         }
-        if (saved != null) col.add(tv("Discard saved level", 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
+        if (saved != null) col.add(tv(tr("Discard saved level"), 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
             gravity = Gravity.CENTER; minHeight = dp(48)
-            pressable { confirm("Discard saved level?", "Its progress is lost.", "Keep it", "Discard") { closeSheet(); prefs.savedRun = null; showTab(Tab.PLAY) } }
+            pressable { confirm(tr("Discard saved level?"), tr("Its progress is lost."), tr("Keep it"), tr("Discard")) { closeSheet(); prefs.savedRun = null; showTab(Tab.PLAY) } }
         }, 4)
         // How you play, in one place: the mode (Clean included) and Full clear.
         col.add(modePlate(), if (saved != null) 0 else Gap.ITEM)
@@ -1027,14 +1033,14 @@ class MainActivity : Activity(), GameView.Listener {
         val d = prefs.difficulty
         val r = row().apply {
             background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), 0, dp(10), 0); minimumHeight = dp(52)
-            contentDescription = "Mode: ${d.label}" + (if (prefs.fullClear) ", full clear" else "") + ". ${d.blurb}. Change it"
+            contentDescription = tr("Mode: {0}", d.title) + (if (prefs.fullClear) tr(", full clear") else "") + tr(". {0}. Change it", d.blurb)
             pressable { modeSheet() }
         }
-        r.add(label("Mode"), 0, WRAP_CONTENT)
-        r.add(tv(d.label + if (prefs.fullClear) " · Full clear" else "", 17f, Fonts.label, th.text, caps = true, track = 0.03f).apply {
+        r.add(label(tr("Mode")), 0, WRAP_CONTENT)
+        r.add(tv(d.title + if (prefs.fullClear) tr(" · Full clear") else "", 17f, Fonts.label, th.text, caps = true, track = 0.03f).apply {
             setPadding(dp(12), 0, dp(8), 0); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
         }, 0, 0, WRAP_CONTENT, 1f)
-        r.add(tv("Change", 13f, Fonts.label, th.accent, caps = true, track = 0.06f).apply { setPadding(0, 0, dp(2), 0) }, 0, WRAP_CONTENT)
+        r.add(tv(tr("Change"), 13f, Fonts.label, th.accent, caps = true, track = 0.06f).apply { setPadding(0, 0, dp(2), 0) }, 0, WRAP_CONTENT)
         r.add(IconView(this, Glyph.CHEVRON, th.accent, 18), 0, WRAP_CONTENT)
         return r
     }
@@ -1043,33 +1049,33 @@ class MainActivity : Activity(), GameView.Listener {
     private fun todaySection(col: LinearLayout) {
         val day = utcDay(); val week = utcWeek(); val streak = prefs.liveStreak(day)
         val head = row()
-        head.add(label("Today"), 0, 0, WRAP_CONTENT, 1f)
+        head.add(label(tr("Today")), 0, 0, WRAP_CONTENT, 1f)
         if (streak > 0) {
             head.add(IconView(this, Glyph.FLAME, th.accent, 16), 0, WRAP_CONTENT)
-            head.add(label("$streak-day streak", th.accent).apply { setPadding(dp(5), 0, 0, 0) }, 0, WRAP_CONTENT)
+            head.add(label(tr("{0}-day streak", streak), th.accent).apply { setPadding(dp(5), 0, 0, 0) }, 0, WRAP_CONTENT)
         }
         col.add(head, Gap.SECTION)
         col.add(weekStrip(day), Gap.ITEM)
         val dailyDone = prefs.dailyDone == day
-        card(col, Glyph.FLAME, "Daily cube #${day - FIRST_DAILY + 1}", when {
-            dailyDone -> "Done · next in ${untilNextDay()}"
-            streak > 0 -> "Streak ends in ${untilNextDay()}"
-            else -> "One cube for everyone"
-        }, highlight = !dailyDone, action = if (dailyDone) "Again" else "Play") { startDaily() }
+        card(col, Glyph.FLAME, tr("Daily cube #{0}", day - FIRST_DAILY + 1), when {
+            dailyDone -> tr("Done · next in {0}", untilNextDay())
+            streak > 0 -> tr("Streak ends in {0}", untilNextDay())
+            else -> tr("One cube for everyone")
+        }, highlight = !dailyDone, action = if (dailyDone) tr("Again") else tr("Play")) { startDaily() }
         val weekDone = prefs.weeklyDone == week
-        card(col, Glyph.RANKS, "Weekly challenge", if (weekDone) "Done · resets Monday" else "16×16 · earns a streak freeze",
-            action = if (weekDone) "Again" else "Play") { startWeekly() }
+        card(col, Glyph.RANKS, tr("Weekly challenge"), if (weekDone) tr("Done · resets Monday") else tr("16×16 · earns a streak freeze"),
+            action = if (weekDone) tr("Again") else tr("Play")) { startWeekly() }
         col.add(goalsPanel(day), Gap.ITEM)
         Advent.season(day)?.let { (year, open) ->
             val done = prefs.adventDoors(year)
-            card(col, Glyph.CALENDAR, "Advent calendar", Advent.status(open, done), highlight = open !in done) { adventPage() }
+            card(col, Glyph.CALENDAR, tr("Advent calendar"), Advent.status(open, done), highlight = open !in done) { adventPage() }
         }
         Series.on(day)?.let { m ->
             val done = prefs.seriesDone(m.id)
-            card(col, Glyph.BADGE, "${m.name} series", Series.status(m.open, done), highlight = m.open !in done) { seriesPage() }
+            card(col, Glyph.BADGE, tr("{0} series", m.title), Series.status(m.open, done), highlight = m.open !in done) { seriesPage() }
         }
         WrappedYear.season(day)?.let { y ->
-            card(col, Glyph.BADGE, "Your $y in Cubit", if (prefs.wrappedSeen == y) "Your year in numbers" else "Your year is ready!", highlight = prefs.wrappedSeen != y) { wrappedPage(y) }
+            card(col, Glyph.BADGE, tr("Your {0} in Cubit", y), if (prefs.wrappedSeen == y) tr("Your year in numbers") else tr("Your year is ready!"), highlight = prefs.wrappedSeen != y) { wrappedPage(y) }
         }
     }
 
@@ -1078,18 +1084,18 @@ class MainActivity : Activity(), GameView.Listener {
         val goals = Goals.forDay(day); val p = prefs.goalProgress(day); val done = Goals.done(goals, p)
         val c = column().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(16), dp(12), dp(8)) }
         val head = row()
-        head.add(label("Today's goals", th.text), 0, 0, WRAP_CONTENT, 1f)
-        head.add(label(if (done == goals.size) "All done · +${Goals.HINTS} hint" else "$done of ${goals.size} · +${Goals.XP} XP each", if (done == goals.size) th.accent else th.muted).apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
+        head.add(label(tr("Today's goals"), th.text), 0, 0, WRAP_CONTENT, 1f)
+        head.add(label(if (done == goals.size) tr("All done · +{0} hint", Goals.HINTS) else tr("{0} of {1} · +{2} XP each", done, goals.size, Goals.XP), if (done == goals.size) th.accent else th.muted).apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
         c.add(head)
         goals.forEachIndexed { i, g ->
             val ok = p[i] >= g.target; val place = g.place?.takeIf { !ok }
             val r = row().apply {
                 minimumHeight = dp(48)
-                contentDescription = g.text + (if (ok) ", done" else if (g.target > 1) ", ${p[i]} of ${g.target}" else ", not done yet") + if (place != null) ". Opens it" else ""
+                contentDescription = g.text + (if (ok) tr(", done") else if (g.target > 1) tr(", {0} of {1}", p[i], g.target) else tr(", not done yet")) + if (place != null) tr(". Opens it") else ""
             }
             r.add(if (ok) IconView(this, Glyph.CHECK, th.onAccent, 20).apply { background = rect(th.accent, 4) } else View(this).apply { background = rect(th.bg, 4, stroke = th.hairline) }, 0, dp(20), dp(20))
             r.add(tv(g.text, 15f, Fonts.body, if (ok) th.muted else th.text).apply { setPadding(dp(12), 0, dp(8), 0) }, 0, 0, WRAP_CONTENT, 1f)
-            if (ok) r.add(label("Done", th.accent).apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
+            if (ok) r.add(label(tr("Done"), th.accent).apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
             else if (g.target > 1) r.add(label("${p[i]} / ${g.target}").apply { setPadding(0, 0, dp(4), 0) }, 0, WRAP_CONTENT)
             // A goal that lives somewhere else takes you there; the others the next cube does by itself.
             if (place != null) { r.add(IconView(this, Glyph.CHEVRON, th.muted, 18), 0, WRAP_CONTENT); r.pressable { openPlace(place) } }
@@ -1104,14 +1110,14 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** How many levels until [m], as it reads on the Play screen and the win sheet. */
-    private fun toGo(m: Milestone, level: Int) = (m.level - level + 1).let { if (it == 1) "Win this for ${m.name}" else "$it levels to ${m.name}" }
+    private fun toGo(m: Milestone, level: Int) = (m.level - level + 1).let { if (it == 1) tr("Win this for {0}", m.name) else tr("{0} levels to {1}", it, m.name) }
 
     /** Where the campaign is heading: the levels left on this cube size before it grows. Opens the page of sizes. */
     private fun climbStrip(level: Int): View {
         val m = Climb.next(level); val left = m.level - level + 1
         val r = row().apply {
             gravity = Gravity.CENTER; minimumHeight = dp(48)
-            contentDescription = (if (m.star > 0) "Next star: ${m.name}" else "Next cube size: ${m.name}") + ", $left level${if (left == 1) "" else "s"} away. It earns ${m.reward}. Opens cube sizes"
+            contentDescription = (if (m.star > 0) tr("Next star: {0}", m.name) else tr("Next cube size: {0}", m.name)) + (if (left == 1) tr(", {0} level away. It earns {1}. Opens cube sizes", left, m.reward) else tr(", {0} levels away. It earns {1}. Opens cube sizes", left, m.reward))
             pressable { climbPage() }
         }
         r.add(LegView(this, Climb.done(level), Climb.legLength(level), th.accent, th.hairline, th.text, th.bg), 0, WRAP_CONTENT)
@@ -1123,50 +1129,90 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** The campaign as the cube growing: every size from the first to the full one, then the stars. */
-    private fun climbPage() = openPage("Cube sizes") { c ->
+    private fun climbPage() = openPage(tr("Cube sizes")) { c ->
         val level = prefs.level; val next = Climb.next(level); val left = next.level - level + 1
         val sizes = Climb.sizes; val small = sizes.first().size; val big = Climb.maxSize
-        c.add(body("The cube grows as you win, from $small×$small to $big×$big. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every ${Climb.STAR_LEG} levels earn a star.", th.muted), 6)
+        c.add(body(tr("The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.", small, small, big, big, Climb.STAR_LEG), th.muted), 6)
         val box = column().apply {
             background = rect(th.panel, stroke = th.accent); setPadding(dp(16), dp(14), dp(16), dp(16))
-            contentDescription = "Next: ${next.name}, $left level${if (left == 1) "" else "s"} away, ${next.reward}"
+            contentDescription = (if (left == 1) tr("Next: {0}, {1} level away, {2}", next.name, left, next.reward) else tr("Next: {0}, {1} levels away, {2}", next.name, left, next.reward))
         }
-        box.add(label(if (next.star > 0) "Next star" else "Next size", th.accent))
+        box.add(label(if (next.star > 0) tr("Next star") else tr("Next size"), th.accent))
         box.add(display(next.name, 30f), 4)
-        box.add(tv("$left level${if (left == 1) "" else "s"} away · ${next.reward}", 14f, Fonts.body, th.muted), 4)
+        box.add(tv((if (left == 1) tr("{0} level away · {1}", left, next.reward) else tr("{0} levels away · {1}", left, next.reward)), 14f, Fonts.body, th.muted), 4)
         box.add(LegView(this, Climb.done(level), Climb.legLength(level), th.accent, th.hairline, th.text, th.panel), 12, WRAP_CONTENT)
         c.add(box, Gap.BLOCK)
-        c.add(primary("Play level $level") { startCampaign() }, Gap.ITEM)
-        c.add(label("Sizes"), Gap.SECTION)
+        c.add(primary(tr("Play level {0}", level)) { startCampaign() }, Gap.ITEM)
+        if (level > 1) Medals.counts(prefs.medals, level).let { (bronze, silver, gold) ->
+            boardLine(board(c, Gap.BLOCK), Glyph.BADGE, tr("Levels and medals"), tr("{0} gold · {1} silver · {2} bronze", gold, silver, bronze)) { levelsPage() }
+        }
+        c.add(label(tr("Sizes")), Gap.SECTION)
         sizes.forEachIndexed { i, st ->
             val reached = level >= st.first; val current = reached && (st.last == null || level <= st.last)
-            val reward = if (i == 0) "where it starts" else Milestone(st.first - 1, st.size, 0, st.size == big || st.size == (small + big) / 2).reward
+            val reward = if (i == 0) tr("where it starts") else Milestone(st.first - 1, st.size, 0, st.size == big || st.size == (small + big) / 2).reward
             val r = row().apply {
                 minimumHeight = dp(52)
-                contentDescription = "${st.size} by ${st.size}, " + (if (st.last != null) "levels ${st.first} to ${st.last}" else "from level ${st.first}") + if (current) ", you are here" else if (reached) ", reached" else ", $reward"
+                contentDescription = tr("{0} by {1}, ", st.size, st.size) + (if (st.last != null) tr("levels {0} to {1}", st.first, st.last) else tr("from level {0}", st.first)) + if (current) tr(", you are here") else if (reached) tr(", reached") else ", $reward"
             }
             r.add(SizeMark(this, (st.size - small).toFloat() / (big - small).coerceAtLeast(1), reached, current, th.accent, th.hairline), 0, dp(40), dp(40))
             val t = column().apply { setPadding(dp(12), dp(4), dp(8), dp(4)) }
             t.add(tv("${st.size}×${st.size}", 17f, Fonts.label, if (reached) th.text else th.muted, caps = true, track = 0.03f))
-            t.add(tv((if (st.last != null) "Levels ${st.first}–${st.last}" else "From level ${st.first}") + if (reached) "" else " · $reward", 13.5f, Fonts.body, th.muted), 1)
+            t.add(tv((if (st.last != null) tr("Levels {0}–{1}", st.first, st.last) else tr("From level {0}", st.first)) + if (reached) "" else " · $reward", 13.5f, Fonts.body, th.muted), 1)
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
-            if (current) r.add(label("You are here", th.accent), 0, WRAP_CONTENT)
+            if (current) r.add(label(tr("You are here"), th.accent), 0, WRAP_CONTENT)
             c.add(r, if (i == 0) 6 else 0)
         }
-        c.add(label("Stars"), Gap.SECTION)
+        c.add(label(tr("Stars")), Gap.SECTION)
         val stars = Climb.stars(level)
         c.add(body(when {
-            level < Climb.full -> "Stars start at $big×$big: one for every ${Climb.STAR_LEG} levels you win there."
-            stars == 0 -> "No stars yet. The first is $left level${if (left == 1) "" else "s"} away."
-            else -> "$stars star${if (stars == 1) "" else "s"} so far. Every fourth one earns two hints and a streak freeze."
+            level < Climb.full -> tr("Stars start at {0}×{1}: one for every {2} levels you win there.", big, big, Climb.STAR_LEG)
+            stars == 0 -> (if (left == 1) tr("No stars yet. The first is {0} level away.", left) else tr("No stars yet. The first is {0} levels away.", left))
+            else -> (if (stars == 1) tr("{0} star so far. Every fourth one earns two hints and a streak freeze.", stars) else tr("{0} stars so far. Every fourth one earns two hints and a streak freeze.", stars))
         }, th.muted), 6)
+    }
+
+    /** Every campaign level won so far, size by size, each with its medal. A tap plays it again for a better one. */
+    private fun levelsPage() = openPage(tr("Levels")) { c ->
+        val next = prefs.level; val marks = prefs.medals
+        c.add(body(tr("Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one."), th.muted), 6)
+        if (next <= 1) { c.add(body(tr("Win your first level and it shows up here."), th.muted), Gap.BLOCK); return@openPage }
+        val (bronze, silver, gold) = Medals.counts(marks, next)
+        val totals = row().apply { contentDescription = tr("{0} gold · {1} silver · {2} bronze", gold, silver, bronze) }
+        listOf(gold to tr("Gold"), silver to tr("Silver"), bronze to tr("Bronze")).forEachIndexed { i, (n, name) ->
+            val t = column().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+            t.add(tv(name, 13f, Fonts.label, LevelCell.COLORS[2 - i].let { if (th.isLight) mix(it, th.text, 0.45f) else it }, caps = true, track = 0.06f))
+            t.add(display("$n", 26f), 2)
+            totals.addView(t, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = dp(8) })
+        }
+        c.add(totals, Gap.BLOCK)
+        val cols = (resources.configuration.screenWidthDp - 40).let { if (it >= 560) 10 else if (it >= 296) 6 else 5 }
+        for (st in Climb.sizes) {
+            if (st.first >= next) break
+            val last = minOf(st.last ?: Int.MAX_VALUE, next - 1)
+            val golds = (st.first..last).count { Medals.get(marks, it) == Medals.GOLD }
+            val head = row()
+            head.add(label(tr("{0}×{1} · levels {2}–{3}", st.size, st.size, st.first, last)), 0, 0, WRAP_CONTENT, 1f)
+            head.add(label(tr("{0} of {1} gold", golds, last - st.first + 1), if (golds == last - st.first + 1) th.accent else th.muted), 0, WRAP_CONTENT)
+            c.add(head, Gap.SECTION)
+            var line: LinearLayout? = null
+            for (lv in st.first..last) {
+                if ((lv - st.first) % cols == 0) line = row().also { c.add(it, if (lv == st.first) 8 else 0) }
+                val m = Medals.shown(marks, lv, next)
+                line!!.addView(LevelCell(this, lv, m, th.text, th.panel, th.hairline).apply {
+                    contentDescription = tr("Level {0}, ", lv) + (when (m) { Medals.GOLD -> tr("gold medal"); Medals.SILVER -> tr("silver medal"); else -> tr("bronze medal") }) + tr(". Plays it again")
+                    pressable { startLevelAgain(lv) }
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            }
+            // Keep the cells of a short last row the same width as the others.
+            line?.let { l -> repeat((cols - l.childCount % cols) % cols) { l.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) } }
+        }
     }
 
     /** Monday to Sunday: filled when that day's cube was solved on the day, ringed for today. A streak you can see. */
     private fun weekStrip(today: Int): View {
         val solved = prefs.dailyDays; val first = weekStart(utcWeek(today))
-        val r = row().apply { contentDescription = "This week: ${(first until first + 7).count { it in solved }} of 7 daily cubes solved" }
-        "MTWTFSS".forEachIndexed { i, ch ->
+        val r = row().apply { contentDescription = tr("This week: {0} of 7 daily cubes solved", (first until first + 7).count { it in solved }) }
+        tr("MTWTFSS").forEachIndexed { i, ch ->
             val d = first + i; val on = d in solved
             val cell = tv("$ch", 13f, Fonts.label, if (on) th.onAccent else if (d == today) th.text else th.muted).apply {
                 gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -1189,25 +1235,25 @@ class MainActivity : Activity(), GameView.Listener {
      */
     private fun exploreTab(): View {
         val (scroll, col) = page()
-        col.add(header("Explore"))
+        col.add(header(tr("Explore")))
         val day = utcDay()
-        col.add(label("Together"), Gap.BLOCK)
+        col.add(label(tr("Together")), Gap.BLOCK)
         val together = board(col)
-        boardLine(together, Glyph.CUBE, "World Cube", "One giant cube, cleared by everyone", action = "Join") { openWorld() }
-        boardLine(together, Glyph.PERSON, "Community cubes", "Made by players. Make your own too") { communityPage(0) }
+        boardLine(together, Glyph.CUBE, tr("World Cube"), tr("One giant cube, cleared by everyone"), action = tr("Join")) { openWorld() }
+        boardLine(together, Glyph.PERSON, tr("Community cubes"), tr("Made by players. Make your own too")) { communityPage(0) }
 
-        col.add(label("On your own"), Gap.SECTION)
+        col.add(label(tr("On your own")), Gap.SECTION)
         val solo = board(col)
         val best = maxOf(prefs.endlessBest, if (prefs.dailyEndlessDay == day) prefs.dailyEndlessBest else 0)
-        boardLine(solo, Glyph.BOLT, "Endless", if (best > 0) "Cube after cube · best $best" else "Cube after cube, each a little bigger") { endlessPage() }
+        boardLine(solo, Glyph.BOLT, tr("Endless"), if (best > 0) tr("Cube after cube · best {0}", best) else tr("Cube after cube, each a little bigger")) { endlessPage() }
         val packs = prefs.allPacks(); val packsDone = packs.count { prefs.packSolved(it) >= it.levels.size }
-        boardLine(solo, Glyph.BADGE, "Puzzle packs", "${packs.size} packs of picked cubes" + if (packsDone > 0) " · $packsDone done" else "") { packsPage() }
+        boardLine(solo, Glyph.BADGE, tr("Puzzle packs"), tr("{0} packs of picked cubes", packs.size) + if (packsDone > 0) tr(" · {0} done", packsDone) else "") { packsPage() }
         val missed = (maxOf(FIRST_DAILY, day - 30) until day).count { it !in prefs.dailyDays && it !in prefs.archiveDays }
-        boardLine(solo, Glyph.CALENDAR, "Past dailies", if (missed > 0) "$missed still open from the last 30 days" else "All caught up") { archiveBack = 0; archivePage() }
-        boardLine(solo, Glyph.DICE, "Custom cube", "Any size, from a name, or a level again") { customPage() }
+        boardLine(solo, Glyph.CALENDAR, tr("Past dailies"), if (missed > 0) tr("{0} still open from the last 30 days", missed) else tr("All caught up")) { archiveBack = 0; archivePage() }
+        boardLine(solo, Glyph.DICE, tr("Custom cube"), tr("Any size, from a name, or a level again")) { customPage() }
 
-        col.add(label("Help"), Gap.SECTION)
-        boardLine(board(col), Glyph.HINT, "How to play", "The tutorial and every gesture") { helpPage() }
+        col.add(label(tr("Help")), Gap.SECTION)
+        boardLine(board(col), Glyph.HINT, tr("How to play"), tr("The tutorial and every gesture")) { helpPage() }
         return scroll
     }
 
@@ -1229,7 +1275,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (action != null) r.add(tv(action, 16f, Fonts.label, th.accent, caps = true, track = 0.05f).apply {
             setPadding(dp(10), dp(12), dp(6), dp(12)); contentDescription = action; pressable(onAction)
         }, 0, WRAP_CONTENT)
-        val x = plainIcon(Glyph.CLOSE, "Dismiss", th.muted) { onClose(); r.visibility = View.GONE }
+        val x = plainIcon(Glyph.CLOSE, tr("Dismiss"), th.muted) { onClose(); r.visibility = View.GONE }
         r.add(x, 0, dp(48), dp(48))
         col.add(r, Gap.ITEM)
     }
@@ -1240,7 +1286,7 @@ class MainActivity : Activity(), GameView.Listener {
         val latest = prefs.latestVersion
         // Every build asks the store it came from, and only that one: GitHub, F-Droid or Google Play (StoreUpdates).
         if (latest != null && StoreUpdates.newer(latest, appVersion) && latest != prefs.dismissedVersion) {
-            notice(col, "Update", StoreUpdates.notice(latest), StoreUpdates.GET, { StoreUpdates.open(this) }) { prefs.dismissedVersion = latest }
+            notice(col, tr("New version"), StoreUpdates.notice(latest), StoreUpdates.GET, { StoreUpdates.open(this) }) { prefs.dismissedVersion = latest }
             return
         }
         if (prefs.autoUpdate && prefs.updateCheckedDay != today) StoreUpdates.latest(this) { v ->
@@ -1250,7 +1296,7 @@ class MainActivity : Activity(), GameView.Listener {
         // GitHub build only, once, after a few wins: Google Play needs testers before Cubit can be listed there.
         // Never in the F-Droid build (no nudging towards a proprietary store) or the Play build itself.
         if (BuildConfig.TESTER_ASK && !prefs.testerAsked && prefs.solved >= 5) {
-            notice(col, "Testers wanted", "Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from $TESTER_MAIL.", "Help out", {
+            notice(col, tr("Testers wanted"), tr("Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.", TESTER_MAIL), tr("Help out"), {
                 prefs.testerAsked = true; prefs.testerMailNoted = true
                 runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://taynotfound.github.io/cubit/#testers"))) }
             }) { prefs.testerAsked = true; prefs.testerMailNoted = true }
@@ -1259,7 +1305,7 @@ class MainActivity : Activity(), GameView.Listener {
         // Once, for everyone who saw that ask before it said where the invitation comes from: many signed up and never
         // joined, because the email with the link sat in their spam folder.
         if (BuildConfig.TESTER_ASK && prefs.testerAsked && !prefs.testerMailNoted) {
-            notice(col, "Signed up to test?", "The link to join the Google Play test comes by email from $TESTER_MAIL. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.", "How", {
+            notice(col, tr("Signed up to test?"), tr("The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.", TESTER_MAIL), tr("How"), {
                 prefs.testerMailNoted = true
                 runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://taynotfound.github.io/cubit/#joined"))) }
             }) { prefs.testerMailNoted = true }
@@ -1271,8 +1317,8 @@ class MainActivity : Activity(), GameView.Listener {
             Net.daily(today - 1) { board ->
                 if (board == null || holder.parent == null) return@daily
                 val me = board.indexOfFirst { it.name == prefs.name }
-                val text = if (me >= 0) "You finished #${me + 1} of ${board.size} on yesterday's cube." else "${board.size} players solved yesterday's cube."
-                notice(holder, "Yesterday", "$text Today's is waiting.", "Play", { prefs.summarySeen = today; startDaily() }) { prefs.summarySeen = today }
+                val text = if (me >= 0) tr("You finished #{0} of {1} on yesterday's cube.", me + 1, board.size) else tr("{0} players solved yesterday's cube.", board.size)
+                notice(holder, tr("Yesterday"), tr("{0} Today's is waiting.", text), tr("Play"), { prefs.summarySeen = today; startDaily() }) { prefs.summarySeen = today }
             }
             return
         }
@@ -1284,7 +1330,7 @@ class MainActivity : Activity(), GameView.Listener {
                 val q = reqs.firstOrNull { it.code !in prefs.requestsSeen } ?: return
                 if (holder.parent == null || holder.childCount > 0) return
                 val more = reqs.size - 1
-                notice(holder, "Friends", "${q.name} added you as a friend." + if (more > 0) " $more more in Ranks → Friends." else "", "Add back",
+                notice(holder, tr("Friends"), tr("{0} added you as a friend.", q.name) + if (more > 0) tr(" {0} more in Ranks → Friends.", more) else "", tr("Add back"),
                     { prefs.requestsSeen = prefs.requestsSeen + q.code; holder.removeAllViews(); addFriend(q.code) }) { prefs.requestsSeen = prefs.requestsSeen + q.code }
             }
             if (friendInbox != null) show() else syncFriends { show() }
@@ -1320,8 +1366,8 @@ class MainActivity : Activity(), GameView.Listener {
     /** The one place the mode is picked: lives and time (Clean included), then the goal. It applies everywhere. */
     private fun modeSheet() {
         val c = openSheet()
-        c.add(display("Mode", 32f))
-        c.add(body("How many lives and how much time you get. It applies to every cube you start.", th.muted), 8)
+        c.add(display(tr("Mode"), 32f))
+        c.add(body(tr("How many lives and how much time you get. It applies to every cube you start."), th.muted), 8)
         val cur = prefs.difficulty
         // Nightmare is earned: it opens with a win on Expert, and stays for anyone who already plays it.
         val nightmare = cur == Difficulty.NIGHTMARE || prefs.stats(Difficulty.NIGHTMARE)[0] > 0 || prefs.stats(Difficulty.EXPERT)[0] > 0
@@ -1330,18 +1376,18 @@ class MainActivity : Activity(), GameView.Listener {
             val on = d == cur
             val r = column().apply {
                 background = rect(if (on) withAlpha(th.accent, 40) else th.tile, stroke = if (on) th.accent else th.hairline)
-                setPadding(dp(16), dp(12), dp(16), dp(12)); contentDescription = "${d.label}: ${d.blurb}" + if (on) ", selected" else ""
+                setPadding(dp(16), dp(12), dp(16), dp(12)); contentDescription = "${d.title}: ${d.blurb}" + if (on) tr(", selected") else ""
                 pressable { prefs.difficulty = d; closeSheet(); refresh() }
             }
             val head = row()
-            head.add(title(d.label), 0, 0, WRAP_CONTENT, 1f)
-            head.add(label("×%.1f XP".format(d.xpMult), if (on) th.accent else th.muted), 0, WRAP_CONTENT)
+            head.add(title(d.title), 0, 0, WRAP_CONTENT, 1f)
+            head.add(label(tr("×%.1f XP").format(d.xpMult), if (on) th.accent else th.muted), 0, WRAP_CONTENT)
             r.add(head); r.add(detail(d.blurb), Gap.TIGHT)
             c.add(r, if (d == Difficulty.ZEN) 16 else 8)
         }
-        if (!nightmare) c.add(tv("Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.", 13.5f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.25f) }, 10)
-        c.add(label("Goal"), 24)
-        c.add(switchRow("Full clear", "Clear every arrow, not just the way out. The pink one has to leave last.", prefs.fullClear) {
+        if (!nightmare) c.add(tv(tr("Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves."), 13.5f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.25f) }, 10)
+        c.add(label(tr("Goal")), 24)
+        c.add(switchRow(tr("Full clear"), tr("Clear every arrow, not just the way out. The pink one has to leave last."), prefs.fullClear) {
             prefs.fullClear = it; handler.postDelayed({ if (tab == Tab.PLAY && pages.isEmpty() && gameLayer == null) showTab(Tab.PLAY) }, 200)
         }, 2)
     }
@@ -1413,51 +1459,51 @@ class MainActivity : Activity(), GameView.Listener {
     private fun plate(text: String, on: Boolean, desc: String = text, onClick: () -> Unit) = tv(text, 15f, Fonts.label, if (on) th.onAccent else th.text, caps = true, track = 0.04f).apply {
         gravity = Gravity.CENTER; minHeight = dp(48); setPadding(dp(16), 0, dp(16), 0)
         background = if (on) rect(th.accent) else rect(th.panel, stroke = th.hairline)
-        contentDescription = desc + if (on) ", selected" else ""
+        contentDescription = desc + if (on) tr(", selected") else ""
         pressable(onClick)
     }
 
     private fun plates(): FlowLayout = FlowLayout(this, dp(8), dp(8))
 
     /** How to play: the tutorial again, and every gesture the cube knows. Most are found by accident otherwise, the hold above all. */
-    private fun helpPage() = openPage("How to play") { c ->
-        c.add(body("Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.", th.muted), 6)
-        c.add(primary("Play the tutorial") { startTutorial() }, Gap.BLOCK)
+    private fun helpPage() = openPage(tr("How to play")) { c ->
+        c.add(body(tr("Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win."), th.muted), 6)
+        c.add(primary(tr("Play the tutorial")) { startTutorial() }, Gap.BLOCK)
         // The special arrows first turn up together on an 11×11. Here each one has a small cube to itself.
-        c.add(label("Lessons · the special arrows"), Gap.SECTION)
+        c.add(label(tr("Lessons · the special arrows")), Gap.SECTION)
         val lessons = board(c)
-        Lesson.entries.forEach { l -> boardLine(lessons, Glyph.HINT, l.title, l.about + if (l.name in prefs.lessonsDone) " · done" else "", action = "Play") { startLesson(l) } }
-        c.add(label("Controls"), Gap.SECTION)
+        Lesson.entries.forEach { l -> boardLine(lessons, Glyph.HINT, l.title, l.about + if (l.name in prefs.lessonsDone) tr(" · done") else "", action = tr("Play")) { startLesson(l) } }
+        c.add(label(tr("Controls")), Gap.SECTION)
         listOf(
-            "Tap an arrow" to "It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.",
-            "Hold an arrow" to "Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.",
-            "Hold a wormhole" to "Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.",
-            "Drag" to "Turns the cube. Let go mid-swipe and it coasts.",
-            "Pinch" to "Zooms in and out. Two fingers together move the cube around.",
-            "Double-tap beside the cube" to "Flips it round, so you see the three sides that were hidden.",
-            "Two-finger tap" to "In Zen and Clean: takes back your last move.",
-            "The lamp button" to "A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.",
-            "The target button" to "Resets the camera. With six arrows or fewer left, it turns the cube to them instead.",
+            tr("Tap an arrow") to tr("It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red."),
+            tr("Hold an arrow") to tr("Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap."),
+            tr("Hold a wormhole") to tr("Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in."),
+            tr("Drag") to tr("Turns the cube. Let go mid-swipe and it coasts."),
+            tr("Pinch") to tr("Zooms in and out. Two fingers together move the cube around."),
+            tr("Double-tap beside the cube") to tr("Flips it round, so you see the three sides that were hidden."),
+            tr("Two-finger tap") to tr("In Zen and Clean: takes back your last move."),
+            tr("The lamp button") to tr("A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals."),
+            tr("The target button") to tr("Resets the camera. With six arrows or fewer left, it turns the cube to them instead."),
         ).forEachIndexed { i, (what, how) ->
             c.add(title(what), if (i == 0) 10 else 18)
             c.add(body(how, th.muted), 4)
         }
-        c.add(body("You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.", th.muted), 22)
+        c.add(body(tr("You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it."), th.muted), 22)
     }
 
-    private fun packsPage() = openPage("Puzzle packs") { c ->
-        c.add(body("Ten picked cubes each, easiest first, with the pink arrow buried deep.", th.muted), 6)
+    private fun packsPage() = openPage(tr("Puzzle packs")) { c ->
+        c.add(body(tr("Ten picked cubes each, easiest first, with the pink arrow buried deep."), th.muted), 6)
         prefs.allPacks().forEach { pk ->
             val done = prefs.packSolved(pk).coerceAtMost(pk.levels.size)
             val all = done >= pk.levels.size
             val r = row().apply {
                 background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(16), dp(12), dp(16)); minimumHeight = dp(80)
-                contentDescription = "${pk.name}, $done of ${pk.levels.size} done. Play " + if (all) "it again" else "cube ${done + 1}"
+                contentDescription = tr("{0}, {1} of {2} done. Play ", pk.title, done, pk.levels.size) + if (all) tr("it again") else tr("cube {0}", done + 1)
             }
-            val t = column(); t.add(title(pk.name)); t.add(detail(pk.blurb, 3), Gap.TIGHT)
-            t.add(label(if (all) "All ${pk.levels.size} done" else "$done of ${pk.levels.size} done", if (all) th.accent else th.muted), 10)
+            val t = column(); t.add(title(pk.title)); t.add(detail(pk.blurb, 3), Gap.TIGHT)
+            t.add(label(if (all) tr("All {0} done", pk.levels.size) else tr("{0} of {1} done", done, pk.levels.size), if (all) th.accent else th.muted), 10)
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
-            r.add(tv(if (all) "Again" else "Play", 15f, Fonts.label, th.text, caps = true, track = 0.05f).apply {
+            r.add(tv(if (all) tr("Again") else tr("Play"), 15f, Fonts.label, th.text, caps = true, track = 0.05f).apply {
                 gravity = Gravity.CENTER; setPadding(dp(14), 0, dp(14), 0); minHeight = dp(48); background = rect(th.bg, stroke = th.hairline)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
@@ -1466,9 +1512,9 @@ class MainActivity : Activity(), GameView.Listener {
             // Your own packs (saved cubes, or one a friend shared) can be passed on or removed.
             if (pk !in PACKS) {
                 val own = row()
-                own.add(secondary("Share", glyph = Glyph.SHARE) { sharePack(pk) }, 0, 0, WRAP_CONTENT, 1f)
-                own.add(secondary("Remove", Color.rgb(255, 107, 94)) {
-                    confirm("Remove ${pk.name}?", "Its cubes and progress go. You can open its link again to get it back.", "Keep it", "Remove") {
+                own.add(secondary(tr("Share"), glyph = Glyph.SHARE) { sharePack(pk) }, 0, 0, WRAP_CONTENT, 1f)
+                own.add(secondary(tr("Remove"), Color.rgb(255, 107, 94)) {
+                    confirm(tr("Remove {0}?", pk.title), tr("Its cubes and progress go. You can open its link again to get it back."), tr("Keep it"), tr("Remove")) {
                         if (pk.name == MY_PACK) prefs.myPack = emptyList() else prefs.sharedPacks = prefs.sharedPacks.filter { Links.parsePack(it)?.name != pk.name }
                         prefs.setPackSolved(pk, 0); closeSheet(); refresh()
                     }
@@ -1476,73 +1522,73 @@ class MainActivity : Activity(), GameView.Listener {
                 c.add(own, 8)
             }
         }
-        if (prefs.myPack.isEmpty()) c.add(body("Save any cube you've won into My pack from the win sheet, then share the pack as a link.", th.muted), Gap.BLOCK)
+        if (prefs.myPack.isEmpty()) c.add(body(tr("Save any cube you've won into My pack from the win sheet, then share the pack as a link."), th.muted), Gap.BLOCK)
     }
 
     /** Any cube you like: a size you pick, the cube a name makes, or a campaign level again. All free roam. */
-    private fun customPage() = openPage("Custom cube") { c ->
-        c.add(body("Any cube you like. It doesn't move your level and earns 60% XP.", th.muted), 6)
-        c.add(label("Pick a size"), Gap.SECTION)
+    private fun customPage() = openPage(tr("Custom cube")) { c ->
+        c.add(body(tr("Any cube you like. It doesn't move your level and earns 60% XP."), th.muted), 6)
+        c.add(label(tr("Pick a size")), Gap.SECTION)
         val sizeFlap = flap(5, 22f).apply { setInstant("%02d×%02d".format(prefs.freeSize, prefs.freeSize)) }
         val lenFlap = flap(2, 22f).apply { setInstant("%02d".format(prefs.freeLen)) }
-        val r1 = row(); r1.add(tv("Cube size", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r1.add(sizeFlap, 0, WRAP_CONTENT); c.add(r1, Gap.ITEM)
-        c.add(slider(2, 18, prefs.freeSize) { prefs.freeSize = it; sizeFlap.text = "%02d×%02d".format(it, it) }.apply { contentDescription = "Cube size" }, 4)
-        val r2 = row(); r2.add(tv("Longest arrow", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r2.add(lenFlap, 0, WRAP_CONTENT); c.add(r2, 10)
-        c.add(slider(2, 20, prefs.freeLen) { prefs.freeLen = it; lenFlap.text = "%02d".format(it) }.apply { contentDescription = "Longest arrow" }, 4)
-        c.add(primary("Play a random cube", Glyph.DICE) { startFree(LevelSpec(prefs.freeSize, prefs.freeLen, Random.nextLong())) }, 12)
+        val r1 = row(); r1.add(tv(tr("Cube size"), 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r1.add(sizeFlap, 0, WRAP_CONTENT); c.add(r1, Gap.ITEM)
+        c.add(slider(2, 18, prefs.freeSize) { prefs.freeSize = it; sizeFlap.text = "%02d×%02d".format(it, it) }.apply { contentDescription = tr("Cube size") }, 4)
+        val r2 = row(); r2.add(tv(tr("Longest arrow"), 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r2.add(lenFlap, 0, WRAP_CONTENT); c.add(r2, 10)
+        c.add(slider(2, 20, prefs.freeLen) { prefs.freeLen = it; lenFlap.text = "%02d".format(it) }.apply { contentDescription = tr("Longest arrow") }, 4)
+        c.add(primary(tr("Play a random cube"), Glyph.DICE) { startFree(LevelSpec(prefs.freeSize, prefs.freeLen, Random.nextLong())) }, 12)
 
-        c.add(label("From a name"), Gap.SECTION)
-        c.add(body("Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.", th.muted), 8)
-        val nameBox = field("", "A name, like ${prefs.name}")
+        c.add(label(tr("From a name")), Gap.SECTION)
+        c.add(body(tr("Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it."), th.muted), 8)
+        val nameBox = field("", tr("A name, like {0}", prefs.name))
         fun typed() = nameBox.text.toString().trim().take(32).ifEmpty { null }
         c.add(nameBox, 10)
         val nr = row()
-        nr.add(secondary("Play", glyph = Glyph.ARROW) { typed()?.let { startFree(nameSpec(it), "Cube of $it") } ?: toast("Type a name first") }, 0, 0, WRAP_CONTENT, 1f)
-        nr.add(secondary("Share", glyph = Glyph.SHARE) {
-            typed()?.let { shareText("Can you clear the Cubit cube made from \"$it\"? ${Links.WEB}?n=${java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")}", "Share this name cube") } ?: toast("Type a name first")
+        nr.add(secondary(tr("Play"), glyph = Glyph.ARROW) { typed()?.let { startFree(nameSpec(it), "Cube of $it") } ?: toast(tr("Type a name first")) }, 0, 0, WRAP_CONTENT, 1f)
+        nr.add(secondary(tr("Share"), glyph = Glyph.SHARE) {
+            typed()?.let { shareText(tr("Can you clear the Cubit cube made from \"{0}\"? {1}?n={2}", it, Links.WEB, java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20")), tr("Share this name cube")) } ?: toast(tr("Type a name first"))
         }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
         c.add(nr, 8)
 
-        c.add(label("A level again"), Gap.SECTION)
-        c.add(body("Any level you've reached, as free roam.", th.muted), 8)
+        c.add(label(tr("A level again")), Gap.SECTION)
+        c.add(body(tr("Any level you've reached, as free roam."), th.muted), 8)
         val lr = row()
-        val num = field("", "Level 1 to ${prefs.level}", number = true)
+        val num = field("", tr("Level 1 to {0}", prefs.level), number = true)
         lr.add(num, 0, 0, WRAP_CONTENT, 1f)
-        lr.add(secondary("Play", glyph = Glyph.ARROW) {
+        lr.add(secondary(tr("Play"), glyph = Glyph.ARROW) {
             val l = num.text.toString().toIntOrNull()
-            if (l == null || l !in 1..prefs.level) toast("Pick a level from 1 to ${prefs.level}") else startFree(specForLevel(l), "Level $l")
+            if (l == null || l !in 1..prefs.level) toast(tr("Pick a level from 1 to {0}", prefs.level)) else startFree(specForLevel(l), "Level $l")
         }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
         c.add(lr, 10)
     }
 
     /** Endless: today's shared run and a run of your own, each with its board right under it. */
-    private fun endlessPage() = openPage("Endless") { c ->
-        c.add(body("Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.", th.muted), 6)
+    private fun endlessPage() = openPage(tr("Endless")) { c ->
+        c.add(body(tr("Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint."), th.muted), 6)
         val day = utcDay()
         val todayBest = if (prefs.dailyEndlessDay == day) prefs.dailyEndlessBest else 0
-        fun cubes(n: Int) = "$n cube${if (n == 1) "" else "s"}"
+        fun cubes(n: Int) = (if (n == 1) tr("{0} cube", n) else tr("{0} cubes", n))
         fun board(list: LinearLayout, rows: List<EndlessEntry>?, empty: String, limit: Int) {
             list.removeAllViews()
             when {
-                rows == null -> list.add(body("Can't reach the board (${Net.lastError}).", th.muted), 8)
+                rows == null -> list.add(body(tr("Can't reach the board ({0}).", Net.lastError), th.muted), 8)
                 rows.isEmpty() -> list.add(body(empty, th.muted), 8)
                 else -> rows.take(limit).forEachIndexed { i, e ->
-                    boardRow(list, i + 1, e.name, "Player LV ${e.level}", "${e.cubes}", if (e.cubes == 1) "cube" else "cubes", me = e.name == prefs.name,
+                    boardRow(list, i + 1, e.name, tr("Player LV {0}", e.level), "${e.cubes}", if (e.cubes == 1) tr("cube") else tr("cubes"), me = e.name == prefs.name,
                         profile = e.code.isNotEmpty(), onClick = e.code.takeIf { it.isNotEmpty() }?.let { code -> { profileSheet(code) } })
                 }
             }
         }
-        c.add(label("Today's run · the same cubes for everyone"), Gap.SECTION)
-        c.add(primary(if (todayBest > 0) "Today's run again" else "Play today's run", Glyph.BOLT) { startEndless(daily = true) }, Gap.ITEM)
-        if (todayBest > 0) c.add(body("Your best today: ${cubes(todayBest)}.", th.muted), 8)
+        c.add(label(tr("Today's run · the same cubes for everyone")), Gap.SECTION)
+        c.add(primary(if (todayBest > 0) tr("Today's run again") else tr("Play today's run"), Glyph.BOLT) { startEndless(daily = true) }, Gap.ITEM)
+        if (todayBest > 0) c.add(body(tr("Your best today: {0}.", cubes(todayBest)), th.muted), 8)
         val todayList = column(); c.add(todayList, 4)
-        c.add(label("A run of your own · random cubes"), Gap.SECTION)
-        c.add(secondary("New endless run", glyph = Glyph.DICE) { startEndless() }, Gap.ITEM)
-        if (prefs.endlessBest > 0) c.add(body("Your best: ${cubes(prefs.endlessBest)}.", th.muted), 8)
+        c.add(label(tr("A run of your own · random cubes")), Gap.SECTION)
+        c.add(secondary(tr("New endless run"), glyph = Glyph.DICE) { startEndless() }, Gap.ITEM)
+        if (prefs.endlessBest > 0) c.add(body(tr("Your best: {0}.", cubes(prefs.endlessBest)), th.muted), 8)
         val allList = column(); c.add(allList, 4)
-        if (!prefs.postOnline) { todayList.add(body("With global rankings on (You → Rankings and privacy), today's board shows up here.", th.muted), 8); return@openPage }
-        todayList.add(body("Loading today's board…", th.muted), 8)
-        Net.endless(day) { e -> if (todayList.parent != null) board(todayList, e, "Nobody has played today's run yet. Be first.", 10) }
+        if (!prefs.postOnline) { todayList.add(body(tr("With global rankings on (You → Rankings and privacy), today's board shows up here."), th.muted), 8); return@openPage }
+        todayList.add(body(tr("Loading today's board…"), th.muted), 8)
+        Net.endless(day) { e -> if (todayList.parent != null) board(todayList, e, tr("Nobody has played today's run yet. Be first."), 10) }
         Net.endless(null) { e -> if (allList.parent != null && !e.isNullOrEmpty()) { board(allList, e, "", 10) } }
     }
 
@@ -1561,18 +1607,18 @@ class MainActivity : Activity(), GameView.Listener {
             prefs.adventDoors(year).size, prefs.endlessBest, modes.sumOf { it.second[3] }, playerCount ?: 0)
     }
 
-    private fun wrappedPage(year: Int) = openPage("Your $year") { c ->
+    private fun wrappedPage(year: Int) = openPage(tr("Your {0}", year)) { c ->
         prefs.wrappedSeen = year
         val w = buildWrapped(year)
-        c.add(label("Cubit Wrapped", th.accent), 6)
-        if (w.players > 0) c.add(body("You were one of %,d players on the board. Thank you for playing!".format(java.util.Locale.ENGLISH, w.players), th.muted), 6)
+        c.add(label(tr("Cubit Wrapped"), th.accent), 6)
+        if (w.players > 0) c.add(body(tr("You were one of %,d players on the board. Thank you for playing!").format(I18n.locale, w.players), th.muted), 6)
         WrappedYear.lines(w).forEachIndexed { i, (k, v) ->
             val r = row().apply { minimumHeight = dp(52) }
             r.add(label(k), 0, 0, WRAP_CONTENT, 1f)
             r.add(tv(v, 26f, Fonts.display, if (i < 2) th.accent else th.text), 0, WRAP_CONTENT)
             c.add(r, if (i == 0) 14 else 0)
         }
-        c.add(secondary("Share my year", glyph = Glyph.SHARE) { shareWrapped(w) }, 16)
+        c.add(secondary(tr("Share my year"), glyph = Glyph.SHARE) { shareWrapped(w) }, 16)
     }
 
 
@@ -1586,9 +1632,9 @@ class MainActivity : Activity(), GameView.Listener {
             p.textSize = size; p.color = color; p.typeface = face; p.textAlign = align; p.letterSpacing = 0.02f; c.drawText(s.uppercase(), x, y, p)
         }
         p.color = th.accent; c.drawRect(90f, 90f, 130f, 130f, p)
-        text("Cubit", 150f, 130f, 64f, th.text, Fonts.display)
-        text("My ${w.year}", 90f, 290f, 150f, th.accent, Fonts.display)
-        text("Cubit Wrapped", 90f, 350f, 40f, th.muted, Fonts.label)
+        text(tr("Cubit"), 150f, 130f, 64f, th.text, Fonts.display)
+        text(tr("My {0}", w.year), 90f, 290f, 150f, th.accent, Fonts.display)
+        text(tr("Cubit Wrapped"), 90f, 350f, 40f, th.muted, Fonts.label)
         val lines = WrappedYear.lines(w).take(8)
         lines.forEachIndexed { i, (k, v) ->
             val x = if (i % 2 == 0) 90f else 570f; val y = 520f + (i / 2) * 190f
@@ -1596,7 +1642,7 @@ class MainActivity : Activity(), GameView.Listener {
             text(k, x, y + 48f, 32f, th.muted, Fonts.label)
         }
         text(prefs.name, 90f, 1285f, 40f, th.muted, Fonts.label)
-        prefs.friendCode?.let { text("Add me · ${fmtCode(it)}", 990f, 1285f, 40f, th.muted, Fonts.label, android.graphics.Paint.Align.RIGHT) }
+        prefs.friendCode?.let { text(tr("Add me · {0}", fmtCode(it)), 990f, 1285f, 40f, th.muted, Fonts.label, android.graphics.Paint.Align.RIGHT) }
         val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
         java.io.File(dir, "cubit-wrapped.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         val uri = android.net.Uri.parse("content://${ShareProvider.AUTHORITY}/cubit-wrapped.png")
@@ -1604,10 +1650,10 @@ class MainActivity : Activity(), GameView.Listener {
         val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
             type = "image/png"; putExtra(android.content.Intent.EXTRA_STREAM, uri)
             putExtra(android.content.Intent.EXTRA_TEXT, WrappedYear.shareText(w, link))
-            clipData = android.content.ClipData.newRawUri("Cubit Wrapped", uri)
+            clipData = android.content.ClipData.newRawUri(tr("Cubit Wrapped"), uri)
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(android.content.Intent.createChooser(send, "Share your year"))
+        startActivity(android.content.Intent.createChooser(send, tr("Share your year")))
     }
 
     /** The cube being made, kept while its page is left for a test play. */
@@ -1618,10 +1664,10 @@ class MainActivity : Activity(), GameView.Listener {
      * The cube maker: pick a size, an arrow length and whether special arrows are in, then reroll until the cube
      * looks right. Play it, share it as a link, or publish it to Community cubes for everyone.
      */
-    private fun makerPage() = openPage("Cube maker") { c ->
-        c.add(body("Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.", th.muted), 6)
+    private fun makerPage() = openPage(tr("Cube maker")) { c ->
+        c.add(body(tr("Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend."), th.muted), 6)
         var spec = makerSpec ?: LevelSpec(9, 7, Random.nextLong(), special = false)
-        val preview = GameView(this).apply { applyStyle(this); transparent = true; markTarget = true; inputEnabled = false; contentDescription = "Preview of your cube" }
+        val preview = GameView(this).apply { applyStyle(this); transparent = true; markTarget = true; inputEnabled = false; contentDescription = tr("Preview of your cube") }
         c.add(preview, 12, MATCH_PARENT, dp(240))
         val facts = tv("", 14f, Fonts.body, th.muted).apply { gravity = Gravity.CENTER }
         c.add(facts, 8)
@@ -1629,43 +1675,43 @@ class MainActivity : Activity(), GameView.Listener {
         fun rebuild() {
             makerSpec = spec
             val mine = ++serial
-            facts.text = "Building…"
+            facts.text = tr("Building…")
             val s = spec
             bg.execute {
                 val pz = PuzzleCache.get(s)
                 handler.post {
                     if (mine != serial) return@post
                     preview.load(pz); preview.inputEnabled = false; preview.autoSpin = true
-                    facts.text = "${s.n}×${s.n}  ·  ${pz.paths.size} arrows  ·  par ${mustClear(pz) + 1}" + if (s.special) "  ·  special arrows" else ""
+                    facts.text = tr("{0}×{1}  ·  {2} arrows  ·  par {3}", s.n, s.n, pz.paths.size, mustClear(pz) + 1) + if (s.special) tr("  ·  special arrows") else ""
                 }
             }
         }
         val sizeFlap = flap(5, 22f).apply { setInstant("%02d×%02d".format(spec.n, spec.n)) }
         val lenFlap = flap(2, 22f).apply { setInstant("%02d".format(spec.maxLen)) }
-        val r1 = row(); r1.add(tv("Cube size", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r1.add(sizeFlap, 0, WRAP_CONTENT); c.add(r1, 12)
-        c.add(slider(MAKER_SIZES.first, MAKER_SIZES.last, spec.n) { spec = spec.copy(n = it); sizeFlap.text = "%02d×%02d".format(it, it); rebuild() }.apply { contentDescription = "Cube size" }, 4)
-        val r2 = row(); r2.add(tv("Longest arrow", 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r2.add(lenFlap, 0, WRAP_CONTENT); c.add(r2, 10)
-        c.add(slider(MAKER_LENGTHS.first, MAKER_LENGTHS.last, spec.maxLen) { spec = spec.copy(maxLen = it); lenFlap.text = "%02d".format(it); rebuild() }.apply { contentDescription = "Longest arrow" }, 4)
-        c.add(switchRow("Special arrows", "Bombs, two-way arrows and wormholes.", spec.special) { spec = spec.copy(special = it); rebuild() }, 6)
-        c.add(secondary("Reroll", glyph = Glyph.DICE) { spec = spec.copy(seed = Random.nextLong()); rebuild() }, 10)
-        val titleBox = field(makerTitle, "Give it a title").apply { filters = arrayOf(android.text.InputFilter.LengthFilter(16)) }
+        val r1 = row(); r1.add(tv(tr("Cube size"), 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r1.add(sizeFlap, 0, WRAP_CONTENT); c.add(r1, 12)
+        c.add(slider(MAKER_SIZES.first, MAKER_SIZES.last, spec.n) { spec = spec.copy(n = it); sizeFlap.text = "%02d×%02d".format(it, it); rebuild() }.apply { contentDescription = tr("Cube size") }, 4)
+        val r2 = row(); r2.add(tv(tr("Longest arrow"), 16.5f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f); r2.add(lenFlap, 0, WRAP_CONTENT); c.add(r2, 10)
+        c.add(slider(MAKER_LENGTHS.first, MAKER_LENGTHS.last, spec.maxLen) { spec = spec.copy(maxLen = it); lenFlap.text = "%02d".format(it); rebuild() }.apply { contentDescription = tr("Longest arrow") }, 4)
+        c.add(switchRow(tr("Special arrows"), tr("Bombs, two-way arrows and wormholes."), spec.special) { spec = spec.copy(special = it); rebuild() }, 6)
+        c.add(secondary(tr("Reroll"), glyph = Glyph.DICE) { spec = spec.copy(seed = Random.nextLong()); rebuild() }, 10)
+        val titleBox = field(makerTitle, tr("Give it a title")).apply { filters = arrayOf(android.text.InputFilter.LengthFilter(16)) }
         c.add(titleBox, 16)
         fun named(): String? = titleBox.text.toString().trim().also { makerTitle = it }.takeIf { it.length >= 2 }
-        c.add(primary("Play it") { startFree(spec, named() ?: "Your cube") }, 14)
-        c.add(secondary("Publish to Community cubes", glyph = Glyph.PERSON) {
-            val t = named() ?: run { toast("Give it a title first (2 letters or more)"); return@secondary }
-            if (!prefs.postOnline) { toast("Publishing needs global rankings: You → Rankings and privacy"); return@secondary }
+        c.add(primary(tr("Play it")) { startFree(spec, named() ?: "Your cube") }, 14)
+        c.add(secondary(tr("Publish to Community cubes"), glyph = Glyph.PERSON) {
+            val t = named() ?: run { toast(tr("Give it a title first (2 letters or more)")); return@secondary }
+            if (!prefs.postOnline) { toast(tr("Publishing needs global rankings: You → Rankings and privacy")); return@secondary }
             Net.publishCube(prefs, t, spec) { why ->
                 if (why != null) toast(why) else {
-                    toast("Now playtest $t: clear it once and it goes live")
+                    toast(tr("Now playtest {0}: clear it once and it goes live", t))
                     val s = spec; makerSpec = null; makerTitle = ""; startCommunity(s, t, playtest = true)
                 }
             }
         }, 8)
-        c.add(tv("Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.", 13f, Fonts.body, th.muted), 6)
-        c.add(secondary("Send as a link", glyph = Glyph.SHARE) {
-            val t = named() ?: "A cube for you"
-            shareText("I made a Cubit cube: $t. Can you clear it?\n${Links.WEB}?pack=${Links.packPayload(t, listOf(spec))}", "Share your cube")
+        c.add(tv(tr("Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card."), 13f, Fonts.body, th.muted), 6)
+        c.add(secondary(tr("Send as a link"), glyph = Glyph.SHARE) {
+            val t = named() ?: tr("A cube for you")
+            shareText(tr("I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}", t, Links.WEB, Links.packPayload(t, listOf(spec))), tr("Share your cube"))
         }, 8)
         rebuild()
     }
@@ -1677,26 +1723,26 @@ class MainActivity : Activity(), GameView.Listener {
     /** Community cubes: tap one to play it; like it, or report a bad title. */
     private fun communityPage(view: Int = communityView, at: Int = 0) {
         communityView = view; communityAt = at
-        openPage("Community cubes") { c ->
-            c.add(body("Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.", th.muted), 6)
-            c.add(segmented(listOf("Top", "New", "Mine"), view) { communityPage(it) }, Gap.BLOCK)
-            val status = tv("Loading…", 14f, Fonts.body, th.muted)
+        openPage(tr("Community cubes")) { c ->
+            c.add(body(tr("Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was."), th.muted), 6)
+            c.add(segmented(listOf(tr("Top"), tr("New"), tr("Mine")), view) { communityPage(it) }, Gap.BLOCK)
+            val status = tv(tr("Loading…"), 14f, Fonts.body, th.muted)
             c.add(status, 12)
             val list = column(); c.add(list, 4)
-            c.add(secondary("Make a cube", glyph = Glyph.CUBE) { makerPage() }, 16)
-            if (!prefs.postOnline && view == 2) { status.text = "Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish."; return@openPage }
+            c.add(secondary(tr("Make a cube"), glyph = Glyph.CUBE) { makerPage() }, 16)
+            if (!prefs.postOnline && view == 2) { status.text = tr("Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish."); return@openPage }
             Net.cubes(prefs, if (view == 1) "new" else "top", at, view == 2) { pg ->
                 if (list.parent == null) return@cubes
-                if (pg == null) { status.text = "Can't reach the board (${Net.lastError}). Try again later."; return@cubes }
+                if (pg == null) { status.text = tr("Can't reach the board ({0}). Try again later.", Net.lastError); return@cubes }
                 status.text = when {
-                    pg.total == 0 && view == 2 -> "You haven't published a cube yet."
-                    pg.total == 0 -> "No cubes yet. Make the first one!"
-                    else -> "${pg.total} cube${if (pg.total == 1) "" else "s"}" + if (pg.total > pg.size) " · page ${at + 1} of ${(pg.total + pg.size - 1) / pg.size}" else ""
+                    pg.total == 0 && view == 2 -> tr("You haven't published a cube yet.")
+                    pg.total == 0 -> tr("No cubes yet. Make the first one!")
+                    else -> (if (pg.total == 1) tr("{0} cube", pg.total) else tr("{0} cubes", pg.total)) + if (pg.total > pg.size) tr(" · page {0} of {1}", at + 1, (pg.total + pg.size - 1) / pg.size) else ""
                 }
                 pg.cubes.forEach { cube -> cubeCard(list, cube) { communityPage(view, at) } }
                 val nav = row()
-                if (at > 0) nav.add(secondary("Previous") { communityPage(view, at - 1) }, 0, 0, WRAP_CONTENT, 1f)
-                if ((at + 1) * pg.size < pg.total) nav.add(secondary("More") { communityPage(view, at + 1) }, 0, 0, WRAP_CONTENT, 1f)
+                if (at > 0) nav.add(secondary(tr("Previous")) { communityPage(view, at - 1) }, 0, 0, WRAP_CONTENT, 1f)
+                if ((at + 1) * pg.size < pg.total) nav.add(secondary(tr("More")) { communityPage(view, at + 1) }, 0, 0, WRAP_CONTENT, 1f)
                     .let { if (at > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
                 if (nav.childCount > 0) list.add(nav, 12)
             }
@@ -1712,28 +1758,28 @@ class MainActivity : Activity(), GameView.Listener {
         }
         val r = row().apply {
             minimumHeight = dp(56)
-            contentDescription = "${cube.title} by ${cube.author}, ${cube.spec.n} by ${cube.spec.n}, ${cube.likes} likes" + (if (cube.won) ", cleared" else "") + if (testing) ", needs your playtest" else ""
+            contentDescription = tr("{0} by {1}, {2} by {3}, {4} likes", cube.title, cube.author, cube.spec.n, cube.spec.n, cube.likes) + (if (cube.won) tr(", cleared") else "") + if (testing) tr(", needs your playtest") else ""
         }
         val t = column()
         val head = row().apply { gravity = Gravity.CENTER_VERTICAL }
         head.add(title(cube.title).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, 0, 0, WRAP_CONTENT, 1f)
-        if (cube.featured) head.add(tv("★ Pick", 11f, Fonts.label, th.onAccent, caps = true, track = 0.06f).apply {
+        if (cube.featured) head.add(tv(tr("★ Pick"), 11f, Fonts.label, th.onAccent, caps = true, track = 0.06f).apply {
             background = rect(th.accent, 3); setPadding(dp(6), dp(2), dp(6), dp(2))
         }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(6) }
         t.add(head)
         val by = row().apply { gravity = Gravity.CENTER_VERTICAL }
-        by.add(tv("by ${cube.author}", 13f, Fonts.bodyMedium, th.muted).apply { maxLines = 1 }, 0, WRAP_CONTENT)
+        by.add(tv(tr("by {0}", cube.author), 13f, Fonts.bodyMedium, th.muted).apply { maxLines = 1 }, 0, WRAP_CONTENT)
         if (cube.dev) by.add(devTag(), 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(6) }
         t.add(by, 3)
         val f = feel(cube.rating)
-        t.add(tv(listOfNotNull("${cube.spec.n}×${cube.spec.n}", "${cube.arrows} arrows", "par ${cube.par}",
-            cube.authorMs.takeIf { it > 0 }?.let { "maker %d:%02d".format(it / 60000, it / 1000 % 60) },
-            f.takeIf { it.isNotEmpty() }?.let { "feels $it (${cube.votes})" },
-            cube.wins.takeIf { it > 0 }?.let { "$it cleared" }, "✓ you".takeIf { cube.won }).joinToString(" · "), 13f, Fonts.body, th.muted).apply { maxLines = 2 }, 3)
+        t.add(tv(listOfNotNull("${cube.spec.n}×${cube.spec.n}", tr("{0} arrows", cube.arrows), tr("par {0}", cube.par),
+            cube.authorMs.takeIf { it > 0 }?.let { tr("maker %d:%02d").format(it / 60000, it / 1000 % 60) },
+            f.takeIf { it.isNotEmpty() }?.let { tr("feels {0} ({1})", it, cube.votes) },
+            cube.wins.takeIf { it > 0 }?.let { tr("{0} cleared", it) }, tr("✓ you").takeIf { cube.won }).joinToString(" · "), 13f, Fonts.body, th.muted).apply { maxLines = 2 }, 3)
         if (cube.mine) when (cube.state) {
-            "testing" -> "Needs your playtest · tap to play it. It goes live once you clear it"
-            "review" -> "Playtested · waiting for a moderator before it goes live"
-            "hidden" -> "Hidden after reports · a moderator will look"
+            "testing" -> tr("Needs your playtest · tap to play it. It goes live once you clear it")
+            "review" -> tr("Playtested · waiting for a moderator before it goes live")
+            "hidden" -> tr("Hidden after reports · a moderator will look")
             else -> null
         }?.let { t.add(tv(it, 13f, Fonts.bodyMedium, if (cube.state == "testing") th.accent else th.muted).apply { maxLines = 2 }, 5) }
         r.add(t, 0, 0, WRAP_CONTENT, 1f)
@@ -1742,33 +1788,33 @@ class MainActivity : Activity(), GameView.Listener {
         fun paint() { heart.text = (if (liked) "♥ " else "♡ ") + likes; heart.setTextColor(if (liked) PINK else th.muted) }
         paint()
         if (!cube.mine) {
-            heart.contentDescription = if (liked) "Unlike" else "Like"
+            heart.contentDescription = if (liked) tr("Unlike") else tr("Like")
             heart.pressable {
-                if (!prefs.postOnline) { toast("Likes need global rankings"); return@pressable }
+                if (!prefs.postOnline) { toast(tr("Likes need global rankings")); return@pressable }
                 liked = !liked; likes += if (liked) 1 else -1; paint()
                 Net.likeCube(prefs, cube.id, liked) { why -> if (why != null) { liked = !liked; likes += if (liked) 1 else -1; paint(); toast(why) } }
             }
         }
         if (cube.state.isEmpty()) r.add(heart, 0, WRAP_CONTENT, dp(48))
-        r.add(plainIcon(if (cube.mine) Glyph.CLOSE else Glyph.MORE, if (cube.mine) "Remove ${cube.title}" else "Report ${cube.title}", th.muted) {
-            if (cube.mine) confirm("Remove ${cube.title}?", "It leaves Community cubes for everyone.", "Keep it", "Remove") {
+        r.add(plainIcon(if (cube.mine) Glyph.CLOSE else Glyph.MORE, if (cube.mine) tr("Remove {0}", cube.title) else tr("Report {0}", cube.title), th.muted) {
+            if (cube.mine) confirm(tr("Remove {0}?", cube.title), tr("It leaves Community cubes for everyone."), tr("Keep it"), tr("Remove")) {
                 closeSheet(); Net.removeCube(prefs, cube.id) { why -> if (why != null) toast(why); reload() }
-            } else confirm("Report ${cube.title}?", "If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.", "Cancel", "Report") {
-                closeSheet(); Net.reportCube(prefs, cube.id) { why -> toast(why ?: "Thanks, reported") }; reload()
+            } else confirm(tr("Report {0}?", cube.title), tr("If its title is rude or hurtful, it's hidden after a few reports until a moderator looks."), tr("Cancel"), tr("Report")) {
+                closeSheet(); Net.reportCube(prefs, cube.id) { why -> toast(why ?: tr("Thanks, reported")) }; reload()
             }
         }, 0, dp(48), dp(48))
         r.pressable { closeSheet(); startCommunity(cube.spec, cube.title, playtest = testing) }
         box.add(r)
         // Cleared it: how hard was it? One tap, change it any time.
         if (cube.won && !cube.mine) {
-            box.add(label("How hard was it?"), 10)
+            box.add(label(tr("How hard was it?")), 10)
             val opts = plates()
             var mineVote = cube.myRating
             val views = mutableListOf<View>()
             fun build() {
                 opts.removeAllViews(); views.clear()
-                listOf("Easy", "Just right", "Hard").forEachIndexed { i, name ->
-                    opts.addView(plate(name, mineVote == i + 1, "$name, rate ${cube.title}") {
+                listOf(tr("Easy"), tr("Just right"), tr("Hard")).forEachIndexed { i, name ->
+                    opts.addView(plate(name, mineVote == i + 1, tr("{0}, rate {1}", name, cube.title)) {
                         val before = mineVote; mineVote = i + 1; build()
                         Net.rateCube(prefs, cube.id, i + 1) { why -> if (why != null) { mineVote = before; build(); toast(why) } }
                     })
@@ -1787,22 +1833,22 @@ class MainActivity : Activity(), GameView.Listener {
      * Every daily cube since the first one, a month at a time. Past ones play with free-roam rules (60% XP, no streak)
      * and get a ring once solved; days solved on the day are filled in, as in Stats.
      */
-    private fun archivePage() = openPage("Past dailies") { c ->
+    private fun archivePage() = openPage(tr("Past dailies")) { c ->
         val today = utcDay()
         val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
             timeInMillis = today * 86_400_000L; add(java.util.Calendar.MONTH, -archiveBack); set(java.util.Calendar.DAY_OF_MONTH, 1)
         }
         val first = (cal.timeInMillis / 86_400_000L).toInt()
         val days = cal.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
-        c.add(body("Tap a day to play its cube. Past ones don't touch your streak.", th.muted), 6)
+        c.add(body(tr("Tap a day to play its cube. Past ones don't touch your streak."), th.muted), 6)
         val head = row()
-        head.add(title(java.text.SimpleDateFormat("MMMM yyyy", java.util.Locale.ENGLISH).apply { timeZone = cal.timeZone }.format(cal.time)), 0, 0, WRAP_CONTENT, 1f)
-        if (first > FIRST_DAILY) head.add(plainIcon(Glyph.CHEVRON, "Earlier month") { archiveBack++; refresh() }.apply { rotation = 180f }, 0, dp(48), dp(48))
-        if (archiveBack > 0) head.add(plainIcon(Glyph.CHEVRON, "Later month") { archiveBack--; refresh() }, 0, dp(48), dp(48))
+        head.add(title(java.text.SimpleDateFormat("MMMM yyyy", I18n.locale).apply { timeZone = cal.timeZone }.format(cal.time)), 0, 0, WRAP_CONTENT, 1f)
+        if (first > FIRST_DAILY) head.add(plainIcon(Glyph.CHEVRON, tr("Earlier month")) { archiveBack++; refresh() }.apply { rotation = 180f }, 0, dp(48), dp(48))
+        if (archiveBack > 0) head.add(plainIcon(Glyph.CHEVRON, tr("Later month")) { archiveBack--; refresh() }, 0, dp(48), dp(48))
         c.add(head, Gap.BLOCK)
         val solved = prefs.dailyDays; val late = prefs.archiveDays
         val names = row()
-        listOf("M", "T", "W", "T", "F", "S", "S").forEach { names.add(label(it).apply { gravity = Gravity.CENTER }, 0, 0, WRAP_CONTENT, 1f) }
+        tr("MTWTFSS").forEach { names.add(label("$it").apply { gravity = Gravity.CENTER }, 0, 0, WRAP_CONTENT, 1f) }
         c.add(names, 8)
         val lead = (first + 3) % 7 // day 0 was a Thursday; Monday is column 0
         var r = row()
@@ -1812,7 +1858,7 @@ class MainActivity : Activity(), GameView.Listener {
             val cell = tv("${d - first + 1}", 16f, Fonts.bodyMedium, if (d in solved) th.onAccent else if (open) th.text else th.muted).apply {
                 gravity = Gravity.CENTER
                 background = when { d in solved -> rect(th.accent, 3); d in late -> rect(th.tile, 3, stroke = th.accent); open -> rect(th.tile, 3, stroke = if (d == today) th.text else 0); else -> null }
-                contentDescription = "${dailyDate(d)}: " + when { d in solved -> "solved on the day"; d in late -> "solved later"; open -> "not solved, tap to play"; else -> "not available" }
+                contentDescription = "${dayText(d)}: " + when { d in solved -> tr("solved on the day"); d in late -> tr("solved later"); open -> tr("not solved, tap to play"); else -> tr("not available") }
                 if (open) pressable { if (d == today) startDaily() else startArchive(d) }
             }
             r.addView(cell, LinearLayout.LayoutParams(0, dp(48), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
@@ -1821,22 +1867,22 @@ class MainActivity : Activity(), GameView.Listener {
         if (r.childCount > 0) { repeat(7 - r.childCount) { r.space(0, 1f) }; c.add(r) }
         val inMonth = (first until first + days).count { it in solved || it in late }
         val missed = (maxOf(first, FIRST_DAILY)..minOf(first + days - 1, today - 1)).count { it !in solved && it !in late }
-        c.add(body("$inMonth solved this month" + (if (missed > 0) " · $missed missed, still open" else "") + " · filled: on the day · ring: later", th.muted), 10)
+        c.add(body(tr("{0} solved this month", inMonth) + (if (missed > 0) tr(" · {0} missed, still open", missed) else "") + tr(" · filled: on the day · ring: later"), th.muted), 10)
     }
 
     /** Your numbers, wins and times per mode, and a five-week calendar of daily solves. All from this phone. */
-    private fun statsPage() = openPage("Stats") { c ->
+    private fun statsPage() = openPage(tr("Stats")) { c ->
         val today = utcDay(); val solved = prefs.dailyDays
-        listOf("Cubes cleared" to "${prefs.solved}", "Arrows cleared" to "${prefs.totalArrows}", "Campaign level" to "${prefs.level}", "Full-size stars" to "${Climb.stars(prefs.level)}", "Monthly series finished" to "${prefs.seriesStamps.size}", "Days with all goals done" to "${prefs.goalDays}",
-            "Wins on par" to "${prefs.parWins}", "Best daily streak" to "${prefs.bestStreak}").forEachIndexed { i, (k, v) ->
+        listOf(tr("Cubes cleared") to "${prefs.solved}", tr("Arrows cleared") to "${prefs.totalArrows}", tr("Campaign level") to "${prefs.level}", tr("Full-size stars") to "${Climb.stars(prefs.level)}", tr("Monthly series finished") to "${prefs.seriesStamps.size}", tr("Days with all goals done") to "${prefs.goalDays}",
+            tr("Wins on par") to "${prefs.parWins}", tr("Best daily streak") to "${prefs.bestStreak}").forEachIndexed { i, (k, v) ->
             val r = row().apply { minimumHeight = dp(44) }
             r.add(title(k).apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
             r.add(tv(v, 22f, Fonts.display), 0, WRAP_CONTENT)
             c.add(r, if (i == 0) 8 else 2)
         }
-        c.add(label("Daily cube · last five weeks"), Gap.SECTION)
+        c.add(label(tr("Daily cube · last five weeks")), Gap.SECTION)
         val head = row()
-        listOf("M", "T", "W", "T", "F", "S", "S").forEach { head.add(label(it).apply { gravity = Gravity.CENTER }, 0, 0, WRAP_CONTENT, 1f) }
+        tr("MTWTFSS").forEach { head.add(label("$it").apply { gravity = Gravity.CENTER }, 0, 0, WRAP_CONTENT, 1f) }
         c.add(head, 8)
         for (w in utcWeek(today) - 4..utcWeek(today)) {
             val r = row()
@@ -1844,26 +1890,27 @@ class MainActivity : Activity(), GameView.Listener {
                 val on = d in solved
                 val cell = View(this).apply {
                     background = when { d > today -> null; on -> rect(th.accent, 3); else -> rect(th.tile, 3, stroke = if (d == today) th.accent else 0) }
-                    contentDescription = "${dailyDate(d)}: ${if (on) "solved" else if (d > today) "not yet" else "not solved"}"
+                    contentDescription = "${dayText(d)}: " + if (on) tr("solved") else if (d > today) tr("not yet") else tr("not solved")
                 }
                 r.addView(cell, LinearLayout.LayoutParams(0, dp(28), 1f).apply { setMargins(dp(3), dp(3), dp(3), dp(3)) })
             }
             c.add(r)
         }
         val streak = prefs.liveStreak(today)
-        c.add(body("${solved.size} daily cube${if (solved.size == 1) "" else "s"} solved · $streak-day streak (best ${prefs.bestStreak}) · ${prefs.streakFreezes} streak freeze${if (prefs.streakFreezes == 1) "" else "s"}" +
-            if (prefs.dailyBest > 0) " · best ${prefs.dailyBest} on ${dailyDate(prefs.dailyBestDay)}" else "", th.muted), 8)
-        c.add(label("By mode"), Gap.SECTION)
+        c.add(body((if (solved.size == 1) tr("{0} daily cube solved", solved.size) else tr("{0} daily cubes solved", solved.size)) + " · " + tr("{0}-day streak (best {1})", streak, prefs.bestStreak) + " · " +
+            (if (prefs.streakFreezes == 1) tr("{0} streak freeze", prefs.streakFreezes) else tr("{0} streak freezes", prefs.streakFreezes)) +
+            if (prefs.dailyBest > 0) tr(" · best {0} on {1}", prefs.dailyBest, dayText(prefs.dailyBestDay)) else "", th.muted), 8)
+        c.add(label(tr("By mode")), Gap.SECTION)
         val played = Difficulty.entries.map { it to prefs.stats(it) }.filter { (_, s) -> s[0] + s[1] > 0 }
-        if (played.isEmpty()) c.add(body("Finish a level and your record shows up here.", th.muted), 8)
+        if (played.isEmpty()) c.add(body(tr("Finish a level and your record shows up here."), th.muted), 8)
         played.forEach { (d, s) ->
             val r = row().apply { minimumHeight = dp(56) }
             val t = column()
-            t.add(title(d.label))
+            t.add(title(d.title))
             val avg = if (s[0] > 0) s[3] / s[0] else 0
-            t.add(tv(listOfNotNull("${s[0]} won · ${s[1]} lost",
-                s[4].takeIf { it > 0 }?.let { "best %d:%02d".format(it / 60, it % 60) }, if (s[0] > 0) "avg %d:%02d".format(avg / 60, avg % 60) else null,
-                if (s[0] > 0) "%.1f bumps a win".format(s[2].toFloat() / s[0]) else null).joinToString(" · "), 14f, Fonts.body, th.muted), 2)
+            t.add(tv(listOfNotNull(tr("{0} won · {1} lost", s[0], s[1]),
+                s[4].takeIf { it > 0 }?.let { tr("best %d:%02d").format(it / 60, it % 60) }, if (s[0] > 0) tr("avg %d:%02d").format(avg / 60, avg % 60) else null,
+                if (s[0] > 0) tr("%.1f bumps a win").format(s[2].toFloat() / s[0]) else null).joinToString(" · "), 14f, Fonts.body, th.muted), 2)
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
             r.add(tv(if (s[0] + s[1] > 0) "${100 * s[0] / (s[0] + s[1])}%" else "", 22f, Fonts.display), 0, WRAP_CONTENT)
             c.add(r, 4)
@@ -1871,7 +1918,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** What you've earned, and what's left. */
-    private fun badgesPage() = openPage("Badges") { c ->
+    private fun badgesPage() = openPage(tr("Badges")) { c ->
         val st = tv("", 14f, Fonts.body, th.muted)
         c.add(st, 6)
         val l = column()
@@ -1905,15 +1952,15 @@ class MainActivity : Activity(), GameView.Listener {
         val r = row().apply {
             background = rect(if (me) withAlpha(th.accent, 34) else th.tile, stroke = if (me) th.accent else 0)
             setPadding(dp(12), dp(12), dp(12), dp(12)); minimumHeight = dp(68)
-            contentDescription = "$rank. $name${if (me) ", you" else ""}, $value $unit. $sub" + if (profile) ". Has a profile" else ""
+            contentDescription = "$rank. $name${if (me) tr(", you") else ""}, $value $unit. $sub" + if (profile) tr(". Has a profile") else ""
         }
         r.add(tv("$rank", 20f, Fonts.display, medal(rank)).apply { gravity = Gravity.CENTER }, 0, dp(34), WRAP_CONTENT)
         r.add(avatar(name, 40), 0, dp(40), dp(40)).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(4) }
         val mid = column().apply { setPadding(dp(12), 0, dp(8), 0) }
         val nameRow = row()
-        nameRow.add(tv(if (me) "$name (you)" else name, 17f, Fonts.bodyMedium).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, 0, 0, WRAP_CONTENT, 1f)
+        nameRow.add(tv(if (me) tr("{0} (you)", name) else name, 17f, Fonts.bodyMedium).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, 0, 0, WRAP_CONTENT, 1f)
         if (dev) nameRow.add(devTag(), 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(6) }
-        if (profile) nameRow.add(tv("Profile", 11f, Fonts.label, th.accent, caps = true, track = 0.06f).apply {
+        if (profile) nameRow.add(tv(tr("Profile"), 11f, Fonts.label, th.accent, caps = true, track = 0.06f).apply {
             background = rect(withAlpha(th.accent, 30), 3); setPadding(dp(6), dp(2), dp(6), dp(2))
         }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(6) }
         mid.add(nameRow)
@@ -1928,21 +1975,21 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** The pink DEV tag on the developer's name, wherever it shows. */
-    private fun devTag() = tv("Dev", 11f, Fonts.label, Color.WHITE, caps = true, track = 0.08f).apply {
-        background = rect(PINK, 3); setPadding(dp(6), dp(2), dp(6), dp(2)); contentDescription = "Cubit's developer"
+    private fun devTag() = tv(tr("Dev"), 11f, Fonts.label, Color.WHITE, caps = true, track = 0.08f).apply {
+        background = rect(PINK, 3); setPadding(dp(6), dp(2), dp(6), dp(2)); contentDescription = tr("Cubit's developer")
     }
 
     /** A line under a name in a sheet: the DEV tag and who that is. */
     private fun devLine(): View = row().apply {
         gravity = Gravity.CENTER_VERTICAL
         add(devTag(), 0, WRAP_CONTENT)
-        add(tv("Made Cubit", 13f, Fonts.body, th.muted).apply { setPadding(dp(8), 0, 0, 0) }, 0, WRAP_CONTENT)
+        add(tv(tr("Made Cubit"), 13f, Fonts.body, th.muted).apply { setPadding(dp(8), 0, 0, 0) }, 0, WRAP_CONTENT)
     }
 
     /** "Add the developer": Tay's friend code, one tap to add. Hidden once you're friends (or you are Tay). */
     private fun devCard(c: LinearLayout, top: Int, then: () -> Unit) {
         if (prefs.friendCode == DEV_CODE || DEV_CODE in prefs.friends) return
-        card(c, Glyph.BADGE, "Add the developer", "$DEV_NAME made Cubit and would love to be your friend · ${fmtCode(DEV_CODE)}", action = "Add", top = top) {
+        card(c, Glyph.BADGE, tr("Add the developer"), tr("{0} made Cubit and would love to be your friend · {1}", DEV_NAME, fmtCode(DEV_CODE)), action = tr("Add"), top = top) {
             addFriend(DEV_CODE, then)
         }
     }
@@ -1955,7 +2002,7 @@ class MainActivity : Activity(), GameView.Listener {
             val (name, value, profile) = top[i]
             val col = column().apply {
                 gravity = Gravity.CENTER_HORIZONTAL; background = rect(th.tile, stroke = medal(i + 1))
-                setPadding(dp(6), dp(14), dp(6), dp(if (i == 0) 22 else 12)); contentDescription = "${i + 1}. $name, $value $unit" + if (profile) ". Has a profile" else ""
+                setPadding(dp(6), dp(14), dp(6), dp(if (i == 0) 22 else 12)); contentDescription = "${i + 1}. $name, $value $unit" + if (profile) tr(". Has a profile") else ""
                 pressable { onClick(i) }
             }
             col.add(tv("${i + 1}", if (i == 0) 26f else 20f, Fonts.display, medal(i + 1)).apply { gravity = Gravity.CENTER }, 0, WRAP_CONTENT)
@@ -1971,21 +2018,21 @@ class MainActivity : Activity(), GameView.Listener {
     /** A player's public profile, in the app: who they are, their numbers, badges and best runs, and a way to add them. */
     private fun profileSheet(code: String) {
         val c = openSheet()
-        c.add(body("Loading the profile…", th.muted))
+        c.add(body(tr("Loading the profile…"), th.muted))
         Net.profile(code) { pp ->
             if (root.findViewWithTag<View>("sheet") == null) return@profile
             c.removeAllViews()
-            if (pp == null) { c.add(display("No profile", 30f)); c.add(body("This player hasn't made a public profile, or switched it off.", th.muted), 8); return@profile }
+            if (pp == null) { c.add(display(tr("No profile"), 30f)); c.add(body(tr("This player hasn't made a public profile, or switched it off."), th.muted), 8); return@profile }
             val head = row()
             head.add(avatar(pp.name, 60), 0, dp(60), dp(60))
             val t = column().apply { setPadding(dp(14), 0, 0, 0) }
-            t.add(display(pp.name, 30f)); t.add(label("Player LV ${pp.level} · ${pp.xp} XP" + if (pp.since > 0) " · since " +
-                java.text.SimpleDateFormat("MMM yyyy", java.util.Locale.ENGLISH).format(java.util.Date(pp.since * 1000)) else ""), 4)
+            t.add(display(pp.name, 30f)); t.add(label(tr("Player LV {0} · {1} XP", pp.level, pp.xp) + if (pp.since > 0) tr(" · since ") +
+                java.text.SimpleDateFormat("MMM yyyy", I18n.locale).format(java.util.Date(pp.since * 1000)) else ""), 4)
             if (pp.dev) t.add(devLine(), 6)
             head.add(t, 0, 0, WRAP_CONTENT, 1f)
             c.add(head)
-            val stats = listOf("Ranked runs" to pp.runs, "Levels won" to pp.solved, "Daily cubes" to pp.dailySolved, "Daily streak" to pp.streak,
-                "Endless best" to pp.endlessBest, "World Cubes cleared" to pp.worldCubes, "World Cubes won" to pp.worldWins, "Clean runs" to pp.cleanRuns).filter { it.second > 0 }
+            val stats = listOf(tr("Ranked runs") to pp.runs, tr("Levels won") to pp.solved, tr("Daily cubes") to pp.dailySolved, tr("Daily streak") to pp.streak,
+                tr("Endless best") to pp.endlessBest, tr("World Cubes cleared") to pp.worldCubes, tr("World Cubes won") to pp.worldWins, tr("Clean runs") to pp.cleanRuns).filter { it.second > 0 }
             stats.chunked(3).forEach { line ->
                 val r = row()
                 line.forEachIndexed { i, (k, v) ->
@@ -1997,25 +2044,25 @@ class MainActivity : Activity(), GameView.Listener {
                 c.add(r, 10)
             }
             if (pp.best.isNotEmpty()) {
-                c.add(label("Best runs"), 24)
-                pp.best.forEachIndexed { i, e -> boardRow(c, i + 1, e.label, "${modeName(e.difficulty)} · ${e.size}×${e.size} · ${e.arrows} arrows", "${e.score}", "points", top = if (i == 0) 8 else 6) { showRunDetails(e, i + 1) } }
+                c.add(label(tr("Best runs")), 24)
+                pp.best.forEachIndexed { i, e -> boardRow(c, i + 1, trLabel(e.label), tr("{0} · {1}×{2} · {3} arrows", modeName(e.difficulty), e.size, e.size, e.arrows), "${e.score}", tr("points"), top = if (i == 0) 8 else 6) { showRunDetails(e, i + 1) } }
             }
             if (pp.badges.isNotEmpty()) {
-                c.add(label("Badges · ${pp.badges.size}"), 24)
-                c.add(body(pp.badges.joinToString("  ·  ") { b -> if (b == "DEV") "Developer" else Achievement.entries.firstOrNull { it.name == b }?.title ?: b.lowercase().replace('_', ' ') }, th.text), 8)
+                c.add(label(tr("Badges · {0}", pp.badges.size)), 24)
+                c.add(body(pp.badges.joinToString("  ·  ") { b -> if (b == "DEV") tr("Developer") else Achievement.entries.firstOrNull { it.name == b }?.title ?: b.lowercase().replace('_', ' ') }, th.text), 8)
             }
             val mine = code == prefs.friendCode
-            if (!mine && code !in prefs.friends) c.add(primary("Add as a friend", Glyph.RANKS) { addFriend(code) { closeSheet() } }, 22)
-            c.add(secondary("Share this profile", glyph = Glyph.SHARE) { shareText("${pp.name} on Cubit: ${Links.PROFILE}?c=$code", "Share this profile") }, if (mine || code in prefs.friends) 22 else 10)
+            if (!mine && code !in prefs.friends) c.add(primary(tr("Add as a friend"), Glyph.RANKS) { addFriend(code) { closeSheet() } }, 22)
+            c.add(secondary(tr("Share this profile"), glyph = Glyph.SHARE) { shareText(tr("{0} on Cubit: {1}?c={2}", pp.name, Links.PROFILE, code), tr("Share this profile")) }, if (mine || code in prefs.friends) 22 else 10)
         }
     }
 
     private fun renderBadges(list: LinearLayout, status: TextView) {
         val got = prefs.achievements
-        status.text = "${got.size} of ${Achievement.entries.size} badges. They live on this phone."
+        status.text = tr("{0} of {1} badges. They live on this phone.", got.size, Achievement.entries.size)
         Achievement.entries.sortedBy { it.name !in got }.forEachIndexed { i, a ->
             val on = a.name in got
-            val r = row().apply { minimumHeight = dp(60); alpha = if (on) 1f else 0.55f; contentDescription = "${a.title}: ${a.blurb}" + if (on) ", earned" else ", locked" }
+            val r = row().apply { minimumHeight = dp(60); alpha = if (on) 1f else 0.55f; contentDescription = "${a.title}: ${a.blurb}" + if (on) tr(", earned") else tr(", locked") }
             val plate = FrameLayout(this).apply {
                 background = rect(if (on) th.accent else th.tile, 6)
                 addView(IconView(this@MainActivity, Glyph.BADGE, if (on) th.onAccent else th.muted, 22), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
@@ -2036,15 +2083,15 @@ class MainActivity : Activity(), GameView.Listener {
         head.add(avatar(pl.name, 48), 0, dp(48), dp(48))
         val t = column().apply { setPadding(dp(12), 0, 0, 0) }
         t.add(display(pl.name, 28f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-        if (pl.level > 0) t.add(label("Player LV ${pl.level} · ${pl.xp} XP"), 4)
+        if (pl.level > 0) t.add(label(tr("Player LV {0} · {1} XP", pl.level, pl.xp)), 4)
         if (pl.dev || pl.code == DEV_CODE) t.add(devLine(), 6)
         head.add(t, 0, 0, WRAP_CONTENT, 1f)
         c.add(head)
-        if (pl.public) c.add(primary("Open profile", Glyph.PERSON) { profileSheet(pl.code) }, 20)
-        if (best != null) c.add(secondary("Best run · ${best.score} points", glyph = Glyph.REPLAY) { closeSheet(); showRunDetails(best, 1) }, if (pl.public) 10 else 20)
-        if (!pl.public && best == null) c.add(body("${pl.name} has no runs on the board yet.", th.muted), 14)
-        if (onRemoved != null) c.add(secondary("Remove friend", Color.rgb(255, 107, 94)) {
-            confirm("Remove ${pl.name}?", "You can add them again with their code.", "Keep", "Remove") { closeSheet(); removeFriend(pl.code); onRemoved() }
+        if (pl.public) c.add(primary(tr("Open profile"), Glyph.PERSON) { profileSheet(pl.code) }, 20)
+        if (best != null) c.add(secondary(tr("Best run · {0} points", best.score), glyph = Glyph.REPLAY) { closeSheet(); showRunDetails(best, 1) }, if (pl.public) 10 else 20)
+        if (!pl.public && best == null) c.add(body(tr("{0} has no runs on the board yet.", pl.name), th.muted), 14)
+        if (onRemoved != null) c.add(secondary(tr("Remove friend"), Color.rgb(255, 107, 94)) {
+            confirm(tr("Remove {0}?", pl.name), tr("You can add them again with their code."), tr("Keep"), tr("Remove")) { closeSheet(); removeFriend(pl.code); onRemoved() }
         }, 10)
     }
 
@@ -2053,16 +2100,16 @@ class MainActivity : Activity(), GameView.Listener {
         val c = column().apply { background = rect(th.panel); setPadding(dp(16), dp(14), dp(16), dp(14)) }
         val n = playerCount; val goal = playerGoal
         val head = row()
-        head.add(label("Road to %,d".format(java.util.Locale.ENGLISH, goal), th.accent), 0, 0, WRAP_CONTENT, 1f)
-        head.add(tv(if (n != null) "%,d / %,d".format(java.util.Locale.ENGLISH, n, goal) else "…", 16f, Fonts.label, th.text, caps = true, track = 0.04f), 0, WRAP_CONTENT)
+        head.add(label(tr("Road to %,d").format(I18n.locale, goal), th.accent), 0, 0, WRAP_CONTENT, 1f)
+        head.add(tv(if (n != null) "%,d / %,d".format(I18n.locale, n, goal) else "…", 16f, Fonts.label, th.text, caps = true, track = 0.04f), 0, WRAP_CONTENT)
         c.add(head)
         c.add(xpBar((n ?: 0).toFloat() / goal), 10, MATCH_PARENT, dp(5))
-        c.add(tv(if (prefs.goalReached) "We made it! The $GOLD_THEME colourway is open for everyone."
-            else "At %,d players everyone unlocks the $GOLD_THEME colourway. Invite a friend and you both get 2 hints and a streak freeze.".format(java.util.Locale.ENGLISH, goal),
+        c.add(tv(if (prefs.goalReached) tr("We made it! The {0} colourway is open for everyone.", tr(GOLD_THEME))
+            else tr("At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.", tr(GOLD_THEME)).format(I18n.locale, goal),
             13.5f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.2f) }, 10)
         val code = prefs.friendCode
-        if (code != null) c.add(secondary("Invite a friend", th.accent, Glyph.SHARE) {
-            shareText("Play Cubit with me! It's a free puzzle game, no ads. Add my friend code ${fmtCode(code)} and we both get a reward: ${Links.WEB}?f=$code", "Invite a friend")
+        if (code != null) c.add(secondary(tr("Invite a friend"), th.accent, Glyph.SHARE) {
+            shareText(tr("Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}", fmtCode(code), Links.WEB, code), tr("Invite a friend"))
         }, 12)
         return c
     }
@@ -2074,7 +2121,7 @@ class MainActivity : Activity(), GameView.Listener {
      */
     private fun ranksTab(): View {
         val (scroll, col) = page()
-        col.add(header("Ranks"))
+        col.add(header(tr("Ranks")))
         val status = tv("", 14f, Fonts.body, th.muted).apply { setLineSpacing(0f, 1.25f) }
         val list = column()
         val action = FrameLayout(this)
@@ -2100,15 +2147,15 @@ class MainActivity : Activity(), GameView.Listener {
             val r = row().apply {
                 background = rect(withAlpha(th.accent, 34), stroke = th.accent)
                 setPadding(dp(12), dp(10), dp(4), dp(10)); minimumHeight = dp(68)
-                contentDescription = "${q.name}, player level ${q.level}, added you as a friend"
+                contentDescription = tr("{0}, player level {1}, added you as a friend", q.name, q.level)
             }
             r.add(avatar(q.name, 40), 0, dp(40), dp(40))
             val mid = column().apply { setPadding(dp(12), 0, dp(8), 0) }
             mid.add(tv(q.name, 17f, Fonts.bodyMedium).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            mid.add(tv("Player LV ${q.level} · added you", 13f, Fonts.body, th.muted), 3)
+            mid.add(tv(tr("Player LV {0} · added you", q.level), 13f, Fonts.body, th.muted), 3)
             r.add(mid, 0, 0, WRAP_CONTENT, 1f)
-            r.add(secondary("Add back") { addFriend(q.code) { friendRows = null; render(); loadFriends() } }, 0, WRAP_CONTENT)
-            r.add(plainIcon(Glyph.CLOSE, "Ignore ${q.name}", th.muted) { ignoreRequest(q.code); render() }, 0, dp(48), dp(48))
+            r.add(secondary(tr("Add back")) { addFriend(q.code) { friendRows = null; render(); loadFriends() } }, 0, WRAP_CONTENT)
+            r.add(plainIcon(Glyph.CLOSE, tr("Ignore {0}", q.name), th.muted) { ignoreRequest(q.code); render() }, 0, dp(48), dp(48))
             list.add(r, top)
         }
 
@@ -2117,59 +2164,59 @@ class MainActivity : Activity(), GameView.Listener {
             val r = row().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(14), dp(6), dp(6), dp(6)) }
             val t = column().apply {
                 minimumHeight = dp(48); gravity = Gravity.CENTER_VERTICAL
-                contentDescription = "Your friend code ${code.chunked(1).joinToString(" ")}. Tap to copy"
+                contentDescription = tr("Your friend code {0}. Tap to copy", code.chunked(1).joinToString(" "))
                 pressable {
-                    (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Cubit friend code", fmtCode(code)))
-                    toast("Friend code copied")
+                    (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText(tr("Cubit friend code"), fmtCode(code)))
+                    toast(tr("Friend code copied"))
                 }
             }
-            t.add(label("Your friend code · tap to copy"))
+            t.add(label(tr("Your friend code · tap to copy")))
             t.add(tv(fmtCode(code), 22f, Fonts.display), 2)
             r.add(t, 0, 0, WRAP_CONTENT, 1f)
-            r.add(secondary("Share", glyph = Glyph.SHARE) {
-                shareText("Add me on Cubit: my friend code is ${fmtCode(code)}. ${Links.WEB}?f=$code", "Share your friend code")
+            r.add(secondary(tr("Share"), glyph = Glyph.SHARE) {
+                shareText(tr("Add me on Cubit: my friend code is {0}. {1}?f={2}", fmtCode(code), Links.WEB, code), tr("Share your friend code"))
             }.apply { minimumHeight = dp(48) }, 0, WRAP_CONTENT)
             return r
         }
 
         /** Friends: your code to share, a box to add theirs, and everyone's level and best run side by side. */
         fun renderFriends() {
-            if (!prefs.postOnline) { status.text = "Friends need global rankings. Turn them on to swap codes."; return }
+            if (!prefs.postOnline) { status.text = tr("Friends need global rankings. Turn them on to swap codes."); return }
             val mine = prefs.friendCode
-            status.text = if (mine == null) codeError?.let { "Couldn't get your friend code ($it). Try again later." } ?: "Getting your friend code…" else ""
+            status.text = if (mine == null) codeError?.let { tr("Couldn't get your friend code ({0}). Try again later.", it) } ?: tr("Getting your friend code…") else ""
             status.visibility = if (mine == null) View.VISIBLE else View.GONE
             val reqs = friendInbox.orEmpty().filter { it.code !in prefs.friends }
             if (reqs.isNotEmpty()) {
-                list.add(label("Friend requests · ${reqs.size}"), 4)
+                list.add(label(tr("Friend requests · {0}", reqs.size)), 4)
                 reqs.forEachIndexed { i, q -> requestRow(q, if (i == 0) 8 else 6) }
             }
             if (mine != null) list.add(codeRow(mine), if (list.childCount == 0) 0 else 20)
             val addRow = row()
-            val box = field("", "Friend's code, like AB12-CD34")
+            val box = field("", tr("Friend's code, like AB12-CD34"))
             addRow.add(box, 0, 0, WRAP_CONTENT, 1f)
-            addRow.add(secondary("Add") {
+            addRow.add(secondary(tr("Add")) {
                 val c = Links.cleanCode(box.text.toString())
-                if (c == null) toast("A friend code is 8 letters and digits, like AB12-CD34")
-                else if (c == mine) toast("That's your own code")
-                else if (c in prefs.friends) toast("Already in your friends")
+                if (c == null) toast(tr("A friend code is 8 letters and digits, like AB12-CD34"))
+                else if (c == mine) toast(tr("That's your own code"))
+                else if (c in prefs.friends) toast(tr("Already in your friends"))
                 else addFriend(c) { friendRows = null; render(); loadFriends() }
             }, 0, WRAP_CONTENT).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(10) }
             list.add(addRow, 10)
-            list.add(label("Your friends" + if (prefs.friends.isNotEmpty()) " · ${prefs.friends.size}" else ""), Gap.SECTION)
+            list.add(label(tr("Your friends") + if (prefs.friends.isNotEmpty()) " · ${prefs.friends.size}" else ""), Gap.SECTION)
             val rows = friendRows
-            if (rows == null) { list.add(body("Loading your friends…", th.muted), 10); list.add(goalCard(), 22); return }
-            if (prefs.friends.isEmpty()) { list.add(body("No friends yet. Share your code, or add theirs above.", th.muted), 8); devCard(list, 12) { friendRows = null; render(); loadFriends() }; list.add(goalCard(), 22); return }
+            if (rows == null) { list.add(body(tr("Loading your friends…"), th.muted), 10); list.add(goalCard(), 22); return }
+            if (prefs.friends.isEmpty()) { list.add(body(tr("No friends yet. Share your code, or add theirs above."), th.muted), 8); devCard(list, 12) { friendRows = null; render(); loadFriends() }; list.add(goalCard(), 22); return }
             val gone = prefs.friends - rows.map { it.first.code }.toSet()
             rows.sortedByDescending { it.first.xp }.forEachIndexed { i, (pl, best) ->
                 val me = pl.code == mine
-                boardRow(list, i + 1, pl.name, "Player LV ${pl.level} · " + (best?.let { "best ${it.score} · ${it.label}" } ?: "no runs yet"),
+                boardRow(list, i + 1, pl.name, tr("Player LV {0} · ", pl.level) + (best?.let { tr("best {0} · {1}", it.score, trLabel(it.label)) } ?: tr("no runs yet")),
                     "${pl.xp}", "XP", me = me, profile = pl.public, top = if (i == 0) 10 else 8, dev = pl.dev,
                     onClick = if (me) ({ showTab(Tab.YOU) }) else ({ friendSheet(pl, best) { friendRows = friendRows?.filter { it.first.code != pl.code }; render() } }))
             }
             devCard(list, 12) { friendRows = null; render(); loadFriends() }
-            if (gone.isNotEmpty()) list.add(body("Not found: ${gone.joinToString { it.chunked(4).joinToString("-") }}. Check the code with your friend.", th.muted), 10)
+            if (gone.isNotEmpty()) list.add(body(tr("Not found: {0}. Check the code with your friend.", gone.joinToString { it.chunked(4).joinToString("-") }), th.muted), 10)
             if (friendFeed.isNotEmpty()) {
-                list.add(label("This week"), Gap.SECTION)
+                list.add(label(tr("This week")), Gap.SECTION)
                 val now = System.currentTimeMillis() / 1000
                 friendFeed.take(15).forEach { f ->
                     val r = row().apply { minimumHeight = dp(48); contentDescription = "${f.name} ${feedText(f)}, ${timeAgo(f.at, now)}" }
@@ -2194,33 +2241,35 @@ class MainActivity : Activity(), GameView.Listener {
         /** This week's league: your group's table by XP earned this week, the promotion and relegation zones, and once,
          *  how last week ended. */
         fun renderLeague() {
-            if (!prefs.postOnline) { status.text = "Leagues need global rankings. Turn them on to join one."; return }
-            val l = league ?: run { status.text = if (leagueFailed) "Can't reach the board (${Net.lastError}). Try again later." else "Loading your league…"; return }
+            if (!prefs.postOnline) { status.text = tr("Leagues need global rankings. Turn them on to join one."); return }
+            val l = league ?: run { status.text = if (leagueFailed) tr("Can't reach the board ({0}). Try again later.", Net.lastError) else tr("Loading your league…"); return }
             val now = System.currentTimeMillis() / 1000
-            val name = l.tiers.getOrElse(l.tier) { "League" }
-            status.text = "$name league · ends in ${timeLeft(l.ends, now)}"
+            // The server names the leagues in English (Bronze to Diamond); the tables know those five.
+            fun tier(i: Int) = l.tiers.getOrNull(i)?.let { I18n.text(it) }
+            val name = tier(l.tier)
+            status.text = if (name != null) tr("{0} league · ends in {1}", name, timeLeft(l.ends, now)) else tr("Ends in {0}", timeLeft(l.ends, now))
             if (l.lastWeek > 0 && prefs.leagueSeen < l.lastWeek) {
-                val was = "Last week you finished #${l.lastRank} of ${l.lastOf}."
+                val was = tr("Last week you finished #{0} of {1}.", l.lastRank, l.lastOf)
                 val text = when (l.lastMove) {
-                    "up" -> "$was Promoted to ${l.tiers.getOrElse(l.lastTier) { "the next league" }}!"
-                    "down" -> "$was Down to ${l.tiers.getOrElse(l.lastTier) { "the league below" }}: win it back this week."
-                    else -> "$was You stay in ${l.tiers.getOrElse(l.lastTier) { name }}."
+                    "up" -> tr("{0} Promoted to {1}!", was, tier(l.lastTier) ?: tr("the next league"))
+                    "down" -> tr("{0} Down to {1}: win it back this week.", was, tier(l.lastTier) ?: tr("the league below"))
+                    else -> tr("{0} You stay in {1}.", was, tier(l.lastTier) ?: name ?: tr("your league"))
                 }
-                notice(list, "League", text, null, {}) {}
+                notice(list, tr("League"), text, null, {}) {}
                 prefs.leagueSeen = l.lastWeek
             }
-            list.add(display(name, 34f, th.accent), if (list.childCount == 0) 0 else 14)
-            list.add(body("Earn XP in ranked runs this week. The top ${l.move} of your group move up a league and the bottom ${l.move} move down. Groups hold up to 20 players.", th.muted), 6)
+            list.add(display(name ?: tr("League"), 34f, th.accent), if (list.childCount == 0) 0 else 14)
+            list.add(body(tr("Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.", l.move, l.move), th.muted), 6)
             if (l.players.isEmpty()) {
-                list.add(body("You're not in a group yet. Finish any ranked run this week to join one.", th.muted), 14)
-                list.add(primary("Play level ${prefs.level}") { startCampaign() }, 14)
+                list.add(body(tr("You're not in a group yet. Finish any ranked run this week to join one."), th.muted), 14)
+                list.add(primary(tr("Play level {0}", prefs.level)) { startCampaign() }, 14)
                 return
             }
             val n = l.players.size
             l.players.forEachIndexed { i, p ->
-                if (n >= 5 && i == l.move) list.add(label("↑ Promotion zone above", th.accent), 10)
-                if (n >= 10 && i == n - l.move) list.add(label("↓ Relegation zone below", Color.rgb(255, 107, 94)), 10)
-                boardRow(list, i + 1, p.name, "Player LV ${p.level}", "${p.xp}", "XP", me = p.me, profile = p.code.isNotEmpty(), top = 8, dev = p.dev,
+                if (n >= 5 && i == l.move) list.add(label(tr("↑ Promotion zone above"), th.accent), 10)
+                if (n >= 10 && i == n - l.move) list.add(label(tr("↓ Relegation zone below"), Color.rgb(255, 107, 94)), 10)
+                boardRow(list, i + 1, p.name, tr("Player LV {0}", p.level), "${p.xp}", "XP", me = p.me, profile = p.code.isNotEmpty(), top = 8, dev = p.dev,
                     onClick = p.code.takeIf { it.isNotEmpty() }?.let { c -> { profileSheet(c) } })
             }
         }
@@ -2240,17 +2289,17 @@ class MainActivity : Activity(), GameView.Listener {
             // Every tab sets its own subtitle, so switching tabs never leaves another tab's line behind.
             if (heading == null) status.text = boardStatus
             val rows: List<Triple<String, String, String>> = if (m == 0) {
-                if (online) board!!.players.map { Triple(it.name, "Player LV ${it.level}" + if (it.cleanRuns > 0) " · ${it.cleanRuns} clean run${if (it.cleanRuns == 1) "" else "s"}" else "", "${it.xp} XP") }
-                else listOf(Triple(prefs.name, "Player LV ${playerLevel(prefs.xp).first} · this device", "${prefs.xp} XP"))
+                if (online) board!!.players.map { Triple(it.name, tr("Player LV {0}", it.level) + if (it.cleanRuns > 0) (if (it.cleanRuns == 1) tr(" · {0} clean run", it.cleanRuns) else tr(" · {0} clean runs", it.cleanRuns)) else "", tr("{0} XP", it.xp)) }
+                else listOf(Triple(prefs.name, tr("Player LV {0} · this device", playerLevel(prefs.xp).first), tr("{0} XP", prefs.xp)))
             } else {
-                runs.map { Triple(it.name, "${it.label} · ${modeName(it.difficulty)}", "${it.score}") }
+                runs.map { Triple(it.name, "${trLabel(it.label)} · ${modeName(it.difficulty)}", "${it.score}") }
             }
             if (rows.isEmpty()) {
-                list.add(body(if (m == 2) "Nobody has solved today's cube yet. Be first." else if (m == 3) "Nobody has finished this week's challenge yet." else "No runs on the board yet. Clear a level to be first.", th.muted), 8)
+                list.add(body(if (m == 2) tr("Nobody has solved today's cube yet. Be first.") else if (m == 3) tr("Nobody has finished this week's challenge yet.") else tr("No runs on the board yet. Clear a level to be first."), th.muted), 8)
                 return
             }
             // The top three stand on a podium on the full boards; the rest, and the Today sections, are rows.
-            val unit = if (m == 0) "XP" else "points"
+            val unit = if (m == 0) "XP" else tr("points")
             val me = prefs.name
             val profiles = if (m == 0 && online) board!!.players.map { it.code } else runs.map { it.code }
             val devs = if (m == 0 && online) board!!.players.map { it.dev } else runs.map { it.dev }
@@ -2279,11 +2328,11 @@ class MainActivity : Activity(), GameView.Listener {
                 6 -> renderLeague()
                 // Today: the day's and the week's shared cube, a top ten each, and the way in if yours is still open.
                 2 -> {
-                    status.text = "The same cubes for everyone" + if (prefs.postOnline) "" else " · this device"
+                    status.text = tr("The same cubes for everyone") + if (prefs.postOnline) "" else tr(" · this device")
                     val today = utcDay()
-                    if (prefs.dailyDone != today) card(list, Glyph.FLAME, "Today's cube", "Play it to get on the board", highlight = true, action = "Play", top = 0) { startDaily() }
-                    renderBoard(2, "Daily cube · ${dailyDate(today)}", 10)
-                    renderBoard(3, "Weekly challenge · week of ${dailyDate(weekStart(utcWeek()))}", 10)
+                    if (prefs.dailyDone != today) card(list, Glyph.FLAME, tr("Today's cube"), tr("Play it to get on the board"), highlight = true, action = tr("Play"), top = 0) { startDaily() }
+                    renderBoard(2, tr("Daily cube · {0}", dayText(today)), 10)
+                    renderBoard(3, tr("Weekly challenge · week of {0}", dayText(weekStart(utcWeek()))), 10)
                 }
                 1 -> renderBoard(1)
                 else -> renderBoard(0)
@@ -2293,12 +2342,12 @@ class MainActivity : Activity(), GameView.Listener {
         fun load() {
             action.removeAllViews()
             if (!prefs.postOnline) {
-                boardStatus = "Global rankings are off. You're seeing this device only."
+                boardStatus = tr("Global rankings are off. You're seeing this device only.")
                 val pitch = column()
                 listOf(
-                    Triple(Glyph.RANKS, "Daily and weekly boards", "The same cube for everyone. See where your taps and time land."),
-                    Triple(Glyph.BADGE, "Leagues and friends", "A weekly league of 20 players, and friends to race as ghosts."),
-                    Triple(Glyph.CUBE, "The World Cube", "One giant cube every player clears together, live."),
+                    Triple(Glyph.RANKS, tr("Daily and weekly boards"), tr("The same cube for everyone. See where your taps and time land.")),
+                    Triple(Glyph.BADGE, tr("Leagues and friends"), tr("A weekly league of 20 players, and friends to race as ghosts.")),
+                    Triple(Glyph.CUBE, tr("The World Cube"), tr("One giant cube every player clears together, live.")),
                 ).forEachIndexed { i, (g, name, sub) ->
                     val r = row()
                     r.add(iconPlate(g), 0, dp(40), dp(40))
@@ -2307,12 +2356,12 @@ class MainActivity : Activity(), GameView.Listener {
                     r.add(t, 0, 0, WRAP_CONTENT, 1f)
                     pitch.add(r, if (i == 0) 6 else 18)
                 }
-                pitch.add(body("Only your name, level and runs go to the board. No email, no account.", th.muted).apply { textSize = 14f }, 22)
-                pitch.add(primary("Turn on global rankings", Glyph.RANKS) { prefs.postOnline = true; showTab(Tab.RANKS) }, 16)
+                pitch.add(body(tr("Only your name, level and runs go to the board. No email, no account."), th.muted).apply { textSize = 14f }, 22)
+                pitch.add(primary(tr("Turn on global rankings"), Glyph.RANKS) { prefs.postOnline = true; showTab(Tab.RANKS) }, 16)
                 action.addView(pitch)
                 render(); return
             }
-            boardStatus = "Loading the board…"; status.text = boardStatus
+            boardStatus = tr("Loading the board…"); status.text = boardStatus
             Net.daily(utcDay()) { d -> dailyBoard = d; if (showing(2)) render() }
             Net.weekly(utcWeek()) { w -> weekBoard = w; if (showing(2)) render() }
             if (prefs.friendCode == null) Net.me(prefs) { c -> codeError = if (c == null) Net.lastError else null; if (c != null) loadFriends(); if (showing(5)) render() }
@@ -2323,18 +2372,18 @@ class MainActivity : Activity(), GameView.Listener {
                 if (scroll.parent == null) return@fetch
                 board = b
                 if (b == null && Net.noNetwork) {
-                    boardStatus = "Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now."
+                    boardStatus = tr("Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.")
                     action.removeAllViews()
                     val btns = column()
-                    btns.add(secondary("Open app permissions", glyph = Glyph.SETTINGS) {
+                    btns.add(secondary(tr("Open app permissions"), glyph = Glyph.SETTINGS) {
                         startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)))
                     })
-                    btns.add(secondary("Retry", glyph = Glyph.REPLAY) { load() }, 8)
+                    btns.add(secondary(tr("Retry"), glyph = Glyph.REPLAY) { load() }, 8)
                     action.addView(btns)
                 } else if (b == null) {
-                    boardStatus = "Can't reach the board (${Net.lastError}). Showing this device."
-                    action.removeAllViews(); action.addView(secondary("Retry", glyph = Glyph.REPLAY) { load() })
-                } else boardStatus = if (b.total > b.players.size) "Global board · top ${b.players.size} of ${b.total} players" else "Global board · ${b.total} players"
+                    boardStatus = tr("Can't reach the board ({0}). Showing this device.", Net.lastError)
+                    action.removeAllViews(); action.addView(secondary(tr("Retry"), glyph = Glyph.REPLAY) { load() })
+                } else boardStatus = if (b.total > b.players.size) tr("Global board · top {0} of {1} players", b.players.size, b.total) else tr("Global board · {0} players", b.total)
                 render()
             }
         }
@@ -2342,7 +2391,7 @@ class MainActivity : Activity(), GameView.Listener {
         // Five tabs that fit side by side; the numbers are the modes they show (see ranksMode).
         val tabModes = intArrayOf(2, 6, 5, 0, 1)
         if (ranksMode !in tabModes) ranksMode = 2
-        col.add(segmented(listOf("Today", "League", "Friends", "Players", "Best"), tabModes.indexOf(ranksMode)) { ranksMode = tabModes[it]; render() }, 14)
+        col.add(segmented(listOf(tr("Today"), tr("League"), tr("Friends"), tr("Players"), tr("Best")), tabModes.indexOf(ranksMode)) { ranksMode = tabModes[it]; render() }, 14)
         col.add(status, 12)
         col.add(action, 10)
         col.add(list, 12)
@@ -2365,22 +2414,22 @@ class MainActivity : Activity(), GameView.Listener {
     /** You: who you are in Cubit and how far you've come, then every setting, each group on a page of its own. */
     private fun youTab(): View {
         val (scroll, col) = page()
-        col.add(header("You"))
+        col.add(header(tr("You")))
         val (lvl, into, need) = playerLevel(prefs.xp)
         val me = column().apply { background = rect(th.panel, stroke = th.hairline); setPadding(dp(16), dp(16), dp(16), dp(16)) }
         val top = row()
         top.add(avatar(prefs.name, 56), 0, dp(56), dp(56))
         val t = column().apply { setPadding(dp(14), 0, dp(8), 0) }
         t.add(display(prefs.name, 28f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-        t.add(label("Player level $lvl"), 4)
+        t.add(label(tr("Player level {0}", lvl)), 4)
         top.add(t, 0, 0, WRAP_CONTENT, 1f)
-        top.add(secondary("Rename") { renameSheet() }.apply { minimumHeight = dp(48) }, 0, WRAP_CONTENT)
+        top.add(secondary(tr("Rename")) { renameSheet() }.apply { minimumHeight = dp(48) }, 0, WRAP_CONTENT)
         me.add(top)
         me.add(xpBar(into.toFloat() / need), 16, MATCH_PARENT, dp(4))
-        me.add(label("$into / $need XP to level ${lvl + 1}"), 8)
+        me.add(label(tr("{0} / {1} XP to level {2}", into, need, lvl + 1)), 8)
         val tiles = row()
         // Short names on the tiles (three share the row); the full ones are what a screen reader says.
-        listOf(Triple("Streak", "Daily streak", prefs.liveStreak(utcDay())), Triple("Cubes", "Cubes cleared", prefs.solved), Triple("Hints", "Hints", prefs.hints)).forEachIndexed { i, (k, full, v) ->
+        listOf(Triple(tr("Streak"), tr("Daily streak"), prefs.liveStreak(utcDay())), Triple(tr("Cubes"), tr("Cubes cleared"), prefs.solved), Triple(tr("Hints"), tr("Hints"), prefs.hints)).forEachIndexed { i, (k, full, v) ->
             val box = column().apply { background = rect(th.tile, 6); setPadding(dp(12), dp(12), dp(8), dp(12)); contentDescription = "$full: $v" }
             box.add(label(k).apply { maxLines = 1 }); box.add(tv("$v", 24f, Fonts.display).apply { maxLines = 1 }, 6)
             tiles.add(box, 0, 0, WRAP_CONTENT, 1f).let { if (i > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
@@ -2388,71 +2437,73 @@ class MainActivity : Activity(), GameView.Listener {
         me.add(tiles, 16)
         col.add(me, Gap.ITEM)
         val record = board(col)
-        boardLine(record, Glyph.RANKS, "Stats", "Wins, times and your daily calendar") { statsPage() }
-        boardLine(record, Glyph.BADGE, "Badges", "${prefs.achievements.size} of ${Achievement.entries.size} earned") { badgesPage() }
+        boardLine(record, Glyph.RANKS, tr("Stats"), tr("Wins, times and your daily calendar")) { statsPage() }
+        boardLine(record, Glyph.BADGE, tr("Badges"), tr("{0} of {1} earned", prefs.achievements.size, Achievement.entries.size)) { badgesPage() }
 
-        col.add(label("Settings"), Gap.SECTION)
+        col.add(label(tr("Settings")), Gap.SECTION)
         val settings = board(col)
-        boardLine(settings, Glyph.CUBE, "Look", "${th.name} colourway, arrows, grid") { lookPage() }
-        boardLine(settings, Glyph.BOLT, "Sound and touch", listOf("Sound" to prefs.sound, "music" to prefs.music, "vibration" to prefs.haptics)
-            .joinToString(" · ") { (n, on) -> "$n ${if (on) "on" else "off"}" }) { soundPage() }
-        boardLine(settings, Glyph.BELL, "Daily reminder", if (prefs.streakReminder) "On · " + hourName(prefs.reminderHour) else "Off") { reminderPage() }
-        boardLine(settings, Glyph.SCAN, "Accessibility", "Stripe, left-handed, high contrast") { accessPage() }
-        boardLine(settings, Glyph.SHIELD, "Rankings and privacy", if (prefs.postOnline) "Global rankings on" + (if (prefs.publicProfile) " · public profile" else "") else "Rankings off · all stays on this phone") { privacyPage() }
-        boardLine(settings, Glyph.REPLAY, "Backup and reset", "Move your progress to another phone") { backupPage() }
-        boardLine(settings, Glyph.MORE, "About", "Version $appVersion, what's new, links") { aboutPage() }
-        col.add(label("Cubit $appVersion · by Tay März · MIT").apply { gravity = Gravity.CENTER; minHeight = dp(48); contentDescription = "Cubit $appVersion by Tay März, taymaerz.de"; pressable { openUrl("https://taymaerz.de") } }, 14)
+        boardLine(settings, Glyph.CUBE, tr("Look"), tr("{0} colourway, arrows, grid", th.title)) { lookPage() }
+        boardLine(settings, Glyph.BOLT, tr("Sound and touch"), listOf(tr("Sound") to prefs.sound, tr("music") to prefs.music, tr("vibration") to prefs.haptics)
+            .joinToString(" · ") { (n, on) -> if (on) tr("{0} on", n) else tr("{0} off", n) }) { soundPage() }
+        boardLine(settings, Glyph.PERSON, tr("Language"), I18n.LANGS.first { it.first == I18n.lang }.second + if (prefs.language == null) tr(" · follows the phone") else "") { languagePage() }
+        boardLine(settings, Glyph.BELL, tr("Daily reminder"), if (prefs.streakReminder) tr("On · ") + hourName(prefs.reminderHour) else tr("Off")) { reminderPage() }
+        boardLine(settings, Glyph.SCAN, tr("Accessibility"), tr("Stripe, left-handed, high contrast")) { accessPage() }
+        boardLine(settings, Glyph.SHIELD, tr("Rankings and privacy"), if (prefs.postOnline) tr("Global rankings on") + (if (prefs.publicProfile) tr(" · public profile") else "") else tr("Rankings off · all stays on this phone")) { privacyPage() }
+        boardLine(settings, Glyph.REPLAY, tr("Backup and reset"), tr("Move your progress to another phone")) { backupPage() }
+        boardLine(settings, Glyph.MORE, tr("About"), tr("Version {0}, what's new, links", appVersion)) { aboutPage() }
+        col.add(label(tr("Cubit {0} · by Tay März · MIT", appVersion)).apply { gravity = Gravity.CENTER; minHeight = dp(48); contentDescription = tr("Cubit {0} by Tay März, taymaerz.de", appVersion); pressable { openUrl("https://taymaerz.de") } }, 14)
         return scroll
     }
 
-    private fun hourName(h: Int) = if (h < 12) "$h am" else if (h == 12) "noon" else "${h - 12} pm"
+    /** "8 am" in English; the 24-hour clock everywhere else ("20:00"). */
+    private fun hourName(h: Int) = if (I18n.lang != "en") "%d:00".format(h) else if (h < 12) tr("{0} am", h) else if (h == 12) tr("noon") else tr("{0} pm", h - 12)
 
     private fun renameSheet() {
         val c = openSheet()
-        c.add(display("Your name", 30f))
-        c.add(body("Up to 16 characters. It's the name on the boards when global rankings are on.", th.muted), 8)
-        val box = field(if (prefs.name == "Player") "" else prefs.name, "Your name").apply { filters = arrayOf(android.text.InputFilter.LengthFilter(16)) }
+        c.add(display(tr("Your name"), 30f))
+        c.add(body(tr("Up to 16 characters. It's the name on the boards when global rankings are on."), th.muted), 8)
+        val box = field(if (prefs.name == "Player") "" else prefs.name, tr("Your name")).apply { filters = arrayOf(android.text.InputFilter.LengthFilter(16)) }
         c.add(box, 14)
-        c.add(primary("Save") { prefs.name = box.text.toString().trim().take(16).ifEmpty { "Player" }; closeSheet(); refresh() }, 14)
-        c.add(secondary("Cancel") { closeSheet() }, 10)
+        c.add(primary(tr("Save")) { prefs.name = box.text.toString().trim().take(16).ifEmpty { "Player" }; closeSheet(); refresh() }, 14)
+        c.add(secondary(tr("Cancel")) { closeSheet() }, 10)
     }
 
-    private fun lookPage() = openPage("Look") { look ->
-        look.add(label("Colourway"), 10)
+    private fun lookPage() = openPage(tr("Look")) { look ->
+        look.add(label(tr("Colourway")), 10)
         var ways = row()
         THEMES.forEachIndexed { i, t ->
             if (i % 4 == 0 && i > 0) { look.add(ways, 12); ways = row() }
-            val item = column().apply { gravity = Gravity.CENTER_HORIZONTAL; contentDescription = "${t.name} colourway" + if (i == prefs.themeIndex) ", selected" else "" }
+            val item = column().apply { gravity = Gravity.CENTER_HORIZONTAL; contentDescription = tr("{0} colourway", t.title) + if (i == prefs.themeIndex) tr(", selected") else "" }
             val plate = FrameLayout(this).apply {
                 background = rect(t.face, 6).apply { setStroke(dp(3), if (i == prefs.themeIndex) th.accent else mix(t.face, t.bg, 0.5f)) }
                 addView(IconView(this@MainActivity, Glyph.ARROW, t.ink, 24), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
             }
             item.addView(plate, LinearLayout.LayoutParams(dp(50), dp(50)))
-            item.add(tv(t.name, 12f, Fonts.label, if (i == prefs.themeIndex) th.text else th.muted, caps = true, track = 0.04f).apply { gravity = Gravity.CENTER }, 6, WRAP_CONTENT)
+            item.add(tv(t.title, 12f, Fonts.label, if (i == prefs.themeIndex) th.text else th.muted, caps = true, track = 0.04f).apply { gravity = Gravity.CENTER }, 6, WRAP_CONTENT)
             val lock = THEME_UNLOCKS[i]?.takeIf { it.name !in prefs.achievements && i != prefs.themeIndex }
             if (t.name == GOLD_THEME && !prefs.goalReached && i != prefs.themeIndex) {
                 plate.alpha = 0.35f
-                item.contentDescription = "${t.name} colourway, locked. Opens for everyone when Cubit reaches $playerGoal players."
-                item.pressable { toast("Road to $playerGoal: ${t.name} opens for everyone when Cubit has $playerGoal players. Invite a friend from Ranks → Friends!") }
+                item.contentDescription = tr("{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.", t.title, playerGoal)
+                item.pressable { toast(tr("Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!", playerGoal, t.title, playerGoal)) }
             } else if (lock != null) {
                 plate.alpha = 0.35f
-                item.contentDescription = "${t.name} colourway, locked. Earn the ${lock.title} badge."
-                item.pressable { toast("Earn the \"${lock.title}\" badge to unlock ${t.name}: ${lock.blurb}") }
+                item.contentDescription = tr("{0} colourway, locked. Earn the {1} badge.", t.title, lock.title)
+                item.pressable { toast(tr("Earn the \"{0}\" badge to unlock {1}: {2}", lock.title, t.title, lock.blurb)) }
             } else item.pressable { prefs.themeIndex = i; buildShell() }
             ways.add(item, 0, 0, WRAP_CONTENT, 1f)
         }
         repeat((4 - THEMES.size % 4) % 4) { ways.space(0, 1f) } // keep the last row's plates the same width
         look.add(ways, 12)
-        look.add(tv("Faded colourways open as you earn badges.", 13f, Fonts.body, th.muted), 8)
+        look.add(tv(tr("Faded colourways open as you earn badges."), 13f, Fonts.body, th.muted), 8)
 
-        look.add(label("Arrow colour"), Gap.SECTION)
+        look.add(label(tr("Arrow colour")), Gap.SECTION)
         val ar = row()
         ARROW_COLORS.forEachIndexed { i, ac ->
             val c = if (ac == 0) th.ink else ac
             val sw = FrameLayout(this).apply {
                 background = rect(th.face, 6).apply { if (i == prefs.arrowColor) setStroke(dp(3), th.accent) }
                 addView(IconView(this@MainActivity, Glyph.ARROW, c, 22), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
-                contentDescription = (if (ac == 0) "Colourway default" else "Arrow colour ${i + 1}") + if (i == prefs.arrowColor) ", selected" else ""
+                contentDescription = (if (ac == 0) tr("Colourway default") else tr("Arrow colour {0}", i + 1)) + if (i == prefs.arrowColor) tr(", selected") else ""
                 pressable { prefs.arrowColor = i; refresh() }
             }
             ar.addView(sw, LinearLayout.LayoutParams(0, dp(48), 1f).apply { if (i > 0) marginStart = dp(6) })
@@ -2460,24 +2511,24 @@ class MainActivity : Activity(), GameView.Listener {
         look.add(ar, 10)
 
         val thick = flap(2, 18f).apply { setInstant("%02d".format(prefs.thickness)) }
-        val tr = row(); tr.add(label("Arrow weight"), 0, 0, WRAP_CONTENT, 1f); tr.add(thick, 0, WRAP_CONTENT)
+        val tr = row(); tr.add(label(tr("Arrow weight")), 0, 0, WRAP_CONTENT, 1f); tr.add(thick, 0, WRAP_CONTENT)
         look.add(tr, 22)
-        look.add(slider(1, 14, prefs.thickness) { prefs.thickness = it; thick.text = "%02d".format(it) }.apply { contentDescription = "Arrow weight" }, 4)
-        look.add(switchRow("Lines per side", "Colour each face like a transit line so you always know which side you're on.", prefs.tintSides) { prefs.tintSides = it }, 4)
-        look.add(switchRow("Side dots", "Faint dice dots on each face. Opposite sides add up to seven.", prefs.sideMarkers) { prefs.sideMarkers = it })
-        look.add(switchRow("Grid", "A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.", prefs.gridDots) { prefs.gridDots = it })
-        look.add(switchRow("Lighter effects", "Fewer shadows, sparks and pulses, so the game runs smoother on older phones.", prefs.liteEffects) { prefs.liteEffects = it })
-        look.add(switchRow("Plain cubes", "Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.", prefs.plainCubes) { prefs.plainCubes = it })
+        look.add(slider(1, 14, prefs.thickness) { prefs.thickness = it; thick.text = "%02d".format(it) }.apply { contentDescription = tr("Arrow weight") }, 4)
+        look.add(switchRow(tr("Lines per side"), tr("Colour each face like a transit line so you always know which side you're on."), prefs.tintSides) { prefs.tintSides = it }, 4)
+        look.add(switchRow(tr("Side dots"), tr("Faint dice dots on each face. Opposite sides add up to seven."), prefs.sideMarkers) { prefs.sideMarkers = it })
+        look.add(switchRow(tr("Grid"), tr("A faint dot on every empty cell, so an arrow's way to the edge is easy to follow."), prefs.gridDots) { prefs.gridDots = it })
+        look.add(switchRow(tr("Lighter effects"), tr("Fewer shadows, sparks and pulses, so the game runs smoother on older phones."), prefs.liteEffects) { prefs.liteEffects = it })
+        look.add(switchRow(tr("Plain cubes"), tr("Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone."), prefs.plainCubes) { prefs.plainCubes = it })
     }
 
-    private fun soundPage() = openPage("Sound and touch") { feel ->
-        feel.add(switchRow("Sound effects", "Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.", prefs.sound) { prefs.sound = it; Sfx.enabled = it }, 4)
-        feel.add(switchRow("Music", "A quiet loop under the menus and a slightly busier one while you play.", prefs.music) { prefs.music = it; Music.enabled = it })
+    private fun soundPage() = openPage(tr("Sound and touch")) { feel ->
+        feel.add(switchRow(tr("Sound effects"), tr("Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out."), prefs.sound) { prefs.sound = it; Sfx.enabled = it }, 4)
+        feel.add(switchRow(tr("Music"), tr("A quiet loop under the menus and a slightly busier one while you play."), prefs.music) { prefs.music = it; Music.enabled = it })
         val volFlap = flap(3, 18f).apply { setInstant("%3d".format(prefs.musicVolume)) }
-        val volRow = row(); volRow.add(label("Music volume"), 0, 0, WRAP_CONTENT, 1f); volRow.add(volFlap, 0, WRAP_CONTENT)
+        val volRow = row(); volRow.add(label(tr("Music volume")), 0, 0, WRAP_CONTENT, 1f); volRow.add(volFlap, 0, WRAP_CONTENT)
         feel.add(volRow, 12)
-        feel.add(slider(0, 100, prefs.musicVolume) { prefs.musicVolume = it; Music.level = it / 100f; volFlap.text = "%3d".format(it) }.apply { contentDescription = "Music volume" }, 4)
-        feel.add(switchRow("Vibration", "Taps, slides, bumps and the win, felt as well as heard.", prefs.haptics) { prefs.haptics = it; Haptics.enabled = it })
+        feel.add(slider(0, 100, prefs.musicVolume) { prefs.musicVolume = it; Music.level = it / 100f; volFlap.text = "%3d".format(it) }.apply { contentDescription = tr("Music volume") }, 4)
+        feel.add(switchRow(tr("Vibration"), tr("Taps, slides, bumps and the win, felt as well as heard."), prefs.haptics) { prefs.haptics = it; Haptics.enabled = it })
     }
 
     /** Switches the daily reminder, asking Android for leave to notify when it goes on. */
@@ -2488,126 +2539,142 @@ class MainActivity : Activity(), GameView.Listener {
         ReminderReceiver.schedule(this, on)
     }
 
-    private fun reminderPage() = openPage("Daily reminder") { c ->
-        c.add(body("One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.", th.muted), 6)
+    /** English, German, Spanish, French and Portuguese, or whatever the phone is set to if Cubit speaks it. */
+    private fun languagePage() = openPage(tr("Language")) { c ->
+        c.add(body(tr("Cubit speaks five languages. The names of other players, their cubes and the changelog stay as they were written."), th.muted), 6)
+        val list = board(c, Gap.BLOCK)
+        fun choose(code: String?) {
+            if (prefs.language == code) return
+            prefs.language = code
+            I18n.init(this)
+            TodayWidget.refresh(this); ReminderReceiver.schedule(this, prefs.streakReminder)
+            recreate() // every screen is built again, in the new language
+        }
+        val system = I18n.pick(null, I18n.system(this))
+        boardLine(list, if (prefs.language == null) Glyph.CHECK else Glyph.NONE, tr("Follow the phone"), I18n.LANGS.first { it.first == system }.second) { choose(null) }
+        I18n.LANGS.forEach { (code, name) -> boardLine(list, if (prefs.language == code) Glyph.CHECK else Glyph.NONE, name) { choose(code) } }
+    }
+
+    private fun reminderPage() = openPage(tr("Daily reminder")) { c ->
+        c.add(body(tr("One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever."), th.muted), 6)
         val hours = segmented(REMINDER_HOURS.map { hourName(it) }, REMINDER_HOURS.indexOf(prefs.reminderHour).coerceAtLeast(0)) { i ->
             prefs.reminderHour = REMINDER_HOURS[i]; ReminderReceiver.schedule(this, prefs.streakReminder)
         }
-        val when_ = label("Remind me at")
+        val when_ = label(tr("Remind me at"))
         fun paint(on: Boolean) { hours.visibility = if (on) View.VISIBLE else View.GONE; when_.visibility = hours.visibility }
-        c.add(switchRow("Remind me", "Your streak is ${prefs.liveStreak(utcDay())} day${if (prefs.liveStreak(utcDay()) == 1) "" else "s"} right now.", prefs.streakReminder) { on -> setReminder(on); paint(on) }, 8)
+        c.add(switchRow(tr("Remind me"), (if (prefs.liveStreak(utcDay()) == 1) tr("Your streak is {0} day right now.", prefs.liveStreak(utcDay())) else tr("Your streak is {0} days right now.", prefs.liveStreak(utcDay()))), prefs.streakReminder) { on -> setReminder(on); paint(on) }, 8)
         c.add(when_, 14); c.add(hours, 8)
         paint(prefs.streakReminder)
     }
 
-    private fun accessPage() = openPage("Accessibility") { access ->
-        access.add(switchRow("Mark the pink arrow", "A stripe down the target, so it stands out without relying on colour.", prefs.markTarget) { prefs.markTarget = it }, 4)
-        access.add(switchRow("Left-handed", "Mirror the in-game controls: close on the right, the camera button on the left.", prefs.leftHanded) { prefs.leftHanded = it })
-        access.add(switchRow("Careful taps", "The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.", prefs.carefulTaps) { prefs.carefulTaps = it })
+    private fun accessPage() = openPage(tr("Accessibility")) { access ->
+        access.add(switchRow(tr("Mark the pink arrow"), tr("A stripe down the target, so it stands out without relying on colour."), prefs.markTarget) { prefs.markTarget = it }, 4)
+        access.add(switchRow(tr("Left-handed"), tr("Mirror the in-game controls: close on the right, the camera button on the left."), prefs.leftHanded) { prefs.leftHanded = it })
+        access.add(switchRow(tr("Careful taps"), tr("The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life."), prefs.carefulTaps) { prefs.carefulTaps = it })
         val contrast = THEMES.indexOfFirst { it.name == "Contrast" }
-        access.add(switchRow("High contrast", "The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.", prefs.themeIndex == contrast) {
+        access.add(switchRow(tr("High contrast"), tr("The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players."), prefs.themeIndex == contrast) {
             // The stripe marks the target without relying on pink, which matters most for colour-blind players.
             prefs.themeIndex = if (it) contrast else 0; if (it) prefs.markTarget = true; buildShell()
         })
-        access.add(body("Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.", th.muted), 10)
+        access.add(body(tr("Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting."), th.muted), 10)
     }
 
     /** What leaves this phone, all in one place, with the policy and the way to have it deleted. */
-    private fun privacyPage() = openPage("Rankings and privacy") { c ->
-        c.add(body("Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.", th.muted), 6)
-        c.add(switchRow("Global rankings", "Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.", prefs.postOnline) {
+    private fun privacyPage() = openPage(tr("Rankings and privacy")) { c ->
+        c.add(body(tr("Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here."), th.muted), 6)
+        c.add(switchRow(tr("Global rankings"), tr("Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube."), prefs.postOnline) {
             prefs.postOnline = it
             if (!it && prefs.publicProfile) { prefs.publicProfile = false; Net.setProfile(prefs, false) } // no board, no public page
-            handler.post { if (pages.lastOrNull()?.name == "Rankings and privacy") refresh() }
+            handler.post { if (pages.lastOrNull()?.name == tr("Rankings and privacy")) refresh() }
         }, 8)
-        c.add(switchRow("Public profile", "A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.", prefs.publicProfile) { on ->
+        c.add(switchRow(tr("Public profile"), tr("A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down."), prefs.publicProfile) { on ->
             prefs.publicProfile = on
             if (on) prefs.postOnline = true
-            Net.setProfile(prefs, on) { res -> if (res == null) toast("Couldn't reach the board (${Net.lastError}). Try the switch again later.") }
-            handler.post { if (pages.lastOrNull()?.name == "Rankings and privacy") refresh() }
+            Net.setProfile(prefs, on) { res -> if (res == null) toast(tr("Couldn't reach the board ({0}). Try the switch again later.", Net.lastError)) }
+            handler.post { if (pages.lastOrNull()?.name == tr("Rankings and privacy")) refresh() }
         })
-        if (prefs.publicProfile) c.add(secondary("Share my profile", glyph = Glyph.SHARE) {
-            fun share(code: String) = shareText("My Cubit profile: ${Links.PROFILE}?c=$code", "Share your profile")
-            prefs.friendCode?.let { share(it) } ?: Net.me(prefs) { code -> if (code != null) share(code) else toast("Couldn't reach the board (${Net.lastError})") }
+        if (prefs.publicProfile) c.add(secondary(tr("Share my profile"), glyph = Glyph.SHARE) {
+            fun share(code: String) = shareText(tr("My Cubit profile: {0}?c={1}", Links.PROFILE, code), tr("Share your profile"))
+            prefs.friendCode?.let { share(it) } ?: Net.me(prefs) { code -> if (code != null) share(code) else toast(tr("Couldn't reach the board ({0})", Net.lastError)) }
         }, 6)
-        c.add(switchRow("Send crash reports", "If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.", prefs.crashReports) {
+        c.add(switchRow(tr("Send crash reports"), tr("If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on."), prefs.crashReports) {
             prefs.crashReports = it
         }, 4)
-        c.add(body("One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.", th.muted), Gap.ITEM)
-        c.add(label("Your data"), Gap.SECTION)
-        c.add(secondary("Privacy policy", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }, Gap.ITEM)
-        c.add(secondary("Delete my data from the board", glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/delete.html") }, Gap.ITEM)
-        c.add(body("Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.", th.muted), Gap.ITEM)
+        c.add(body(tr("One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off."), th.muted), Gap.ITEM)
+        c.add(label(tr("Your data")), Gap.SECTION)
+        c.add(secondary(tr("Privacy policy"), glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }, Gap.ITEM)
+        c.add(secondary(tr("Delete my data from the board"), glyph = Glyph.ARROW) { openUrl("https://taynotfound.github.io/cubit/delete.html") }, Gap.ITEM)
+        c.add(body(tr("Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed."), th.muted), Gap.ITEM)
     }
 
-    private fun backupPage() = openPage("Backup and reset") { c ->
-        c.add(body("A backup holds your progress, settings and your place on the board. Keep it private.", th.muted), 6)
-        c.add(secondary("Save a backup file", glyph = Glyph.SHARE) { saveBackupFile() }, Gap.BLOCK)
-        c.add(secondary("Copy a backup code", glyph = Glyph.SHARE) {
+    private fun backupPage() = openPage(tr("Backup and reset")) { c ->
+        c.add(body(tr("A backup holds your progress, settings and your place on the board. Keep it private."), th.muted), 6)
+        c.add(secondary(tr("Save a backup file"), glyph = Glyph.SHARE) { saveBackupFile() }, Gap.BLOCK)
+        c.add(secondary(tr("Copy a backup code"), glyph = Glyph.SHARE) {
             val code = prefs.backup()
-            (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("Cubit backup", code))
-            toast("Backup code copied. Keep it private: it also moves your place on the board.")
+            (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText(tr("Cubit backup"), code))
+            toast(tr("Backup code copied. Keep it private: it also moves your place on the board."))
         }, 10)
-        c.add(secondary("Restore a backup", glyph = Glyph.REPLAY) { restoreSheet() }, 10)
-        c.add(label("Start over"), Gap.SECTION)
-        c.add(secondary("Reset progress", Color.rgb(255, 107, 94)) {
-            confirm("Reset progress?", "Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.", "Cancel", "Reset") {
-                closeSheet(); prefs.resetProgress(); toast("Progress reset"); showTab(Tab.YOU)
+        c.add(secondary(tr("Restore a backup"), glyph = Glyph.REPLAY) { restoreSheet() }, 10)
+        c.add(label(tr("Start over")), Gap.SECTION)
+        c.add(secondary(tr("Reset progress"), Color.rgb(255, 107, 94)) {
+            confirm(tr("Reset progress?"), tr("Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay."), tr("Cancel"), tr("Reset")) {
+                closeSheet(); prefs.resetProgress(); toast(tr("Progress reset")); showTab(Tab.YOU)
             }
         }, 10)
     }
 
-    private fun aboutPage() = openPage("About") { about ->
+    private fun aboutPage() = openPage(tr("About")) { about ->
         val vr = row().apply { minimumHeight = dp(48) }
-        vr.add(title("Version").apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
+        vr.add(title(tr("Version")).apply { setTextColor(th.muted) }, 0, 0, WRAP_CONTENT, 1f)
         vr.add(tv(appVersion, 22f, Fonts.display), 0, WRAP_CONTENT)
         about.add(vr, 6)
-        about.add(body("No ads, ever. Made by one person.", th.muted), 2)
+        about.add(body(tr("No ads, ever. Made by one person."), th.muted), 2)
         val updateBox = column()
         about.add(updateBox, Gap.BLOCK)
         fun checkButton() {
             updateBox.removeAllViews()
-            updateBox.add(secondary("Check for updates", glyph = Glyph.REPLAY) {
-                updateBox.removeAllViews(); updateBox.add(body("Checking ${StoreUpdates.STORE}…", th.muted))
+            updateBox.add(secondary(tr("Check for updates"), glyph = Glyph.REPLAY) {
+                updateBox.removeAllViews(); updateBox.add(body(tr("Checking {0}…", StoreUpdates.STORE), th.muted))
                 StoreUpdates.latest(this) { latest ->
                     if (updateBox.parent == null) return@latest
                     updateBox.removeAllViews()
                     when {
-                        latest == null -> { updateBox.add(body("Couldn't reach ${StoreUpdates.STORE}. Check your connection, or Cubit's Network permission.", th.muted)); checkAgain(updateBox) { checkButton() } }
+                        latest == null -> { updateBox.add(body(tr("Couldn't reach {0}. Check your connection, or Cubit's Network permission.", StoreUpdates.STORE), th.muted)); checkAgain(updateBox) { checkButton() } }
                         StoreUpdates.newer(latest, appVersion) -> {
                             prefs.latestVersion = latest
                             updateBox.add(body(StoreUpdates.detail(latest), th.text))
                             updateBox.add(primary(StoreUpdates.button(latest), Glyph.ARROW) { StoreUpdates.open(this) }, Gap.ITEM)
-                            StoreUpdates.WHATS_NEW?.let { url -> updateBox.add(secondary("What's new") { openUrl(url) }, Gap.ITEM) }
+                            StoreUpdates.WHATS_NEW?.let { url -> updateBox.add(secondary(tr("What's new")) { openUrl(url) }, Gap.ITEM) }
                         }
-                        else -> { updateBox.add(body("You're on the latest version.", th.muted)); checkAgain(updateBox) { checkButton() } }
+                        else -> { updateBox.add(body(tr("You're on the latest version."), th.muted)); checkAgain(updateBox) { checkButton() } }
                     }
                 }
             })
         }
         checkButton()
-        about.add(switchRow("Check automatically", "Once a day, ask ${StoreUpdates.STORE} for a newer version and show a small card on the Play screen.", prefs.autoUpdate) { prefs.autoUpdate = it }, 4)
-        about.add(label("Cubit"), Gap.SECTION)
+        about.add(switchRow(tr("Check automatically"), tr("Once a day, ask {0} for a newer version and show a small card on the Play screen.", StoreUpdates.STORE), prefs.autoUpdate) { prefs.autoUpdate = it }, 4)
+        about.add(label(tr("Cubit")), Gap.SECTION)
         val links = board(about)
-        boardLine(links, null, "What's new in $appVersion") { whatsNewSheet() }
-        boardLine(links, null, "Website") { openUrl("https://taynotfound.github.io/cubit/") }
-        boardLine(links, null, "Made by Tay März") { openUrl("https://taymaerz.de") }
+        boardLine(links, null, tr("What's new in {0}", appVersion)) { whatsNewSheet() }
+        boardLine(links, null, tr("Website")) { openUrl("https://taynotfound.github.io/cubit/") }
+        boardLine(links, null, tr("Made by Tay März")) { openUrl("https://taymaerz.de") }
         if (prefs.friendCode != DEV_CODE && DEV_CODE !in prefs.friends)
-            boardLine(links, null, "Add $DEV_NAME as a friend") { addFriend(DEV_CODE) { refresh() } }
-        boardLine(links, null, "Source code and licences") { openUrl("https://github.com/taynotfound/cubit") }
-        boardLine(links, null, "Changelog") { openUrl("https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md") }
-        boardLine(links, null, "Privacy policy") { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
+            boardLine(links, null, tr("Add {0} as a friend", DEV_NAME)) { addFriend(DEV_CODE) { refresh() } }
+        boardLine(links, null, tr("Source code and licences")) { openUrl("https://github.com/taynotfound/cubit") }
+        boardLine(links, null, tr("Changelog")) { openUrl("https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md") }
+        boardLine(links, null, tr("Privacy policy")) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
         // A store listing doesn't point at another store, so the Play build leaves F-Droid out.
-        if (BuildConfig.FLAVOR != "play") boardLine(links, null, "Cubit on F-Droid") { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }
+        if (BuildConfig.FLAVOR != "play") boardLine(links, null, tr("Cubit on F-Droid")) { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }
         // The clone build says what it is, so two Cubits on one phone can be told apart from the inside too.
-        if (BuildConfig.FLAVOR == "clone") about.add(detail("This is the clone build (${BuildConfig.APPLICATION_ID}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.", 6), Gap.ITEM)
+        if (BuildConfig.FLAVOR == "clone") about.add(detail(tr("This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.", BuildConfig.APPLICATION_ID), 6), Gap.ITEM)
         // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
         if (BuildConfig.DONATE) {
-            about.add(label("Support Cubit"), Gap.SECTION)
-            about.add(body("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.", th.muted), 8)
+            about.add(label(tr("Support Cubit")), Gap.SECTION)
+            about.add(body(tr("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running."), th.muted), 8)
             val support = row()
             support.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl("https://ko-fi.com/taygotkofi") }, 0, 0, WRAP_CONTENT, 1f)
-            support.add(secondary("Sponsors", glyph = Glyph.BADGE) { openUrl("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
+            support.add(secondary(tr("Sponsors"), glyph = Glyph.BADGE) { openUrl("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
                 .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
             about.add(support, Gap.ITEM)
         }
@@ -2617,11 +2684,11 @@ class MainActivity : Activity(), GameView.Listener {
      *  everything here with it. */
     private fun restoreSheet() {
         val c = openSheet()
-        c.add(display("Restore a backup", 30f))
-        c.add(body("Everything on this phone (progress, settings and your place on the board) is replaced by the backup.", th.muted), 8)
-        c.add(primary("Open a backup file", Glyph.ARROW) { openBackupFile() }, 16)
-        c.add(label("Or paste a backup code"), 24)
-        val box = field("", "Paste the code ($BACKUP_PREFIX…)").apply {
+        c.add(display(tr("Restore a backup"), 30f))
+        c.add(body(tr("Everything on this phone (progress, settings and your place on the board) is replaced by the backup."), th.muted), 8)
+        c.add(primary(tr("Open a backup file"), Glyph.ARROW) { openBackupFile() }, 16)
+        c.add(label(tr("Or paste a backup code")), 24)
+        val box = field("", tr("Paste the code ({0}…)", BACKUP_PREFIX)).apply {
             // Not single-line: Android 14 and later cut a single-line field off at 5,000 characters, and a backup with
             // a full board of saved runs is well over 100,000. No suggestions either, so the keyboard doesn't try to
             // spell-check it.
@@ -2634,20 +2701,20 @@ class MainActivity : Activity(), GameView.Listener {
         (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).primaryClip?.getItemAt(0)?.text?.toString()
             ?.takeIf { it.contains(BACKUP_PREFIX) }?.let { box.setText(it) }
         c.add(box, 8)
-        c.add(secondary("Restore from the code") { restoreFrom(box.text.toString(), fromFile = false) }, 12)
-        c.add(secondary("Cancel") { closeSheet() }, 10)
+        c.add(secondary(tr("Restore from the code")) { restoreFrom(box.text.toString(), fromFile = false) }, 12)
+        c.add(secondary(tr("Cancel")) { closeSheet() }, 10)
     }
 
     /** Restores [text] (a pasted code or a backup file's contents), or says what's wrong with it. */
     private fun restoreFrom(text: String, fromFile: Boolean) {
         when (prefs.restore(text)) {
-            Restored.DONE -> { toast("Restored"); closeSheet(); recreate() }
+            Restored.DONE -> { toast(tr("Restored")); closeSheet(); recreate() }
             Restored.CUT_SHORT -> longToast(
-                if (fromFile) "That backup file stops part-way. Save a new one on the old phone."
-                else "That code stops part-way: only ${"%,d".format(text.trim().length)} characters of it came through. Copy all of it again, or use a backup file.")
+                if (fromFile) tr("That backup file stops part-way. Save a new one on the old phone.")
+                else tr("That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.", "%,d".format(text.trim().length)))
             Restored.UNREADABLE -> longToast(
-                if (fromFile) "That file isn't a Cubit backup. Use a file made with Save a backup file."
-                else "That code doesn't read. Copy it again, all of it, or use a backup file.")
+                if (fromFile) tr("That file isn't a Cubit backup. Use a file made with Save a backup file.")
+                else tr("That code doesn't read. Copy it again, all of it, or use a backup file."))
         }
     }
 
@@ -2656,14 +2723,14 @@ class MainActivity : Activity(), GameView.Listener {
     private fun saveBackupFile() {
         val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
         val pick = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
-            .setType("text/plain").putExtra(android.content.Intent.EXTRA_TITLE, "Cubit backup $day.txt")
-        runCatching { startActivityForResult(pick, REQ_SAVE_BACKUP) }.onFailure { toast("No file app to save to here. Copy a backup code instead.") }
+            .setType("text/plain").putExtra(android.content.Intent.EXTRA_TITLE, tr("Cubit backup {0}.txt", day))
+        runCatching { startActivityForResult(pick, REQ_SAVE_BACKUP) }.onFailure { toast(tr("No file app to save to here. Copy a backup code instead.")) }
     }
 
     private fun openBackupFile() {
         val pick = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).addCategory(android.content.Intent.CATEGORY_OPENABLE)
             .setType("*/*").putExtra(android.content.Intent.EXTRA_MIME_TYPES, arrayOf("text/*", "application/octet-stream"))
-        runCatching { startActivityForResult(pick, REQ_OPEN_BACKUP) }.onFailure { toast("No file app to open from here. Paste the code instead.") }
+        runCatching { startActivityForResult(pick, REQ_OPEN_BACKUP) }.onFailure { toast(tr("No file app to open from here. Paste the code instead.")) }
     }
 
     @Deprecated("Activity's own result API; Cubit has no AndroidX")
@@ -2679,12 +2746,12 @@ class MainActivity : Activity(), GameView.Listener {
                     // "wt" truncates; a few providers only take "w", which is as good for the new, empty file.
                     val ok = runCatching { (runCatching { contentResolver.openOutputStream(uri, "wt") }.getOrNull() ?: contentResolver.openOutputStream(uri, "w"))!!
                         .use { it.write(code.toByteArray()) } }.isSuccess
-                    runOnUiThread { if (ok) toast("Backup saved. Keep it private: it also moves your place on the board.") else longToast("Couldn't save the backup there. Try another place.") }
+                    runOnUiThread { if (ok) toast(tr("Backup saved. Keep it private: it also moves your place on the board.")) else longToast(tr("Couldn't save the backup there. Try another place.")) }
                 }.start()
             }
             REQ_OPEN_BACKUP -> Thread {
                 val text = runCatching { contentResolver.openInputStream(uri)!!.use { readCapped(it, MAX_BACKUP_BYTES) } }.getOrNull()
-                runOnUiThread { if (text == null) longToast("Couldn't open that file.") else restoreFrom(text, fromFile = true) }
+                runOnUiThread { if (text == null) longToast(tr("Couldn't open that file.")) else restoreFrom(text, fromFile = true) }
             }.start()
         }
     }
@@ -2712,10 +2779,10 @@ class MainActivity : Activity(), GameView.Listener {
         val sections = if (since == appVersion) listOf(appVersion to whatsNew(md, appVersion)).filter { it.second.isNotEmpty() } else whatsNewSince(md, appVersion, since)
         if (sections.isEmpty()) return
         val c = openSheet()
-        c.add(label("Cubit $appVersion", th.accent))
-        c.add(display("What's new", 34f), 6)
+        c.add(label(tr("Cubit {0}", appVersion), th.accent))
+        c.add(display(tr("What's new"), 34f), 6)
         sections.forEach { (v, notes) ->
-            if (sections.size > 1) c.add(label("In $v"), 18)
+            if (sections.size > 1) c.add(label(tr("In {0}", v)), 18)
             notes.forEach { line ->
                 val r = row().apply { gravity = Gravity.TOP }
                 r.add(View(this).apply { background = rect(th.accent, 2) }, 0, dp(8), dp(8)).let { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(9) }
@@ -2723,10 +2790,10 @@ class MainActivity : Activity(), GameView.Listener {
                 c.add(r, 12)
             }
         }
-        c.add(primary("Got it") { closeSheet() }, 22)
+        c.add(primary(tr("Got it")) { closeSheet() }, 22)
         // The nudge: one line and a small button, at the very end, after everything new.
         if (!BuildConfig.DONATE) return
-        c.add(body("Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.", th.muted), 22)
+        c.add(body(tr("Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running."), th.muted), 22)
         c.add(secondary("Ko-fi", glyph = Glyph.FLAME) { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/taygotkofi"))) } }, 10)
     }
 
@@ -2740,7 +2807,7 @@ class MainActivity : Activity(), GameView.Listener {
         return out
     }
 
-    private fun checkAgain(box: LinearLayout, again: () -> Unit) { box.add(secondary("Check again", glyph = Glyph.REPLAY) { again() }, 10) }
+    private fun checkAgain(box: LinearLayout, again: () -> Unit) { box.add(secondary(tr("Check again"), glyph = Glyph.REPLAY) { again() }, 10) }
 
     private val appVersion by lazy { runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?" }
 
@@ -2757,20 +2824,20 @@ class MainActivity : Activity(), GameView.Listener {
         val sheet = column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)) }
         val sign = flap(7, 30f)
         sheet.add(sign, 0, WRAP_CONTENT)
-        sheet.add(display("What should we call you?", 30f), 18)
-        val name = field(if (prefs.name == "Player") "" else prefs.name, "Your name").apply { filters = arrayOf(android.text.InputFilter.LengthFilter(16)) }
+        sheet.add(display(tr("What should we call you?"), 30f), 18)
+        val name = field(if (prefs.name == "Player") "" else prefs.name, tr("Your name")).apply { filters = arrayOf(android.text.InputFilter.LengthFilter(16)) }
         sheet.add(name, 12)
-        sheet.add(title("Join the global rankings?"), 24)
-        sheet.add(body("Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.", th.muted), 8)
+        sheet.add(title(tr("Join the global rankings?")), 24)
+        sheet.add(body(tr("Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You."), th.muted), 8)
         fun finish(online: Boolean) {
             name.text.toString().trim().take(16).takeIf { it.isNotEmpty() }?.let { prefs.name = it }
             prefs.postOnline = online; prefs.onboarded = true; prefs.seenVersion = appVersion // new players don't need "What's new"
             (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)?.hideSoftInputFromWindow(name.windowToken, 0)
             scrim.animate().alpha(0f).setDuration(180).withEndAction { root.removeView(scrim); then() }.start()
         }
-        sheet.add(primary("Join rankings", Glyph.RANKS) { finish(true) }, 18)
-        sheet.add(secondary("Play offline") { finish(false) }, 10)
-        sheet.add(tv("Privacy policy", 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
+        sheet.add(primary(tr("Join rankings"), Glyph.RANKS) { finish(true) }, 18)
+        sheet.add(secondary(tr("Play offline")) { finish(false) }, 10)
+        sheet.add(tv(tr("Privacy policy"), 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
             gravity = Gravity.CENTER; minHeight = dp(48); pressable { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
         }, 2)
         scrim.addView(ScrollView(this).apply { addView(sheet) },
@@ -2778,10 +2845,11 @@ class MainActivity : Activity(), GameView.Listener {
         root.addView(scrim, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         if (motionEnabled()) { sheet.translationY = dp(60).toFloat(); sheet.alpha = 0f; sheet.animate().translationY(0f).alpha(1f).setDuration(320).setInterpolator(DecelerateInterpolator(2.5f)).start() }
         sign.setInstant("       ")
-        handler.postDelayed({ sign.text = "WELCOME" }, 250)
+        handler.postDelayed({ sign.text = tr("WELCOME") }, 250)
     }
 
-    private fun modeName(difficulty: String) = if (difficulty == Difficulty.CLEAN.label) "Clean mode" else difficulty
+    /** A mode as a board or a saved run names it ("Easy"), in the player's language. */
+    private fun modeName(difficulty: String) = if (difficulty == Difficulty.CLEAN.label) tr("Clean mode") else tr(difficulty)
 
     /** A tapped leaderboard run, laid out like the result sheet. */
     private fun showRunDetails(e: ScoreEntry, rank: Int) {
@@ -2793,15 +2861,15 @@ class MainActivity : Activity(), GameView.Listener {
         head.add(FlapView(this, 3, 22f, if (rank <= 3) th.accent else th.tile, if (rank <= 3) th.onAccent else th.text, true).apply { haptics = false; setInstant("#%d".format(rank.coerceAtMost(99))) }, 0, WRAP_CONTENT)
         c.add(head)
         val date = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(e.time))
-        c.add(label(listOfNotNull(e.label, modeName(e.difficulty), e.playerLevel.takeIf { it > 0 }?.let { "Player LV $it" }).joinToString("  ·  ")), 8)
+        c.add(label(listOfNotNull(trLabel(e.label), modeName(e.difficulty), e.playerLevel.takeIf { it > 0 }?.let { tr("Player LV {0}", it) }).joinToString("  ·  ")), 8)
         c.add(body(date, th.muted), 4)
         val secs = (e.ms / 1000).toInt()
         val rows = buildList {
-            add("Score" to (6 to "%d".format(e.score.coerceAtMost(999999))))
-            if (e.ms > 0) add("Time" to (5 to "%02d:%02d".format(secs / 60 % 100, secs % 60)))
-            if (e.size > 0) add("Cube" to (5 to "%02d×%02d".format(e.size, e.size)))
-            if (e.arrows > 0) add("Arrows cleared" to (3 to "%d".format(e.arrows.coerceAtMost(999))))
-            if (e.ms > 0) add("Mistakes" to (2 to if (e.mistakes == 0) "0" else "%d".format(e.mistakes.coerceAtMost(99))))
+            add(tr("Score") to (6 to "%d".format(e.score.coerceAtMost(999999))))
+            if (e.ms > 0) add(tr("Time") to (5 to "%02d:%02d".format(secs / 60 % 100, secs % 60)))
+            if (e.size > 0) add(tr("Cube") to (5 to "%02d×%02d".format(e.size, e.size)))
+            if (e.arrows > 0) add(tr("Arrows cleared") to (3 to "%d".format(e.arrows.coerceAtMost(999))))
+            if (e.ms > 0) add(tr("Mistakes") to (2 to if (e.mistakes == 0) "0" else "%d".format(e.mistakes.coerceAtMost(99))))
         }
         val flaps = rows.map { (name, v) ->
             val f = flap(v.first, 24f, right = true).apply { setInstant("") }
@@ -2812,18 +2880,18 @@ class MainActivity : Activity(), GameView.Listener {
         }
         if (e.ms > 0) {
             // Runs from before 1.12 could use powerups; they still say so.
-            if (e.powerups.isNotEmpty()) { c.add(title("Powerups").apply { setTextColor(th.muted) }, 12); c.add(body(e.powerups.joinToString(" · ")), 4) }
-            if (e.mistakes == 0) c.add(label("Perfect run", th.accent), 10)
-        } else c.add(body("This run was saved before Cubit kept run details.", th.muted), 12)
-        val who = "${e.name} · ${e.label}"
+            if (e.powerups.isNotEmpty()) { c.add(title(tr("Powerups")).apply { setTextColor(th.muted) }, 12); c.add(body(e.powerups.joinToString(" · ") { tr(it) }), 4) }
+            if (e.mistakes == 0) c.add(label(tr("Perfect run"), th.accent), 10)
+        } else c.add(body(tr("This run was saved before Cubit kept run details."), th.muted), 12)
+        val who = "${e.name} · ${trLabel(e.label)}"
         when {
-            e.spec != null && e.moves.isNotEmpty() -> c.add(primary("Watch replay", Glyph.REPLAY) { showReplay(e.spec, e.moves, who, e.label.endsWith("full clear")) }, 18)
-            e.run.isNotEmpty() -> c.add(primary("Watch replay", Glyph.REPLAY) {
-                Net.replay(e.run) { r -> if (r == null) toast("No replay for this run. Runs keep their taps from this version on.") else showReplay(r.first, r.second, who, r.third) }
+            e.spec != null && e.moves.isNotEmpty() -> c.add(primary(tr("Watch replay"), Glyph.REPLAY) { showReplay(e.spec, e.moves, who, e.label.endsWith("full clear")) }, 18)
+            e.run.isNotEmpty() -> c.add(primary(tr("Watch replay"), Glyph.REPLAY) {
+                Net.replay(e.run) { r -> if (r == null) toast(tr("No replay for this run. Runs keep their taps from this version on.")) else showReplay(r.first, r.second, who, r.third) }
             }, 18)
         }
-        if (e.code.isNotEmpty()) c.add(secondary("${e.name}'s profile", glyph = Glyph.RANKS) { root.removeView(scrim); profileSheet(e.code) }, 10)
-        c.add(secondary("Close") { root.removeView(scrim) }, 10)
+        if (e.code.isNotEmpty()) c.add(secondary(tr("{0}'s profile", e.name), glyph = Glyph.RANKS) { root.removeView(scrim); profileSheet(e.code) }, 10)
+        c.add(secondary(tr("Close")) { root.removeView(scrim) }, 10)
         scrim.setOnClickListener { root.removeView(scrim) }
         scrim.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), 0, side(), dp(12)) })
         root.addView(scrim, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -2849,26 +2917,26 @@ class MainActivity : Activity(), GameView.Listener {
         }
         layer.addView(gv, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         val bar = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
-        bar.add(iconButton(Glyph.CLOSE, "Close replay") { closeReplay() }, 0, dp(48), dp(48))
+        bar.add(iconButton(Glyph.CLOSE, tr("Close replay")) { closeReplay() }, 0, dp(48), dp(48))
         val tb = column().apply { setPadding(dp(14), 0, dp(8), 0) }
-        tb.add(label("Replay")); tb.add(tv(title, 17f, Fonts.bodyMedium), 4)
+        tb.add(label(tr("Replay"))); tb.add(tv(title, 17f, Fonts.bodyMedium), 4)
         bar.add(tb, 0, 0, WRAP_CONTENT, 1f)
-        bar.add(iconButton(Glyph.SHARE, "Share as a clip") { shareClip(s, mv, full, title, "A solve in Cubit · $title\n${Links.WEB}") }, 0, dp(48), dp(48))
-        bar.add(iconButton(Glyph.REPLAY, "Watch again") { showReplay(s, mv, title, full) }, 0, dp(48), dp(48)).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
+        bar.add(iconButton(Glyph.SHARE, tr("Share as a clip")) { shareClip(s, mv, full, title, tr("A solve in Cubit · {0}\n{1}", title, Links.WEB)) }, 0, dp(48), dp(48))
+        bar.add(iconButton(Glyph.REPLAY, tr("Watch again")) { showReplay(s, mv, title, full) }, 0, dp(48), dp(48)).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
         layer.addView(bar, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
 
         // Transport: play/pause, speed, and a scrub bar over the taps. Seeking rebuilds the cube up to that tap.
         var at = 0; var paused = false; var speed = 1
         val controls = column().apply { setBackgroundColor(th.panel); setPadding(dp(16), dp(8), dp(16), dp(16)) }
         val scrub = SeekBar(this).apply {
-            max = mv.size; minimumHeight = dp(48); contentDescription = "Replay position"
+            max = mv.size; minimumHeight = dp(48); contentDescription = tr("Replay position")
             progressTintList = ColorStateList.valueOf(th.accent); thumbTintList = ColorStateList.valueOf(th.accent)
             progressBackgroundTintList = ColorStateList.valueOf(th.hairline)
         }
         lateinit var step: Runnable
         fun schedule(delay: Long) { handler.removeCallbacksAndMessages(replayToken); if (!paused && at < mv.size) handler.postAtTime(step, replayToken, SystemClock.uptimeMillis() + delay / speed) }
-        val pauseBtn = secondary("Pause") {}
-        fun paintPause() { (pauseBtn.getChildAt(pauseBtn.childCount - 1) as? TextView)?.text = if (paused || at >= mv.size) "PLAY" else "PAUSE" }
+        val pauseBtn = secondary(tr("Pause")) {}
+        fun paintPause() { (pauseBtn.getChildAt(pauseBtn.childCount - 1) as? TextView)?.text = if (paused || at >= mv.size) tr("PLAY") else tr("PAUSE") }
         step = Runnable {
             val a = mv[at][0].toInt()
             when {
@@ -2934,14 +3002,14 @@ class MainActivity : Activity(), GameView.Listener {
             p.textSize = size; p.color = color; p.typeface = face; p.textAlign = align; p.letterSpacing = 0.02f; c.drawText(s.uppercase(), x, y, p)
         }
         p.color = th.accent; c.drawRect(90f, 90f, 130f, 130f, p)
-        text("Cubit", 150f, 130f, 64f, th.text, Fonts.display)
+        text(tr("Cubit"), 150f, 130f, 64f, th.text, Fonts.display)
         text(line, 90f, 210f, 40f, th.muted, Fonts.label)
         text("%d".format(score), 90f, 1265f, 120f, th.accent, Fonts.display)
-        text("points", 90f, 1305f, 32f, th.muted, Fonts.label)
-        text("%02d:%02d · %d arrows".format(secs / 60 % 100, secs % 60, cleared), 990f, 1225f, 44f, th.text, Fonts.label, android.graphics.Paint.Align.RIGHT)
-        text(if (perfect) "Perfect run" else prefs.name, 990f, 1285f, 40f, if (perfect) PINK else th.muted, Fonts.label, android.graphics.Paint.Align.RIGHT)
+        text(tr("points"), 90f, 1305f, 32f, th.muted, Fonts.label)
+        text(tr("%02d:%02d · %d arrows").format(secs / 60 % 100, secs % 60, cleared), 990f, 1225f, 44f, th.text, Fonts.label, android.graphics.Paint.Align.RIGHT)
+        text(if (perfect) tr("Perfect run") else prefs.name, 990f, 1285f, 40f, if (perfect) PINK else th.muted, Fonts.label, android.graphics.Paint.Align.RIGHT)
         // The friend code turns a shared picture into an invite: anyone who sees it can add you.
-        prefs.friendCode?.let { text("Add me · ${fmtCode(it)}", 990f, 130f, 34f, th.muted, Fonts.label, android.graphics.Paint.Align.RIGHT) }
+        prefs.friendCode?.let { text(tr("Add me · {0}", fmtCode(it)), 990f, 130f, 34f, th.muted, Fonts.label, android.graphics.Paint.Align.RIGHT) }
         val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
         java.io.File(dir, "cubit-run.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         val uri = android.net.Uri.parse("content://${ShareProvider.AUTHORITY}/cubit-run.png")
@@ -2950,14 +3018,14 @@ class MainActivity : Activity(), GameView.Listener {
             // A link anyone can open: in the app on Android, or straight in the browser (play.html) anywhere else.
             val link = dailyDay?.let { "${Links.WEB}?daily=$it" } ?: weekNo?.let { "${Links.WEB}?week=$it" }
                 ?: "${Links.WEB}?c=${Links.challengePayload(Challenge(spec, roundFull, diff, prefs.name, moves))}"
-            val head = dailyDay?.let { "Cubit daily #${it - FIRST_DAILY + 1}" } ?: weekNo?.let { "Cubit weekly #${it - utcWeek(FIRST_DAILY) + 1}" }
-                ?: "Cubit · $line"
+            val head = dailyDay?.let { tr("Cubit daily #{0}", it - FIRST_DAILY + 1) } ?: weekNo?.let { tr("Cubit weekly #{0}", it - utcWeek(FIRST_DAILY) + 1) }
+                ?: tr("Cubit · {0}", line)
             putExtra(android.content.Intent.EXTRA_TEXT, withFriendCode(resultText(head, roundFull, taps, par, diff.lives, livesLeft, mistakes, secs, score,
                 if (dailyDay != null) prefs.dailyStreak else 0, link), prefs.friendCode?.let { fmtCode(it) }))
-            clipData = android.content.ClipData.newRawUri("Cubit run", uri)
+            clipData = android.content.ClipData.newRawUri(tr("Cubit run"), uri)
             addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        startActivity(android.content.Intent.createChooser(send, "Share your run"))
+        startActivity(android.content.Intent.createChooser(send, tr("Share your run")))
     }
 
     /** A clip is being drawn: one at a time. */
@@ -2974,7 +3042,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (clipBusy || mv.isEmpty()) return
         if (!PuzzleCache.has(s)) { whenBuilt(s) { shareClip(s, mv, full, line, text, cams) }; return }
         clipBusy = true
-        toast("Making the clip…")
+        toast(tr("Making the clip…"))
         val size = 400; val foot = 56; val w = size; val h = size + foot
         var t = 0L
         fun cube() = GameView(this).apply {
@@ -3047,14 +3115,14 @@ class MainActivity : Activity(), GameView.Listener {
             handler.post {
                 clipBusy = false
                 if (isFinishing || isDestroyed) return@post
-                if (file == null) { toast("Couldn't make the clip"); return@post }
+                if (file == null) { toast(tr("Couldn't make the clip")); return@post }
                 val uri = android.net.Uri.parse("content://${ShareProvider.AUTHORITY}/${file.name}")
                 val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "image/gif"; putExtra(android.content.Intent.EXTRA_STREAM, uri); putExtra(android.content.Intent.EXTRA_TEXT, text)
-                    clipData = android.content.ClipData.newRawUri("Cubit solve", uri)
+                    clipData = android.content.ClipData.newRawUri(tr("Cubit solve"), uri)
                     addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                startActivity(android.content.Intent.createChooser(send, "Share the clip"))
+                startActivity(android.content.Intent.createChooser(send, tr("Share the clip")))
             }
         }.apply { priority = Thread.MIN_PRIORITY }.start()
     }
@@ -3067,7 +3135,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** Leaves endless and the archive behind: every way into a round but those two starts here. */
-    private fun plainRound() { endless = -1; archiveDay = null; endlessDay = null; endlessId = null; adventRun = null; seriesRun = null; lesson = null; communityRun = null }
+    private fun plainRound() { replayLevel = null; endless = -1; archiveDay = null; endlessDay = null; endlessId = null; adventRun = null; seriesRun = null; lesson = null; communityRun = null }
 
     /** The community cube being played, and whether it's its maker's playtest. Played exactly as published (Plain
      *  cubes doesn't strip its special arrows), so the board knows which cube it was. */
@@ -3088,7 +3156,7 @@ class MainActivity : Activity(), GameView.Listener {
             if (unwrapping) return // a second tap while the door is still being picked
             unwrapping = true
             val at = screenNo
-            toast("Unwrapping door $door…")
+            toast(tr("Unwrapping door {0}…", door))
             bg.execute {
                 val best = (0 until Advent.CANDIDATES).maxBy { Advent.depthScore(generate(Advent.candidate(year, door, it))) }
                 // Not over a level that was started in the meantime.
@@ -3104,10 +3172,10 @@ class MainActivity : Activity(), GameView.Listener {
     /** 24 doors in a 4-wide grid: done, open (today's is lit) and still shut. */
     private fun adventPage() {
         val (year, open) = Advent.season(utcDay()) ?: return
-        openPage("Advent calendar") { c ->
+        openPage(tr("Advent calendar")) { c ->
             val done = prefs.adventDoors(year)
-            c.add(body("One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.", th.muted), 6)
-            c.add(label("${done.size} of ${Advent.DOORS} done"), Gap.BLOCK)
+            c.add(body(tr("One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway."), th.muted), 6)
+            c.add(label(tr("{0} of {1} done", done.size, Advent.DOORS)), Gap.BLOCK)
             var line: LinearLayout? = null
             for (d in 1..Advent.DOORS) {
                 if ((d - 1) % 4 == 0) { line = row(); c.add(line, 8) }
@@ -3116,10 +3184,10 @@ class MainActivity : Activity(), GameView.Listener {
                     gravity = Gravity.CENTER; minimumHeight = dp(64)
                     background = rect(if (isDone) th.accent else th.tile, stroke = if (d == open && !isDone) th.accent else if (isOpen) th.hairline else 0)
                     alpha = if (isOpen) 1f else 0.4f
-                    contentDescription = "Door $d, " + if (isDone) "done" else if (isOpen) "open" else "opens on $d December"
+                    contentDescription = tr("Door {0}, ", d) + if (isDone) tr("done") else if (isOpen) tr("open") else tr("opens on {0} December", d)
                 }
                 cell.add(tv("$d", 24f, Fonts.display, if (isDone) th.onAccent else th.text).apply { gravity = Gravity.CENTER }, 0, WRAP_CONTENT)
-                cell.add(tv(if (isDone) "DONE" else if (isOpen) "OPEN" else "${d} DEC", 10f, Fonts.label, if (isDone) th.onAccent else th.muted, caps = true, track = 0.08f).apply { gravity = Gravity.CENTER }, 2, WRAP_CONTENT)
+                cell.add(tv(if (isDone) tr("DONE") else if (isOpen) tr("OPEN") else tr("{0} DEC", d), 10f, Fonts.label, if (isDone) th.onAccent else th.muted, caps = true, track = 0.08f).apply { gravity = Gravity.CENTER }, 2, WRAP_CONTENT)
                 if (isOpen) cell.pressable { startAdvent(year, d) }
                 line!!.add(cell, 0, 0, WRAP_CONTENT, 1f).let { if ((d - 1) % 4 > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
             }
@@ -3129,10 +3197,10 @@ class MainActivity : Activity(), GameView.Listener {
     /** This month's ten cubes in two rows of five: done, open (the newest is lit) and still to come. */
     private fun seriesPage() {
         val m = Series.on(utcDay()) ?: return
-        openPage("${m.name} series") { c ->
+        openPage(tr("{0} series", m.title)) { c ->
             val done = prefs.seriesDone(m.id)
-            c.add(body("${m.kind.title}. ${m.kind.about} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the ${m.name} stamp, two hints and a streak freeze.", th.muted), 6)
-            c.add(label("${done.size} of ${Series.CUBES} done"), Gap.BLOCK)
+            c.add(body(tr("{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.", m.kind.title, m.kind.about, m.title), th.muted), 6)
+            c.add(label(tr("{0} of {1} done", done.size, Series.CUBES)), Gap.BLOCK)
             var line: LinearLayout? = null
             for (i in 1..Series.CUBES) {
                 if ((i - 1) % 5 == 0) { line = row(); c.add(line, if (i == 1) Gap.ITEM else 8) }
@@ -3142,17 +3210,17 @@ class MainActivity : Activity(), GameView.Listener {
                     gravity = Gravity.CENTER; minimumHeight = dp(72)
                     background = rect(if (isDone) th.accent else th.tile, stroke = if (i == m.open && !isDone) th.accent else if (isOpen) th.hairline else 0)
                     alpha = if (isOpen) 1f else 0.4f
-                    contentDescription = "Cube $i, ${spec.n} by ${spec.n}, " + if (isDone) "done" else if (isOpen) "open" else "opens on ${Series.opensOn(i)} ${m.name}"
+                    contentDescription = tr("Cube {0}, {1} by {2}, ", i, spec.n, spec.n) + if (isDone) tr("done") else if (isOpen) tr("open") else tr("opens on {0} {1}", Series.opensOn(i), m.title)
                 }
                 cell.add(tv("$i", 24f, Fonts.display, if (isDone) th.onAccent else th.text).apply { gravity = Gravity.CENTER }, 0, WRAP_CONTENT)
-                cell.add(tv(if (isDone) "Done" else if (isOpen) "${spec.n}×${spec.n}" else "${Series.opensOn(i)} ${m.name.take(3)}", 10f, Fonts.label, if (isDone) th.onAccent else th.muted, caps = true, track = 0.08f).apply { gravity = Gravity.CENTER }, 2, WRAP_CONTENT)
+                cell.add(tv(if (isDone) tr("Done") else if (isOpen) "${spec.n}×${spec.n}" else I18n.date("${Series.opensOn(i)} ${m.name.take(3)}"), 10f, Fonts.label, if (isDone) th.onAccent else th.muted, caps = true, track = 0.08f).apply { gravity = Gravity.CENTER }, 2, WRAP_CONTENT)
                 if (isOpen) cell.pressable { startSeries(m, i) }
                 line!!.add(cell, 0, 0, WRAP_CONTENT, 1f).let { if ((i - 1) % 5 > 0) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(8) }
             }
             val stamps = prefs.seriesStamps.size
-            c.add(label("Stamps"), Gap.SECTION)
-            c.add(body(if (stamps == 0) "No stamps yet. A finished month earns one, and the first earns the Full set badge."
-                else "$stamps month${if (stamps == 1) "" else "s"} finished so far.", th.muted), 8)
+            c.add(label(tr("Stamps")), Gap.SECTION)
+            c.add(body(if (stamps == 0) tr("No stamps yet. A finished month earns one, and the first earns the Full set badge.")
+                else (if (stamps == 1) tr("{0} month finished so far.", stamps) else tr("{0} months finished so far.", stamps)), th.muted), 8)
         }
     }
 
@@ -3166,7 +3234,7 @@ class MainActivity : Activity(), GameView.Listener {
         endlessDay = if (daily) utcDay() else null
         endlessSeed = if (daily) dailyEndlessSeed(utcDay()) else Random.nextLong()
         if (!prefs.postOnline) { startRound(endlessSpec(endlessSeed, 0), endlessLabel(0)); return }
-        toast("Starting your endless run…")
+        toast(tr("Starting your endless run…"))
         // Start once the server answers, unless the player has since started or left a level. This also runs from the
         // "Endless over" sheet, where the lost level is still on screen, so it can't wait for the game layer to be gone.
         val at = screenNo
@@ -3182,12 +3250,12 @@ class MainActivity : Activity(), GameView.Listener {
     private fun endlessShop() {
         val o = hud?.sheet
         val c = if (o == null) openSheet() else column().apply { background = rect(th.panel, 10); setPadding(dp(22), dp(24), dp(22), dp(22)) }
-        c.add(display("Pick one for cube ${endless + 1}", 30f))
-        c.add(body("It lasts for the next cube only, except the hint, which you keep.", th.muted), 8)
+        c.add(display(tr("Pick one for cube {0}", endless + 1), 30f))
+        c.add(body(tr("It lasts for the next cube only, except the hint, which you keep."), th.muted), 8)
         fun next() { closeSheet(); replaceSaved = true; startRound(endlessSpec(endlessSeed, endless), endlessLabel(endless)) } // the saved run is this one
-        if (diff.lives > 0) c.add(primary("+1 life (${livesLeft + 1} in all)", Glyph.LIFE) { carryLives = livesLeft + 1; next() }, 18)
-        if (diff.secPerArrow > 0) c.add(secondary("+15 seconds on the clock", glyph = Glyph.FREEZE) { carryLives = livesLeft; carryBonus = 15; next() }, 10)
-        c.add(secondary("+1 hint (you have ${prefs.hints})", glyph = Glyph.HINT) { carryLives = livesLeft; prefs.hints = prefs.hints + 1; next() }, 10)
+        if (diff.lives > 0) c.add(primary(tr("+1 life ({0} in all)", livesLeft + 1), Glyph.LIFE) { carryLives = livesLeft + 1; next() }, 18)
+        if (diff.secPerArrow > 0) c.add(secondary(tr("+15 seconds on the clock"), glyph = Glyph.FREEZE) { carryLives = livesLeft; carryBonus = 15; next() }, 10)
+        c.add(secondary(tr("+1 hint (you have {0})", prefs.hints), glyph = Glyph.HINT) { carryLives = livesLeft; prefs.hints = prefs.hints + 1; next() }, 10)
         if (o == null) return
         o.removeAllViews()
         o.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), 0, side(), dp(12)) })
@@ -3207,12 +3275,13 @@ class MainActivity : Activity(), GameView.Listener {
     private fun startPack(p: Pack, i: Int) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = p to i; tutorial = false; challenge = null; startRound(p.levels[i], "${p.name} ${i + 1}/${p.levels.size}") }
 
     /** A tiny 3×3 cube with a coach line that reacts to what you do. Zen rules, nothing ranked or saved. */
-    private fun startLesson(l: Lesson) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = true; lesson = l; challenge = null; startRound(l.spec, "Lesson · ${l.title}") }
+    private fun startLesson(l: Lesson) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = true; lesson = l; challenge = null; startRound(l.spec, "Lesson · ${l.titleEn}") }
     private fun startSeries(m: Series.Month, i: Int) {
         plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null
         seriesRun = m.id to i
         startRound(Series.spec(m.id, m.kind, i), "${m.name} series $i")
     }
+    private fun startLevelAgain(level: Int) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; replayLevel = level; startRound(specForLevel(level), "Level $level") }
     private fun startTutorial() { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = true; challenge = null; startRound(LevelSpec(3, 3, 4242), "How to play") }
 
     private fun coachSay(text: String) {
@@ -3235,7 +3304,7 @@ class MainActivity : Activity(), GameView.Listener {
         val g = game ?: return
         val o = org.json.JSONObject()
             .put("n", spec.n).put("maxLen", spec.maxLen).put("seed", spec.seed).put("special", spec.special).put("locks", spec.locks).put("endless", endless).put("eseed", endlessSeed).put("eday", endlessDay ?: -1).put("eid", endlessId ?: "").put("archive", archiveDay ?: -1)
-            .put("label", baseLabel).put("free", freeRoam).put("daily", dailyDay ?: -1).put("week", weekNo ?: -1).put("diff", diff.ordinal).put("full", roundFull)
+            .put("label", baseLabel).put("free", freeRoam).put("again", replayLevel ?: -1).put("daily", dailyDay ?: -1).put("week", weekNo ?: -1).put("diff", diff.ordinal).put("full", roundFull)
             .put("elapsed", elapsedMillis()).put("mistakes", mistakes).put("lives", livesLeft).put("limit", timeLimit)
             .put("shield", shield).put("hinted", hinted).put("used", org.json.JSONArray(usedPowerups.map { it.name })).put("run", runId ?: "")
             .put("left", g.remaining).put("level", prefs.level)
@@ -3246,7 +3315,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     private fun resumeRun(o: org.json.JSONObject) {
-        freeRoam = o.optBoolean("free"); dailyDay = o.optInt("daily", -1).takeIf { it >= 0 }; weekNo = o.optInt("week", -1).takeIf { it >= 0 }; tutorial = false
+        freeRoam = o.optBoolean("free"); replayLevel = o.optInt("again", -1).takeIf { it > 0 }; dailyDay = o.optInt("daily", -1).takeIf { it >= 0 }; weekNo = o.optInt("week", -1).takeIf { it >= 0 }; tutorial = false
         challenge = o.optString("challenge").takeIf { it.isNotEmpty() }?.let { Links.parseChallenge(java.net.URLDecoder.decode(it, "UTF-8")) }
         packRun = prefs.allPacks().firstOrNull { it.name == o.optString("pack") }?.let { pk -> o.optInt("packIdx", -1).takeIf { it in pk.levels.indices }?.let { pk to it } }
         endless = o.optInt("endless", -1); endlessSeed = o.optLong("eseed"); endlessDay = o.optInt("eday", -1).takeIf { it >= 0 }; endlessId = o.optString("eid").ifEmpty { null }; archiveDay = o.optInt("archive", -1).takeIf { it >= 0 }
@@ -3265,6 +3334,8 @@ class MainActivity : Activity(), GameView.Listener {
         val special = o.optBoolean("special")
         startRound(LevelSpec(o.getInt("n"), o.getInt("maxLen"), o.getLong("seed"), special = special, locks = o.optBoolean("locks", special)), o.optString("label"), o)
     }
+    /** [dailyDate] as a screen shows it, in the player's language. The label of a round keeps the English one. */
+    private fun dayText(day: Int) = I18n.date(dailyDate(day))
     private fun dailyDate(day: Int) = java.text.SimpleDateFormat("d MMM", java.util.Locale.ENGLISH).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.format(java.util.Date(day * 86_400_000L))
 
     /** The X: leaving mid-level throws the cube away, so ask once there's progress to lose. */
@@ -3276,11 +3347,11 @@ class MainActivity : Activity(), GameView.Listener {
         if (winPending) { winPending = false; win(); return }
         if (!worthSaving()) { leaveGame(); return } // an endless run asks from its second cube's first second: the run is the progress
         val c = openSheet()
-        c.add(display("Leave this level?", 30f))
-        c.add(body("Save it and pick up where you left off from the Play screen.", th.muted), 8)
-        c.add(primary("Keep playing") { closeSheet() }, 20)
-        c.add(secondary("Save and leave", glyph = Glyph.ARROW) { closeSheet(); saveRun(); leaveGame() }, 10)
-        c.add(secondary("Quit level", Color.rgb(255, 107, 94)) { closeSheet(); prefs.savedRun = null; leaveGame() }, 10)
+        c.add(display(tr("Leave this level?"), 30f))
+        c.add(body(tr("Save it and pick up where you left off from the Play screen."), th.muted), 8)
+        c.add(primary(tr("Keep playing")) { closeSheet() }, 20)
+        c.add(secondary(tr("Save and leave"), glyph = Glyph.ARROW) { closeSheet(); saveRun(); leaveGame() }, 10)
+        c.add(secondary(tr("Quit level"), Color.rgb(255, 107, 94)) { closeSheet(); prefs.savedRun = null; leaveGame() }, 10)
     }
 
     private fun leaveGame() {
@@ -3308,10 +3379,10 @@ class MainActivity : Activity(), GameView.Listener {
             val saved = runCatching { org.json.JSONObject(prefs.savedRun!!) }.getOrNull()
             if (saved != null) {
                 val c = openSheet()
-                c.add(display("Replace your saved level?", 30f))
-                c.add(body("${saved.optString("label").ifEmpty { "A level" }} is saved. Starting $label throws it away.", th.muted), 8)
-                c.add(primary("Continue saved level") { closeSheet(); resumeRun(saved) }, 20)
-                c.add(secondary("Start $label", Color.rgb(255, 107, 94)) { closeSheet(); replaceSaved = true; startRound(base, label) }, 10)
+                c.add(display(tr("Replace your saved level?"), 30f))
+                c.add(body(tr("{0} is saved. Starting {1} throws it away.", saved.optString("label").takeIf { it.isNotEmpty() }?.let { trLabel(it) } ?: tr("A level"), trLabel(label)), th.muted), 8)
+                c.add(primary(tr("Continue saved level")) { closeSheet(); resumeRun(saved) }, 20)
+                c.add(secondary(tr("Start {0}", trLabel(label)), Color.rgb(255, 107, 94)) { closeSheet(); replaceSaved = true; startRound(base, label) }, 10)
                 return
             }
         }
@@ -3338,20 +3409,20 @@ class MainActivity : Activity(), GameView.Listener {
         // Top: departure-board strip. The flaps keep their normal physical size at large font scales,
         // so the level, clock and buttons still fit together; the labels above them scale normally.
         val strip = row().apply { setBackgroundColor(th.panel); setPadding(dp(10), dp(10), dp(10), dp(10)) }
-        strip.add(iconButton(Glyph.CLOSE, "Leave level") { askLeave() }, 0, dp(48), dp(48))
+        strip.add(iconButton(Glyph.CLOSE, tr("Leave level")) { askLeave() }, 0, dp(48), dp(48))
         val compactHud = resources.configuration.screenWidthDp < 350 && resources.configuration.fontScale > 1.5f
         val sized = freeRoam || dailyDay != null || weekNo != null // the HUD shows the cube's size, not a campaign level
         val levelFlap = flap(if (sized) 5 else 4, hudFlapSp(24f))
         val lvlBox = column().apply { setPadding(dp(14), 0, 0, 0) }
-        lvlBox.add(hudLabel(if (endless >= 0) "Endless" else if (lesson != null) "Lesson" else if (tutorial) "How to play" else if (challenge != null) "Challenge" else if (adventRun != null) "Advent" else if (seriesRun != null) "Series" else if (dailyDay != null) "Daily" else if (weekNo != null) "Weekly" else if (freeRoam) "Free roam" else "Level", compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
+        lvlBox.add(hudLabel(if (endless >= 0) tr("Endless") else if (lesson != null) tr("Lesson") else if (tutorial) tr("How to play") else if (challenge != null) tr("Challenge") else if (adventRun != null) tr("Advent") else if (seriesRun != null) tr("Series") else if (dailyDay != null) tr("Daily") else if (weekNo != null) tr("Weekly") else if (freeRoam) tr("Free roam") else tr("Level"), compactHud)); lvlBox.add(levelFlap, 4, WRAP_CONTENT)
         strip.add(lvlBox, 0, WRAP_CONTENT)
         strip.space(0, 1f)
         val timerFlap = flap(5, hudFlapSp(24f), right = true).apply { haptics = false; sound = false; maxFlips = 1 }
         val tBox = column().apply { gravity = Gravity.END; setPadding(dp(6), 0, dp(12), 0) }
-        tBox.add(hudLabel(if (diff.secPerArrow > 0) "Time left" else "Time", compactHud), 0, WRAP_CONTENT); tBox.add(timerFlap, 4, WRAP_CONTENT)
+        tBox.add(hudLabel(if (diff.secPerArrow > 0) tr("Time left") else tr("Time"), compactHud), 0, WRAP_CONTENT); tBox.add(timerFlap, 4, WRAP_CONTENT)
         strip.add(tBox, 0, WRAP_CONTENT)
         // The hint sits by the clock, one tap away: it lights an arrow that can leave. The badge is how many you hold.
-        val hintBtn = iconButton(Glyph.HINT, "Use a hint") { useHint() }
+        val hintBtn = iconButton(Glyph.HINT, tr("Use a hint")) { useHint() }
         (hintBtn.getChildAt(0) as IconView).color = th.accent
         val hintCount = tv("${prefs.hints}", 11f, Fonts.bodyMedium, th.onAccent).apply {
             gravity = Gravity.CENTER; background = rect(th.accent, 9); minWidth = dp(18); setPadding(dp(4), 0, dp(4), 0)
@@ -3362,8 +3433,8 @@ class MainActivity : Activity(), GameView.Listener {
         ui.add(strip)
 
         val lampsRow = row().apply { setPadding(dp(16), dp(12), dp(16), 0) }
-        val lamps = if (diff.lives > 0) LampsView(this, PINK, th.hairline).apply { total = diff.lives; on = diff.lives; contentDescription = "Lives" } else null
-        if (lamps != null) lampsRow.add(lamps, 0, WRAP_CONTENT) else lampsRow.add(label("Zen · no lives"), 0, WRAP_CONTENT)
+        val lamps = if (diff.lives > 0) LampsView(this, PINK, th.hairline).apply { total = diff.lives; on = diff.lives; contentDescription = tr("Lives") } else null
+        if (lamps != null) lampsRow.add(lamps, 0, WRAP_CONTENT) else lampsRow.add(label(tr("Zen · no lives")), 0, WRAP_CONTENT)
         ui.add(lampsRow)
         usedPowerups.clear(); shield = false; hinted = false
 
@@ -3372,32 +3443,32 @@ class MainActivity : Activity(), GameView.Listener {
         val bottom = row().apply { setPadding(dp(16), dp(10), dp(12), dp(16)) }
         val goal = row().apply { setPadding(0, 0, dp(10), 0) }
         goal.add(View(this).apply { background = rect(PINK, 2) }, 0, dp(12), dp(12))
-        goal.add(tv(if (roundFull) "Clear all · pink last" else "Free the pink arrow", 17f, Fonts.label, caps = true, track = 0.03f).apply { setPadding(dp(10), 0, 0, 0) }, 0, WRAP_CONTENT)
+        goal.add(tv(if (roundFull) tr("Clear all · pink last") else tr("Free the pink arrow"), 17f, Fonts.label, caps = true, track = 0.03f).apply { setPadding(dp(10), 0, 0, 0) }, 0, WRAP_CONTENT)
         bottom.add(goal, 0, 0, WRAP_CONTENT, 1f)
         val clearedFlap = flap(3, hudFlapSp(20f), right = true)
         val cBox = column().apply { gravity = Gravity.END; setPadding(0, 0, dp(12), 0) }
-        cBox.add(hudLabel("Left", compactHud), 0, WRAP_CONTENT); cBox.add(clearedFlap, 4, WRAP_CONTENT)
+        cBox.add(hudLabel(tr("Left"), compactHud), 0, WRAP_CONTENT); cBox.add(clearedFlap, 4, WRAP_CONTENT)
         bottom.add(cBox, 0, WRAP_CONTENT)
         if (diff.lives == 0) {
             // Zen: take back the last arrow. (Clean has no buttons, so there it's a two-finger tap, which works here too.)
-            val back = iconButton(Glyph.UNDO, "Take back the last move") { undoTap() }
+            val back = iconButton(Glyph.UNDO, tr("Take back the last move")) { undoTap() }
             (back.getChildAt(0) as IconView).color = th.accent
             bottom.add(back, 0, dp(48), dp(48)).let { (it.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(8) }
         }
         if (diff == Difficulty.TWIST) {
             // Arm a twist: the next tap on the cube twists that face instead of tapping an arrow.
             lateinit var tb: FrameLayout
-            tb = iconButton(Glyph.CUBE, "Twist a face: then tap the face to turn its arrowheads") {
+            tb = iconButton(Glyph.CUBE, tr("Twist a face: then tap the face to turn its arrowheads")) {
                 gv.twistArmed = !gv.twistArmed
                 tb.background = if (gv.twistArmed) rect(withAlpha(th.accent, 70), stroke = th.accent) else rect(th.panel, stroke = th.hairline)
-                if (gv.twistArmed) toast("Tap a face to twist its arrowheads")
+                if (gv.twistArmed) toast(tr("Tap a face to twist its arrowheads"))
             }
             (tb.getChildAt(0) as IconView).color = th.accent
             twistButton = tb
             bottom.add(tb, 0, dp(48), dp(48)).let { (it.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(8) }
         } else twistButton = null
         // Few arrows left: the button turns the cube to them instead of just resetting the view.
-        bottom.add(iconButton(Glyph.RECENTER, "Reset camera, or find the last arrows") { game?.let { if (it.remaining <= 6 && diff != Difficulty.NIGHTMARE) it.findNext() else it.resetView() } }, 0, dp(48), dp(48))
+        bottom.add(iconButton(Glyph.RECENTER, tr("Reset camera, or find the last arrows")) { game?.let { if (it.remaining <= 6 && diff != Difficulty.NIGHTMARE) it.findNext() else it.resetView() } }, 0, dp(48), dp(48))
         ui.add(bottom)
         if (tutorial) {
             val c = tv("", 17f, Fonts.bodyMedium).apply {
@@ -3405,7 +3476,7 @@ class MainActivity : Activity(), GameView.Listener {
             }
             coach = c
             ui.addView(c, 2, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { setMargins(dp(16), dp(12), dp(16), 0) })
-            coachSay(lesson?.coach ?: "Arrows slide forward along their path. Tap one whose way to the edge is clear.")
+            coachSay(lesson?.coach ?: tr("Arrows slide forward along their path. Tap one whose way to the edge is clear."))
         } else coach = null
         if (prefs.leftHanded) listOf(strip, lampsRow, bottom).forEach { it.layoutDirection = View.LAYOUT_DIRECTION_RTL }
         if (diff == Difficulty.CLEAN) {
@@ -3416,7 +3487,7 @@ class MainActivity : Activity(), GameView.Listener {
             val bar = row().apply { setPadding(dp(10), dp(10), dp(10), 0) }
             val x = FrameLayout(this).apply {
                 addView(IconView(this@MainActivity, Glyph.CLOSE, th.muted), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
-                contentDescription = "Leave level"
+                contentDescription = tr("Leave level")
                 pressable { askLeave() }
             }
             bar.add(x, 0, dp(48), dp(48))
@@ -3470,7 +3541,7 @@ class MainActivity : Activity(), GameView.Listener {
             }
             // A shared challenge brings its own ghost; the daily and weekly ones race the board's leader.
             if (ch != null) { ghost = ch.moves; ghostName = ch.name; gv.ghostOn = true; g.visibility = View.VISIBLE }
-            else if (mine != null) { ghost = mine.moves; ghostName = "Your best"; gv.ghostOn = true; g.visibility = View.VISIBLE }
+            else if (mine != null) { ghost = mine.moves; ghostName = tr("Your best"); gv.ghostOn = true; g.visibility = View.VISIBLE }
             else if (weekNo != null) Net.weekly(weekNo!!, board) else Net.daily(dailyDay ?: pastDay!!, board)
         }
         if (resume != null) {
@@ -3504,9 +3575,9 @@ class MainActivity : Activity(), GameView.Listener {
     private fun newArrowsSheet() {
         pauseClock(); handler.removeCallbacks(tick); tipOpen = true
         val c = openSheet()
-        c.add(display("New arrows", 30f))
-        c.add(body("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.", th.muted), 8)
-        c.add(primary("Got it") { closeSheet() }, 20)
+        c.add(display(tr("New arrows"), 30f))
+        c.add(body(tr("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each."), th.muted), 8)
+        c.add(primary(tr("Got it")) { closeSheet() }, 20)
         // Any way out (button, tap outside, back) detaches the sheet, so restart the clock there.
         (c.parent.parent as View).addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {}
@@ -3529,7 +3600,7 @@ class MainActivity : Activity(), GameView.Listener {
             // The last ten seconds count down: a soft flap and a tick you can feel, once a second.
             val left = timeLimit - elapsedSec().toInt()
             if (timeLimit > 0 && left in 1..10 && left != lastCountdown) { lastCountdown = left; Sfx.flap(0.22f); Haptics.tick() }
-            if (timeLimit > 0 && elapsedSec() >= timeLimit) lose("Time's up") else handler.postDelayed(this, 250)
+            if (timeLimit > 0 && elapsedSec() >= timeLimit) lose(tr("Time's up")) else handler.postDelayed(this, 250)
         }
     }
 
@@ -3542,8 +3613,8 @@ class MainActivity : Activity(), GameView.Listener {
         }
         ghostLabel?.text = when {
             ghost.isEmpty() -> ""
-            ghostDoneMs >= 0 -> "$ghostName freed it at %d:%02d".format(ghostDoneMs / 60000, ghostDoneMs / 1000 % 60)
-            else -> if (ownGhost) "Ghost: your best" else "Ghost: $ghostName"
+            ghostDoneMs >= 0 -> tr("{0} freed it at %d:%02d", ghostName).format(ghostDoneMs / 60000, ghostDoneMs / 1000 % 60)
+            else -> if (ownGhost) tr("Ghost: your best") else tr("Ghost: {0}", ghostName)
         }
     }
 
@@ -3566,7 +3637,7 @@ class MainActivity : Activity(), GameView.Listener {
         val cleared = "%03d".format(g.remaining.coerceAtMost(999)) // arrows still on the cube
         if (h.cleared.text != cleared) h.cleared.text = cleared
         h.hints.text = "${prefs.hints}"
-        (h.hints.parent as? View)?.contentDescription = "Use a hint. You have ${prefs.hints}"
+        (h.hints.parent as? View)?.contentDescription = tr("Use a hint. You have {0}", prefs.hints)
     }
 
     private fun useHint() {
@@ -3574,7 +3645,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (!running || diff == Difficulty.NIGHTMARE) return
         // The last hint is still lit and still good: point at it again rather than charge for the same arrow.
         if (g.hintShowing) { g.showHintAgain(); Sfx.hint(); return }
-        if (prefs.hints <= 0) { toast("No hints left. You earn them by levelling up, with perfect runs and on daily cubes."); return }
+        if (prefs.hints <= 0) { toast(tr("No hints left. You earn them by levelling up, with perfect runs and on daily cubes.")); return }
         if (g.showHint()) { prefs.hints = prefs.hints - 1; hinted = true; Sfx.hint() }
         updateHud()
     }
@@ -3586,7 +3657,7 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.combo(combo)
         lastClearAt = now; bestCombo = maxOf(bestCombo, combo)
         if (combo >= 3 && diff != Difficulty.CLEAN && !tutorial && running) showCombo(combo)
-        if (tutorial) coachSay(lesson?.afterFirst ?: if (total - left >= 3) "Now find the pink arrow. Clear its way out and tap it to win." else "That's it. Keep clearing. Drag to turn the cube, pinch to zoom.")
+        if (tutorial) coachSay(lesson?.afterFirst ?: if (total - left >= 3) tr("Now find the pink arrow. Clear its way out and tap it to win.") else tr("That's it. Keep clearing. Drag to turn the cube, pinch to zoom."))
     }
 
     /** "×5" floating up over the cube; every fifth one is bigger and gets a tick you can feel. */
@@ -3594,7 +3665,7 @@ class MainActivity : Activity(), GameView.Listener {
         val layer = gameLayer ?: return
         val big = n % 5 == 0
         val t = display("×$n", if (big) 64f else 44f, if (big) PINK else th.accent).apply {
-            gravity = Gravity.CENTER; contentDescription = "Combo $n"; setShadowLayer(dp(6).toFloat(), 0f, dp(2).toFloat(), withAlpha(Color.BLACK, 140))
+            gravity = Gravity.CENTER; contentDescription = tr("Combo {0}", n); setShadowLayer(dp(6).toFloat(), 0f, dp(2).toFloat(), withAlpha(Color.BLACK, 140))
         }
         layer.addView(t, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = (layer.height * 0.22f).toInt() })
         if (big) Haptics.double()
@@ -3623,7 +3694,7 @@ class MainActivity : Activity(), GameView.Listener {
     override fun onBomb(count: Int, bombs: Int) {
         Sfx.boom(); Sfx.hint(); Haptics.bump()
         maxBlast = maxOf(maxBlast, count); maxChain = maxOf(maxChain, bombs)
-        if (bombs > 1) toast("Chain reaction · $bombs bombs, $count arrows")
+        if (bombs > 1) toast(tr("Chain reaction · {0} bombs, {1} arrows", bombs, count))
     }
 
     /** The pink arrow's way just came clear: a rising "now!" and a double tick, on top of its faster glow. */
@@ -3633,7 +3704,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun undoTap() {
         val g = game ?: return
         if (!running || diff.lives > 0) return
-        if (g.undoLast() < 0) { toast("Nothing to take back"); return }
+        if (g.undoLast() < 0) { toast(tr("Nothing to take back")); return }
         game?.let { poses[moves.size] = it.pose() }
         moves.add(longArrayOf(UNDO_TAP.toLong(), elapsedMillis()))
         Sfx.toggle(); Haptics.tick(); updateHud()
@@ -3654,8 +3725,8 @@ class MainActivity : Activity(), GameView.Listener {
     override fun onMistake() {
         if (!running) return
         Sfx.bump(); Haptics.bump()
-        if (tutorial) coachSay(if (lesson != null) "That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked."
-            else "That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.")
+        if (tutorial) coachSay(if (lesson != null) tr("That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.")
+            else tr("That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked."))
         if (shield) { shield = false; return } // a level saved before 1.12 with its shield still up
         mistakes++
         combo = 0
@@ -3663,7 +3734,7 @@ class MainActivity : Activity(), GameView.Listener {
             livesLeft--
             updateHud()
             hud?.lamps?.apply { scaleX = 1.4f; scaleY = 1.4f; animate().scaleX(1f).scaleY(1f).setDuration(260).start() }
-            if (livesLeft <= 0) lose("Out of lives")
+            if (livesLeft <= 0) lose(tr("Out of lives"))
         }
     }
 
@@ -3675,17 +3746,17 @@ class MainActivity : Activity(), GameView.Listener {
             val first = l.name !in prefs.lessonsDone
             if (first) { prefs.lessonsDone = prefs.lessonsDone + l.name; prefs.hints = prefs.hints + 1 }
             val next = l.next
-            showSheet("Lesson done", emptyList(), listOfNotNull(l.learnt, if (first) "Hint earned · you hold ${prefs.hints}" else null),
-                if (next != null) "Next: ${next.title}" else "Play level ${prefs.level}") { if (next != null) startLesson(next) else startCampaign() }
+            showSheet(tr("Lesson done"), emptyList(), listOfNotNull(l.learnt, if (first) tr("Hint earned · you hold {0}", prefs.hints) else null),
+                if (next != null) tr("Next: {0}", next.title) else tr("Play level {0}", prefs.level)) { if (next != null) startLesson(next) else startCampaign() }
             return
         }
         if (tutorial) {
             prefs.tutorialDone = true
-            showSheet("You've got it", emptyList(), listOf(
-                "Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.",
-                "Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.",
-                "Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.",
-            ), "Play level ${prefs.level}") {
+            showSheet(tr("You've got it"), emptyList(), listOf(
+                tr("Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode."),
+                tr("Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave."),
+                tr("Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture."),
+            ), tr("Play level {0}", prefs.level)) {
                 // Cubit's first question comes now, after the first cube: a name, and whether to join the boards.
                 if (!prefs.onboarded) showSetup { if (intent?.data?.scheme == "cubit") { leaveGame(); handleLink(intent) } else startCampaign() } else startCampaign()
             }
@@ -3745,6 +3816,7 @@ class MainActivity : Activity(), GameView.Listener {
         val arrived = if (campaign) Climb.arrival(prefs.level) else null
         val arrivalFreeze = arrived?.big == true && prefs.streakFreezes < MAX_FREEZES
         if (arrived != null) { prefs.hints = prefs.hints + arrived.hints; if (arrivalFreeze) prefs.addFreezes(1, utcDay()) }
+        val medalLevel = if (campaign) prefs.level else replayLevel
         if (campaign) prefs.level = prefs.level + 1
         // The first finish of each week's challenge earns a streak freeze.
         val freezeEarned = weekNo != null && prefs.weeklyDone != weekNo && prefs.streakFreezes < MAX_FREEZES
@@ -3760,6 +3832,11 @@ class MainActivity : Activity(), GameView.Listener {
         val taps = moves.count { it[0] >= 0 || it[0] <= TWIST_TAP } // twists count against par too
         val atPar = taps <= par
         if (atPar) prefs.parWins = prefs.parWins + 1
+        // A campaign level keeps the best medal it was won with; playing it again from the Levels page can raise it.
+        val medal = medalLevel?.let { lv ->
+            prefs.medals = Medals.raise(prefs.medals, lv, Medals.of(perfect, atPar, hinted))
+            Medals.shown(prefs.medals, lv, prefs.level)
+        }
         prefs.totalArrows = prefs.totalArrows + cleared
         prefs.noPowerupStreak = if (usedPowerups.isEmpty() && !hinted) prefs.noPowerupStreak + 1 else 0
         if (diff == Difficulty.CLEAN) prefs.cleanSolved = prefs.cleanSolved + 1
@@ -3776,79 +3853,85 @@ class MainActivity : Activity(), GameView.Listener {
         val rankFlap = flap(4, 26f, right = true)
         // Three numbers, and the rank when there's a board to be ranked on. XP has its own bar under the title.
         val rows = listOfNotNull(
-            "Score" to (flap(6, 26f, right = true) to "%d".format(score.coerceAtMost(999999))),
-            "Time" to (flap(5, 26f, right = true) to "%02d:%02d".format(t / 60 % 100, t % 60)),
-            "Taps / par" to (flap(7, 26f, right = true) to "%d/%d".format(taps.coerceAtMost(999), par.coerceAtMost(999))),
-            ("Global rank" to (rankFlap to "----")).takeIf { prefs.postOnline && runId != null },
+            tr("Score") to (flap(6, 26f, right = true) to "%d".format(score.coerceAtMost(999999))),
+            tr("Time") to (flap(5, 26f, right = true) to "%02d:%02d".format(t / 60 % 100, t % 60)),
+            tr("Taps / par") to (flap(7, 26f, right = true) to "%d/%d".format(taps.coerceAtMost(999), par.coerceAtMost(999))),
+            (tr("Global rank") to (rankFlap to "----")).takeIf { prefs.postOnline && runId != null },
         )
         val (lvNow, into, need) = playerLevel(prefs.xp)
-        val xpBox = column().apply { contentDescription = "Plus $xpGain XP. Player level $lvNow, ${need - into} XP to the next level" }
+        val xpBox = column().apply { contentDescription = tr("Plus {0} XP. Player level {1}, {2} XP to the next level", xpGain, lvNow, need - into) }
         val xpHead = row()
-        xpHead.add(label("+${xpGain + goalXp} XP" + if (perfect) " · perfect run" else "", th.accent), 0, 0, WRAP_CONTENT, 1f)
-        xpHead.add(label(if (after > before) "Level up · LV $lvNow" else "LV $lvNow · ${need - into} XP to go"), 0, WRAP_CONTENT)
+        xpHead.add(label(tr("+{0} XP", xpGain + goalXp) + if (perfect) tr(" · perfect run") else "", th.accent), 0, 0, WRAP_CONTENT, 1f)
+        xpHead.add(label(if (after > before) tr("Level up · LV {0}", lvNow) else tr("LV {0} · {1} XP to go", lvNow, need - into)), 0, WRAP_CONTENT)
         xpBox.add(xpHead); xpBox.add(xpBar(into.toFloat() / need), 8, MATCH_PARENT, dp(4))
         // What happened, most important first. The sheet shows the first four, so it never turns into a wall of text.
         val notes = buildList {
+            when (medal) {
+                Medals.GOLD -> add(tr("Gold medal"))
+                Medals.SILVER -> add(if (par == 1) tr("Silver medal · gold takes {0} tap and no hint", par) else tr("Silver medal · gold takes {0} taps and no hint", par))
+                Medals.BRONZE -> add(tr("Bronze medal · silver takes a win without a bump"))
+            }
             goalNote(goalsDone)?.let { add(it) }
             unlocked.forEach { a ->
                 // The name is enough here; what it took is on the Badges page.
-                add("Badge earned · ${a.title}" + (THEME_UNLOCKS.entries.firstOrNull { it.value == a }?.let { " · unlocks the ${THEMES[it.key].name} colourway" } ?: ""))
+                add(tr("Badge earned · {0}", a.title) + (THEME_UNLOCKS.entries.firstOrNull { it.value == a }?.let { tr(" · unlocks the {0} colourway", THEMES[it.key].title) } ?: ""))
             }
-            if (firstDaily) add("Daily streak · ${prefs.dailyStreak} day${if (prefs.dailyStreak == 1) "" else "s"}" +
-                (if (freezesUsed > 0) " · a streak freeze covered $freezesUsed missed day${if (freezesUsed == 1) "" else "s"}" else "") + " · next cube in ${untilNextDay()}")
-            if (after > before) add("Level up · you're now LV $after · +${after - before} hint")
-            if (freezeEarned) add("Streak freeze earned · it covers one missed daily cube (you hold ${prefs.streakFreezes})")
-            if (endless > 0) add((if (endlessDay != null) "Daily endless" else "Endless") + " · $endless cube${if (endless == 1) "" else "s"} cleared · your best is ${if (endlessDay != null) prefs.dailyEndlessBest else prefs.endlessBest}" +
-                if (diff.lives > 0) " · $livesLeft ${if (livesLeft == 1) "life" else "lives"} carry over" else "")
+            if (firstDaily) add((if (prefs.dailyStreak == 1) tr("Daily streak · {0} day", prefs.dailyStreak) else tr("Daily streak · {0} days", prefs.dailyStreak)) +
+                (if (freezesUsed > 0) (if (freezesUsed == 1) tr(" · a streak freeze covered {0} missed day", freezesUsed) else tr(" · a streak freeze covered {0} missed days", freezesUsed)) else "") + tr(" · next cube in {0}", untilNextDay()))
+            if (after > before) add(tr("Level up · you're now LV {0} · +{1} hint", after, after - before))
+            if (freezeEarned) add(tr("Streak freeze earned · it covers one missed daily cube (you hold {0})", prefs.streakFreezes))
+            if (endless > 0) add((if (endlessDay != null) tr("Daily endless") else tr("Endless")) + (if (endless == 1) tr(" · {0} cube cleared · your best is {1}", endless, if (endlessDay != null) prefs.dailyEndlessBest else prefs.endlessBest) else tr(" · {0} cubes cleared · your best is {1}", endless, if (endlessDay != null) prefs.dailyEndlessBest else prefs.endlessBest)) +
+                if (diff.lives > 0) (if (livesLeft == 1) tr(" · {0} life carry over", livesLeft) else tr(" · {0} lives carry over", livesLeft)) else "")
             communityRun?.let { (title, test) ->
                 add(when {
-                    !prefs.postOnline -> "Community cubes count with global rankings on"
-                    test -> "Playtest done · $title goes live once the board checks your run" + if (diff == Difficulty.NIGHTMARE) " (not on Nightmare: play it on another mode)" else ""
-                    else -> "Say how hard $title was in Community cubes"
+                    !prefs.postOnline -> tr("Community cubes count with global rankings on")
+                    test -> tr("Playtest done · {0} goes live once the board checks your run", title) + if (diff == Difficulty.NIGHTMARE) tr(" (not on Nightmare: play it on another mode)") else ""
+                    else -> tr("Say how hard {0} was in Community cubes", title)
                 })
             }
-            adventRun?.let { (y, _) -> if (adventNew) add("Advent · ${prefs.adventDoors(y).size} of ${Advent.DOORS} doors done") }
+            adventRun?.let { (y, _) -> if (adventNew) add(tr("Advent · {0} of {1} doors done", prefs.adventDoors(y).size, Advent.DOORS)) }
             val sr = seriesRun
-            if (sr != null && seriesStamp) add("Series finished · the ${Series.MONTHS[sr.first % 100 - 1]} stamp, 2 hints and a streak freeze")
-            else if (sr != null && seriesNew) add("Series · ${prefs.seriesDone(sr.first).size} of ${Series.CUBES} cubes done")
-            if (archiveDay != null) add("Marked solved in Past dailies")
-            if (dailyBest) add("Your best daily score yet")
+            if (sr != null && seriesStamp) add(tr("Series finished · the {0} stamp, 2 hints and a streak freeze", tr(Series.MONTHS[sr.first % 100 - 1])))
+            else if (sr != null && seriesNew) add(tr("Series · {0} of {1} cubes done", prefs.seriesDone(sr.first).size, Series.CUBES))
+            if (archiveDay != null) add(tr("Marked solved in Past dailies"))
+            if (dailyBest) add(tr("Your best daily score yet"))
             if (ghost.isNotEmpty()) add(when {
-                ownGhost -> if (ghostDoneMs in 1 until ms) "Your best run was faster" else "Faster than your best run"
-                ghostDoneMs in 1 until ms -> "$ghostName was faster this time"
-                else -> "You beat $ghostName's run"
+                ownGhost -> if (ghostDoneMs in 1 until ms) tr("Your best run was faster") else tr("Faster than your best run")
+                ghostDoneMs in 1 until ms -> tr("{0} was faster this time", ghostName)
+                else -> tr("You beat {0}'s run", ghostName)
             })
-            if (!perfect) add("$mistakes mistake${if (mistakes == 1) "" else "s"} · a run without one earns 25% more XP")
-            if (bonusHints > 0) add("+$bonusHints hint for ${if (firstDaily && perfect && diff.lives > 0) "a perfect daily" else if (firstDaily) "the daily cube" else "a perfect run"}")
+            if (!perfect) add((if (mistakes == 1) tr("{0} mistake · a run without one earns 25% more XP", mistakes) else tr("{0} mistakes · a run without one earns 25% more XP", mistakes)))
+            if (bonusHints > 0) add(if (firstDaily && perfect && diff.lives > 0) tr("+{0} hint for a perfect daily", bonusHints) else if (firstDaily) tr("+{0} hint for the daily cube", bonusHints) else tr("+{0} hint for a perfect run", bonusHints))
             // Par counts the arrows in the pink one's way, so a bomb that takes one of them along can beat it.
-            if (taps < par) add("Under par by ${par - taps} · a bomb cleared the way")
-            else if (atPar) add(if (parBombs) "On par · a well-placed bomb can beat it" else "On par · nobody can do it in fewer taps")
-            if (bestCombo >= 5) add("Best combo ×$bestCombo")
-            if (campaign && arrived == null) Climb.next(prefs.level).let { m -> (m.level - prefs.level + 1).let { add(if (it == 1) "One more win for ${m.name}" else "$it levels to ${m.name}") } }
+            if (taps < par) add(tr("Under par by {0} · a bomb cleared the way", par - taps))
+            else if (atPar) add(if (parBombs) tr("On par · a well-placed bomb can beat it") else tr("On par · nobody can do it in fewer taps"))
+            if (bestCombo >= 5) add(tr("Best combo ×{0}", bestCombo))
+            if (campaign && arrived == null) Climb.next(prefs.level).let { m -> (m.level - prefs.level + 1).let { add(if (it == 1) tr("One more win for {0}", m.name) else tr("{0} levels to {1}", it, m.name)) } }
         }.take(4)
         if (unlocked.isNotEmpty() || arrived != null) handler.postDelayed({ Sfx.hint(); Haptics.double() }, 1400)
         // The cube just grew (or a star landed): say so on its own sign, with what it handed over.
         val arrivalSign = arrived?.let { m ->
             column().apply {
                 background = rect(th.bg, stroke = th.accent); setPadding(dp(14), dp(10), dp(14), dp(12))
-                val got = "+${m.hints} hint${if (m.hints == 1) "" else "s"}" + if (arrivalFreeze) " and a streak freeze" else ""
-                contentDescription = (if (m.star > 0) "${m.name} earned" else "The cube grows to ${m.name}") + ". $got"
-                add(label(if (m.star > 0) "Star earned" else if (m.size == Climb.maxSize) "Full size" else "The cube grows", th.accent))
+                val got = (if (m.hints == 1) tr("+{0} hint", m.hints) else tr("+{0} hints", m.hints)) + if (arrivalFreeze) tr(" and a streak freeze") else ""
+                contentDescription = (if (m.star > 0) tr("{0} earned", m.name) else tr("The cube grows to {0}", m.name)) + ". $got"
+                add(label(if (m.star > 0) tr("Star earned") else if (m.size == Climb.maxSize) tr("Full size") else tr("The cube grows"), th.accent))
                 add(display(m.name, 26f), 2)
-                add(tv((if (m.star > 0) "${Climb.STAR_LEG} more levels at ${m.size}×${m.size}" else "From the next level") + " · $got", 14f, Fonts.body, th.muted), 2)
+                add(tv((if (m.star > 0) tr("{0} more levels at {1}×{2}", Climb.STAR_LEG, m.size, m.size) else tr("From the next level")) + " · $got", 14f, Fonts.body, th.muted), 2)
             }
         }
-        val shareLine = "${roundLabel} · ${modeName(diff.label)}"
+        val shareLine = "${trLabel(roundLabel)} · ${modeName(diff.label)}"
         val pk = packRun
         val nextText = when {
-            endless > 0 -> "Next cube"
-            adventRun != null -> "Advent calendar"
-            seriesRun != null -> "${Series.MONTHS[seriesRun!!.first % 100 - 1]} series"
-            communityRun != null -> if (communityRun!!.second) "Your cubes" else "Community cubes"
-            pk != null -> if (pk.second + 1 < pk.first.levels.size) "Next in ${pk.first.name}" else "Play level ${prefs.level}"
-            freeRoam -> "Another cube"
-            dailyDay != null || weekNo != null -> "Play level ${prefs.level}"
-            else -> "Next level"
+            endless > 0 -> tr("Next cube")
+            adventRun != null -> tr("Advent calendar")
+            seriesRun != null -> tr("{0} series", tr(Series.MONTHS[seriesRun!!.first % 100 - 1]))
+            communityRun != null -> if (communityRun!!.second) tr("Your cubes") else tr("Community cubes")
+            pk != null -> if (pk.second + 1 < pk.first.levels.size) tr("Next in {0}", pk.first.title) else tr("Play level {0}", prefs.level)
+            replayLevel != null -> tr("Levels")
+            freeRoam -> tr("Another cube")
+            dailyDay != null || weekNo != null -> tr("Play level {0}", prefs.level)
+            else -> tr("Next level")
         }
         // Beyond the next level: today's cube while it's still open, the reminder (offered once, after a first daily),
         // and keeping a cube you liked.
@@ -3856,16 +3939,16 @@ class MainActivity : Activity(), GameView.Listener {
             // Easy got you through the first two sizes: time to hear about the clock. Offered once.
             if (arrived != null && arrived.level >= 6 && !prefs.stepUpAsked && (diff == Difficulty.EASY || diff == Difficulty.ZEN) && prefs.difficulty == diff) {
                 prefs.stepUpAsked = true
-                add(SheetAction("Step up to Normal · ×${Difficulty.NORMAL.xpMult} XP", Glyph.SETTINGS) {
-                    prefs.difficulty = Difficulty.NORMAL; toast("Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.")
+                add(SheetAction(tr("Step up to Normal · ×{0} XP", Difficulty.NORMAL.xpMult), Glyph.SETTINGS) {
+                    prefs.difficulty = Difficulty.NORMAL; toast(tr("Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back."))
                 })
             }
             if (endless < 0 && dailyDay == null && prefs.dailyDone != utcDay())
-                add(SheetAction(prefs.liveStreak(utcDay()).let { if (it > 0) "Today's cube · $it-day streak" else "Play today's cube" }, Glyph.FLAME) { startDaily() })
+                add(SheetAction(prefs.liveStreak(utcDay()).let { if (it > 0) tr("Today's cube · {0}-day streak", it) else tr("Play today's cube") }, Glyph.FLAME) { startDaily() })
             if (firstDaily && !prefs.streakReminder && !prefs.reminderAsked) {
                 prefs.reminderAsked = true
-                add(SheetAction("Remind me tomorrow", Glyph.BELL) {
-                    setReminder(true); toast("One reminder a day at ${hourName(prefs.reminderHour)}, only if the cube isn't solved. You → Daily reminder changes it.")
+                add(SheetAction(tr("Remind me tomorrow"), Glyph.BELL) {
+                    setReminder(true); toast(tr("One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.", hourName(prefs.reminderHour)))
                 })
             }
             // The solve as a looping clip: the cube turning while the arrows leave in the order they were tapped.
@@ -3873,17 +3956,17 @@ class MainActivity : Activity(), GameView.Listener {
                 val taken = moves.map { it.copyOf() }; val cube = spec; val goal = roundFull
                 // The camera as it was at every tap, if the whole round was played in one go.
                 val cams = taken.indices.map { poses[it] ?: return@map null }.takeIf { all -> all.none { it == null } }?.filterNotNull()
-                add(SheetAction("Share as a clip", Glyph.REPLAY, keep = true) { shareClip(cube, taken, goal, shareLine, "My solve in Cubit · $shareLine\n${Links.WEB}", cams) })
+                add(SheetAction(tr("Share as a clip"), Glyph.REPLAY, keep = true) { shareClip(cube, taken, goal, shareLine, tr("My solve in Cubit · {0}\n{1}", shareLine, Links.WEB), cams) })
             }
             if (freeRoam && endless < 0 && packRun?.first?.name != MY_PACK)
-                add(SheetAction("Save cube to $MY_PACK", Glyph.BADGE) { prefs.myPack = prefs.myPack.filter { it != spec.copy(lap = false) } + spec.copy(lap = false); toast("Saved to $MY_PACK in Explore → Puzzle packs") })
+                add(SheetAction(tr("Save cube to {0}", tr(MY_PACK)), Glyph.BADGE) { prefs.myPack = prefs.myPack.filter { it != spec.copy(lap = false) } + spec.copy(lap = false); toast(tr("Saved to {0} in Explore → Puzzle packs", tr(MY_PACK))) })
         }
-        showSheet(if (endless > 0) "Cube $endless cleared" else if (roundFull) "Cube cleared" else "Pink arrow freed", rows, notes, nextText,
+        showSheet(if (endless > 0) tr("Cube {0} cleared", endless) else if (roundFull) tr("Cube cleared") else tr("Pink arrow freed"), rows, notes, nextText,
             onShare = { shareCard(shareLine, score, t, cleared, perfect, taps, mistakes) }, below = xpBox, sign = arrivalSign, more = more,
             // Once, on the 20th win: a single line about Ko-fi. Never again after that.
             nudge = if (BuildConfig.DONATE && prefs.solved >= 20 && !prefs.koFiNudged && !tutorial) {
                 prefs.koFiNudged = true
-                "20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →" to { openUrl("https://ko-fi.com/taygotkofi") }
+                tr("20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →") to { openUrl("https://ko-fi.com/taygotkofi") }
             } else null) {
             when {
                 endless > 0 -> endlessShop()
@@ -3891,6 +3974,7 @@ class MainActivity : Activity(), GameView.Listener {
                 seriesRun != null -> { leaveGame(); seriesPage() }
                 communityRun != null -> { val test = communityRun!!.second; leaveGame(); communityPage(if (test) 2 else 0) }
                 pk != null && pk.second + 1 < pk.first.levels.size -> startPack(pk.first, pk.second + 1)
+                replayLevel != null -> { leaveGame(); levelsPage() }
                 pk == null && freeRoam -> startFree(LevelSpec(spec.n, spec.maxLen, Random.nextLong()))
                 else -> startCampaign()
             }
@@ -3901,7 +3985,7 @@ class MainActivity : Activity(), GameView.Listener {
             handler.postDelayed({
                 rankFlap.text = when {
                     res == null -> "----"
-                    res.status == "review" -> "HELD" // looked automated; an admin has to approve it
+                    res.status == "review" -> tr("HELD") // looked automated; an admin has to approve it
                     res.rank > 0 -> "#%d".format(res.rank.coerceAtMost(999))
                     else -> "----"
                 }
@@ -3917,7 +4001,7 @@ class MainActivity : Activity(), GameView.Listener {
         game?.inputEnabled = false
         updateHud()
         val g = game
-        val rows = listOf("Cleared" to (flap(3, 26f, right = true) to "%d".format(g?.let { it.total - it.remaining } ?: 0)))
+        val rows = listOf(tr("Cleared") to (flap(3, 26f, right = true) to "%d".format(g?.let { it.total - it.remaining } ?: 0)))
         // A lost round still counts toward today's goals: its arrows, its best combo.
         val goalsDone = countGoals(false, g?.let { it.total - it.remaining } ?: 0, false)
         if (goalsDone.isNotEmpty()) { val lv = playerLevel(prefs.xp).first; prefs.xp = prefs.xp + goalsDone.size * Goals.XP; prefs.hints = prefs.hints + (playerLevel(prefs.xp).first - lv) }
@@ -3928,14 +4012,14 @@ class MainActivity : Activity(), GameView.Listener {
             val n = endless
             val top = if (endlessDay != null) prefs.dailyEndlessBest else prefs.endlessBest
             val best = n > 0 && n >= top
-            showSheet("Endless over", listOf("Cubes" to (flap(3, 26f, right = true) to "%d".format(n.coerceAtMost(999)))),
-                listOf("$reason on cube ${n + 1}.", if (best) "Your best endless run yet" else "Your best: $top cube${if (top == 1) "" else "s"}") + goalLine,
-                if (endlessDay != null) "Try today's again" else "New endless run") { startEndless(daily = endlessDay != null) }
+            showSheet(tr("Endless over"), listOf(tr("Cubes") to (flap(3, 26f, right = true) to "%d".format(n.coerceAtMost(999)))),
+                listOf(tr("{0} on cube {1}.", reason, n + 1), if (best) tr("Your best endless run yet") else (if (top == 1) tr("Your best: {0} cube", top) else tr("Your best: {0} cubes", top))) + goalLine,
+                if (endlessDay != null) tr("Try today's again") else tr("New endless run")) { startEndless(daily = endlessDay != null) }
             return
         }
         // A friend's challenge keeps its mode; everywhere else an easier one is a tap away, and Try again plays on it.
-        showSheet(reason, rows, listOf((if (roundFull) "The cube isn't clear yet." else "The pink arrow is still stuck.") + " An easier mode gives more lives and time.") + goalLine, "Try again",
-            more = if (challenge == null) listOf(SheetAction("Change mode", Glyph.SETTINGS, keep = true) { modeSheet() }) else emptyList()) { startRound(spec, baseLabel) }
+        showSheet(reason, rows, listOf((if (roundFull) tr("The cube isn't clear yet.") else tr("The pink arrow is still stuck.")) + tr(" An easier mode gives more lives and time.")) + goalLine, tr("Try again"),
+            more = if (challenge == null) listOf(SheetAction(tr("Change mode"), Glyph.SETTINGS, keep = true) { modeSheet() }) else emptyList()) { startRound(spec, baseLabel) }
     }
 
     /** Where this round is being played, as far as the day's goals care. */
@@ -3965,8 +4049,8 @@ class MainActivity : Activity(), GameView.Listener {
     private fun goalNote(done: List<Goal>): String? {
         if (done.isEmpty()) return null
         val day = utcDay(); val all = Goals.forDay(day).let { Goals.done(it, prefs.goalProgress(day)) == it.size }
-        return "Goal${if (done.size == 1) "" else "s"} done · " + done.joinToString(" · ") { it.text } + " · +${done.size * Goals.XP} XP" +
-            if (all) " · all three today: +${Goals.HINTS} hint" else ""
+        return (if (done.size == 1) tr("Goal done · ") else tr("Goals done · ")) + done.joinToString(" · ") { it.text } + tr(" · +{0} XP", done.size * Goals.XP) +
+            if (all) tr(" · all three today: +{0} hint", Goals.HINTS) else ""
     }
 
     /** A button under a result sheet's main ones. It dims once tapped, unless it's worth tapping twice ([keep]). */
@@ -3999,8 +4083,8 @@ class MainActivity : Activity(), GameView.Listener {
         nudge?.let { (text, act) -> c.add(tv(text, 15f, Fonts.bodyMedium, th.accent).apply { setLineSpacing(0f, 1.3f); contentDescription = text; pressable(act) }, 16) }
         c.add(primary(primaryText) { onPrimary() }, 24)
         val btns = row()
-        btns.add(secondary("Menu") { leaveGame() }, 0, 0, WRAP_CONTENT, 1f)
-        if (onShare != null) btns.add(secondary("Share", glyph = Glyph.SHARE) { onShare() }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
+        btns.add(secondary(tr("Menu")) { leaveGame() }, 0, 0, WRAP_CONTENT, 1f)
+        if (onShare != null) btns.add(secondary(tr("Share"), glyph = Glyph.SHARE) { onShare() }, 0, 0, WRAP_CONTENT, 1f).let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
         c.add(btns, Gap.ITEM)
         more.forEach { a -> lateinit var b: View; b = secondary(a.text, glyph = a.glyph) { a.act(); if (!a.keep) { b.alpha = 0.4f; b.isEnabled = false } }; c.add(b, Gap.ITEM)}
         o.addView(ScrollView(this).apply { addView(c) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { setMargins(side(), 0, side(), dp(12)) })

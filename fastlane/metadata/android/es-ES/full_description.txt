@@ -7,12 +7,12 @@
 <li>Una campaña sin fin con cinco modos, de Zen (sin vidas ni reloj) a Experto (un choque y se acabó)</li>
 <li>El cubo crece con tus victorias, de 10×10 a 18×18, con una recompensa en cada nuevo tamaño</li>
 <li>Tres pequeños objetivos al día</li>
-<li>Nightmare, para quien gana en Expert: cada flecha tiene que dar una vuelta completa al cubo antes de salir</li>
+<li>Pesadilla, para quien gana en Experto: cada flecha tiene que dar una vuelta completa al cubo antes de salir</li>
 <li>Twist: gira una cara y todas sus puntas de flecha giran con ella</li>
 <li>El World Cube: un cubo gigante que todos los jugadores despejan juntos, en directo</li>
 <li>Partidas sin fin, cubo tras cubo, con una partida compartida del día</li>
 <li>Un cubo diario y un reto semanal, iguales para todos, con su propia clasificación y un archivo de cubos pasados</li>
-<li>Modo limpio: solo un cubo de cristal transparente en tus colores</li>
+<li>Modo Clean: solo un cubo de cristal transparente en tus colores</li>
 <li>Paquetes de puzles, cubos con nombre y juego libre: cualquier cubo de 2×2 a 18×18</li>
 </ul>
 
@@ -28,4 +28,3 @@
 
 <p>Sin anuncios, sin cuentas y sin rastreo. Solo usa la red para la clasificación, si la activas, y para comprobar una vez al día si hay una versión nueva, algo que puedes desactivar.</p>
 
-<p>Por ahora la app está en inglés.</p>

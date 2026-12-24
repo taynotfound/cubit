@@ -12,7 +12,7 @@ import android.net.Uri
 object StoreUpdates {
     const val STORE = "F-Droid"
     /** The button on the update card and on the About page. */
-    const val GET = "Open F-Droid"
+    val GET get() = tr("Open F-Droid")
     val WHATS_NEW: String? = null
 
     /** Asks F-Droid which version it offers. [done] gets it ("1.12.0"), or null if F-Droid can't be reached. */
@@ -22,8 +22,8 @@ object StoreUpdates {
     /** True when [latest], as [latest] gave it, is newer than this install. */
     fun newer(latest: String, appVersion: String) = Net.newer(latest, appVersion)
 
-    fun notice(latest: String) = "Cubit $latest is on F-Droid."
-    fun detail(latest: String) = "Version $latest is on F-Droid. Update it there, like any other app."
+    fun notice(latest: String) = tr("Cubit {0} is on F-Droid.", latest)
+    fun detail(latest: String) = tr("Version {0} is on F-Droid. Update it there, like any other app.", latest)
     fun button(latest: String) = GET
 
     /** The F-Droid app opens its own links; without it, the browser shows the page. */

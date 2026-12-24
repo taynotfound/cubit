@@ -5,7 +5,8 @@ package com.cubit.game
  * alone and on a small cube before they turn up together on an 11×11. Practice like the tutorial: Zen rules, nothing
  * saved, nothing sent to the board. Each cube is an ordinary small one with only that lesson's specials laid on.
  */
-enum class Lesson(val title: String, val about: String, private val n: Int, private val seed: Long, val coach: String, val afterFirst: String, val learnt: String) {
+enum class Lesson(val titleEn: String, private val aboutEn: String, private val n: Int, private val seed: Long,
+                  private val coachEn: String, private val afterFirstEn: String, private val learntEn: String) {
     BOMBS("Bombs", "An orange core takes its neighbours along", 5, 3122,
         "The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.",
         "Look for a bomb in a crowded spot: one tap can open up a whole side.",
@@ -18,6 +19,13 @@ enum class Lesson(val title: String, val about: String, private val n: Int, priv
         "A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.",
         "Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.",
         "An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.");
+
+    /** [titleEn] goes into the round's label, which is kept in English; these are what a screen shows. */
+    val title get() = tr(titleEn)
+    val about get() = tr(aboutEn)
+    val coach get() = tr(coachEn)
+    val afterFirst get() = tr(afterFirstEn)
+    val learnt get() = tr(learntEn)
 
     /** The plain cube the lesson is built on. Small, so the special arrows are easy to find. The seeds were picked
      *  by hand: two bombs that take nine arrows each, two arrows that back out from the start, a pink arrow whose way

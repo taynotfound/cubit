@@ -16,19 +16,19 @@ class LeagueState(val week: Int, val tier: Int, val tiers: List<String>, val end
 fun timeAgo(at: Long, now: Long): String {
     val s = (now - at).coerceAtLeast(0)
     return when {
-        s < 60 -> "just now"
-        s < 3600 -> "${s / 60} min ago"
-        s < 86_400 -> "${s / 3600} h ago"
-        s < 2 * 86_400 -> "yesterday"
-        else -> "${s / 86_400} days ago"
+        s < 60 -> tr("just now")
+        s < 3600 -> tr("{0} min ago", s / 60)
+        s < 86_400 -> tr("{0} h ago", s / 3600)
+        s < 2 * 86_400 -> tr("yesterday")
+        else -> tr("{0} days ago", s / 86_400)
     }
 }
 
 /** One line of the friend feed, without the name: "solved Daily 2026-11-26 in 1:42 · 1,840 pts", "reached LV 7". */
 fun feedText(f: FeedItem): String = when (f.kind) {
-    "level" -> "reached LV ${f.level}"
-    else -> "cleared ${f.label.ifEmpty { "a cube" }}" + (if (f.ms > 0) " in %d:%02d".format(f.ms / 60000, f.ms / 1000 % 60) else "") +
-        if (f.score > 0) " · %,d pts".format(java.util.Locale.ENGLISH, f.score) else ""
+    "level" -> tr("reached LV {0}", f.level)
+    else -> tr("cleared {0}", f.label.takeIf { it.isNotEmpty() }?.let { trLabel(it) } ?: tr("a cube")) + (if (f.ms > 0) tr(" in %d:%02d").format(f.ms / 60000, f.ms / 1000 % 60) else "") +
+        if (f.score > 0) tr(" · %,d pts").format(I18n.locale, f.score) else ""
 }
 
 /** Time left until [ends] (unix seconds): "3d 4h", "5h 12m", "12m". */
@@ -50,7 +50,7 @@ data class CommunityCube(val id: String, val title: String, val author: String, 
                          val rating: Double = 0.0, val votes: Int = 0, val myRating: Int = 0, val dev: Boolean = false)
 
 /** How a cube's difficulty votes read: "" with none. */
-fun feel(rating: Double) = when { rating <= 0.0 -> ""; rating < 1.67 -> "easy"; rating < 2.34 -> "just right"; else -> "hard" }
+fun feel(rating: Double) = when { rating <= 0.0 -> ""; rating < 1.67 -> tr("easy"); rating < 2.34 -> tr("just right"); else -> tr("hard") }
 
 /** The developer's friend code (Tay, who made Cubit): shown in Ranks → Friends and in About so players can add them. */
 const val DEV_CODE = "18B72243"

@@ -4,10 +4,10 @@
 
 <p><b>Spielweisen</b></p>
 <ul>
-<li>Eine endlose Kampagne mit fünf Modi, von Zen (keine Leben, kein Timer) bis Expert (ein Fehler und es ist vorbei)</li>
+<li>Eine endlose Kampagne mit fünf Modi, von Zen (keine Leben, kein Timer) bis Experte (ein Fehler und es ist vorbei)</li>
 <li>Der Würfel wächst mit deinen Siegen, von 10×10 bis 18×18, mit einer Belohnung für jede neue Größe</li>
 <li>Drei kleine Tagesziele</li>
-<li>Nightmare, für alle, die auf Expert gewinnen: Jeder Pfeil muss einmal ganz um den Würfel laufen, bevor er ihn verlässt</li>
+<li>Albtraum, für alle, die auf Experte gewinnen: Jeder Pfeil muss einmal ganz um den Würfel laufen, bevor er ihn verlässt</li>
 <li>Twist: Dreh eine Seite, und jede Pfeilspitze darauf dreht sich mit</li>
 <li>Der World Cube: ein riesiger Würfel, den alle Spieler gemeinsam und live abräumen</li>
 <li>Endlos-Läufe, Würfel um Würfel, mit einem gemeinsamen Lauf des Tages</li>
@@ -28,4 +28,3 @@
 
 <p>Keine Werbung, keine Konten, kein Tracking. Das Netzwerk wird nur für die Bestenlisten genutzt, wenn du sie einschaltest, und für eine tägliche Prüfung auf neue Versionen, die du ausschalten kannst.</p>
 
-<p>Die App selbst ist derzeit auf Englisch.</p>

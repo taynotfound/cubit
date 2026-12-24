@@ -8,10 +8,10 @@ package com.cubit.game
  * [level] reaches it. [star] is 0 for a size.
  */
 class Milestone(val level: Int, val size: Int, val star: Int, val big: Boolean) {
-    val name get() = if (star > 0) "Star $star" else "$size×$size"
+    val name get() = if (star > 0) tr("Star {0}", star) else "$size×$size"
     /** Hints handed over on reaching it. A big one also brings a streak freeze. */
     val hints get() = if (big) 2 else 1
-    val reward get() = if (big) "+2 hints and a streak freeze" else "+1 hint"
+    val reward get() = if (big) tr("+2 hints and a streak freeze") else tr("+1 hint")
 }
 
 /** One cube size of the campaign and the levels played on it. The last size has no [last] level: it goes on. */
@@ -61,6 +61,33 @@ object Climb {
     fun stars(level: Int) = ((level - full) / STAR_LEG).coerceAtLeast(0)
 }
 
+/**
+ * A medal for every campaign level, the best win so far: bronze for a win, silver for one without a bump, gold for one
+ * without a bump or a hint in par taps. Kept as one character a level ("1320…": level 1 bronze, level 2 gold…), with 0
+ * for a level that has none on record.
+ */
+object Medals {
+    const val BRONZE = 1
+    const val SILVER = 2
+    const val GOLD = 3
+
+    fun of(perfect: Boolean, atPar: Boolean, hinted: Boolean) = if (perfect && atPar && !hinted) GOLD else if (perfect) SILVER else BRONZE
+
+    fun get(marks: String, level: Int) = marks.getOrNull(level - 1)?.let { it - '0' }?.takeIf { it in BRONZE..GOLD } ?: 0
+
+    /** [marks] with [level]'s medal raised to [medal]. A medal never goes down. */
+    fun raise(marks: String, level: Int, medal: Int): String {
+        if (level < 1 || medal <= get(marks, level)) return marks
+        return marks.padEnd(level, '0').let { it.substring(0, level - 1) + ('0' + medal) + it.substring(level) }
+    }
+
+    /** The medal a level shows. One won before medals were kept has nothing on record and counts as bronze. */
+    fun shown(marks: String, level: Int, next: Int) = get(marks, level).let { if (it == 0 && level < next) BRONZE else it }
+
+    /** How many bronze, silver and gold medals there are, with [next] the next level to play. */
+    fun counts(marks: String, next: Int) = IntArray(3).also { n -> for (l in 1 until next) n[shown(marks, l, next) - 1]++ }
+}
+
 /** Where a round was played, as far as the day's goals care. */
 enum class RoundKind { CAMPAIGN, DAILY, WEEKLY, ENDLESS, PACK, ARCHIVE, CUSTOM, OTHER }
 
@@ -74,7 +101,7 @@ enum class GoalPlace { ENDLESS, PACKS, ARCHIVE, CUSTOM }
  * A small thing to do today. [gain] is what one round adds toward [target]; with [best] the goal is about a single
  * round, so progress is the best round so far rather than a running sum.
  */
-enum class Goal(val text: String, val target: Int, val best: Boolean = false, val place: GoalPlace? = null, val gain: (RoundFacts) -> Int) {
+enum class Goal(private val en: String, val target: Int, val best: Boolean = false, val place: GoalPlace? = null, val gain: (RoundFacts) -> Int) {
     // Done by simply playing.
     ARROWS_60("Clear 60 arrows", 60, gain = { it.cleared }),
     WINS_2("Win 2 cubes", 2, gain = { if (it.won) 1 else 0 }),
@@ -90,6 +117,8 @@ enum class Goal(val text: String, val target: Int, val best: Boolean = false, va
     PACK("Win a puzzle pack cube", 1, place = GoalPlace.PACKS, gain = { if (it.won && it.kind == RoundKind.PACK) 1 else 0 }),
     ARCHIVE("Solve a past daily cube", 1, place = GoalPlace.ARCHIVE, gain = { if (it.won && it.kind == RoundKind.ARCHIVE) 1 else 0 }),
     CUSTOM("Win a custom cube", 1, place = GoalPlace.CUSTOM, gain = { if (it.won && it.kind == RoundKind.CUSTOM) 1 else 0 });
+
+    val text get() = tr(en)
 }
 
 object Goals {

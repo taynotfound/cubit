@@ -31,7 +31,7 @@ object Links {
         if (spec.n !in 2..18 || spec.maxLen !in 2..24) return null
         var t = 0L
         val moves = f[6].split("~").filter { it.isNotEmpty() }.take(2000).map { m -> val (a, d) = m.split("."); t += d.toLong(36).coerceAtLeast(0); longArrayOf(a.toLong(36), t) }
-        Challenge(spec.copy(lap = mode == Difficulty.NIGHTMARE), f[4] == "1", mode, f[7].take(16).ifBlank { "A friend" }, moves)
+        Challenge(spec.copy(lap = mode == Difficulty.NIGHTMARE), f[4] == "1", mode, f[7].take(16).ifBlank { tr("A friend") }, moves)
     }.getOrNull()
 
     /** A level is n.maxLen.seed, plus ".0" when it has no special arrows though it's big enough for them (a daily cube
@@ -47,7 +47,7 @@ object Links {
             if (g.size > 3) base.copy(special = g[3] == "1") else base
         }
         if (levels.isEmpty() || levels.any { it.n !in 2..18 || it.maxLen !in 2..24 }) return null
-        Pack(f[2].take(24).ifBlank { "Shared pack" }, "Shared with you · ${levels.size} cubes", levels)
+        Pack(f[2].take(24).ifBlank { tr("Shared pack") }, tr("Shared with you · {0} cubes", levels.size), levels)
     }.getOrNull()
 
     /** Friend codes are 8 hex digits; shown upper case, accepted with or without a dash. */
@@ -61,12 +61,12 @@ object Links {
  */
 fun resultText(head: String, full: Boolean, taps: Int, par: Int, lives: Int, livesLeft: Int, mistakes: Int, secs: Int,
                score: Int, streak: Int, link: String): String {
-    val what = if (full) "cleared" else "freed"
-    val line1 = "$head 🟪 $what in $taps tap${if (taps == 1) "" else "s"} (par $par)" + if (taps < par) " ⭐ under par" else if (taps == par) " ⭐" else ""
+    val what = if (full) tr("cleared") else tr("freed")
+    val line1 = (if (taps == 1) tr("{0} 🟪 {1} in {2} tap (par {3})", head, what, taps, par) else tr("{0} 🟪 {1} in {2} taps (par {3})", head, what, taps, par)) + if (taps < par) tr(" ⭐ under par") else if (taps == par) " ⭐" else ""
     val health = if (lives > 0) "❤️".repeat(livesLeft.coerceIn(0, lives)) + "🖤".repeat((lives - livesLeft).coerceIn(0, lives))
-        else "💥 $mistakes bump${if (mistakes == 1) "" else "s"}"
-    val line2 = listOfNotNull(health, "⏱ %d:%02d".format(secs / 60, secs % 60), "$score pts",
-        if (streak > 1) "🔥 $streak-day streak" else null).joinToString(" · ")
+        else (if (mistakes == 1) tr("💥 {0} bump", mistakes) else tr("💥 {0} bumps", mistakes))
+    val line2 = listOfNotNull(health, "⏱ %d:%02d".format(secs / 60, secs % 60), tr("{0} pts", score),
+        if (streak > 1) tr("🔥 {0}-day streak", streak) else null).joinToString(" · ")
     return "$line1\n$line2\n$link"
 }
 
@@ -74,7 +74,7 @@ fun resultText(head: String, full: Boolean, taps: Int, par: Int, lives: Int, liv
 fun withFriendCode(text: String, code: String?): String {
     if (code == null) return text
     val lines = text.lines()
-    return (lines.dropLast(1) + "Add me on Cubit: $code" + lines.last()).joinToString("\n")
+    return (lines.dropLast(1) + tr("Add me on Cubit: {0}", code) + lines.last()).joinToString("\n")
 }
 
 /**

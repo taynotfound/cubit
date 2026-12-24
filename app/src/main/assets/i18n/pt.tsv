@@ -1,0 +1,1077 @@
+# Cubit in Portuguese (Brazil). One text a line: the English as the code has it, a tab, the translation.
+# {0}, {1} and %d are filled in by the app and must stay. \n is a line break, \s a space at the start or end.
+# A text with no line here is shown in English. The test I18nTest checks this file against the code.
+Open F-Droid	Abrir F-Droid
+Cubit {0} is on F-Droid.	O Cubit {0} está no F-Droid.
+Version {0} is on F-Droid. Update it there, like any other app.	A versão {0} está no F-Droid. Atualize por lá, como qualquer outro app.
+Get it	Baixar
+Cubit {0} is out.	O Cubit {0} saiu.
+Version {0} is out. It installs over this one and keeps your progress.	A versão {0} saiu. Ela é instalada por cima desta e mantém seu progresso.
+Download {0}	Baixar {0}
+All {0} doors done · Happy holidays!	As {0} portas feitas · Boas festas!
+Door {0} done · next one tomorrow	Porta {0} feita · a próxima é amanhã
+Door {0} is open	Porta {0} aberta
+\s· {0} to catch up	\s· {0} em atraso
+{0} door to catch up	{0} porta em atraso
+{0} doors to catch up	{0} portas em atraso
+Level {0}	Nível {0}
+Daily {0}	Diário {0}
+Week of {0}	Semana de {0}
+Free {0}	Livre {0}
+Advent door {0}	Porta {0} do Advento
+{0} series {1}	Série de {0} {1}
+Daily endless {0}	Sem fim diário {0}
+Endless {0}	Sem fim {0}
+{0}'s challenge	Desafio de {0}
+Cube of {0}	Cubo de {0}
+Star {0}	Estrela {0}
++2 hints and a streak freeze	+2 dicas e uma proteção de sequência
++1 hint	+1 dica
+Clear 60 arrows	Remova 60 setas
+Win 2 cubes	Vença 2 cubos
+Clear 120 arrows	Remova 120 setas
+Win a campaign level	Vença um nível da campanha
+Win a cube without a bump	Vença um cubo sem batidas
+Clear 8 arrows in one combo	Remova 8 setas em um combo
+Win 2 cubes without a hint	Vença 2 cubos sem dica
+Clear 30 arrows in one cube	Remova 30 setas em um cubo
+Clear 2 cubes in an endless run	Limpe 2 cubos em uma partida sem fim
+Win a puzzle pack cube	Vença um cubo de um pacote de quebra-cabeças
+Solve a past daily cube	Resolva um cubo diário passado
+Win a custom cube	Vença um cubo livre
+Bombs	Bombas
+An orange core takes its neighbours along	Um núcleo laranja leva as vizinhas junto
+The arrows with an orange core are bombs. Send one off and every arrow touching it goes with it.	As setas com núcleo laranja são bombas. Mande uma embora e todas as setas que encostam nela vão junto.
+Look for a bomb in a crowded spot: one tap can open up a whole side.	Procure uma bomba em um ponto lotado: um toque pode abrir um lado inteiro.
+A bomb clears every arrow touching it, and a bomb caught in the blast goes off too. They never take the pink arrow's win away: use them to open up a crowded side.	Uma bomba remove todas as setas que encostam nela, e uma bomba pega na explosão detona também. Elas nunca tiram a vitória da seta rosa: use-as para abrir um lado lotado.
+Two-way arrows	Setas de mão dupla
+Two heads: it leaves either way	Duas pontas: sai por qualquer lado
+An arrow with two heads can leave either way. If its front is blocked, it backs out tail first.	Uma seta com duas pontas pode sair por qualquer lado. Se a frente estiver bloqueada, ela sai de ré.
+A two-way arrow only bumps when both of its ways are blocked.	Uma seta de mão dupla só bate quando os dois caminhos estão bloqueados.
+A two-way arrow leaves head first if it can and tail first if it can't. Hold one to see which way it will go.	Uma seta de mão dupla sai de frente se puder e de ré se não puder. Segure uma para ver por onde ela vai.
+Wormholes	Buracos de minhoca
+A ring leads straight through the cube	Um anel leva direto através do cubo
+A coloured ring is a wormhole. An arrow that reaches it dives through the cube and comes out of the same-coloured ring on the far side.	Um anel colorido é um buraco de minhoca. A seta que chega nele mergulha através do cubo e sai pelo anel da mesma cor no outro lado.
+Hold an arrow to see its whole way out, through the ring and on. Hold a ring to see where it leads.	Segure uma seta para ver a saída inteira, pelo anel e além. Segure um anel para ver aonde ele leva.
+An arrow keeps its heading through a wormhole, so what blocks it may be on the far side of the cube. Hold the arrow and its way out shows through the cube.	A seta mantém a direção ao passar por um buraco de minhoca, então o que a bloqueia pode estar no outro lado do cubo. Segure a seta e a saída aparece através do cubo.
+A friend	Um amigo
+Shared pack	Pacote compartilhado
+Shared with you · {0} cubes	Compartilhado com você · {0} cubos
+cleared	limpo
+freed	resolvido
+{0} 🟪 {1} in {2} tap (par {3})	{0} 🟪 {1} em {2} toque (par {3})
+{0} 🟪 {1} in {2} taps (par {3})	{0} 🟪 {1} em {2} toques (par {3})
+\s⭐ under par	\s⭐ abaixo do par
+💥 {0} bump	💥 {0} batida
+💥 {0} bumps	💥 {0} batidas
+{0} pts	{0} pts
+🔥 {0}-day streak	🔥 {0} dias seguidos
+Add me on Cubit: {0}	Me adicione no Cubit: {0}
+Join the World Cube?	Entrar no World Cube?
+It's played on the Cubit board, so this turns on global rankings: your name and level go on the board too.	Ele é jogado no ranking do Cubit, então isto ativa o ranking global: seu nome e nível também vão para o ranking.
+Turn on and join	Ativar e entrar
+Not now	Agora não
+Fetching the World Cube…	Buscando o World Cube…
+Couldn't reach the World Cube ({0})	Sem acesso ao World Cube ({0})
+Leave the World Cube	Sair do World Cube
+World Cube	World Cube
+Arrows left	Setas restantes
+Every arrow you clear is gone for everyone. Free the pink one to win the cube.	Cada seta que você remove some para todos. Liberte a rosa para vencer o cubo.
+Reset camera, or find the last arrows	Recentrar a câmera ou achar as últimas setas
+Nobody has cleared an arrow on this cube yet. Be first.	Ninguém removeu setas deste cubo ainda. Comece você.
+{0} player on this cube	{0} jogador neste cubo
+{0} players on this cube	{0} jogadores neste cubo
+\s· most:\s	\s· mais setas:\s
+\s· #{0} was freed by {1}	\s· #{0} libertado por {1}
+You freed World Cube #{0}! Your name is on it for good.	Você libertou o World Cube #{0}! Seu nome fica nele para sempre.
+Someone just freed that one. Here's the new World Cube.	Alguém acabou de libertar esse. Aqui está o novo World Cube.
+World Cube #{0} was freed{1}. On to #{2}.	O World Cube #{0} foi libertado{1}. Agora, o #{2}.
+\sby {0}	\spor {0}
+That challenge link is broken	Esse link de desafio está quebrado
+That pack link is broken	Esse link de pacote está quebrado
+You already have a pack called {0}	Você já tem um pacote chamado {0}
+{0} is in your puzzle packs	{0} está nos seus pacotes de quebra-cabeças
+That's your own code	Esse é o seu próprio código
+Friend added. Turn on global rankings to see their runs.	Amigo adicionado. Ative o ranking global para ver as partidas.
+Friend added. They'll get your request once Cubit reaches the board.	Amigo adicionado. O pedido chega assim que o Cubit alcançar o ranking.
+No player has the code {0}. Check it with your friend.	Nenhum jogador tem o código {0}. Confira com seu amigo.
+You and {0} are friends now	Você e {0} agora são amigos
+Added {0} · they'll get a request to add you back	Você adicionou {0} · um pedido para adicionar você foi enviado
+Cubit reached {0} players! The {1} colourway is yours: You → Look	O Cubit chegou a {0} jogadores! A paleta {1} é sua: Você → Aparência
+Invite reward: +{0} hints and {1}. Thanks for bringing a friend!	Recompensa do convite: +{0} dicas e {1}. Valeu por trazer um amigo!
+a streak freeze	uma proteção de sequência
+{0} streak freezes	{0} proteções de sequência
+A Cubit puzzle pack for you: {0}, {1} cubes. {2}?pack={3}	Um pacote de quebra-cabeças do Cubit para você: {0}, {1} cubos. {2}?pack={3}
+Share {0}	Compartilhar {0}
+Cubit	Cubit
+Free the pink arrow	Liberte a seta rosa
+Building a {0}×{1} cube	Montando um cubo {0}×{1}
+LOADING	AGUARDE
+, selected	, selecionado
+, {0} friend request	, {0} pedido de amizade
+, {0} friend requests	, {0} pedidos de amizade
+Back	Voltar
+{0}, level {1}. Your stats, badges and settings	{0}, nível {1}. Suas estatísticas, emblemas e configurações
+LV {0}	LV {0}
+Preview of level {0}	Prévia do nível {0}
+Saved level	Nível salvo
+SAVED RUN	SALVO
+LEVEL %03d	NÍVEL %03d
+Continue	Continuar
+Play	Jogar
+{0} cube cleared	{0} cubo limpo
+{0} cubes cleared	{0} cubos limpos
+{0} arrows left	{0} setas restantes
+Building the cube…	Montando o cubo…
+{0} arrows	{0} setas
+par {0}	par {0}
+no lives	sem vidas
+{0} life	{0} vida
+{0} lives	{0} vidas
+Discard saved level	Descartar nível salvo
+Discard saved level?	Descartar o nível salvo?
+Its progress is lost.	O progresso dele será perdido.
+Keep it	Manter
+Discard	Descartar
+Mode: {0}	Modo: {0}
+, full clear	, limpeza total
+. {0}. Change it	. {0}. Mudar
+Mode	Modo
+\s· Full clear	\s· Limpeza total
+Change	Mudar
+Today	Hoje
+{0}-day streak	Sequência de {0}
+Daily cube #{0}	Cubo diário #{0}
+Done · next in {0}	Feito · próximo em {0}
+Streak ends in {0}	A sequência acaba em {0}
+One cube for everyone	Um cubo para todos
+Again	De novo
+Weekly challenge	Desafio semanal
+Done · resets Monday	Feito · renova na segunda
+16×16 · earns a streak freeze	16×16 · vale uma proteção de sequência
+Advent calendar	Calendário do Advento
+{0} series	Série de {0}
+Your {0} in Cubit	Seu {0} no Cubit
+Your year in numbers	Seu ano em números
+Your year is ready!	Seu ano está pronto!
+Today's goals	Metas de hoje
+All done · +{0} hint	Tudo feito · +{0} dica
+{0} of {1} · +{2} XP each	{0} de {1} · +{2} XP cada
+, done	, cumprida
+, {0} of {1}	, {0} de {1}
+, not done yet	, ainda não cumprida
+. Opens it	. Toque para abrir
+Done	Feito
+Win this for {0}	Só mais este até {0}
+{0} levels to {1}	{0} níveis até {1}
+Next star: {0}	Próxima estrela: {0}
+Next cube size: {0}	Próximo tamanho do cubo: {0}
+, {0} level away. It earns {1}. Opens cube sizes	, a {0} nível. Vale {1}. Abre os tamanhos do cubo
+, {0} levels away. It earns {1}. Opens cube sizes	, a {0} níveis. Vale {1}. Abre os tamanhos do cubo
+Cube sizes	Tamanhos do cubo
+The cube grows as you win, from {0}×{1} to {2}×{3}. A new size earns a hint, and the halfway and full sizes earn two and a streak freeze. At full size, every {4} levels earn a star.	O cubo cresce conforme você vence, de {0}×{1} a {2}×{3}. Cada novo tamanho vale uma dica; o do meio e o máximo valem duas e uma proteção de sequência. No tamanho máximo, cada {4} níveis valem uma estrela.
+Next: {0}, {1} level away, {2}	A seguir: {0}, a {1} nível, {2}
+Next: {0}, {1} levels away, {2}	A seguir: {0}, a {1} níveis, {2}
+Next star	Próxima estrela
+Next size	Próximo tamanho
+{0} level away · {1}	A {0} nível · {1}
+{0} levels away · {1}	A {0} níveis · {1}
+Play level {0}	Jogar nível {0}
+Levels and medals	Níveis e medalhas
+{0} gold · {1} silver · {2} bronze	{0} de ouro · {1} de prata · {2} de bronze
+Sizes	Tamanhos
+where it starts	o começo
+{0} by {1},\s	{0} por {1},\s
+levels {0} to {1}	níveis {0} a {1}
+from level {0}	a partir do nível {0}
+, you are here	, você está aqui
+, reached	, alcançado
+Levels {0}–{1}	Níveis {0}–{1}
+From level {0}	A partir do nível {0}
+You are here	Você está aqui
+Stars	Estrelas
+Stars start at {0}×{1}: one for every {2} levels you win there.	As estrelas começam em {0}×{1}: uma a cada {2} níveis vencidos ali.
+No stars yet. The first is {0} level away.	Nenhuma estrela ainda. A primeira está a {0} nível.
+No stars yet. The first is {0} levels away.	Nenhuma estrela ainda. A primeira está a {0} níveis.
+{0} star so far. Every fourth one earns two hints and a streak freeze.	{0} estrela até agora. Cada quarta estrela vale duas dicas e uma proteção de sequência.
+{0} stars so far. Every fourth one earns two hints and a streak freeze.	{0} estrelas até agora. Cada quarta estrela vale duas dicas e uma proteção de sequência.
+Levels	Níveis
+Every level you win keeps a medal: bronze for a win, silver for one without a bump, gold for one without a bump or a hint in par taps. Tap a level to play it again for a better one.	Cada nível vencido guarda uma medalha: bronze por vencer, prata por vencer sem batidas, ouro sem batidas, sem dica e nos toques do par. Toque em um nível para jogar de novo e melhorar a medalha.
+Win your first level and it shows up here.	Vença seu primeiro nível e ele aparece aqui.
+Gold	Ouro
+Silver	Prata
+Bronze	Bronze
+{0}×{1} · levels {2}–{3}	{0}×{1} · níveis {2}–{3}
+{0} of {1} gold	{0} de {1} de ouro
+Level {0},\s	Nível {0},\s
+gold medal	medalha de ouro
+silver medal	medalha de prata
+bronze medal	medalha de bronze
+. Plays it again	. Joga de novo
+This week: {0} of 7 daily cubes solved	Esta semana: {0} de 7 cubos diários resolvidos
+MTWTFSS	STQQSSD
+Explore	Explorar
+Together	Juntos
+One giant cube, cleared by everyone	Um cubo gigante, limpo por todos
+Join	Entrar
+Community cubes	Cubos da comunidade
+Made by players. Make your own too	Feitos por jogadores. Crie o seu também
+On your own	Solo
+Endless	Sem fim
+Cube after cube · best {0}	Cubo após cubo · recorde {0}
+Cube after cube, each a little bigger	Cubo após cubo, cada um um pouco maior
+Puzzle packs	Pacotes de quebra-cabeças
+{0} packs of picked cubes	{0} pacotes de cubos escolhidos
+\s· {0} done	\s· {0} completos
+Past dailies	Cubos passados
+{0} still open from the last 30 days	{0} em aberto nos últimos 30 dias
+All caught up	Tudo em dia
+Custom cube	Cubo livre
+Any size, from a name, or a level again	Qualquer tamanho, de um nome ou um nível de novo
+Help	Ajuda
+How to play	Como jogar
+The tutorial and every gesture	O tutorial e todos os gestos
+Dismiss	Dispensar
+New version	Nova versão
+Testers wanted	Procuram-se testadores
+Cubit needs testers to get onto Google Play: 15 people who keep it installed for 14 days. Got a minute? The link to join comes by email from {0}.	O Cubit precisa de testadores para entrar no Google Play: 15 pessoas que o mantenham instalado por 14 dias. Tem um minuto? O link para participar chega por e-mail de {0}.
+Help out	Ajudar
+Signed up to test?	Já se inscreveu no teste?
+The link to join the Google Play test comes by email from {0}. Not in your inbox? Look in spam. You only count as a tester once you've joined through that link.	O link para entrar no teste do Google Play chega por e-mail de {0}. Não está na caixa de entrada? Veja no spam. Você só conta como testador depois de entrar por esse link.
+How	Como
+You finished #{0} of {1} on yesterday's cube.	Você ficou em #{0} de {1} no cubo de ontem.
+{0} players solved yesterday's cube.	{0} jogadores resolveram o cubo de ontem.
+Yesterday	Ontem
+{0} Today's is waiting.	{0} O de hoje está esperando.
+Friends	Amigos
+{0} added you as a friend.	{0} adicionou você como amigo.
+\s{0} more in Ranks → Friends.	\sMais {0} em Ranking → Amigos.
+Add back	Adicionar
+How many lives and how much time you get. It applies to every cube you start.	Quantas vidas e quanto tempo você tem. Vale para todo cubo que você começar.
+×%.1f XP	×%.1f XP
+Win a level on Expert and Nightmare opens: every arrow runs a full lap of the cube before it leaves.	Vença um nível no Expert e o Pesadelo abre: cada seta dá uma volta inteira no cubo antes de sair.
+Goal	Objetivo
+Full clear	Limpeza total
+Clear every arrow, not just the way out. The pink one has to leave last.	Remova todas as setas, não só as do caminho. A rosa tem que sair por último.
+Tap an arrow and it slides off the cube, if nothing is in its way. Clear a way out for the pink one, then tap it to win.	Toque em uma seta e ela desliza para fora do cubo, se nada estiver no caminho. Abra caminho para a rosa e toque nela para vencer.
+Play the tutorial	Jogar o tutorial
+Lessons · the special arrows	Lições · as setas especiais
+\s· done	\s· feita
+Controls	Controles
+Tap an arrow	Toque em uma seta
+It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red.	Ela desliza para fora do cubo se a saída estiver livre. Se não, ela bate, e o que a parou brilha em vermelho.
+Hold an arrow	Segure uma seta
+Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap.	Mostra a saída dela sem tocar: verde quando está livre, vermelho quando há algo no caminho. Aparece através do cubo e fica enquanto você gira o cubo, até o próximo toque.
+Hold a wormhole	Segure um buraco de minhoca
+Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in.	Mostra o anel aonde ele leva, direto através do cubo. A seta sai desse anel na mesma direção em que entrou.
+Drag	Arraste
+Turns the cube. Let go mid-swipe and it coasts.	Gira o cubo. Solte no meio do gesto e ele continua girando.
+Pinch	Pinça
+Zooms in and out. Two fingers together move the cube around.	Aproxima e afasta. Dois dedos juntos movem o cubo.
+Double-tap beside the cube	Toque duplo ao lado do cubo
+Flips it round, so you see the three sides that were hidden.	Vira o cubo, para você ver os três lados que estavam escondidos.
+Two-finger tap	Toque com dois dedos
+In Zen and Clean: takes back your last move.	No Zen e no Clean: desfaz sua última jogada.
+The lamp button	O botão da lâmpada
+A hint: it lights an arrow that can leave and turns the cube to it. Hints are earned with every new cube size, by levelling up, with perfect runs, on daily cubes and by finishing the day's three goals.	Uma dica: acende uma seta que pode sair e gira o cubo até ela. Você ganha dicas a cada novo tamanho do cubo, ao subir de nível, com partidas perfeitas, nos cubos diários e ao cumprir as três metas do dia.
+The target button	O botão do alvo
+Resets the camera. With six arrows or fewer left, it turns the cube to them instead.	Recentra a câmera. Com seis setas ou menos, gira o cubo até elas.
+You → Look has a Grid: a dot on every empty cell, to follow an arrow's way to the edge. You → Accessibility has Careful taps: the first tap shows an arrow's way out, the second sends it.	Você → Aparência tem a Grade: um ponto em cada casa vazia, para seguir o caminho de uma seta até a borda. Você → Acessibilidade tem o Toque cuidadoso: o primeiro toque mostra a saída da seta, o segundo a envia.
+Ten picked cubes each, easiest first, with the pink arrow buried deep.	Dez cubos escolhidos em cada, do mais fácil ao mais difícil, com a seta rosa bem enterrada.
+{0}, {1} of {2} done. Play\s	{0}, {1} de {2} feitos. Jogar\s
+it again	de novo
+cube {0}	o cubo {0}
+All {0} done	Todos os {0} feitos
+{0} of {1} done	{0} de {1} feitos
+Share	Enviar
+Remove	Remover
+Remove {0}?	Remover {0}?
+Its cubes and progress go. You can open its link again to get it back.	Os cubos e o progresso dele somem. Abra o link de novo para recuperá-lo.
+Save any cube you've won into My pack from the win sheet, then share the pack as a link.	Salve qualquer cubo vencido em Meu pacote pela tela de vitória e compartilhe o pacote como link.
+Any cube you like. It doesn't move your level and earns 60% XP.	O cubo que você quiser. Não muda seu nível e rende 60% do XP.
+Pick a size	Escolha um tamanho
+Cube size	Tamanho do cubo
+Longest arrow	Seta mais longa
+Play a random cube	Jogar cubo aleatório
+From a name	De um nome
+Any name makes a cube: the same one for everyone who types it. Try yours, then dare a friend to beat you on it.	Todo nome gera um cubo: o mesmo para quem o digitar. Teste o seu e desafie um amigo a vencer você nele.
+A name, like {0}	Um nome, como {0}
+Type a name first	Digite um nome primeiro
+Can you clear the Cubit cube made from "{0}"? {1}?n={2}	Você consegue limpar o cubo do Cubit feito com “{0}”? {1}?n={2}
+Share this name cube	Compartilhar este cubo de nome
+A level again	Um nível de novo
+Any level you've reached, as free roam.	Qualquer nível que você já alcançou, em jogo livre.
+Level 1 to {0}	Nível 1 a {0}
+Pick a level from 1 to {0}	Escolha um nível de 1 a {0}
+Cube after cube, each a little bigger. Your lives carry over, and between cubes you pick a life, 15 seconds or a hint.	Cubo após cubo, cada um um pouco maior. Suas vidas continuam, e entre os cubos você escolhe uma vida, 15 segundos ou uma dica.
+{0} cube	{0} cubo
+{0} cubes	{0} cubos
+Can't reach the board ({0}).	Sem acesso ao ranking ({0}).
+Player LV {0}	Jogador LV {0}
+cube	cubo
+cubes	cubos
+Today's run · the same cubes for everyone	Partida de hoje · os mesmos cubos para todos
+Today's run again	Repetir partida de hoje
+Play today's run	Jogar partida de hoje
+Your best today: {0}.	Seu recorde hoje: {0}.
+A run of your own · random cubes	Uma partida só sua · cubos aleatórios
+New endless run	Nova partida sem fim
+Your best: {0}.	Seu recorde: {0}.
+With global rankings on (You → Rankings and privacy), today's board shows up here.	Com o ranking global ativado (Você → Ranking e privacidade), o ranking de hoje aparece aqui.
+Loading today's board…	Carregando o ranking de hoje…
+Nobody has played today's run yet. Be first.	Ninguém jogou a partida de hoje ainda. Comece você.
+Your {0}	Seu {0}
+Cubit Wrapped	Cubit Wrapped
+You were one of %,d players on the board. Thank you for playing!	Você esteve entre %,d jogadores no ranking. Valeu por jogar!
+Share my year	Compartilhar meu ano
+My {0}	Meu {0}
+Add me · {0}	Me adicione · {0}
+Share your year	Compartilhar seu ano
+Cube maker	Criador de cubos
+Pick the rules, reroll until you like it, then publish it for everyone or send it to a friend.	Escolha as regras, sorteie de novo até gostar e publique para todos ou envie a um amigo.
+Preview of your cube	Prévia do seu cubo
+Building…	Montando…
+{0}×{1}  ·  {2} arrows  ·  par {3}	{0}×{1}  ·  {2} setas  ·  par {3}
+\s ·  special arrows	\s ·  setas especiais
+Special arrows	Setas especiais
+Bombs, two-way arrows and wormholes.	Bombas, setas de mão dupla e buracos de minhoca.
+Reroll	Sortear
+Give it a title	Dê um título
+Play it	Jogar
+Publish to Community cubes	Publicar em Cubos da comunidade
+Give it a title first (2 letters or more)	Dê um título primeiro (2 letras ou mais)
+Publishing needs global rankings: You → Rankings and privacy	Para publicar, ative o ranking global: Você → Ranking e privacidade
+Now playtest {0}: clear it once and it goes live	Agora teste {0}: limpe uma vez e ele vai ao ar
+Before a cube goes live, you clear it once yourself: your playtest. Your time shows on its card.	Antes de ir ao ar, você mesmo limpa o cubo uma vez: é o seu teste. Seu tempo aparece no cartão dele.
+Send as a link	Enviar como link
+A cube for you	Um cubo para você
+I made a Cubit cube: {0}. Can you clear it?\n{1}?pack={2}	Fiz um cubo no Cubit: {0}. Consegue limpar?\n{1}?pack={2}
+Share your cube	Compartilhar seu cubo
+Cubes players made in the cube maker, each one cleared by its maker first. Tap one to play it, then say how hard it was.	Cubos feitos por jogadores no criador de cubos, cada um limpo antes pelo autor. Toque em um para jogar e depois diga como foi a dificuldade.
+Top	Top
+New	Novos
+Mine	Meus
+Loading…	Carregando…
+Make a cube	Criar um cubo
+Your cubes live on the board: turn on global rankings (You → Rankings and privacy) to publish.	Seus cubos ficam no ranking: ative o ranking global (Você → Ranking e privacidade) para publicar.
+Can't reach the board ({0}). Try again later.	Sem acesso ao ranking ({0}). Tente mais tarde.
+You haven't published a cube yet.	Você ainda não publicou nenhum cubo.
+No cubes yet. Make the first one!	Nenhum cubo ainda. Crie o primeiro!
+\s· page {0} of {1}	\s· página {0} de {1}
+Previous	Anterior
+More	Mais
+{0} by {1}, {2} by {3}, {4} likes	{0} por {1}, {2} por {3}, {4} curtidas
+, cleared	, limpo
+, needs your playtest	, falta seu teste
+★ Pick	★ Destaque
+by {0}	por {0}
+maker %d:%02d	autor %d:%02d
+feels {0} ({1})	parece {0} ({1})
+{0} cleared	limpo por {0}
+✓ you	✓ você
+Needs your playtest · tap to play it. It goes live once you clear it	Falta seu teste · toque para jogar. Vai ao ar quando você limpar
+Playtested · waiting for a moderator before it goes live	Testado · aguardando um moderador para ir ao ar
+Hidden after reports · a moderator will look	Oculto após denúncias · um moderador vai analisar
+Unlike	Descurtir
+Like	Curtir
+Likes need global rankings	Curtidas exigem o ranking global
+Remove {0}	Remover {0}
+Report {0}	Denunciar {0}
+It leaves Community cubes for everyone.	Ele sai de Cubos da comunidade para todos.
+Report {0}?	Denunciar {0}?
+If its title is rude or hurtful, it's hidden after a few reports until a moderator looks.	Se o título for grosseiro ou ofensivo, ele fica oculto após algumas denúncias até um moderador analisar.
+Cancel	Cancelar
+Report	Denunciar
+Thanks, reported	Valeu, denúncia enviada
+How hard was it?	Como foi a dificuldade?
+Easy	Fácil
+Just right	Na medida
+Hard	Difícil
+{0}, rate {1}	{0}, avaliar {1}
+Tap a day to play its cube. Past ones don't touch your streak.	Toque em um dia para jogar o cubo dele. Os passados não mexem na sua sequência.
+Earlier month	Mês anterior
+Later month	Mês seguinte
+solved on the day	resolvido no dia
+solved later	resolvido depois
+not solved, tap to play	não resolvido, toque para jogar
+not available	indisponível
+{0} solved this month	{0} resolvidos neste mês
+\s· {0} missed, still open	\s· {0} perdidos, ainda abertos
+\s· filled: on the day · ring: later	\s· cheio: no dia · anel: depois
+Stats	Estatísticas
+Cubes cleared	Cubos limpos
+Arrows cleared	Setas removidas
+Campaign level	Nível da campanha
+Full-size stars	Estrelas ganhas
+Monthly series finished	Séries mensais concluídas
+Days with all goals done	Dias com todas as metas
+Wins on par	Vitórias no par
+Best daily streak	Melhor sequência diária
+Daily cube · last five weeks	Cubo diário · últimas cinco semanas
+solved	resolvido
+not yet	ainda não
+not solved	não resolvido
+{0} daily cube solved	{0} cubo diário resolvido
+{0} daily cubes solved	{0} cubos diários resolvidos
+{0}-day streak (best {1})	sequência de {0} (recorde {1})
+{0} streak freeze	{0} proteção de sequência
+\s· best {0} on {1}	\s· melhor pontuação {0} em {1}
+By mode	Por modo
+Finish a level and your record shows up here.	Termine um nível e seu histórico aparece aqui.
+{0} won · {1} lost	Vitórias {0} · derrotas {1}
+best %d:%02d	recorde %d:%02d
+avg %d:%02d	média %d:%02d
+%.1f bumps a win	%.1f batidas por vitória
+Badges	Emblemas
+, you	, você
+. Has a profile	. Tem perfil
+{0} (you)	{0} (você)
+Profile	Perfil
+Dev	Dev
+Cubit's developer	Dev do Cubit
+Made Cubit	Fez o Cubit
+Add the developer	Adicionar dev do Cubit
+{0} made Cubit and would love to be your friend · {1}	{0} fez o Cubit e adoraria ter sua amizade · {1}
+Add	Adicionar
+Loading the profile…	Carregando o perfil…
+No profile	Sem perfil
+This player hasn't made a public profile, or switched it off.	Este jogador não criou um perfil público ou o desativou.
+Player LV {0} · {1} XP	Jogador LV {0} · {1} XP
+\s· since\s	\s· desde\s
+Ranked runs	Partidas ranqueadas
+Levels won	Níveis vencidos
+Daily cubes	Cubos diários
+Daily streak	Sequência diária
+Endless best	Recorde sem fim
+World Cubes cleared	World Cubes limpos
+World Cubes won	World Cubes vencidos
+Clean runs	Partidas Clean
+Best runs	Melhores partidas
+{0} · {1}×{2} · {3} arrows	{0} · {1}×{2} · {3} setas
+points	pontos
+Badges · {0}	Emblemas · {0}
+Developer	Dev
+Add as a friend	Adicionar como amigo
+Share this profile	Compartilhar este perfil
+{0} on Cubit: {1}?c={2}	{0} no Cubit: {1}?c={2}
+{0} of {1} badges. They live on this phone.	{0} de {1} emblemas. Eles ficam neste celular.
+, earned	, conquistado
+, locked	, bloqueado
+Open profile	Abrir perfil
+Best run · {0} points	Melhor partida · {0} pontos
+{0} has no runs on the board yet.	{0} ainda não tem partidas no ranking.
+Remove friend	Remover amigo
+You can add them again with their code.	Dá para adicionar de novo com o código.
+Keep	Manter
+Road to %,d	Rumo a %,d
+We made it! The {0} colourway is open for everyone.	Conseguimos! A paleta {0} está aberta para todos.
+At %,d players everyone unlocks the {0} colourway. Invite a friend and you both get 2 hints and a streak freeze.	Com %,d jogadores, todos desbloqueiam a paleta {0}. Convide um amigo e vocês dois ganham 2 dicas e uma proteção de sequência.
+Invite a friend	Convidar um amigo
+Play Cubit with me! It's a free puzzle game, no ads. Add my friend code {0} and we both get a reward: {1}?f={2}	Jogue Cubit comigo! É um jogo de quebra-cabeça grátis, sem anúncios. Adicione meu código de amigo {0} e nós dois ganhamos uma recompensa: {1}?f={2}
+Ranks	Ranking
+{0}, player level {1}, added you as a friend	{0}, jogador de nível {1}, adicionou você como amigo
+Player LV {0} · added you	Jogador LV {0} · adicionou você
+Ignore {0}	Ignorar {0}
+Your friend code {0}. Tap to copy	Seu código de amigo {0}. Toque para copiar
+Cubit friend code	Código de amigo do Cubit
+Friend code copied	Código de amigo copiado
+Your friend code · tap to copy	Seu código de amigo · toque para copiar
+Add me on Cubit: my friend code is {0}. {1}?f={2}	Me adicione no Cubit: meu código de amigo é {0}. {1}?f={2}
+Share your friend code	Compartilhar seu código de amigo
+Friends need global rankings. Turn them on to swap codes.	Amigos exigem o ranking global. Ative para trocar códigos.
+Couldn't get your friend code ({0}). Try again later.	Não deu para obter seu código de amigo ({0}). Tente mais tarde.
+Getting your friend code…	Obtendo seu código de amigo…
+Friend requests · {0}	Pedidos de amizade · {0}
+Friend's code, like AB12-CD34	Código do amigo, como AB12-CD34
+A friend code is 8 letters and digits, like AB12-CD34	O código de amigo tem 8 letras e dígitos, como AB12-CD34
+Already in your friends	Já está nos seus amigos
+Your friends	Seus amigos
+Loading your friends…	Carregando seus amigos…
+No friends yet. Share your code, or add theirs above.	Nenhum amigo ainda. Compartilhe seu código ou adicione o de alguém acima.
+Player LV {0} ·\s	Jogador LV {0} ·\s
+best {0} · {1}	recorde {0} · {1}
+no runs yet	sem partidas
+Not found: {0}. Check the code with your friend.	Não encontrado: {0}. Confira o código com seu amigo.
+This week	Esta semana
+Leagues need global rankings. Turn them on to join one.	Ligas exigem o ranking global. Ative para entrar em uma.
+Loading your league…	Carregando sua liga…
+{0} league · ends in {1}	Liga {0} · termina em {1}
+Ends in {0}	Termina em {0}
+Last week you finished #{0} of {1}.	Na semana passada você ficou em #{0} de {1}.
+{0} Promoted to {1}!	{0} Você subiu para {1}!
+the next league	a próxima liga
+{0} Down to {1}: win it back this week.	{0} Você caiu para {1}: recupere seu lugar nesta semana.
+the league below	a liga de baixo
+{0} You stay in {1}.	{0} Você continua em {1}.
+your league	sua liga
+League	Liga
+Earn XP in ranked runs this week. The top {0} of your group move up a league and the bottom {1} move down. Groups hold up to 20 players.	Ganhe XP em partidas ranqueadas nesta semana. Os {0} primeiros do seu grupo sobem de liga e os {1} últimos descem. Cada grupo tem até 20 jogadores.
+You're not in a group yet. Finish any ranked run this week to join one.	Você ainda não está em um grupo. Termine uma partida ranqueada nesta semana para entrar em um.
+↑ Promotion zone above	↑ Zona de promoção acima
+↓ Relegation zone below	↓ Zona de rebaixamento abaixo
+\s· {0} clean run	\s· {0} partida Clean
+\s· {0} clean runs	\s· {0} partidas Clean
+{0} XP	{0} XP
+Player LV {0} · this device	Jogador LV {0} · este aparelho
+Nobody has solved today's cube yet. Be first.	Ninguém resolveu o cubo de hoje ainda. Comece você.
+Nobody has finished this week's challenge yet.	Ninguém terminou o desafio desta semana ainda.
+No runs on the board yet. Clear a level to be first.	Nenhuma partida no ranking ainda. Vença um nível e saia na frente.
+The same cubes for everyone	Os mesmos cubos para todos
+\s· this device	\s· este aparelho
+Today's cube	Cubo de hoje
+Play it to get on the board	Jogue para entrar no ranking
+Daily cube · {0}	Cubo diário · {0}
+Weekly challenge · week of {0}	Desafio semanal · semana de {0}
+Global rankings are off. You're seeing this device only.	O ranking global está desativado. Você vê só este aparelho.
+Daily and weekly boards	Rankings diário e semanal
+The same cube for everyone. See where your taps and time land.	O mesmo cubo para todos. Veja onde ficam seus toques e seu tempo.
+Leagues and friends	Ligas e amigos
+A weekly league of 20 players, and friends to race as ghosts.	Uma liga semanal de 20 jogadores e amigos para disputar como fantasmas.
+The World Cube	O World Cube
+One giant cube every player clears together, live.	Um cubo gigante que todos os jogadores limpam juntos, ao vivo.
+Only your name, level and runs go to the board. No email, no account.	Só seu nome, nível e partidas vão para o ranking. Sem e-mail, sem conta.
+Turn on global rankings	Ativar o ranking global
+Loading the board…	Carregando o ranking…
+Cubit can't reach the internet. If you're online, the app's network access is probably off: on GrapheneOS, allow the Network permission for Cubit. Showing this device for now.	O Cubit não consegue acessar a internet. Se você está online, o acesso do app à rede deve estar desativado: no GrapheneOS, conceda a permissão Rede ao Cubit. Por enquanto, mostrando este aparelho.
+Open app permissions	Abrir permissões do app
+Retry	Tentar de novo
+Can't reach the board ({0}). Showing this device.	Sem acesso ao ranking ({0}). Mostrando este aparelho.
+Global board · top {0} of {1} players	Ranking global · top {0} de {1} jogadores
+Global board · {0} players	Ranking global · {0} jogadores
+Players	Jogadores
+Best	Melhores
+You	Você
+Player level {0}	Jogador LV {0}
+Rename	Renomear
+{0} / {1} XP to level {2}	{0} / {1} XP até o nível {2}
+Streak	Sequência
+Cubes	Cubos
+Hints	Dicas
+Wins, times and your daily calendar	Vitórias, tempos e seu calendário diário
+{0} of {1} earned	{0} de {1} conquistados
+Settings	Configurações
+Look	Aparência
+{0} colourway, arrows, grid	Paleta {0}, setas, grade
+Sound and touch	Som e toque
+Sound	Som
+music	música
+vibration	vibração
+{0} on	{0}: sim
+{0} off	{0}: não
+Language	Idioma
+\s· follows the phone	\s· segue o celular
+Daily reminder	Lembrete diário
+On ·\s	Ativado ·\s
+Off	Desativado
+Accessibility	Acessibilidade
+Stripe, left-handed, high contrast	Listra, canhoto, alto contraste
+Rankings and privacy	Ranking e privacidade
+Global rankings on	Ranking global ativado
+\s· public profile	\s· perfil público
+Rankings off · all stays on this phone	Ranking desativado · tudo fica neste celular
+Backup and reset	Backup e redefinição
+Move your progress to another phone	Leve seu progresso para outro celular
+About	Sobre
+Version {0}, what's new, links	Versão {0}, novidades, links
+Cubit {0} · by Tay März · MIT	Cubit {0} · por Tay März · MIT
+Cubit {0} by Tay März, taymaerz.de	Cubit {0} por Tay März, taymaerz.de
+{0} am	{0} AM
+noon	meio-dia
+{0} pm	{0} PM
+Your name	Seu nome
+Up to 16 characters. It's the name on the boards when global rankings are on.	Até 16 caracteres. É o nome nos rankings quando o ranking global está ativado.
+Save	Salvar
+Colourway	Paleta
+{0} colourway	Paleta {0}
+{0} colourway, locked. Opens for everyone when Cubit reaches {1} players.	Paleta {0}, bloqueada. Abre para todos quando o Cubit chegar a {1} jogadores.
+Road to {0}: {1} opens for everyone when Cubit has {2} players. Invite a friend from Ranks → Friends!	Rumo a {0}: {1} abre para todos quando o Cubit tiver {2} jogadores. Convide um amigo em Ranking → Amigos!
+{0} colourway, locked. Earn the {1} badge.	Paleta {0}, bloqueada. Conquiste o emblema {1}.
+Earn the "{0}" badge to unlock {1}: {2}	Conquiste o emblema “{0}” para desbloquear {1}: {2}
+Faded colourways open as you earn badges.	As paletas apagadas abrem conforme você conquista emblemas.
+Arrow colour	Cor das setas
+Colourway default	Padrão da paleta
+Arrow colour {0}	Cor das setas {0}
+Arrow weight	Espessura das setas
+Lines per side	Uma linha por lado
+Colour each face like a transit line so you always know which side you're on.	Pinta cada face como uma linha de metrô, para você sempre saber em que lado está.
+Side dots	Pontos nos lados
+Faint dice dots on each face. Opposite sides add up to seven.	Pontos de dado discretos em cada face. Lados opostos somam sete.
+Grid	Grade
+A faint dot on every empty cell, so an arrow's way to the edge is easy to follow.	Um ponto discreto em cada casa vazia, para seguir fácil o caminho de uma seta até a borda.
+Lighter effects	Efeitos leves
+Fewer shadows, sparks and pulses, so the game runs smoother on older phones.	Menos sombras, faíscas e pulsos, para o jogo rodar melhor em celulares antigos.
+Plain cubes	Cubos simples
+Just the arrows and the cube: no bombs, two-way arrows or wormholes. The World Cube stays as it is for everyone.	Só as setas e o cubo: sem bombas, setas de mão dupla nem buracos de minhoca. O World Cube continua igual para todos.
+Sound effects	Efeitos sonoros
+Swooshes, bumps, flap boards and the fanfare when the pink arrow gets out.	Deslizes, batidas, painéis de palhetas e a fanfarra quando a seta rosa sai.
+Music	Música
+A quiet loop under the menus and a slightly busier one while you play.	Um loop calmo nos menus e outro um pouco mais animado enquanto você joga.
+Music volume	Volume da música
+Vibration	Vibração
+Taps, slides, bumps and the win, felt as well as heard.	Toques, deslizes, batidas e a vitória, para sentir além de ouvir.
+Cubit speaks five languages. The names of other players, their cubes and the changelog stay as they were written.	O Cubit fala cinco idiomas. Os nomes de outros jogadores, os cubos deles e o registro de alterações ficam como foram escritos.
+Follow the phone	Seguir o celular
+One notification a day at the time you pick, only if today's cube isn't solved yet, with your streak if you have one. Nothing else, ever.	Uma notificação por dia na hora que você escolher, só se o cubo de hoje ainda não estiver resolvido, com sua sequência se houver. Nada mais, nunca.
+Remind me at	Horário do lembrete
+Remind me	Lembrar
+Your streak is {0} day right now.	Sua sequência está em {0} dia agora.
+Your streak is {0} days right now.	Sua sequência está em {0} dias agora.
+Mark the pink arrow	Marcar a seta rosa
+A stripe down the target, so it stands out without relying on colour.	Uma listra no alvo, para ele se destacar sem depender da cor.
+Left-handed	Modo canhoto
+Mirror the in-game controls: close on the right, the camera button on the left.	Espelha os controles do jogo: fechar à direita, o botão da câmera à esquerda.
+Careful taps	Toque cuidadoso
+The first tap on an arrow only shows its way out. Tap it again to send it, so a slip of the finger never costs a life.	O primeiro toque em uma seta só mostra a saída. Toque de novo para enviá-la, e um escorregão do dedo nunca custa uma vida.
+High contrast	Alto contraste
+The Contrast colourway: black and white, with line colours that stay distinct for colour-blind players.	A paleta Contraste: preto e branco, com cores de linha que continuam distintas para jogadores daltônicos.
+Arrow weight in Look goes up to 14 for small screens. Cubit also follows the system's font size and its Remove animations setting.	A Espessura das setas em Aparência vai até 14 para telas pequenas. O Cubit também segue o tamanho da fonte do sistema e a opção Remover animações.
+Cubit works fully offline: no account, no email, no ads, no trackers. What leaves this phone is what you switch on here.	O Cubit funciona totalmente offline: sem conta, sem e-mail, sem anúncios, sem rastreadores. Só sai deste celular o que você ativar aqui.
+Global rankings	Ranking global
+Post your name, level and runs to the shared Cubit board: daily boards, leagues, friends, community cubes and the World Cube.	Envia seu nome, nível e partidas ao ranking compartilhado do Cubit: rankings diários, ligas, amigos, cubos da comunidade e o World Cube.
+Public profile	Perfil público
+A page anyone with your link can see: name, level, badges, streak and best runs. Off takes it down.	Uma página que qualquer pessoa com seu link pode ver: nome, nível, emblemas, sequência e melhores partidas. Desativar tira a página do ar.
+Couldn't reach the board ({0}). Try the switch again later.	Sem acesso ao ranking ({0}). Tente a chave de novo mais tarde.
+Share my profile	Compartilhar meu perfil
+My Cubit profile: {0}?c={1}	Meu perfil no Cubit: {0}?c={1}
+Share your profile	Compartilhar seu perfil
+Couldn't reach the board ({0})	Sem acesso ao ranking ({0})
+Send crash reports	Enviar relatórios de falha
+If Cubit crashes, send what went wrong (app and Android version, phone model, the error), with nothing that identifies you. Only while global rankings are on.	Se o Cubit travar, envia o que deu errado (versão do app e do Android, modelo do celular, o erro), sem nada que identifique você. Só com o ranking global ativado.
+One thing asks the network by itself: a daily check for a new version. It sends nothing about you, and You → About switches it off.	Uma coisa usa a rede sozinha: a verificação diária de versão nova. Ela não envia nada sobre você, e Você → Sobre a desativa.
+Your data	Seus dados
+Privacy policy	Política de privacidade
+Delete my data from the board	Apagar meus dados do ranking
+Switching global rankings off stops anything new being sent. The delete page tells you how to have what's already on the board removed.	Desativar o ranking global impede novos envios. A página de exclusão explica como remover o que já está no ranking.
+A backup holds your progress, settings and your place on the board. Keep it private.	O backup guarda seu progresso, configurações e seu lugar no ranking. Não mostre a ninguém.
+Save a backup file	Salvar arquivo de backup
+Copy a backup code	Copiar código de backup
+Cubit backup	Backup do Cubit
+Backup code copied. Keep it private: it also moves your place on the board.	Código de backup copiado. Não mostre a ninguém: ele também leva seu lugar no ranking.
+Restore a backup	Restaurar um backup
+Start over	Recomeçar
+Reset progress	Zerar progresso
+Reset progress?	Zerar progresso?
+Your level, XP, hints, badges, streak and local scores will be wiped. Settings and your global board entry stay.	Seu nível, XP, dicas, emblemas, sequência e pontuações locais serão apagados. As configurações e sua entrada no ranking global ficam.
+Reset	Zerar
+Progress reset	Progresso zerado
+Version	Versão
+No ads, ever. Made by one person.	Sem anúncios, nunca. Feito por uma só pessoa.
+Check for updates	Buscar atualizações
+Checking {0}…	Consultando {0}…
+Couldn't reach {0}. Check your connection, or Cubit's Network permission.	Sem acesso ao {0}. Confira sua conexão ou a permissão Rede do Cubit.
+What's new	Novidades
+You're on the latest version.	Você está na versão mais recente.
+Check automatically	Verificar automaticamente
+Once a day, ask {0} for a newer version and show a small card on the Play screen.	Uma vez por dia, pergunta ao {0} se há versão mais nova e mostra um pequeno cartão na tela Jogar.
+What's new in {0}	Novidades da {0}
+Website	Site
+Made by Tay März	Feito por Tay März
+Add {0} as a friend	Adicionar {0} como amigo
+Source code and licences	Código-fonte e licenças
+Changelog	Registro de alterações
+Cubit on F-Droid	Cubit no F-Droid
+This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.	Esta é a versão clone ({0}). Ela guarda um progresso próprio ao lado de outro Cubit neste celular; Backup e redefinição leva o progresso de um para o outro.
+Support Cubit	Apoie o Cubit
+Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running.	O Cubit é grátis e sem anúncios. Se você gosta dele, pode contribuir. Isso mantém o servidor do ranking no ar.
+Sponsors	Patrocinar
+Everything on this phone (progress, settings and your place on the board) is replaced by the backup.	Tudo neste celular (progresso, configurações e seu lugar no ranking) é substituído pelo backup.
+Open a backup file	Abrir arquivo de backup
+Or paste a backup code	Ou cole um código de backup
+Paste the code ({0}…)	Cole o código ({0}…)
+Restore from the code	Restaurar pelo código
+Restored	Restaurado
+That backup file stops part-way. Save a new one on the old phone.	Esse arquivo de backup está incompleto. Salve um novo no celular antigo.
+That code stops part-way: only {0} characters of it came through. Copy all of it again, or use a backup file.	Esse código está incompleto: só chegaram {0} caracteres. Copie tudo de novo ou use um arquivo de backup.
+That file isn't a Cubit backup. Use a file made with Save a backup file.	Esse arquivo não é um backup do Cubit. Use um arquivo feito com Salvar arquivo de backup.
+That code doesn't read. Copy it again, all of it, or use a backup file.	Não deu para ler esse código. Copie de novo, inteiro, ou use um arquivo de backup.
+Cubit backup {0}.txt	Backup do Cubit {0}.txt
+No file app to save to here. Copy a backup code instead.	Não há app de arquivos para salvar aqui. Copie um código de backup.
+No file app to open from here. Paste the code instead.	Não há app de arquivos para abrir aqui. Cole o código.
+Backup saved. Keep it private: it also moves your place on the board.	Backup salvo. Não mostre a ninguém: ele também leva seu lugar no ranking.
+Couldn't save the backup there. Try another place.	Não deu para salvar o backup ali. Tente outro lugar.
+Couldn't open that file.	Não deu para abrir esse arquivo.
+Cubit {0}	Cubit {0}
+In {0}	Na {0}
+Got it	Entendi
+Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	O Cubit é feito por uma só pessoa e continua grátis, sem anúncios. Se ele alegra seu dia, um café mantém o ranking no ar.
+Check again	Verificar de novo
+What should we call you?	Como podemos chamar você?
+Join the global rankings?	Entrar no ranking global?
+Daily boards, a weekly league, friends and the World Cube. Your name, level and runs go to the shared Cubit board. No account, no email, and you can switch it off any time under You.	Rankings diários, uma liga semanal, amigos e o World Cube. Seu nome, nível e partidas vão para o ranking compartilhado do Cubit. Sem conta, sem e-mail, e dá para desativar quando quiser em Você.
+Join rankings	Entrar no ranking
+Play offline	Jogar offline
+WELCOME	OLÁ
+Clean mode	Modo Clean
+Score	Pontuação
+Time	Tempo
+Cube	Cubo
+Mistakes	Erros
+Powerups	Power-ups
+Perfect run	Partida perfeita
+This run was saved before Cubit kept run details.	Esta partida foi salva antes de o Cubit guardar detalhes das partidas.
+Watch replay	Ver replay
+No replay for this run. Runs keep their taps from this version on.	Sem replay para esta partida. As partidas guardam os toques a partir desta versão.
+{0}'s profile	Perfil de {0}
+Close	Fechar
+Close replay	Fechar replay
+Replay	Replay
+Share as a clip	Compartilhar como clipe
+A solve in Cubit · {0}\n{1}	Uma solução no Cubit · {0}\n{1}
+Watch again	Ver de novo
+Replay position	Posição do replay
+Pause	Pausar
+PLAY	PLAY
+PAUSE	PAUSAR
+%02d:%02d · %d arrows	%02d:%02d · %d setas
+Cubit daily #{0}	Cubit diário #{0}
+Cubit weekly #{0}	Cubit semanal #{0}
+Cubit · {0}	Cubit · {0}
+Cubit run	Partida de Cubit
+Share your run	Compartilhar sua partida
+Making the clip…	Criando o clipe…
+Couldn't make the clip	Não deu para criar o clipe
+Cubit solve	Solução de Cubit
+Share the clip	Compartilhar o clipe
+Unwrapping door {0}…	Abrindo a porta {0}…
+One cube a day from 1 to 24 December, picked by Cubit from 8 it built for each door: the one with the pink arrow buried deepest. Missed doors stay open until 6 January. Open all 24 for a badge and the Holly colourway.	Um cubo por dia de 1 a 24 de dezembro, escolhido pelo Cubit entre 8 que ele montou para cada porta: o que tem a seta rosa mais enterrada. As portas perdidas ficam abertas até 6 de janeiro. Abra as 24 para ganhar um emblema e a paleta Azevinho.
+Door {0},\s	Porta {0},\s
+done	feito
+open	em aberto
+opens on {0} December	abre em {0} de dezembro
+DONE	FEITO
+OPEN	ABERTA
+{0} DEC	{0} DEZ
+{0}. {1} Ten cubes, a new one every three days, the same for everyone. Finish all ten this month for the {2} stamp, two hints and a streak freeze.	{0}. {1} Dez cubos, um novo a cada três dias, iguais para todos. Termine os dez neste mês para ganhar o selo de {2}, duas dicas e uma proteção de sequência.
+Cube {0}, {1} by {2},\s	Cubo {0}, {1} por {2},\s
+opens on {0} {1}	abre em {0} de {1}
+Stamps	Selos
+No stamps yet. A finished month earns one, and the first earns the Full set badge.	Nenhum selo ainda. Um mês concluído vale um, e o primeiro vale o emblema Coleção completa.
+{0} month finished so far.	{0} mês concluído até agora.
+{0} months finished so far.	{0} meses concluídos até agora.
+Starting your endless run…	Iniciando sua partida sem fim…
+Pick one for cube {0}	Escolha um para o cubo {0}
+It lasts for the next cube only, except the hint, which you keep.	Vale só para o próximo cubo, menos a dica, que fica com você.
++1 life ({0} in all)	+1 vida ({0} no total)
++15 seconds on the clock	+15 segundos no relógio
++1 hint (you have {0})	+1 dica (você tem {0})
+Leave this level?	Sair deste nível?
+Save it and pick up where you left off from the Play screen.	Salve e continue de onde parou pela tela Jogar.
+Keep playing	Continuar jogando
+Save and leave	Salvar e sair
+Quit level	Abandonar nível
+Replace your saved level?	Substituir o nível salvo?
+{0} is saved. Starting {1} throws it away.	Jogo salvo: {0}. Iniciar {1} descarta esse jogo.
+A level	um nível
+Continue saved level	Continuar nível salvo
+Start {0}	Iniciar {0}
+Leave level	Sair do nível
+Lesson	Lição
+Challenge	Desafio
+Advent	Advento
+Series	Série
+Daily	Diário
+Weekly	Semanal
+Free roam	Jogo livre
+Level	Nível
+Time left	Restante
+Use a hint	Usar uma dica
+Lives	Vidas
+Zen · no lives	Zen · sem vidas
+Clear all · pink last	Limpe tudo · rosa no fim
+Left	Setas
+Take back the last move	Desfazer a última jogada
+Twist a face: then tap the face to turn its arrowheads	Girar uma face: depois toque na face para girar as pontas das setas
+Tap a face to twist its arrowheads	Toque em uma face para girar as pontas das setas
+Arrows slide forward along their path. Tap one whose way to the edge is clear.	As setas deslizam para a frente pelo seu trajeto. Toque em uma com caminho livre até a borda.
+Your best	Seu recorde
+New arrows	Novas setas
+An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each.	Um núcleo laranja é uma bomba: ela leva junto as setas que encostam nela.\n\nDuas pontas: a seta pode sair por qualquer lado.\n\nUm anel colorido é um buraco de minhoca: a seta que chega nele mergulha direto através do cubo e sai pelo anel da mesma cor no lado oposto, ainda na mesma direção.\n\nSegure uma seta para ver a saída inteira, inclusive através do cubo. Segure um anel para ver aonde ele leva.\n\nExplorar → Como jogar tem uma lição curta para cada uma.
+Time's up	Tempo esgotado
+{0} freed it at %d:%02d	{0} terminou em %d:%02d
+Ghost: your best	Fantasma: seu recorde
+Ghost: {0}	Fantasma: {0}
+Use a hint. You have {0}	Usar uma dica. Você tem {0}
+No hints left. You earn them by levelling up, with perfect runs and on daily cubes.	Acabaram as dicas. Você ganha mais ao subir de nível, com partidas perfeitas e nos cubos diários.
+Now find the pink arrow. Clear its way out and tap it to win.	Agora ache a seta rosa. Abra a saída dela e toque nela para vencer.
+That's it. Keep clearing. Drag to turn the cube, pinch to zoom.	Isso mesmo. Continue removendo. Arraste para girar o cubo, faça pinça para dar zoom.
+Combo {0}	Combo {0}
+Chain reaction · {0} bombs, {1} arrows	Reação em cadeia · {0} bombas, {1} setas
+Nothing to take back	Nada para desfazer
+That one's blocked. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Essa está bloqueada. Segure uma seta para ver a saída antes de tocar: verde é livre, vermelho é bloqueada.
+That one's blocked: something sits in its path, so it bounces back. Hold an arrow to see its way out before you tap: green is clear, red is blocked.	Essa está bloqueada: há algo no caminho, então ela bate e volta. Segure uma seta para ver a saída antes de tocar: verde é livre, vermelho é bloqueada.
+Out of lives	Sem vidas
+Lesson done	Lição concluída
+Hint earned · you hold {0}	Dica ganha · você tem {0}
+Next: {0}	A seguir: {0}
+You've got it	Você pegou o jeito
+Free the pink arrow to win. Bumps cost lives, and the timer depends on the mode.	Liberte a seta rosa para vencer. Batidas custam vidas, e o cronômetro depende do modo.
+Stuck? The lamp button by the clock is a hint: it lights an arrow that can leave.	Travou? O botão da lâmpada ao lado do relógio é uma dica: acende uma seta que pode sair.
+Not sure an arrow can leave? Hold it to see its way out. Explore → How to play lists every gesture.	Na dúvida se uma seta pode sair? Segure-a para ver a saída. Explorar → Como jogar lista todos os gestos.
+Taps / par	Toques / par
+Global rank	Posição global
+Plus {0} XP. Player level {1}, {2} XP to the next level	Mais {0} XP. Nível de jogador {1}, faltam {2} XP para o próximo nível
++{0} XP	+{0} XP
+\s· perfect run	\s· partida perfeita
+Level up · LV {0}	Subiu de nível · LV {0}
+LV {0} · {1} XP to go	LV {0} · faltam {1} XP
+Gold medal	Medalha de ouro
+Silver medal · gold takes {0} tap and no hint	Medalha de prata · o ouro pede {0} toque e nenhuma dica
+Silver medal · gold takes {0} taps and no hint	Medalha de prata · o ouro pede {0} toques e nenhuma dica
+Bronze medal · silver takes a win without a bump	Medalha de bronze · a prata pede vencer sem batidas
+Badge earned · {0}	Emblema conquistado · {0}
+\s· unlocks the {0} colourway	\s· desbloqueia a paleta {0}
+Daily streak · {0} day	Sequência diária · {0} dia
+Daily streak · {0} days	Sequência diária · {0} dias
+\s· a streak freeze covered {0} missed day	\s· uma proteção de sequência cobriu {0} dia perdido
+\s· a streak freeze covered {0} missed days	\s· uma proteção de sequência cobriu {0} dias perdidos
+\s· next cube in {0}	\s· próximo cubo em {0}
+Level up · you're now LV {0} · +{1} hint	Subiu de nível · agora você é LV {0} · +{1} dica
+Streak freeze earned · it covers one missed daily cube (you hold {0})	Proteção de sequência ganha · cobre um cubo diário perdido (você tem {0})
+Daily endless	Sem fim diário
+\s· {0} cube cleared · your best is {1}	\s· {0} cubo limpo · seu recorde é {1}
+\s· {0} cubes cleared · your best is {1}	\s· {0} cubos limpos · seu recorde é {1}
+\s· {0} life carry over	\s· {0} vida segue com você
+\s· {0} lives carry over	\s· {0} vidas seguem com você
+Community cubes count with global rankings on	Cubos da comunidade contam com o ranking global ativado
+Playtest done · {0} goes live once the board checks your run	Teste concluído · {0} vai ao ar quando o ranking verificar sua partida
+\s(not on Nightmare: play it on another mode)	\s(no Pesadelo não: jogue em outro modo)
+Say how hard {0} was in Community cubes	Diga como foi a dificuldade de {0} em Cubos da comunidade
+Advent · {0} of {1} doors done	Advento · {0} de {1} portas feitas
+Series finished · the {0} stamp, 2 hints and a streak freeze	Série concluída · selo de {0}, 2 dicas e uma proteção de sequência
+Series · {0} of {1} cubes done	Série · {0} de {1} cubos feitos
+Marked solved in Past dailies	Marcado como resolvido em Cubos passados
+Your best daily score yet	Sua melhor pontuação diária até agora
+Your best run was faster	Sua melhor partida foi mais rápida
+Faster than your best run	Mais rápido que sua melhor partida
+{0} was faster this time	{0} levou menos tempo desta vez
+You beat {0}'s run	Você venceu a partida de {0}
+{0} mistake · a run without one earns 25% more XP	{0} erro · uma partida sem erros rende 25% mais XP
+{0} mistakes · a run without one earns 25% more XP	{0} erros · uma partida sem erros rende 25% mais XP
++{0} hint for a perfect daily	+{0} dica por um diário perfeito
++{0} hint for the daily cube	+{0} dica pelo cubo diário
++{0} hint for a perfect run	+{0} dica por uma partida perfeita
+Under par by {0} · a bomb cleared the way	{0} abaixo do par · uma bomba abriu o caminho
+On par · a well-placed bomb can beat it	No par · uma bomba bem colocada pode superá-lo
+On par · nobody can do it in fewer taps	No par · ninguém consegue com menos toques
+Best combo ×{0}	Melhor combo ×{0}
+One more win for {0}	Mais uma vitória até {0}
++{0} hint	+{0} dica
++{0} hints	+{0} dicas
+\sand a streak freeze	\se uma proteção de sequência
+{0} earned	{0} conquistada
+The cube grows to {0}	O cubo cresce para {0}
+Star earned	Estrela conquistada
+Full size	Tamanho máximo
+The cube grows	O cubo cresce
+{0} more levels at {1}×{2}	Mais {0} níveis em {1}×{2}
+From the next level	A partir do próximo nível
+Next cube	Próximo cubo
+Your cubes	Seus cubos
+Next in {0}	Seguir em {0}
+Another cube	Outro cubo
+Next level	Próximo nível
+Step up to Normal · ×{0} XP	Subir para o Normal · ×{0} XP
+Normal from the next level: 3 lives and a relaxed timer. Mode on the Play screen changes it back.	Normal a partir do próximo nível: 3 vidas e um cronômetro tranquilo. Para voltar, use Modo na tela Jogar.
+Today's cube · {0}-day streak	Cubo de hoje · sequência de {0}
+Play today's cube	Jogar o cubo de hoje
+Remind me tomorrow	Lembrar amanhã
+One reminder a day at {0}, only if the cube isn't solved. You → Daily reminder changes it.	Um lembrete por dia ({0}), só se o cubo não estiver resolvido. Mude em Você → Lembrete diário.
+My solve in Cubit · {0}\n{1}	Minha solução no Cubit · {0}\n{1}
+Save cube to {0}	Salvar cubo em {0}
+Saved to {0} in Explore → Puzzle packs	Salvo em {0}, em Explorar → Pacotes de quebra-cabeças
+Cube {0} cleared	Cubo {0} limpo
+Cube cleared	Cubo limpo
+Pink arrow freed	Seta rosa libertada
+20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	20 níveis vencidos! O Cubit é grátis e sem anúncios; se você está gostando, um café no Ko-fi ajuda →
+HELD	PEND
+Cleared	Removidas
+Endless over	Fim da partida
+{0} on cube {1}.	{0} no cubo {1}.
+Your best endless run yet	Sua melhor partida sem fim até agora
+Your best: {0} cube	Seu recorde: {0} cubo
+Your best: {0} cubes	Seu recorde: {0} cubos
+Try today's again	A de hoje de novo
+The cube isn't clear yet.	O cubo ainda não está limpo.
+The pink arrow is still stuck.	A seta rosa continua presa.
+\sAn easier mode gives more lives and time.	\sUm modo mais fácil dá mais vidas e tempo.
+Try again	Tentar de novo
+Change mode	Mudar modo
+Goal done ·\s	Meta cumprida ·\s
+Goals done ·\s	Metas cumpridas ·\s
+\s· +{0} XP	\s· +{0} XP
+\s· all three today: +{0} hint	\s· as três de hoje: +{0} dica
+Menu	Menu
+Zen	Zen
+No lives · no timer	Sem vidas · sem cronômetro
+5 lives · no timer	5 vidas · sem cronômetro
+Normal	Normal
+3 lives · relaxed timer	3 vidas · cronômetro tranquilo
+3 lives · tight timer	3 vidas · cronômetro apertado
+Expert	Expert
+1 life · brutal timer	1 vida · cronômetro brutal
+Clean	Clean
+Just the cube · no lives · no timer	Só o cubo · sem vidas · sem cronômetro
+Nightmare	Pesadelo
+Arrows lap the whole cube before leaving · 1 life · no help	As setas dão a volta no cubo antes de sair · 1 vida · sem ajuda
+Twist	Twist
+Twist a face to turn its arrowheads · 3 lives · relaxed timer	Gire uma face para girar as pontas das setas · 3 vidas · cronômetro tranquilo
+Scan	Varredura
+Shield	Escudo
+Freeze	Congelar
+Spare life	Vida extra
+Undo	Desfazer
+Pocket	De bolso
+Tiny 5×5 cubes with the pink arrow at the very bottom.	Cubos minúsculos 5×5 com a seta rosa bem no fundo.
+Needlework	Bordado
+Short, stubby arrows packed tight on 9×9 faces.	Setas curtinhas e bem apertadas em faces 9×9.
+Long lines	Linhas longas
+Few arrows, all of them long and winding round the cube.	Poucas setas, todas longas e serpenteando pelo cubo.
+Monster	Monstro
+18×18 faces. The last one has 63 arrows in the pink one's way.	Faces 18×18. O último tem 63 setas no caminho da rosa.
+First train out	Primeiro trem
+Win your first level.	Vença seu primeiro nível.
+Regular	Passageiro frequente
+Win 10 levels.	Vença 10 níveis.
+Season ticket	Passe anual
+Win 100 levels.	Vença 100 níveis.
+Spotless	Impecável
+Win without a single bump.	Vença sem nenhuma batida.
+Signal master	Mestre dos sinais
+A perfect run on Expert.	Uma partida perfeita no Expert.
+Night shift	Turno da noite
+Win a level on Nightmare.	Vença um nível no Pesadelo.
+Rush hour	Hora do rush
+Clear 100 arrows in total.	Remova 100 setas no total.
+Terminus	Terminal
+Clear 1,000 arrows in total.	Remova 1.000 setas no total.
+Express	Expresso
+Win with 20 or more arrows cleared in under 30 seconds.	Vença com 20 ou mais setas removidas em menos de 30 segundos.
+Purist	Purista
+Win 10 levels in a row without a hint.	Vença 10 níveis seguidos sem dica.
+Quiet carriage	Vagão silencioso
+Win 10 runs in Clean mode.	Vença 10 partidas no modo Clean.
+Commuter	Viagem diária
+Solve a daily cube.	Resolva um cubo diário.
+On fire	Pegando fogo
+Solve the daily cube 7 days in a row.	Resolva o cubo diário 7 dias seguidos.
+Grand central	Estação central
+Win on a 14×14 cube or bigger.	Vença em um cubo 14×14 ou maior.
+Long haul	Longa distância
+Reach player level 25.	Chegue ao nível de jogador 25.
+On par	No par
+Win in par or fewer taps.	Vença com o par ou menos toques.
+Weekender	Fim de semana
+Finish a weekly challenge.	Termine um desafio semanal.
+Collector	Colecionador
+Finish every level in a puzzle pack.	Termine todos os níveis de um pacote de quebra-cabeças.
+Demolition	Demolição
+Clear 10 arrows with one bomb.	Remova 10 setas com uma bomba.
+Chain reaction	Reação em cadeia
+Set off 3 bombs in one chain.	Detone 3 bombas em uma cadeia.
+End of the line	Fim da linha
+Clear 10 cubes in one endless run.	Limpe 10 cubos em uma partida sem fim.
+Every day this month	Mês inteiro
+Solve every daily cube of a month, on the day or from the archive.	Resolva todos os cubos diários de um mês, no dia ou pelo arquivo.
+Open all 24 doors of an advent calendar.	Abra as 24 portas de um calendário do Advento.
+Full set	Coleção completa
+Finish all ten cubes of a monthly series.	Termine os dez cubos de uma série mensal.
+First class	Primeira classe
+Hold 10 gold medals on campaign levels.	Tenha 10 medalhas de ouro em níveis da campanha.
+Signal	Sinal
+Platform	Plataforma
+Metro	Metrô
+Night line	Linha noturna
+Daylight	Luz do dia
+Arcade	Arcade
+Candy	Doce
+Lavender	Lavanda
+Ocean	Oceano
+Sunset	Pôr do sol
+Forest	Floresta
+Mono	Mono
+Contrast	Contraste
+Holly	Azevinho
+Cubes you saved from the win sheet.	Cubos que você salvou na tela de vitória.
+My pack	Meu pacote
+Your {0}-day streak ends tonight	Sua sequência de {0} acaba hoje à noite
+Keep your {0}-day streak going	Mantenha sua sequência de {0}
+Today's daily cube is ready	O cubo diário de hoje está pronto
+Advent door {0} is open too.	A porta {0} do Advento também está aberta.
+One cube, the same for everyone. A minute or two.	Um cubo, o mesmo para todos. Um ou dois minutos.
+All {0} done · stamp earned	Os {0} feitos · selo conquistado
+Cube {0} done · more to come	Cubo {0} feito · vem mais por aí
+Cube {0} is open	Cubo {0} aberto
+{0} cube to catch up	{0} cubo em atraso
+{0} cubes to catch up	{0} cubos em atraso
+Short hops	Saltos curtos
+Short, stubby arrows, packed tight.	Setas curtinhas, bem apertadas.
+Few arrows, each one winding half round the cube.	Poucas setas, cada uma dando meia volta no cubo.
+Full house	Casa cheia
+Bombs, two-way arrows and wormholes from the first cube on.	Bombas, setas de mão dupla e buracos de minhoca desde o primeiro cubo.
+Pocket cubes	Cubos de bolso
+Small cubes with the pink arrow buried deep.	Cubos pequenos com a seta rosa bem enterrada.
+Giants	Gigantes
+Big cubes. Take your time.	Cubos grandes. Vá com calma.
+January	janeiro
+February	fevereiro
+March	março
+April	abril
+May	maio
+June	junho
+July	julho
+August	agosto
+September	setembro
+October	outubro
+November	novembro
+December	dezembro
+Daily cube	Cubo diário
+Daily cube · solved today	Cubo diário · resolvido hoje
+just now	agora mesmo
+{0} min ago	há {0} min
+{0} h ago	há {0} h
+yesterday	ontem
+{0} days ago	há {0} dias
+reached LV {0}	chegou ao LV {0}
+cleared {0}	resolveu {0}
+a cube	um cubo
+\sin %d:%02d	\sem %d:%02d
+\s· %,d pts	\s· %,d pts
+easy	fácil
+just right	na medida
+hard	difícil
+day streak	sequência
+Daily done ✓	Diário feito ✓
+Advent door {0} is still open.	A porta {0} do Advento continua aberta.
+See you tomorrow for the next cube.	Até amanhã, no próximo cubo.
+Daily cube waiting	Cubo diário à espera
+Solve it to make it {0} days.	Resolva para chegar a {0} dias.
+\sDoor {0} too.	\sA porta {0} também.
+Today's daily cube	Cubo diário de hoje
+And advent door {0}. Tap to play.	E a porta {0} do Advento. Toque para jogar.
+Same cube for everyone. Tap to play.	O mesmo cubo para todos. Toque para jogar.
+Arrows freed	Setas libertadas
+Best streak	Melhor sequência
+{0} days	{0} dias
+Player level	Nível de jogador
+Favourite mode	Modo favorito
+Fastest win	Vitória mais rápida
+Top score	Maior pontuação
+Endless record	Recorde sem fim
+Advent doors	Portas do Advento
+{0} of {1}	{0} de {1}
+Time solving	Tempo resolvendo
+%dh %02dm	%dh %02dmin
+{0} min	{0} min
+My {0} in Cubit 🟪 {1} cubes cleared,\s	Meu {0} no Cubit 🟪 {1} cubos limpos,\s
+{0} arrows freed	{0} setas libertadas
+, best streak {0} days 🔥	, melhor sequência de {0} dias 🔥
+. What was yours?\n#CubitWrapped\n{0}	. E o seu, como foi?\n#CubitWrapped\n{0}
+Update	Atualizar
+A new version of Cubit is on Google Play.	Há uma versão nova do Cubit no Google Play.
+A new version is on Google Play. It installs over this one and keeps your progress.	Há uma versão nova no Google Play. Ela é instalada por cima desta e mantém seu progresso.
+full clear	limpeza total
+Playtest	Teste
+Community	Comunidade
+Your cube	Seu cubo
+Platinum	Platina
+Diamond	Diamante
