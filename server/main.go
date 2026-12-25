@@ -616,19 +616,20 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 		Banned *bool
 		Name   *string
 		Dev    *bool
-		// A credit by hand, for what a bug cost a player: the server has nothing to check it against, so it is the
-		// admin's word. EndlessBest only ever raises the best; AddXP and AddRuns add to the totals.
+		// A correction by hand: what a bug cost a player, or what they shouldn't have. The server has nothing to check
+		// it against, so it is the admin's word. EndlessBest is set as given, up or down; AddXP and AddRuns are added
+		// to the totals, or taken off when negative (never below zero).
 		EndlessBest, AddXP, AddRuns *int
 	}
 	if !decode(w, r, 512, &b) {
 		return
 	}
 	for _, v := range []struct {
-		n   *int
-		max int
-	}{{b.EndlessBest, 100_000}, {b.AddXP, 10_000_000}, {b.AddRuns, 100_000}} {
-		if v.n != nil && (*v.n < 1 || *v.n > v.max) {
-			fail(w, http.StatusBadRequest, "bad credit")
+		n        *int
+		min, max int
+	}{{b.EndlessBest, 0, 100_000}, {b.AddXP, -10_000_000, 10_000_000}, {b.AddRuns, -100_000, 100_000}} {
+		if v.n != nil && (*v.n < v.min || *v.n > v.max) {
+			fail(w, http.StatusBadRequest, "bad adjustment")
 			return
 		}
 	}
@@ -655,15 +656,21 @@ func (a *App) adminDevice(w http.ResponseWriter, r *http.Request) {
 	}
 	if b.EndlessBest != nil || b.AddXP != nil || b.AddRuns != nil {
 		if b.EndlessBest != nil {
-			d.EndlessBest = max(d.EndlessBest, *b.EndlessBest)
+			d.EndlessBest = *b.EndlessBest
+			// An open run already past the new best would put it straight back with its next cube.
+			for _, e := range a.store.db.Endless {
+				if e.Device == r.PathValue("id") && e.Day == 0 && e.Cleared > d.EndlessBest {
+					e.Held = true
+				}
+			}
 		}
 		if b.AddXP != nil {
-			d.XP += *b.AddXP
+			d.XP = max(0, d.XP+*b.AddXP)
 		}
 		if b.AddRuns != nil {
-			d.Runs += *b.AddRuns
+			d.Runs = max(0, d.Runs+*b.AddRuns)
 		}
-		log.Printf("admin: credit for %s: endless best %d, %d XP, %d runs", r.PathValue("id")[:min(8, len(r.PathValue("id")))], d.EndlessBest, d.XP, d.Runs)
+		log.Printf("admin: adjusted %s: endless best %d, %d XP, %d runs", r.PathValue("id")[:min(8, len(r.PathValue("id")))], d.EndlessBest, d.XP, d.Runs)
 	}
 	a.store.markDirty()
 	send(w, http.StatusOK, map[string]any{"name": d.Name, "banned": d.Banned, "dev": d.Dev, "endlessBest": d.EndlessBest, "xp": d.XP, "runs": d.Runs})

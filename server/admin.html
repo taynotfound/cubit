@@ -1479,16 +1479,18 @@ function copyCodeButton(p) {
   }, icon("copy", 13)) : null;
 }
 
-// "endless=1001 xp=150000 runs=800" → the body for a credit, or null when a word isn't one of those three or a
-// number is missing or out of range. The server checks the same limits.
-function parseCredit(text) {
-  const keys = { endless: ["endlessBest", 100000], xp: ["addXP", 10000000], runs: ["addRuns", 100000] };
+// "endless=1001 xp=-5000 runs=+20" → the body for an adjustment, or null when a word isn't one of those three or a
+// number is missing or out of range. endless is the new best; xp and runs are added, or taken off with a minus.
+// The server checks the same limits.
+function parseAdjust(text) {
+  const keys = { endless: ["endlessBest", 0, 100000], xp: ["addXP", -10000000, 10000000], runs: ["addRuns", -100000, 100000] };
   const out = {};
-  for (const word of text.trim().split(/[\s,;]+/)) {
-    const m = /^([a-z]+)\s*[=:]\s*(\d{1,8})$/i.exec(word);
+  for (const word of text.trim().replace(/\u2212/g, "-").split(/[\s,;]+/)) {
+    const m = /^([a-z]+)[=:]([+-]?)(\d{1,8})$/i.exec(word);
     const k = m && keys[m[1].toLowerCase()];
-    const n = m ? Number(m[2]) : 0;
-    if (!k || n < 1 || n > k[1] || out[k[0]]) return null;
+    if (!k || k[0] in out) return null;
+    const n = m[2] === "-" ? -Number(m[3]) : Number(m[3]);
+    if (n < k[1] || n > k[2] || (k[0] === "endlessBest" ? m[2] : !n)) return null; // endless takes no sign
     out[k[0]] = n;
   }
   return Object.keys(out).length ? out : null;
@@ -1506,18 +1508,22 @@ function playerActions(p, P) {
     }, "Rename"),
     el("button", {
       class: "btn ghost sm", onclick: async e => {
+        const btn = e.currentTarget; // gone from the event once a dialog has been awaited
         const typed = await dialog({
-          title: "Credit " + p.name,
-          body: `Give back what a bug cost. The server can't check it, so it's your word. Now: endless best ${fmt(p.endlessBest || 0)}, ${fmt(p.xp)} XP, ${fmt(p.runs)} runs. Write any of: endless=1001 xp=150000 runs=800. Endless sets the best run (it only goes up); xp and runs are added.`,
-          okLabel: "Give credit", input: { value: "", placeholder: "endless=1001 xp=150000 runs=800" },
+          title: "Adjust " + p.name,
+          body: `Now: endless best ${fmt(p.endlessBest || 0)}, ${fmt(p.xp)} XP, ${fmt(p.runs)} runs. Write any of: endless=200 xp=5000 runs=-10. Endless is the new best, higher or lower. XP and runs are added; a minus takes them away.`,
+          okLabel: "Next", input: { value: "", placeholder: "endless=200 xp=-5000 runs=-10" },
         });
         if (!typed) return;
-        const c = parseCredit(typed);
-        if (!c) { toast("Write it like endless=1001 xp=150000 runs=800", "bad"); return; }
-        const said = [c.endlessBest ? "endless best " + fmt(c.endlessBest) : null, c.addXP ? "+" + fmt(c.addXP) + " XP" : null, c.addRuns ? "+" + fmt(c.addRuns) + " runs" : null].filter(Boolean).join(", ");
-        act(e.currentTarget, "POST", P, c, "Credited " + p.name + ": " + said);
+        const c = parseAdjust(typed);
+        if (!c) { toast("Write it like endless=200 xp=-5000 runs=-10", "bad"); return; }
+        const rows = [["Endless best", p.endlessBest || 0, c.endlessBest], ["XP", p.xp, c.addXP == null ? null : Math.max(0, p.xp + c.addXP)], ["Runs", p.runs, c.addRuns == null ? null : Math.max(0, p.runs + c.addRuns)]]
+          .filter(r => r[2] != null);
+        const change = rows.map(r => `${r[0]}: ${fmt(r[1])} → ${fmt(r[2])}`).join(", ");
+        const ok = await dialog({ title: "Change " + p.name + "?", body: change + ". The server can't check this, so it's your word.", okLabel: "Change", danger: rows.some(r => r[2] < r[1]) });
+        if (ok) act(btn, "POST", P, c, p.name + ": " + change);
       },
-    }, "Credit"),
+    }, "Adjust"),
     el("button", {
       class: "btn sm " + (p.banned ? "ok" : "danger"), onclick: async e => {
         if (!p.banned) {

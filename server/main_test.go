@@ -466,35 +466,47 @@ func TestAdminRenameSticks(t *testing.T) {
 	}
 }
 
-// A credit by hand, for what a bug cost a player: only with the admin key, within limits, and the best never drops.
-func TestAdminCreditsAPlayer(t *testing.T) {
+// An adjustment by hand, up or down: only with the admin key, within limits, never below zero.
+func TestAdminAdjustsAPlayer(t *testing.T) {
 	h := newHarness(t)
 	_, reg := h.call("POST", "/v1/register", "", map[string]string{"name": "Runner"})
-	adm := "admin-token-for-tests-123456"
+	tok, adm := reg["token"].(string), "admin-token-for-tests-123456"
+	h.call("POST", "/v1/endless", tok, map[string]any{})
 	var dev string
 	h.app.store.mu.Lock()
 	for id := range h.app.store.db.Devices {
 		dev = id
 	}
+	var run *EndlessRun
+	for _, e := range h.app.store.db.Endless {
+		run = e
+	}
+	run.Cleared = 300
 	h.app.store.mu.Unlock()
 	P := "/v1/admin/devices/" + dev
-	if code, _ := h.call("POST", P, reg["token"].(string), map[string]any{"endlessBest": 1001}); code == 200 {
-		t.Fatal("a player credited themselves")
+	if code, _ := h.call("POST", P, tok, map[string]any{"endlessBest": 1001}); code == 200 {
+		t.Fatal("a player adjusted themselves")
 	}
-	for _, bad := range []map[string]any{{"endlessBest": 0}, {"endlessBest": 100_001}, {"addXP": -5}, {"addRuns": 100_001}} {
+	for _, bad := range []map[string]any{{"endlessBest": -1}, {"endlessBest": 100_001}, {"addXP": -10_000_001}, {"addRuns": 100_001}} {
 		if code, _ := h.call("POST", P, adm, bad); code != 400 {
 			t.Fatalf("%v: %d", bad, code)
 		}
 	}
-	code, out := h.call("POST", P, adm, map[string]any{"endlessBest": 1001, "addXP": 150_000, "addRuns": 800})
-	if code != 200 || out["endlessBest"] != float64(1001) || out["xp"] != float64(150_000) || out["runs"] != float64(800) {
-		t.Fatalf("credit: %d %v", code, out)
+	want := func(body map[string]any, best, xp, runs int) {
+		t.Helper()
+		code, out := h.call("POST", P, adm, body)
+		if code != 200 || out["endlessBest"] != float64(best) || out["xp"] != float64(xp) || out["runs"] != float64(runs) {
+			t.Fatalf("%v: %d %v", body, code, out)
+		}
 	}
-	if _, out := h.call("POST", P, adm, map[string]any{"endlessBest": 300}); out["endlessBest"] != float64(1001) {
-		t.Fatalf("a lower credit dropped the best: %v", out)
+	want(map[string]any{"endlessBest": 1001, "addXP": 150_000, "addRuns": 800}, 1001, 150_000, 800)
+	if run.Held {
+		t.Fatal("raising the best held the open run")
 	}
-	_, all := h.call("GET", "/v1/endless", "", nil)
-	if p := all["players"].([]any); len(p) != 1 || p[0].(map[string]any)["cubes"] != float64(1001) {
-		t.Fatalf("endless board: %v", all)
+	want(map[string]any{"addXP": -50_000, "addRuns": -100}, 1001, 100_000, 700)
+	want(map[string]any{"endlessBest": 200}, 200, 100_000, 700)
+	if !run.Held {
+		t.Fatal("an open run of 300 cubes would undo the lowered best")
 	}
+	want(map[string]any{"endlessBest": 0, "addXP": -9_000_000, "addRuns": -90_000}, 0, 0, 0)
 }
