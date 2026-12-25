@@ -79,7 +79,8 @@ func TestCommunityCubes(t *testing.T) {
 
 	// Three reports hide it; an admin keeps it, and it comes back for good.
 	for _, n := range []string{"Cat", "Dan", "Eve"} {
-		tok, _ := h.player(n)
+		tok, code := h.player(n)
+		h.seasoned(code)
 		h.call("POST", "/v1/cubes/"+id+"/report", tok, nil)
 	}
 	if _, list := h.call("GET", "/v1/cubes", "", nil); list["total"] != float64(0) {
@@ -109,7 +110,10 @@ func playCube(t *testing.T, h *harness, tok string, n, maxLen int, seed int64) s
 	if st != 200 {
 		t.Fatalf("start: %d %v", st, run)
 	}
-	moves := solve(generate(LevelSpec{N: n, MaxLen: maxLen, Seed: seed}), human)
+	h.app.store.mu.Lock()
+	pace := int64(len(h.app.store.db.Scores)) // no two players tap at the same milliseconds: that would be a copied run
+	h.app.store.mu.Unlock()
+	moves := solve(generate(LevelSpec{N: n, MaxLen: maxLen, Seed: seed}), func(i int) int64 { return human(i) + pace })
 	h.now = h.now.Add(time.Duration(moves[len(moves)-1][1]+800) * time.Millisecond)
 	if st, fin := h.call("POST", "/v1/runs/"+run["run"].(string)+"/finish", tok, map[string]any{"moves": moves}); st != 200 || fin["status"] != "accepted" {
 		t.Fatalf("finish: %d %v", st, fin)

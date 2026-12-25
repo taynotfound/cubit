@@ -340,7 +340,16 @@ class MainActivity : Activity(), GameView.Listener {
                 }
                 toast(tr("{0} is in your puzzle packs", pk.title)); showTab(Tab.EXPLORE); packsPage()
             }
-            "friend" -> Links.cleanCode(arg)?.let { addFriend(it) { ranksMode = 5; showTab(Tab.RANKS) } }
+            // Any page can open this link, and adding someone tells them your name and code: ask first.
+            "friend" -> Links.cleanCode(arg)?.let { code ->
+                // Adding is what the link is for, so it's the big button (confirm() would make it look risky).
+                val c = openSheet()
+                c.tag = "friendLink"
+                c.add(display(tr("Add as a friend"), 30f))
+                c.add(body(fmtCode(code), th.muted), 8)
+                c.add(primary(tr("Add")) { closeSheet(); addFriend(code) { ranksMode = 5; showTab(Tab.RANKS) } }, 20)
+                c.add(secondary(tr("Not now")) { closeSheet() }, 10)
+            }
             "name" -> arg.trim().take(32).takeIf { it.isNotEmpty() }?.let { startFree(nameSpec(it), "Cube of $it") }
             "look" -> Looks.decode(arg)?.let { tryLook(it) } ?: toast(tr("That look link is broken"))
             "world" -> openWorld()
@@ -2895,6 +2904,8 @@ class MainActivity : Activity(), GameView.Listener {
     private fun maybeWhatsNew() {
         if (prefs.seenVersion == appVersion) return
         if (!prefs.onboarded || gameLayer != null || worldLayer != null) return
+        // A friend link is waiting for its answer: the notes come up on the next start instead of closing the question.
+        if (root.findViewWithTag<View>("friendLink") != null) return
         val since = prefs.seenVersion
         prefs.seenVersion = appVersion
         whatsNewSheet(since)

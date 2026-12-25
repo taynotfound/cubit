@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -63,7 +64,7 @@ func (s *Store) clubXP(c *Club, week int) int {
 }
 
 type clubRow struct {
-	Code    string `json:"code"`
+	Code    string `json:"code,omitempty"` // the join code: only its own members get to see it
 	Name    string `json:"name"`
 	Members int    `json:"members"`
 	XP      int    `json:"xp"`
@@ -260,6 +261,14 @@ func (a *App) myClub(w http.ResponseWriter, r *http.Request) {
 	top := board
 	if len(top) > clubBoardSize {
 		top = top[:clubBoardSize]
+	}
+	// A copy without the join codes, which are the clubs' to hand out. The caller's own club keeps its code: they have
+	// it anyway, and apps up to 1.10 find their club in the list by it.
+	top = slices.Clone(top)
+	for i := range top {
+		if top[i].Code != d.Club {
+			top[i].Code = ""
+		}
 	}
 	out["top"] = top
 	if c := a.store.db.Clubs[d.Club]; c != nil {

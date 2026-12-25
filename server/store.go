@@ -1,12 +1,16 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -52,6 +56,8 @@ type Device struct {
 	// The player's club (clubs.go), by code, and when they last joined, left or made one.
 	Club   string `json:"club,omitempty"`
 	ClubAt int64  `json:"clubAt,omitempty"`
+	// When this player published community cubes in the last 24 hours, removed ones included (community.go).
+	Published []int64 `json:"published,omitempty"`
 }
 
 // publicCode is the friend code to show next to the player on public boards: only when they made their profile
@@ -86,9 +92,10 @@ type Score struct {
 	Size       int        `json:"size"`
 	Powerups   []string   `json:"powerups,omitempty"`
 	Spec       LevelSpec  `json:"spec"`
-	Day        int        `json:"day,omitempty"`   // daily cube runs: days since 1970 (UTC)
-	Week       int        `json:"week,omitempty"`  // weekly challenge runs: weeks since 1970
-	Moves      [][2]int64 `json:"moves,omitempty"` // kept so anyone can watch the run back
+	Day        int        `json:"day,omitempty"`     // daily cube runs: days since 1970 (UTC)
+	Week       int        `json:"week,omitempty"`    // weekly challenge runs: weeks since 1970
+	Moves      [][2]int64 `json:"moves,omitempty"`   // kept so anyone can watch the run back
+	TapsKey    string     `json:"tapsKey,omitempty"` // in place of Moves on a run nobody can open any more (thinMoves)
 }
 
 // Held is a valid run that looked automated; it earns nothing until an admin approves it.
@@ -96,6 +103,10 @@ type Held struct {
 	Score   Score    `json:"score"`
 	Reasons []string `json:"reasons"`
 	Endless string   `json:"endless,omitempty"` // the endless run this cube belongs to
+	// What the totals need to count the run as a win if it is approved (it isn't counted while it waits).
+	Mode  string `json:"mode,omitempty"`
+	App   string `json:"app,omitempty"`
+	Level int    `json:"level,omitempty"`
 }
 
 type DB struct {
@@ -121,15 +132,26 @@ type DB struct {
 
 const maxScores = 5000
 
+const (
+	maxHeld       = 1000 // runs waiting for review, everyone's together
+	heldPerDevice = 10   // and of one player's: another one takes the place of their oldest
+	movesPerRest  = 20   // runs of one player that keep their taps, on top of the ones a board or profile can show
+	saveEvery     = 3 * time.Second
+)
+
 type Store struct {
 	mu    sync.Mutex
 	db    DB
 	file  string
 	dirty chan struct{}
+	// One save at a time: the last one, on shutdown, may meet one the saver has already begun.
+	saving sync.Mutex
 	// Who started a run today, so a day's players are counted once (analytics.go). In memory only: never saved.
 	seenDay      int
 	seen         map[string]bool
 	statsChanged bool
+	// Distinct crashes that first came in today (crash.go). In memory only too.
+	crashDay, crashNew int
 }
 
 func openStore(file string) (*Store, error) {
@@ -183,7 +205,6 @@ func (s *Store) markDirty() {
 	}
 }
 
-// saver batches writes so a burst of submissions costs one disk write.
 // takeOpen hands over the runs that were in play when the server last stopped, and takes them out of the file.
 func (s *Store) takeOpen() map[string]*Run {
 	s.mu.Lock()
@@ -202,9 +223,14 @@ func (s *Store) takeOpen() map[string]*Run {
 	return open
 }
 
+// saver batches writes so a burst of submissions costs one disk write. Every save writes the whole database, so under
+// steady traffic they start at least saveEvery apart; after a quiet spell a change is on disk within 300ms. Shutdown
+// doesn't wait for it: main saves once more itself.
 func (s *Store) saver() {
+	var last time.Time
 	for range s.dirty {
-		time.Sleep(300 * time.Millisecond)
+		time.Sleep(max(300*time.Millisecond, saveEvery-time.Since(last)))
+		last = time.Now()
 		if err := s.save(); err != nil {
 			log.Println("save failed:", err)
 		}
@@ -249,6 +275,8 @@ func (s *Store) backupOnce(day string) error {
 
 // save writes a temp file, fsyncs it, keeps the previous file as .bak, then atomically renames into place.
 func (s *Store) save() error {
+	s.saving.Lock()
+	defer s.saving.Unlock()
 	s.mu.Lock()
 	b, err := json.Marshal(s.db)
 	s.mu.Unlock()
@@ -276,24 +304,80 @@ func (s *Store) save() error {
 	return os.Rename(tmp, s.file)
 }
 
+// hold keeps a run for review. A player over their share loses their own oldest held run, and when the whole list is
+// full the player with the most runs in it does, so nobody can crowd out the others' runs. Call with mu held.
+func (s *Store) hold(h Held) {
+	count := map[string]int{}
+	most := h.Score.Device
+	for _, x := range s.db.Held {
+		if count[x.Score.Device]++; count[x.Score.Device] > count[most] {
+			most = x.Score.Device
+		}
+	}
+	for me := h.Score.Device; count[me] >= heldPerDevice; count[me]-- {
+		s.dropOldestHeld(me)
+	}
+	if len(s.db.Held) >= maxHeld {
+		if count[most] <= 1 {
+			return // a thousand players with one run each: no room, and nobody who has more than their share
+		}
+		s.dropOldestHeld(most)
+	}
+	s.db.Held = append(s.db.Held, h)
+}
+
+// dropOldestHeld takes out the player's first held run. Call with mu held.
+func (s *Store) dropOldestHeld(device string) {
+	if i := slices.IndexFunc(s.db.Held, func(h Held) bool { return h.Score.Device == device }); i >= 0 {
+		s.db.Held = slices.Delete(s.db.Held, i, i+1)
+	}
+}
+
+// tapsKey is a run's taps as a short hash, kept in place of taps that thinMoves drops.
+func tapsKey(moves [][2]int64) string {
+	h := sha256.New()
+	for _, m := range moves {
+		fmt.Fprintf(h, "%d.%d~", m[0], m[1])
+	}
+	return hex.EncodeToString(h.Sum(nil)[:16])
+}
+
+// copyOf finds another player's run on the same cube with exactly these taps at exactly these milliseconds, and
+// returns its id or "". Replays are public (except of held runs, which aren't looked at here), so that is one sent in
+// again, not a second player as fast. The cube is its size, arrow length and seed: the same taps may also clear it
+// without its special arrows, or outside Nightmare. A single tap can match by chance, so it doesn't count. Call with
+// mu held.
+func (s *Store) copyOf(device string, spec LevelSpec, moves [][2]int64) string {
+	if len(moves) < 2 {
+		return ""
+	}
+	key := tapsKey(moves)
+	for i := range s.db.Scores {
+		sc := &s.db.Scores[i]
+		if sc.Device != device && sc.Spec.N == spec.N && sc.Spec.MaxLen == spec.MaxLen && sc.Spec.Seed == spec.Seed &&
+			(sc.TapsKey == key || slices.Equal(sc.Moves, moves)) {
+			return sc.RunID
+		}
+	}
+	return ""
+}
+
 // addScore must be called with mu held.
 func (s *Store) addScore(sc Score) int {
 	i := sort.Search(len(s.db.Scores), func(i int) bool { return s.db.Scores[i].Score < sc.Score })
 	s.db.Scores = append(s.db.Scores, Score{})
 	copy(s.db.Scores[i+1:], s.db.Scores[i:])
 	s.db.Scores[i] = sc
+	s.thinMoves(sc.Device)
 	if len(s.db.Scores) > maxScores {
 		s.trimScores()
 	}
 	return s.rankOf(sc.Device)
 }
 
-// trimScores brings the run list back to maxScores by dropping the lowest runs nobody needs: a player's runs beyond
-// their best 5, that are neither their best of the day nor of the week. Plain "keep the top 5000" let busy players
-// push everyone else's only run off the board, so a slower player had no rank at all. Every player's best, their
-// profile's top 5 and the daily and weekly boards stay; if that alone is more than maxScores, the list is longer.
+// needed marks the runs somebody can still see: each player's best 5, and their best of every day and week.
 // Call with mu held.
-func (s *Store) trimScores() {
+func (s *Store) needed() []bool {
 	type dk struct {
 		dev  string
 		k, v int
@@ -313,6 +397,40 @@ func (s *Store) trimScores() {
 			best[dk{sc.Device, 2, sc.Week}], keep[i] = true, true
 		}
 	}
+	return keep
+}
+
+// thinMoves drops the taps, by far the biggest part of a run, from a player's lowest runs once movesPerRest runs that
+// no board or profile shows still have theirs. The runs themselves stay. Call with mu held.
+func (s *Store) thinMoves(device string) {
+	with := 0
+	for i := range s.db.Scores {
+		if s.db.Scores[i].Device == device && s.db.Scores[i].Moves != nil {
+			with++
+		}
+	}
+	if with <= movesPerRest {
+		return
+	}
+	rest := 0
+	for i, keep := range s.needed() {
+		sc := &s.db.Scores[i]
+		if keep || sc.Device != device || sc.Moves == nil {
+			continue
+		}
+		if rest++; rest > movesPerRest {
+			sc.TapsKey, sc.Moves = tapsKey(sc.Moves), nil
+		}
+	}
+}
+
+// trimScores brings the run list back to maxScores by dropping the lowest runs nobody needs: a player's runs beyond
+// their best 5, that are neither their best of the day nor of the week. Plain "keep the top 5000" let busy players
+// push everyone else's only run off the board, so a slower player had no rank at all. Every player's best, their
+// profile's top 5 and the daily and weekly boards stay; if that alone is more than maxScores, the list is longer.
+// Call with mu held.
+func (s *Store) trimScores() {
+	keep := s.needed()
 	drop := make([]bool, len(keep))
 	extra := len(s.db.Scores) - maxScores
 	for i := len(keep) - 1; i >= 0 && extra > 0; i-- { // lowest first
@@ -507,10 +625,11 @@ type friendView struct {
 
 // friends is the public view of the players behind these codes (unknown and banned ones left out), each with their
 // best run. It shows no more than the public board would.
-func (s *Store) friends(codes []string) []friendView {
+// friends also says how many of the codes belong to nobody: what someone trying codes sends, and a real list hardly ever.
+func (s *Store) friends(codes []string) (out []friendView, unknown int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	out := []friendView{}
+	out = []friendView{}
 	// One pass over the players and one over the board (best first), not one of each per friend.
 	ids, best := map[string]string{}, map[string]*Score{}
 	for _, c := range codes {
@@ -522,6 +641,9 @@ func (s *Store) friends(codes []string) []friendView {
 		}
 	}
 	for _, id := range ids {
+		if id == "" {
+			unknown++
+		}
 		best[id] = nil
 	}
 	for i := range s.db.Scores {
@@ -547,7 +669,7 @@ func (s *Store) friends(codes []string) []friendView {
 		}
 		out = append(out, f)
 	}
-	return out
+	return out, unknown
 }
 
 // playerLevel mirrors playerLevel() in Prefs.kt.

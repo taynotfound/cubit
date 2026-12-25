@@ -109,6 +109,14 @@ type Report struct {
 
 const hideAfterReports = 3
 
+// Reports, of bios and of community cubes, count only from players who have finished a verified run and joined at
+// least this long ago, so a few throwaway sign-ups can't hide what someone wrote or made.
+const reporterAge = time.Hour
+
+func (d *Device) canReport(now time.Time) bool {
+	return d.Runs > 0 && now.Sub(time.Unix(d.Created, 0)) >= reporterAge
+}
+
 // POST /v1/report/{code}: report a player's bio.
 func (a *App) report(w http.ResponseWriter, r *http.Request) {
 	dev, d, code := a.auth(r)
@@ -130,6 +138,11 @@ func (a *App) report(w http.ResponseWriter, r *http.Request) {
 	if t == nil || t.Bio == "" || c == d.Code {
 		a.store.mu.Unlock()
 		fail(w, http.StatusNotFound, "nothing to report")
+		return
+	}
+	if !d.canReport(a.now()) { // not counted, and not said either
+		a.store.mu.Unlock()
+		send(w, http.StatusOK, map[string]bool{"ok": true})
 		return
 	}
 	n, dup := 0, false
@@ -301,9 +314,13 @@ func (a *App) dropNote(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.PathValue("id")
 	a.store.mu.Lock()
+	had := len(d.Inbox)
 	d.Inbox = slices.DeleteFunc(d.Inbox, func(n Note) bool { return n.ID == id })
+	gone := len(d.Inbox) < had
 	a.store.mu.Unlock()
-	a.store.markDirty()
+	if gone {
+		a.store.markDirty()
+	}
 	send(w, http.StatusOK, map[string]bool{"ok": true})
 }
 

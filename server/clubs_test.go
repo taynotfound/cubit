@@ -48,6 +48,14 @@ func TestClubs(t *testing.T) {
 	if first := c["members"].([]any)[0].(map[string]any); first["name"] != "Ann" || first["owner"] != true {
 		t.Fatalf("members not ranked by XP: %v", c["members"])
 	}
+	// Outsiders see the club on the list without its join code; its members still get the code.
+	_, out = h.call("GET", "/v1/me/club", cat, nil)
+	if top := out["top"].([]any)[0].(map[string]any); top["name"] != "Cube Crew" || top["code"] != nil {
+		t.Fatalf("top clubs for an outsider: %v", top)
+	}
+	if c["code"] != club || me["top"].([]any)[0].(map[string]any)["code"] != club {
+		t.Fatalf("a member lost their club's code: %v", me)
+	}
 	// Only the owner can remove members; Bob can't kick Ann.
 	if st, _ := h.call("DELETE", "/v1/me/club/members/"+annCode, bob, nil); st != 403 {
 		t.Fatalf("member kicked the owner: %d", st)

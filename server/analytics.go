@@ -16,6 +16,8 @@ const (
 	statDays   = 120 // days of totals kept
 	statLevels = 30  // campaign levels counted one by one; later ones share the last slot
 	statAges   = 60  // days since signing up counted one by one; longer ago shares the last slot
+	statApps   = 20  // app builds counted one by one per day; the build is whatever the app says, so the rest share otherApp
+	otherApp   = "other"
 )
 
 // Tally is runs started, runs won, bumps on the won runs, and the seconds the won runs took.
@@ -73,6 +75,14 @@ func appKey(build int) string {
 	return strconv.Itoa(build)
 }
 
+// app is the name a run's build is counted under this day.
+func (ds *DayStats) app(key string) string {
+	if key == "old" || ds.Apps[key] != nil || len(ds.Apps) < statApps {
+		return key
+	}
+	return otherApp
+}
+
 // statsFor returns the record for now's day, making it (and dropping days past statDays) when the day is new.
 // Call with the store locked.
 func (s *Store) statsFor(now time.Time) (*DayStats, int) {
@@ -127,7 +137,8 @@ func (s *Store) countStart(dev string, d *Device, run *Run, now time.Time) {
 	s.statsChanged = true
 }
 
-// countWin adds a run that verified. first: it was the player's first verified run. Call with the store locked.
+// countWin adds a run that verified and wasn't held. ms is how long it took, no longer than the server saw it open.
+// first: it was the player's first verified run. Call with the store locked.
 func (s *Store) countWin(run *Run, bumps int, ms int64, first bool, now time.Time) {
 	ds, _ := s.statsFor(now)
 	if first {
@@ -142,9 +153,10 @@ func (s *Store) countWin(run *Run, bumps int, ms int64, first bool, now time.Tim
 func (s *Store) tally(ds *DayStats, run *Run, i, n int) {
 	bump(&ds.Modes, run.Mode, i, n)
 	bump(&ds.Diffs, run.Diff, i, n)
-	bump(&ds.Apps, run.App, i, n)
+	app := ds.app(run.App)
+	bump(&ds.Apps, app, i, n)
 	if run.Mode == "campaign" {
-		ds.level(run.App, run.Level)[i] += n
+		ds.level(app, run.Level)[i] += n
 	}
 }
 
