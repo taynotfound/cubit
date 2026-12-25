@@ -184,6 +184,10 @@ func (a *App) auth(r *http.Request) (string, *Device, int) {
 	if d.Banned {
 		return "", nil, http.StatusForbidden
 	}
+	if day := int(a.now().Unix() / 86400); d.Seen != day {
+		d.Seen = day
+		a.store.markDirty()
+	}
 	return id, d, 0
 }
 
@@ -239,7 +243,7 @@ func (a *App) register(w http.ResponseWriter, r *http.Request) {
 	}
 	id, secret := randID(16), base64.RawURLEncoding.EncodeToString([]byte(randID(32)))
 	a.store.mu.Lock()
-	a.store.db.Devices[id] = &Device{Name: name, TokenHash: hashSecret(secret), Created: a.now().Unix(), Code: a.store.newCode()}
+	a.store.db.Devices[id] = &Device{Name: name, TokenHash: hashSecret(secret), Created: a.now().Unix(), Seen: int(a.now().Unix() / 86400), Code: a.store.newCode()}
 	a.store.mu.Unlock()
 	a.store.markDirty()
 	log.Printf("register %s %q from %s", id[:8], name, ip)
@@ -600,7 +604,7 @@ func (a *App) adminDevices(w http.ResponseWriter, r *http.Request) {
 	defer a.store.mu.Unlock()
 	out := []map[string]any{}
 	for id, d := range a.store.db.Devices {
-		out = append(out, map[string]any{"device": id, "name": d.Name, "code": d.Code, "xp": d.XP, "level": playerLevel(d.XP), "runs": d.Runs, "endlessBest": d.EndlessBest,
+		out = append(out, map[string]any{"device": id, "name": d.Name, "code": d.Code, "xp": d.XP, "level": playerLevel(d.XP), "runs": d.Runs, "endlessBest": d.EndlessBest, "seen": int64(d.Seen) * 86400,
 			"banned": d.Banned, "dev": d.Dev, "created": d.Created})
 	}
 	send(w, http.StatusOK, out)
@@ -855,6 +859,9 @@ func (a *App) routes() http.Handler {
 	m.HandleFunc("GET /v1/admin/analytics", a.guarded(a.adminAnalytics, true))
 	m.HandleFunc("GET /v1/admin/devices", a.admin(a.adminDevices))
 	m.HandleFunc("POST /v1/admin/devices/{id}", a.admin(a.adminDevice))
+	m.HandleFunc("DELETE /v1/admin/devices/{id}", a.admin(a.adminDropDevice))
+	m.HandleFunc("GET /v1/admin/inactive", a.admin(a.adminInactive))
+	m.HandleFunc("POST /v1/admin/inactive", a.admin(a.adminInactive))
 	return a.wrap(m)
 }
 
@@ -891,6 +898,7 @@ func (a *App) janitor() {
 		}
 		a.mu.Unlock()
 		a.store.pruneEndless(a.now().Unix())
+		a.cleanAccounts()
 		a.store.mu.Lock()
 		gone := a.store.pruneCubes(a.now().Unix())
 		a.store.mu.Unlock()

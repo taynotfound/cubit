@@ -532,7 +532,8 @@ class MainActivity : Activity(), GameView.Listener {
     private fun handleBack() {
         when {
             root.findViewWithTag<View>("intro") != null || root.findViewWithTag<View>("loading") != null -> {}
-            root.findViewWithTag<View>("welcome") != null -> {} // setup has to be finished once
+            // Setup has to be finished once; Back only closes a sheet opened from it (Restore a backup).
+            root.findViewWithTag<View>("welcome") != null -> if (root.indexOfChild(root.findViewWithTag("sheet")) > root.indexOfChild(root.findViewWithTag("welcome"))) closeSheet()
             root.findViewWithTag<View>("replay") != null -> closeReplay()
             root.findViewWithTag<View>("details") != null -> root.removeView(root.findViewWithTag("details"))
             root.findViewWithTag<View>("sheet") != null -> closeSheet()
@@ -2976,6 +2977,9 @@ class MainActivity : Activity(), GameView.Listener {
         }
         sheet.add(primary(tr("Join rankings"), Glyph.RANKS) { finish(true) }, 18)
         sheet.add(secondary(tr("Play offline")) { finish(false) }, 10)
+        // Before joining, so a player with a backup doesn't first make a second account on the board just to get past this.
+        sheet.add(body(tr("Played on another phone? Bring your progress and your place on the board."), th.muted), 24)
+        sheet.add(secondary(tr("Restore a backup"), glyph = Glyph.REPLAY) { restoreSheet() }, 10)
         sheet.add(tv(tr("Privacy policy"), 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
             gravity = Gravity.CENTER; minHeight = dp(48); pressable { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
         }, 2)

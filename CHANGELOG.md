@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.2 (2026-12-25)
+
+- Restore a backup right from the first setup: a new phone gets your progress and your place on the board without joining the rankings as a new player first.
+- A friend link asks before it adds someone.
+
 ## 1.12.1 (2026-12-24)
 
 - Long endless runs keep counting. If one cube's result never reached the board (no connection for a moment, a cube put down for hours, a server restart), every cube after it was refused too: the run went on in the app, but nothing more was counted. Now only that one cube is missed and the run carries on. The fix is on the server, so it also helps older versions of the app; this version adds to it by telling the server which cube it is on.

@@ -227,6 +227,9 @@ details.flow .a-scroll { margin-top: 6px; }
 .switch .txt span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
 details.flow { margin-top: 4px; }
+details.flow.idle { margin: 0 0 12px; }
+details.flow.idle .row { margin-bottom: 10px; }
+details.flow.idle .switch { margin: 14px 0 18px; }
 details.flow summary { cursor: pointer; padding: 6px 0; font-size: 13px; color: var(--muted); }
 details.flow[open] summary { color: var(--text); }
 details.flow ol { margin: 0; padding: 0 0 4px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
@@ -1415,7 +1418,7 @@ views.clubs = async () => {
 };
 
 views.players = async () => {
-  const all = await api("GET", "/v1/admin/devices");
+  const [all, idle] = await Promise.all([api("GET", "/v1/admin/devices"), api("GET", "/v1/admin/inactive")]);
   all.sort((a, b) => b.xp - a.xp);
 
   const filterBtns = [["all", "All"], ["dev", "Devs"], ["banned", "Banned"]];
@@ -1465,7 +1468,7 @@ views.players = async () => {
   return [
     el("div", { class: "toolbar" }, seg, el("span", { class: "sp" }),
       el("label", { class: "search-wrap" }, icon("search", 15), el("span", { class: "off" }, "Search players"), search)),
-    table, cards, note,
+    inactiveCard(idle), table, cards, note,
   ];
 };
 
@@ -1494,6 +1497,12 @@ function parseAdjust(text) {
     out[k[0]] = n;
   }
   return Object.keys(out).length ? out : null;
+}
+
+// Only the day is stored, so this never says hours.
+function seenDay(at) {
+  const n = Math.floor(Date.now() / 864e5) - Math.floor(at / 86400);
+  return n <= 0 ? "today" : n === 1 ? "yesterday" : fmt(n) + " days ago";
 }
 
 function playerActions(p, P) {
@@ -1533,7 +1542,43 @@ function playerActions(p, P) {
         act(e.currentTarget, "POST", P, { banned: !p.banned }, p.banned ? "Unbanned " + p.name : "Banned " + p.name);
       },
     }, p.banned ? "Unban" : "Ban"),
-  ];
+    p.banned || p.dev ? null : el("button", {
+      class: "btn sm danger", onclick: async e => {
+        const btn = e.currentTarget;
+        const ok = await dialog({
+          title: "Delete " + p.name + "?",
+          body: `${p.code || "No code"}, ${fmt(p.xp)} XP, ${fmt(p.runs)} runs. Their profile, runs, friends and cubes are deleted for good. If their app is still in use with rankings on, it signs up again with a new code and starts at zero.`,
+          okLabel: "Delete for good", danger: true,
+        });
+        if (ok) act(btn, "DELETE", P, null, "Deleted " + p.name);
+      },
+    }, "Delete"),
+  ].filter(Boolean);
+}
+
+function inactiveCard(i) {
+  const row = (kind, n, what, text) => { const title = `${what} account${n === 1 ? "" : "s"}`; return el("div", { class: "row" },
+    el("div", { class: "title" }, el("span", { class: "nm" }, `${fmt(n)} ${title}`)),
+    el("div", { class: "meta" }, text),
+    n ? el("div", { class: "acts" }, el("button", {
+      class: "btn sm danger", onclick: async e => {
+        const btn = e.currentTarget;
+        const ok = await dialog({ title: `Delete ${fmt(n)} ${title}?`, body: text + " This can't be undone.", okLabel: "Delete for good", danger: true });
+        if (ok) act(btn, "POST", "/v1/admin/inactive", { kind }, `Deleted ${fmt(n)} ${title}`);
+      },
+    }, n === 1 ? "Delete" : "Delete all")) : null); };
+  return el("details", { class: "flow idle" },
+    el("summary", {}, `Inactive accounts (${fmt(i.empty + i.unused)} of ${fmt(i.players)})`),
+    row("empty", i.empty, "empty", `Signed up ${i.emptyDays} or more days ago and never finished a ranked run, added a friend or joined anything. If the app is still in use, it signs up again by itself.`),
+    row("unused", i.unused, "unused", `Have progress, but the app hasn't called for ${i.unusedDays} days. For players without a "last seen" day, that count starts on 25 December 2026.`),
+    el("label", { class: "switch" },
+      el("input", { type: "checkbox", checked: i.auto, "aria-label": "Clean up automatically", onchange: async e => {
+        const on = e.target.checked;
+        if (on && !await dialog({ title: "Clean up automatically?", body: `From now on both kinds are deleted by themselves, starting within 10 minutes with the ${fmt(i.empty + i.unused)} there are now.`, okLabel: "Switch on", danger: true })) { e.target.checked = false; return; }
+        act(null, "POST", "/v1/admin/settings", { cleanAccounts: on }, on ? "Automatic clean-up on" : "Automatic clean-up off");
+      } }), el("span", { class: "track" }),
+      el("span", { class: "txt" }, el("b", {}, "Clean up automatically"),
+        el("span", {}, "Never deleted: you, banned players, makers of community cubes, and anyone with a held run."))));
 }
 
 function playerCard(p) {
@@ -1545,7 +1590,8 @@ function playerCard(p) {
       fmt(p.xp) + " XP", el("span", { class: "sep" }, "·"),
       fmt(p.runs) + " run" + (p.runs === 1 ? "" : "s")),
     el("div", { class: "meta" }, el("span", { class: "code" }, p.code || "—"), copyCodeButton(p),
-      el("span", { class: "sep" }, "·"), "joined " + (ago(p.created) || "—")),
+      el("span", { class: "sep" }, "·"), "joined " + (ago(p.created) || "—"),
+      p.seen ? el("span", { class: "sep" }, "·") : null, p.seen ? "last seen " + seenDay(p.seen) : null),
     el("div", { class: "acts" }, ...playerActions(p, P)));
 }
 
@@ -1558,7 +1604,7 @@ function playerRow(p) {
     el("td", { class: "num" }, "LV " + (p.level || 0)),
     el("td", { class: "num" }, fmt(p.xp)),
     el("td", { class: "num col-sm-hide" }, fmt(p.runs)),
-    el("td", { class: "col-sm-hide" }, ago(p.created) || "—"),
+    el("td", { class: "col-sm-hide", title: p.seen ? "Last seen " + seenDay(p.seen) : "" }, ago(p.created) || "—"),
     el("td", { class: "acts" }, ...playerActions(p, P)));
 }
 

@@ -28,6 +28,8 @@ func (s *Store) addFriend(me string, code string) (friendBrief, bool, int, strin
 	id := s.byCode(code)
 	t := s.db.Devices[id]
 	switch {
+	case d == nil: // deleted a moment ago
+		return friendBrief{}, false, http.StatusUnauthorized, "not signed in"
 	case t == nil || t.Banned:
 		return friendBrief{}, false, http.StatusNotFound, "no player has that code"
 	case id == me:
@@ -55,6 +57,9 @@ func (s *Store) addFriend(me string, code string) (friendBrief, bool, int, strin
 // request the caller left them that they haven't answered. Done with the store's mu held.
 func (s *Store) dropFriend(me string, code string) {
 	d := s.db.Devices[me]
+	if d == nil {
+		return
+	}
 	d.Friends = slices.DeleteFunc(d.Friends, func(c string) bool { return c == code })
 	d.Requests = slices.DeleteFunc(d.Requests, func(c string) bool { return c == code })
 	if t := s.db.Devices[s.byCode(code)]; t != nil {
@@ -67,7 +72,11 @@ func (s *Store) dropFriend(me string, code string) {
 // Done with the store's mu held.
 func (s *Store) requestsFor(me string) []friendBrief {
 	out := []friendBrief{}
-	reqs := s.db.Devices[me].Requests
+	d := s.db.Devices[me]
+	if d == nil {
+		return out
+	}
+	reqs := d.Requests
 	for i := len(reqs) - 1; i >= 0; i-- {
 		if t := s.db.Devices[s.byCode(reqs[i])]; t != nil && !t.Banned {
 			out = append(out, friendBrief{reqs[i], t.Name, playerLevel(t.XP)})

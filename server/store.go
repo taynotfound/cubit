@@ -25,6 +25,7 @@ type Device struct {
 	// NameLocked is set when an admin renames a player, so the name the app sends with its next run doesn't undo it.
 	NameLocked bool   `json:"nameLocked,omitempty"`
 	Created    int64  `json:"created"`
+	Seen       int    `json:"seen,omitempty"` // the last day (since 1970, UTC) the app called, to find unused accounts (accounts.go)
 	Runs       int    `json:"runs"`
 	CleanRuns  int    `json:"cleanRuns,omitempty"`
 	Code       string `json:"code,omitempty"` // public friend code: 8 hex digits, upper case
@@ -111,8 +112,10 @@ type Held struct {
 
 type DB struct {
 	Devices map[string]*Device `json:"devices"`
-	Scores  []Score            `json:"scores"` // sorted by score, best first
-	Held    []Held             `json:"held"`
+	// SeenSince is the day Device.Seen started to be kept: for a player without one, the year of no use starts there.
+	SeenSince int     `json:"seenSince,omitempty"`
+	Scores    []Score `json:"scores"` // sorted by score, best first
+	Held      []Held  `json:"held"`
 	// Open endless runs by id, and each player's best daily endless run per day.
 	Open         map[string]*Run        `json:"open,omitempty"` // runs in play when the server last stopped (main.go)
 	Endless      map[string]*EndlessRun `json:"endless,omitempty"`
@@ -182,6 +185,10 @@ func openStore(file string) (*Store, error) {
 			}
 		}
 		s.db.WorldCounted = true
+		s.markDirty()
+	}
+	if s.db.SeenSince == 0 {
+		s.db.SeenSince = int(time.Now().Unix() / 86400)
 		s.markDirty()
 	}
 	for id, d := range s.db.Devices {

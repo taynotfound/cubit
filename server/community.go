@@ -67,7 +67,8 @@ const (
 
 // Settings are the switches an admin flips in the panel.
 type Settings struct {
-	ReviewCubes bool `json:"reviewCubes"` // playtested cubes wait for an admin before they go live
+	ReviewCubes   bool `json:"reviewCubes"`   // playtested cubes wait for an admin before they go live
+	CleanAccounts bool `json:"cleanAccounts"` // inactive accounts are deleted by themselves (accounts.go)
 }
 
 // rating is the average difficulty vote (0 with no votes) and how many voted.
@@ -519,10 +520,14 @@ func (a *App) adminSettings(w http.ResponseWriter, r *http.Request) {
 	st := a.store.db.Settings
 	if r.Method == http.MethodPost {
 		var b struct {
-			ReviewCubes *bool `json:"reviewCubes"`
+			ReviewCubes   *bool `json:"reviewCubes"`
+			CleanAccounts *bool `json:"cleanAccounts"`
 		}
 		if !decode(w, r, 256, &b) {
 			return
+		}
+		if b.CleanAccounts != nil {
+			st.CleanAccounts = *b.CleanAccounts
 		}
 		if b.ReviewCubes != nil {
 			st.ReviewCubes = *b.ReviewCubes
