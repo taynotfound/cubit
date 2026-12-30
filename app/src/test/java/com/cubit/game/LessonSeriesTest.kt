@@ -19,6 +19,7 @@ class LessonSeriesTest {
             assertEquals("${l.name} bombs", l == Lesson.BOMBS, p.bombs.any { it })
             assertEquals("${l.name} two-way", l == Lesson.TWO_WAY, p.twoWay.any { it })
             assertEquals("${l.name} wormholes", l == Lesson.WORMHOLES, p.warp.any { it >= 0 })
+            assertEquals("${l.name} hydras", l == Lesson.HYDRA, p.hydra.any { it })
             assertTrue("${l.name} has no locks", p.keys.all { it < 0 })
             assertTrue("${l.name} is a small cube", p.paths.size in 12..60)
         }
@@ -30,6 +31,10 @@ class LessonSeriesTest {
         val two = Lesson.TWO_WAY.build(generate(Lesson.TWO_WAY.spec))
         val occ = IntArray(two.cube.size) { -1 }; two.paths.forEachIndexed { i, path -> path.forEach { occ[it] = i } }
         assertTrue("a two-way arrow can back out at the start", two.paths.indices.any { two.twoWay[it] && two.way(it, occ, BooleanArray(two.paths.size)) == Puzzle.TAIL })
+        val hy = Lesson.HYDRA.build(generate(Lesson.HYDRA.spec))
+        val on = IntArray(hy.cube.size) { -1 }; hy.paths.forEachIndexed { i, path -> path.forEach { on[it] = i } }
+        fun clear(a: Int, cells: IntArray) = cells.all { on[it] < 0 || on[it] == a }
+        assertTrue("a half-blocked hydra stands in the pink arrow's way", hy.exit(0).map { on[it] }.any { it > 0 && hy.hydra[it] && clear(it, hy.exit(it)) != clear(it, hy.tailExit(it)) })
     }
 
     @Test fun aSeriesOpensACubeEveryThreeDaysAndSkipsDecember() {

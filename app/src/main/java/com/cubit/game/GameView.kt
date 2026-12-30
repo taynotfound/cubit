@@ -1293,7 +1293,8 @@ class GameView(ctx: Context) : View(ctx) {
      * The held arrow's way out, the way it would really leave (a two-way arrow tail first when only that's clear): to
      * the face edge, round the cube on Nightmare, and through a wormhole out of the far side. The part on faces turned
      * away shows through the cube, fainter, so you see where it goes without turning the cube; it stays while you do.
-     * A hydra shows both its ways out, each in its own colour; a bomb that can leave also lights up what it would take.
+     * A hydra shows both its ways out, each in its own colour; a bomb that can leave also lights up what it would take,
+     * with the count in a tag over it.
      */
     private fun drawPreview(canvas: Canvas, w: Float) {
         val a = preview
@@ -1301,7 +1302,8 @@ class GameView(ctx: Context) : View(ctx) {
         val way = wayOf(a); val free = way != Puzzle.STUCK
         // Blocked: outline what's in the way, too.
         if (!free) needs(a).map { blockerOn(it, a) }.filter { it >= 0 }.distinct().forEach { b -> drawSnake(canvas, tracks[b], 0f, tracks[b].headT, w * 2.6f, withAlpha(BUMP_RED, 120), lift = 0f, shadow = false) }
-        else if (puzzle.bombs[a]) for (b in puzzle.cleared(a, removed)) if (b != a) for (mode in intArrayOf(HIDDEN, SEEN)) {
+        val taken = if (free && puzzle.bombs[a]) puzzle.cleared(a, removed).filter { it != a } else emptyList()
+        for (b in taken) for (mode in intArrayOf(HIDDEN, SEEN)) {
             faceMode = mode
             drawSnake(canvas, tracks[b], 0f, tracks[b].headT, w * 2.6f, withAlpha(BOMB, if (mode == SEEN) 150 else 60), lift = 0f, shadow = false)
         }
@@ -1310,6 +1312,18 @@ class GameView(ctx: Context) : View(ctx) {
         drawSnake(canvas, tracks[a], 0f, tracks[a].headT, w * 2.6f, withAlpha(c, 70), lift = 0f, shadow = false)
         if (puzzle.hydra[a]) for (tr in needs(a)) drawWayOut(canvas, tr, w, if (blockerOn(tr, a) < 0) CLEAR_GREEN else BUMP_RED)
         else drawWayOut(canvas, (if (way == Puzzle.TAIL) revTracks[a] else null) ?: tracks[a], w, c)
+        if (taken.isNotEmpty()) drawCount(canvas, tracks[a], "+${taken.size}")
+    }
+
+    /** A tag over arrow track [tr], high enough to clear the finger holding it. */
+    private fun drawCount(canvas: Canvas, tr: Track, text: String) {
+        pointAt(tr, tr.headT / 2, p2)
+        sayPaint.textSize = 20f * dp * resources.configuration.fontScale; sayPaint.typeface = Fonts.bodyMedium
+        val hw = sayPaint.measureText(text) / 2 + 12f * dp; val h = sayPaint.textSize + 12f * dp
+        val x = p2[0].coerceIn(hw + 4f * dp, maxOf(hw + 4f * dp, width - hw - 4f * dp)); val y = (p2[1] - h - 48f * dp).coerceAtLeast(4f * dp)
+        fill.color = BOMB; canvas.drawRoundRect(x - hw, y, x + hw, y + h, h / 2, h / 2, fill)
+        sayPaint.color = Color.rgb(14, 27, 61)
+        canvas.drawText(text, x, y + h / 2 - (sayPaint.ascent() + sayPaint.descent()) / 2, sayPaint)
     }
 
     private fun drawWayOut(canvas: Canvas, tr: Track, w: Float, c: Int) {

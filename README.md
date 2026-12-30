@@ -55,7 +55,7 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 - **Cube sizes as chapters.** The cube grows from 10×10 to 18×18 as you win. Each new size earns a hint, and at full size every five levels earn a star.
 - **Three goals a day,** the same for everyone, worth XP and a hint.
 - **A monthly series:** ten cubes a month with one idea behind them, a new one every three days, and a stamp for finishing all ten. In December, an advent calendar.
-- **Lessons for the special arrows:** bombs, two-way arrows and wormholes each have a small practice cube of their own.
+- **Lessons for the special arrows:** bombs, two-way arrows, wormholes and hydras each have a small practice cube of their own.
 - **Four tabs:** Play (the campaign and today's cubes), Explore (every other way to play), Ranks (boards, league, friends) and You (profile, stats, badges, settings).
 - **Leaving is safe.** Leave a level and it's saved; continue it from the home screen.
 - **Global rankings** (optional). Every ranked run is verified on the server by replaying your taps, so scores can't simply be posted. There are boards for players, best runs and today's daily cube, and you can watch any run back.

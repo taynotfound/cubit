@@ -243,7 +243,7 @@ class HydraTest {
     @Test fun hydrasMatchServer() = assertEquals(listOf(8061858549886812865L, -3240036490479186662L, 2487668450126207194L, 2552538047903785905L, -5546016278310219372L, -4807574751162479203L), specs.map { print(generate(it)) })
 
     @Test fun hydrasNeedBothWaysAndKeepCubesSolvable() {
-        for (s in specs + (31..60).map { specForLevel(it).copy(hydra = true) }) {
+        for (s in specs + (31..60).map { specForLevel(it).copy(hydra = true) } + Form.ALL.map { it.spec(0).copy(hydra = true) }) {
             val p = generate(s); val plain = generate(s.copy(hydra = false))
             assertEquals(fingerprint(plain), fingerprint(p))
             assertTrue(p.bombs.contentEquals(plain.bombs) && p.warp.contentEquals(plain.warp))

@@ -1242,3 +1242,17 @@ Hydra arrows	히드라 화살표
 An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked.	가운데에 줄이 있는 화살표는 머리가 둘이고, 둘 다 나가려고 해요. 양쪽 길이 모두 비어야만 나가요.\n\n길게 누르면 두 길이 다 보여요. 초록은 비어 있고, 빨강은 막혀 있어요.
 Hold a bomb	폭탄 길게 누르기
 When it can leave, every arrow it would take along lights up orange, chain reactions too.	나갈 수 있을 때, 함께 사라질 화살표가 모두 주황색으로 빛나요. 연쇄 반응까지 보여 줘요.
+Striped, two heads: needs both ways clear	줄무늬에 머리 둘: 양쪽 길이 모두 필요
+An arrow with a stripe has two heads, and both want to leave. It only goes when both ways out are clear.	줄이 있는 화살표는 머리가 둘이고, 둘 다 나가려고 해요. 양쪽 길이 모두 비어야만 나가요.
+Hold a striped arrow to see both its ways. Clear what's red, then send it off.	줄이 있는 화살표를 길게 누르면 두 길이 다 보여요. 빨간 쪽을 치운 다음 내보내세요.
+A hydra leaves when both its ways are clear, and one blocked side is enough to stop it. Hold one before you tap. Hydra mode has cubes full of them.	히드라는 양쪽 길이 모두 비면 나가고, 한쪽만 막혀도 멈춰요. 누르기 전에 길게 눌러 확인하세요. 히드라 모드의 큐브에는 가득해요.
+Two heads, one plan	머리는 둘, 계획은 하나
+Win a level on Hydra.	히드라에서 레벨을 이기세요.
+Hercules	헤라클레스
+A perfect run on Hydra.	히드라에서 완벽하게 이기세요.
+Star	별
+Everyone gets one. No strings attached.	누구나 하나씩. 조건 없어요.
+Rocket	로켓
+Also leaves in one direction only.	이것도 한 방향으로만 떠나요.
+Duck	오리
+Rubber. Doesn't help, but watches.	고무예요. 돕지는 않지만 지켜봐요.

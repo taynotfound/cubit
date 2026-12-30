@@ -1242,3 +1242,17 @@ Hydra arrows	Hidra oklar
 An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked.	Ortasında çizgi olan bir okun iki başı vardır ve ikisi de çıkmak ister. Ancak iki çıkış da açıkken gider.\n\nİkisini de görmek için basılı tut: yeşil açık, kırmızı kapalı.
 Hold a bomb	Bir bombaya basılı tut
 When it can leave, every arrow it would take along lights up orange, chain reactions too.	Çıkabiliyorsa, yanında götüreceği her ok turuncu yanar; zincirleme patlamalar da dahil.
+Striped, two heads: needs both ways clear	Çizgili, iki başlı: iki çıkış da açık olmalı
+An arrow with a stripe has two heads, and both want to leave. It only goes when both ways out are clear.	Çizgili bir okun iki başı vardır ve ikisi de çıkmak ister. Ancak iki çıkış da açıkken gider.
+Hold a striped arrow to see both its ways. Clear what's red, then send it off.	İki yolunu da görmek için çizgili bir oka basılı tut. Kırmızı olanı aç, sonra gönder.
+A hydra leaves when both its ways are clear, and one blocked side is enough to stop it. Hold one before you tap. Hydra mode has cubes full of them.	Hidra iki yolu da açıkken çıkar; tek tarafın kapalı olması onu durdurmaya yeter. Dokunmadan önce basılı tut. Hidra modunda küpler bunlarla dolu.
+Two heads, one plan	İki baş, tek plan
+Win a level on Hydra.	Hidra modunda bir seviye kazan.
+Hercules	Herkül
+A perfect run on Hydra.	Hidra modunda kusursuz bir oyun.
+Star	Yıldız
+Everyone gets one. No strings attached.	Herkese bir tane. Karşılıksız.
+Rocket	Roket
+Also leaves in one direction only.	O da yalnızca tek yöne gider.
+Duck	Ördek
+Rubber. Doesn't help, but watches.	Lastikten. Yardım etmez ama izler.

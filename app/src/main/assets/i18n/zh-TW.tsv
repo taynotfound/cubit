@@ -1242,3 +1242,17 @@ Hydra arrows	九頭蛇箭頭
 An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked.	中間有條紋的箭頭有兩個頭，兩個都想出去。只有兩邊出口都暢通時它才會離開。\n\n長按它可以同時看到兩條路：綠色暢通，紅色受阻。
 Hold a bomb	長按炸彈
 When it can leave, every arrow it would take along lights up orange, chain reactions too.	當它可以離開時，會被它一起帶走的箭頭都會亮起橙色，連鎖反應也包括在內。
+Striped, two heads: needs both ways clear	帶條紋、兩個頭：兩邊都要暢通
+An arrow with a stripe has two heads, and both want to leave. It only goes when both ways out are clear.	帶條紋的箭頭有兩個頭，兩個都想出去。只有兩邊出口都暢通時它才會離開。
+Hold a striped arrow to see both its ways. Clear what's red, then send it off.	長按帶條紋的箭頭可以看到它的兩條路。先清掉紅色那邊的阻擋，再送它離開。
+A hydra leaves when both its ways are clear, and one blocked side is enough to stop it. Hold one before you tap. Hydra mode has cubes full of them.	九頭蛇在兩邊都暢通時離開，只要一邊受阻就走不了。點擊前先長按看看。九頭蛇模式的方塊裡到處都是它們。
+Two heads, one plan	兩個頭，一個計畫
+Win a level on Hydra.	在九頭蛇模式下贏一關。
+Hercules	海克力斯
+A perfect run on Hydra.	在九頭蛇模式下完美過關。
+Star	星星
+Everyone gets one. No strings attached.	人人都有一顆，沒有附加條件。
+Rocket	火箭
+Also leaves in one direction only.	它也只往一個方向飛。
+Duck	鴨子
+Rubber. Doesn't help, but watches.	橡皮做的。幫不上忙，但會看著。

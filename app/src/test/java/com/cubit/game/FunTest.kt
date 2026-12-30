@@ -58,7 +58,7 @@ class FunTest {
         assertNull(Boss.of(25, still = true, marked = true, glass = true))
     }
 
-    @Test fun sillyBadgesAreTheLastOnes() {
+    @Test fun sillyBadgesAreTheOnesTheSwitchHides() {
         // Badges are looked up by name, but the switch goes by their place.
         assertEquals(listOf(Achievement.MIND_THE_GAP, Achievement.SCENIC, Achievement.LAST_CALL, Achievement.BOSS), Achievement.entries.filter { it.silly })
         assertTrue("the server takes 40", Achievement.entries.size <= 40)

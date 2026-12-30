@@ -38,6 +38,12 @@ class Form(val key: String, private val titleEn: String, private val aboutEn: St
                 "..####..", ".######.", "##.##.##", "########", "#.####.#", "##....##", ".######.", "..####..")),
             Form("tree", "Tree", "Watered daily.", 9, cube(12), listOf(
                 "...##...", "..####..", "..####..", ".######.", ".######.", "########", "...##...", "...##...")),
+            Form("star", "Star", "Everyone gets one. No strings attached.", 9, cube(12), listOf(
+                "...##...", "...##...", "########", ".######.", "..####..", ".######.", ".##..##.", "#......#")),
+            Form("rocket", "Rocket", "Also leaves in one direction only.", 9, cube(12), listOf(
+                "...##...", "..####..", "..#..#..", "..####..", "..####..", ".######.", "##.##.##", "#..##..#")),
+            Form("duck", "Duck", "Rubber. Doesn't help, but watches.", 9, cube(12), listOf(
+                "..###...", ".#.###..", "######..", "..####.#", "..######", ".#######", ".######.", "..####..")),
         )
         val ALL = BOXES + PICTURES
         fun of(key: String) = ALL.firstOrNull { it.key == key }

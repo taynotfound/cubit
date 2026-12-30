@@ -1242,3 +1242,17 @@ Hydra arrows	ヒドラの矢印
 An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked.	まん中に線が入った矢印には先端が2つあり、どちらも外へ出ようとします。両方の出口が空いたときだけ出ていきます。\n\n長押しすると両方の道が見えます。緑は空き、赤はふさがっています。
 Hold a bomb	ボムを長押し
 When it can leave, every arrow it would take along lights up orange, chain reactions too.	出られる状態なら、巻き込まれる矢印がすべてオレンジ色に光ります。連鎖する分も表示します。
+Striped, two heads: needs both ways clear	線入りで先端が2つ。両方の出口が必要
+An arrow with a stripe has two heads, and both want to leave. It only goes when both ways out are clear.	線の入った矢印には先端が2つあり、どちらも外へ出ようとします。両方の出口が空いたときだけ出ていきます。
+Hold a striped arrow to see both its ways. Clear what's red, then send it off.	線の入った矢印を長押しすると、両方の道が見えます。赤い方をふさいでいるものをどけてから送り出しましょう。
+A hydra leaves when both its ways are clear, and one blocked side is enough to stop it. Hold one before you tap. Hydra mode has cubes full of them.	ヒドラは両方の出口が空くと出ていきます。片側がふさがっているだけで止まります。タップする前に長押しで確認しましょう。ヒドラモードのキューブにはたくさん出てきます。
+Two heads, one plan	頭は2つ、作戦は1つ
+Win a level on Hydra.	ヒドラでレベルに勝つ。
+Hercules	ヘラクレス
+A perfect run on Hydra.	ヒドラでパーフェクトを達成する。
+Star	星
+Everyone gets one. No strings attached.	みんなに1つずつ。条件なし。
+Rocket	ロケット
+Also leaves in one direction only.	こちらも一方向にしか飛びません。
+Duck	アヒル
+Rubber. Doesn't help, but watches.	ゴム製。手伝わないけど、見ています。

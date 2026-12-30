@@ -106,9 +106,11 @@ enum class Achievement(private val titleEn: String, private val blurbEn: String,
     MIND_THE_GAP("Mind the gap", "Bump the same arrow three times. Win anyway.", { _, r -> r.sameBumps >= 3 }),
     SCENIC("Scenic route", "Win with at least twice the taps it takes.", { _, r -> r.par >= 5 && r.taps >= 2 * r.par }),
     LAST_CALL("Mind the closing doors", "Win with three seconds or less on the clock.", { _, r -> r.secsLeft in 0..3 }),
-    BOSS("Taking it up with management", "Win a boss cube.", { _, r -> r.boss });
+    BOSS("Taking it up with management", "Win a boss cube.", { _, r -> r.boss }),
+    HYDRA("Two heads, one plan", "Win a level on Hydra.", { _, r -> r.diff == Difficulty.HYDRA }),
+    HERCULES("Hercules", "A perfect run on Hydra.", { _, r -> r.perfect && r.diff == Difficulty.HYDRA });
 
-    val silly get() = this >= MIND_THE_GAP
+    val silly get() = this in MIND_THE_GAP..BOSS
 
     val title get() = tr(titleEn)
     val blurb get() = tr(blurbEn)
