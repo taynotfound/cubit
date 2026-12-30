@@ -832,6 +832,7 @@ func (a *App) routes() http.Handler {
 	m.HandleFunc("POST /v1/levelvote", a.sendLevelVote)
 	m.HandleFunc("POST /v1/poll", a.votePoll)
 	m.HandleFunc("GET /v1/news", a.news)
+	m.HandleFunc("POST /v1/habits", a.sendHabits)
 	m.HandleFunc("GET /v1/admin/feedback", a.admin(a.adminFeedback))
 	m.HandleFunc("DELETE /v1/admin/feedback/{id}", a.admin(a.adminDropFeedback))
 	m.HandleFunc("POST /v1/admin/poll", a.admin(a.adminPoll))

@@ -61,6 +61,9 @@ class I18nTest {
             Series.Kind.entries.forEach { add(it.title); add(it.about) }
             addAll(Series.MONTHS)
             Powerup.entries.forEach { add(it.label) }
+            Form.ALL.forEach { add(it.title); add(it.about) }
+            Boss.entries.forEach { add(it.rule) }
+            ExitStyle.entries.forEach { add(it.title) }
             addAll(I18n.WORDS)
         }
     }

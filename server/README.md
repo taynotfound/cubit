@@ -40,8 +40,8 @@ Public, read-only and open to other sites (CORS), for the website:
 | `GET /v1/endless`, `GET /v1/endless/{day}` | Best endless runs, and one day's daily endless runs |
 | `GET /v1/world` | The World Cube: id, recipe, arrows left, players; `?id=&since=<v>` gives only what was cleared since |
 
-Feedback, all without a token: `POST /v1/feedback` (a message), `/v1/mood`, `/v1/levelvote` and `/v1/poll` (one more on a
-count), and `GET /v1/news` (the open poll and what the Support page says).
+Feedback, all without a token: `POST /v1/feedback` (a message), `/v1/mood`, `/v1/levelvote`, `/v1/poll` and `/v1/habits`
+(one more on a count), and `GET /v1/news` (the open poll and what the Support page says).
 
 Endless runs: `POST /v1/endless` (`{"daily":true}` for the day's shared seed) returns an id and seed; each cube is then a
 ranked run with `"mode":"endless"`, and the server counts a cube only once it verifies. `POST /v1/me/profile` turns the

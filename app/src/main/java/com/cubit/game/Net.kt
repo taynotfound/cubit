@@ -337,6 +337,7 @@ object Net {
             .put("android", android.os.Build.VERSION.SDK_INT).put("model", model).put("lang", I18n.lang), done)
     fun mood(mood: Int) = tell("/v1/mood", JSONObject().put("mood", mood).put("version", BuildConfig.VERSION_NAME)) {}
     fun levelVote(level: Int, vote: Int, won: Boolean) = tell("/v1/levelvote", JSONObject().put("level", level).put("vote", vote).put("won", won)) {}
+    fun habits(report: JSONObject, done: (String?) -> Unit) = tell("/v1/habits", report, done)
     fun pollVote(poll: String, choice: Int, done: (String?) -> Unit) = tell("/v1/poll", JSONObject().put("poll", poll).put("choice", choice), done)
 
     /** The open poll and what the Support page says, as JSON. */

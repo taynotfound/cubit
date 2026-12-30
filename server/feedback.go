@@ -3,8 +3,11 @@ package main
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"fmt"
+	"maps"
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -28,6 +31,7 @@ const (
 	maxMoodApps     = 40
 	pollsKept       = 12
 	maxSupporters   = 300
+	habitWeeks      = 26
 )
 
 type Feedback struct {
@@ -65,7 +69,24 @@ type Voices struct {
 	Levels   map[int]*[2][3]int `json:"levels,omitempty"` // by level: after a loss and after a win; too easy, just right, too hard
 	Polls    []Poll             `json:"polls,omitempty"`  // newest last; the last one is open unless it has ended
 	Support  Support            `json:"support"`
+	Habits   map[string]*Habit  `json:"habits,omitempty"` // by ISO week ("2027-W01"): which parts of the app are switched off
 }
+
+// Habit is one week's count of which optional parts of the app are switched off, which were tried, and how arrows leave.
+// An app reports once a week at most, without a token, so this is a number of phones and nothing about any one of them.
+type Habit struct {
+	Phones int            `json:"phones"`
+	Off    map[string]int `json:"off,omitempty"`
+	Tried  map[string]int `json:"tried,omitempty"`
+	Exit   map[string]int `json:"exit,omitempty"`
+}
+
+// What an app may report. Mirrors Habits in the app's Fun.kt; anything else is refused, so nobody can fill the file.
+var (
+	habitParts = []string{"story", "bosses", "title", "loading", "news", "moods", "badges", "seasons"}
+	habitTried = []string{"fun", "shapes", "boss"} // opened the Fun page, won on a shape, met a boss
+	habitExits = []string{"slide", "train", "plane", "sparks"}
+)
 
 // voices is the saved part, made on first use. Call with mu held.
 func (s *Store) voices() *Voices {
@@ -314,7 +335,11 @@ func (a *App) adminFeedback(w http.ResponseWriter, r *http.Request) {
 	if polls == nil {
 		polls = []Poll{}
 	}
-	send(w, http.StatusOK, map[string]any{"feedback": list, "moods": moods, "levels": levels, "polls": polls, "support": v.Support, "max": maxFeedback})
+	habits := v.Habits
+	if habits == nil {
+		habits = map[string]*Habit{}
+	}
+	send(w, http.StatusOK, map[string]any{"feedback": list, "moods": moods, "levels": levels, "polls": polls, "support": v.Support, "habits": habits, "max": maxFeedback})
 }
 
 // DELETE /v1/admin/feedback/{id}: a message that has been dealt with.
@@ -394,6 +419,71 @@ func (a *App) adminSupport(w http.ResponseWriter, r *http.Request) {
 	}
 	a.store.mu.Lock()
 	a.store.voices().Support = s
+	a.store.mu.Unlock()
+	a.store.markDirty()
+	send(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// known says whether every one of xs is in all, once at most.
+func known(xs, all []string) bool {
+	seen := map[string]bool{}
+	for _, x := range xs {
+		if seen[x] || !slices.Contains(all, x) {
+			return false
+		}
+		seen[x] = true
+	}
+	return true
+}
+
+// POST /v1/habits {off, tried, exit}
+func (a *App) sendHabits(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Off   []string `json:"off"`
+		Tried []string `json:"tried"`
+		Exit  string   `json:"exit"`
+	}
+	if !decode(w, r, 1024, &in) {
+		return
+	}
+	if !known(in.Off, habitParts) || !known(in.Tried, habitTried) || !slices.Contains(habitExits, in.Exit) {
+		fail(w, http.StatusBadRequest, "bad report")
+		return
+	}
+	if !a.voiceAllowed(w, r, "habits", 5, 1.0/20) {
+		return
+	}
+	y, wk := a.now().UTC().ISOWeek()
+	week := fmt.Sprintf("%d-W%02d", y, wk)
+	a.store.mu.Lock()
+	v := a.store.voices()
+	if v.Habits == nil {
+		v.Habits = map[string]*Habit{}
+	}
+	h := v.Habits[week]
+	if h == nil {
+		h = &Habit{Off: map[string]int{}, Tried: map[string]int{}, Exit: map[string]int{}}
+		v.Habits[week] = h
+		weeks := slices.Sorted(maps.Keys(v.Habits))
+		for len(weeks) > habitWeeks {
+			delete(v.Habits, weeks[0])
+			weeks = weeks[1:]
+		}
+	}
+	// A saved week with nothing in one of these comes back without it.
+	for _, m := range []*map[string]int{&h.Off, &h.Tried, &h.Exit} {
+		if *m == nil {
+			*m = map[string]int{}
+		}
+	}
+	h.Phones++
+	for _, x := range in.Off {
+		h.Off[x]++
+	}
+	for _, x := range in.Tried {
+		h.Tried[x]++
+	}
+	h.Exit[in.Exit]++
 	a.store.mu.Unlock()
 	a.store.markDirty()
 	send(w, http.StatusOK, map[string]bool{"ok": true})

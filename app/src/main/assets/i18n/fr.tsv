@@ -1155,3 +1155,84 @@ How hard was level {0}?	Quelle difficulté pour le niveau {0} ?
 Too easy	Trop facile
 Too hard	Trop dur
 Series finished!	Série terminée !
+Fun	Fun
+Boss	Boss
+Boss cube	Cube boss
+Boss cubes	Cubes boss
+Boss cube · level {0}	Cube boss · niveau {0}
+Boss beaten · +{0} hints	Boss vaincu · +{0} indices
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	Le cube ne tient pas en place. Maintiens une flèche, ou garde un doigt sur le cube, pour l'arrêter.
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	La flèche rose est peinte comme les autres. La peinture s'en va dès que la moitié du cube est dégagée, ou que sa sortie l'est.
+The lights are out. Only the side facing you is lit.	Les lumières sont éteintes. Seule la face tournée vers toi est éclairée.
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	Les lumières sont éteintes, et la flèche rose est peinte comme les autres jusqu'à ce que la moitié du cube, ou sa sortie, soit dégagée.
+Every 25th level someone meddles with the cube. Winning earns two hints.	Tous les 25 niveaux, quelqu'un trafique le cube. Gagner rapporte deux indices.
+Someone is meddling	Quelqu'un trafique
+Bring it on	Allez, viens
+Campaign	Campagne
+Story	Histoire
+Now and then a page of it before a level.	De temps en temps, une page avant un niveau.
+Read the story so far	Lire l'histoire jusqu'ici
+Read from the start	Lire depuis le début
+It starts with level 1.	Elle commence au niveau 1.
+To be continued.	À suivre.
+Jokes	Blagues
+Line under the name	Phrase sous le nom
+A different one each time you open Cubit. Tap it for another.	Une autre à chaque ouverture de Cubit. Touche-la pour en changer.
+Loading screens	Écrans de chargement
+Something to watch while a big cube is built.	De quoi regarder pendant la construction d'un grand cube.
+Announcements	Annonces
+A word from the stationmaster after a level.	Un mot du chef de gare après un niveau.
+Arrows with feelings	Flèches sensibles
+Tap a blocked arrow twice and it takes it personally.	Touche deux fois une flèche bloquée et elle le prendra mal.
+Silly badges	Badges absurdes
+For things nobody should be proud of.	Pour des exploits dont personne ne devrait être fier.
+Surprises on special days	Surprises les jours spéciaux
+On a few days a year. No spoilers.	Quelques jours par an. On n'en dit pas plus.
+How arrows leave	Comment partent les flèches
+Slide	Glissade
+Train	Train
+Paper plane	Avion en papier
+Sparks	Étincelles
+{0}, locked	{0}, verrouillé
+{0} opens with {1} gold medals. You have {2}.	{0} : s'ouvre avec {1} médailles d'or. Tu en as {2}.
+Plain Cubit: switch it all off	Cubit tout simple : tout désactiver
+Switch it all on	Tout activer
+Story, bosses, jokes, how arrows leave	Histoire, boss, blagues, départ des flèches
+All off: plain Cubit	Tout est désactivé : Cubit tout simple
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Les blagues, l'histoire et les boss de Cubit. Désactive ce qui ne te plaît pas : les cubes, les règles et les classements restent les mêmes.
+Count what I switch off	Compter ce que je désactive
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	Environ une fois par semaine, ajoute ce téléphone au décompte des éléments désactivés dans Toi → Fun, pour que Cubit sache ce qui plaît. Sans nom ni code. Uniquement si le classement mondial est activé.
+Shape	Forme
+Shapes	Formes
+Boxes, and cubes with a picture	Des boîtes et des cubes à image
+\s· {0} of {1} tried	\s· {0} sur {1} essayées
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	Les mêmes règles sur autre chose qu'un cube ordinaire. Juste pour le plaisir : hors classement.
+Boxes	Boîtes
+Pictures	Images
+Another one	Encore un
+Tile	Carreau
+Flat and wide. Most of it is front and back.	Plat et large. Presque tout est devant et derrière.
+Tower	Tour
+Tall and thin. Up is a long way out.	Haute et mince. Vers le haut, la route est longue.
+Brick	Brique
+Twice as long as it is high.	Deux fois plus longue que haute.
+Plank	Planche
+Three edges, three lengths.	Trois arêtes, trois longueurs.
+Heart	Cœur
+On every side, including the bad one.	Sur chaque face, même la mauvaise.
+Cat	Chat
+It sits where you want to go. As cats do.	Il s'assoit là où tu veux passer. Comme tous les chats.
+Ghost	Fantôme
+Boo. The arrows go around it.	Bouh. Les flèches le contournent.
+Smile	Sourire
+Looks at you from all six sides.	Te regarde depuis les six faces.
+Tree	Arbre
+Watered daily.	Arrosé tous les jours.
+Mind the gap	Attention à la marche
+Bump the same arrow three times. Win anyway.	Cogne trois fois la même flèche. Gagne quand même.
+Scenic route	Par le chemin des écoliers
+Win with at least twice the taps it takes.	Gagne avec au moins deux fois plus de touches que nécessaire.
+Mind the closing doors	Attention à la fermeture des portes
+Win with three seconds or less on the clock.	Gagne avec trois secondes ou moins au chrono.
+Taking it up with management	Voir ça avec la direction
+Win a boss cube.	Gagne un cube boss.

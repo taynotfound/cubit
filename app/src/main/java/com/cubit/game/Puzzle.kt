@@ -8,10 +8,11 @@ fun opposite(d: Int) = d xor 1
 
 /**
  * Surface grid of an n×n×n cube in doubled coordinates: the cube spans [-n, n] on each axis,
- * cell centers sit at odd offsets on their face, so one cell step is 2 units.
+ * cell centers sit at odd offsets on their face, so one cell step is 2 units. A box ([Form]) has its own length along
+ * each axis ([dims]); [n] is the longest.
  */
-class Cube(val n: Int) {
-    val size = 6 * n * n
+class Cube(val n: Int, val dims: IntArray = intArrayOf(n, n, n), picture: List<String>? = null) {
+    val size = 2 * (dims[0] * dims[1] + dims[1] * dims[2] + dims[2] * dims[0])
     val px = IntArray(size); val py = IntArray(size); val pz = IntArray(size)
     val face = IntArray(size)
     private val index = HashMap<Int, Int>(size * 2)
@@ -19,14 +20,25 @@ class Cube(val n: Int) {
     init {
         var i = 0
         for (f in 0 until 6) {
-            val a = f / 2; val s = if (f % 2 == 0) n else -n
-            for (u in -n + 1 until n step 2) for (v in -n + 1 until n step 2) {
+            val a = f / 2; val s = if (f % 2 == 0) dims[a] else -dims[a]
+            val nu = dims[(a + 1) % 3]; val nv = dims[(a + 2) % 3]
+            for (u in -nu + 1 until nu step 2) for (v in -nv + 1 until nv step 2) {
                 val c = IntArray(3); c[a] = s; c[(a + 1) % 3] = u; c[(a + 2) % 3] = v
                 px[i] = c[0]; py[i] = c[1]; pz[i] = c[2]; face[i] = f
                 index[key(c[0], c[1], c[2])] = i
                 i++
             }
         }
+    }
+
+    /** Cells no arrow lies on, because a picture is there. Arrows still slide across them. */
+    val blank: BooleanArray? = picture?.let { blanksOf(this, it) }
+
+    /** The cells around the pictures: all that can be walked to from a corner. */
+    fun outside(): Set<Int> {
+        val seen = linkedSetOf(0); val todo = ArrayDeque(seen)
+        while (todo.isNotEmpty()) { val c = todo.removeFirst(); for (d in tangents(c)) { val s = step(c, d) / 8; if (s >= 0 && blank?.get(s) != true && seen.add(s)) todo.add(s) } }
+        return seen
     }
 
     private fun key(x: Int, y: Int, z: Int) = ((x + 512) shl 20) or ((y + 512) shl 10) or (z + 512)
@@ -37,7 +49,7 @@ class Cube(val n: Int) {
     /** One step from cell [c] moving in [d]; returns newCell*8 + newDirection (direction changes when wrapping an edge). */
     fun step(c: Int, d: Int): Int {
         val x = px[c] + 2 * DX[d]; val y = py[c] + 2 * DY[d]; val z = pz[c] + 2 * DZ[d]
-        if (x * DX[d] + y * DY[d] + z * DZ[d] > n) {
+        if (x * DX[d] + y * DY[d] + z * DZ[d] > dims[d / 2]) {
             val f = face[c]
             return cellAt(px[c] + DX[d] - DX[f], py[c] + DY[d] - DY[f], pz[c] + DZ[d] - DZ[f]) * 8 + opposite(f)
         }
@@ -258,7 +270,9 @@ data class LevelSpec(val n: Int, val maxLen: Int, val seed: Long, val lap: Boole
                      /** Locked arrows, as played from 1.7.0 to 1.7.3. Gone since: an arrow with a clear way out always leaves.
                       *  Only runs recorded back then (saved levels, local and board replays) still have them, so they
                       *  replay as they were played. The server keeps them for runs that don't send noLocks. */
-                     val locks: Boolean = false) {
+                     val locks: Boolean = false,
+                     /** The [Form] it's built on, or nothing for a cube. */
+                     val form: String = "") {
     val hasSpecial get() = special && !lap
 }
 
@@ -336,16 +350,22 @@ fun mustClear(p: Puzzle): Int {
 }
 
 private fun build(spec: LevelSpec): Puzzle {
-    val cube = Cube(spec.n)
+    val form = Form.of(spec.form)
+    val cube = if (form == null) Cube(spec.n) else Cube(spec.n, form.dims, form.picture)
+    val blank = cube.blank
     val rnd = Rng(spec.seed)
     val occ = IntArray(cube.size) { -1 }
     val paths = ArrayList<IntArray>(); val dirs = ArrayList<Int>()
     var filled = 0; var fails = 0
-    val goal = cube.size * 92 / 100
-    val mid = -spec.n + 1 + 2 * (spec.n / 2)
-    val center = cube.cellAt(mid, mid, spec.n) // front (+z) face
+    val goal = (cube.size - (blank?.count { it } ?: 0)) * 92 / 100
+    fun mid(n: Int) = -n + 1 + 2 * (n / 2)
+    val center = cube.cellAt(mid(cube.dims[0]), mid(cube.dims[1]), cube.dims[2]).let { c -> // front (+z) face
+        // In the middle of a picture: the nearest cell around it. Not one inside it, such as an eye, where no arrow fits.
+        if (blank?.get(c) != true) c else cube.outside().filter { cube.face[it] == 4 }.minBy { val x = cube.px[it] - cube.px[c]; val y = cube.py[it] - cube.py[c]; x * x + y * y }
+    }
 
     val free = FreeCells(cube.size)
+    blank?.forEachIndexed { c, b -> if (b) free.take(c) }
     val maxFails = if (spec.lap) 2000 else 400 // a clear lap is rare once a few arrows are down: keep trying longer
     while (filled < goal && fails < maxFails) {
         if (free.count < 2) break
@@ -363,7 +383,7 @@ private fun build(spec: LevelSpec): Puzzle {
             var moved = false
             for (d in opts) {
                 val s = cube.step(cur, d); val nc = s / 8
-                if (nc < 0 || occ[nc] >= 0 || nc in inPath) continue
+                if (nc < 0 || occ[nc] >= 0 || nc in inPath || blank?.get(nc) == true) continue
                 path.add(nc); inPath.add(nc); cur = nc; dir = s % 8; arrive = dir
                 if (i == 1) firstDir = d
                 moved = true; break

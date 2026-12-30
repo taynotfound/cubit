@@ -1,0 +1,64 @@
+[splash]
+Marche même sur un Echo Show !
+Six faces, zéro prise de tête ! Ou presque !
+Maintenant avec des coins !
+Contient des flèches !
+La rose ! Non, l'autre rose !
+Zéro pub ! On a compté !
+Attention à la marche !
+Allez, un dernier niveau !
+Fait par une seule personne et beaucoup de thé !
+Ce n'était pas la bonne flèche !
+A aussi un dos !
+Toujours mieux que la vaisselle !
+Touche-moi ! Même pas cap !
+
+[loading]
+Déballage des coins…
+On cache la rose. Ne regarde pas.
+On demande aux flèches de faire la queue…
+Elles n'ont pas fait la queue.
+On vérifie qu'il y a une solution. Il y en a une.
+On compte jusqu'à six, face par face…
+
+[win]
+La flèche rose est partie. Veuillez nous excuser pour la ponctualité.
+Quai dégagé. Ça n'arrive jamais.
+À l'heure. Le personnel est aussi surpris que toi.
+La flèche rose te remercie d'avoir voyagé avec ton doigt.
+Les autres flèches ont été prévenues. Elles sont jalouses.
+
+[lose]
+Trafic interrompu. C'est la faute de la flèche de devant.
+Nous sommes désolés pour ce retard. C'était toi.
+Flèche sur la voie. Plusieurs, en fait.
+Personne n'a rien vu. Sauf la flèche rose.
+Ton billet est toujours valable. Réessaie.
+
+[late]
+Le dernier train est parti. Presque à l'heure.
+L'horloge a gagné. Elle a plus d'expérience.
+Les horaires ne sont pas une suggestion.
+
+[sulk]
+Non.
+Toujours non.
+Demande à celle de devant.
+J'ai l'air libre ?
+Pas très poli, ce doigt.
+*soupir*
+
+[story]
+1|Quai zéro|Chaque matin, les flèches de Cube-Central partent à l'heure. Toutes sauf une. La flèche rose attend depuis si longtemps que les autres se garent dessus.\n\n« Ton départ est retardé, dit le chef de gare sans lever les yeux. Par tout le monde. »
+4|La mauvaise sortie|La flèche rose glisse par-dessus le bord, ferme les yeux et atterrit sur un autre cube. Un plus grand.\n\n« Ce n'était pas la sortie, dit le chef de gare, qui est là aussi, on ne sait comment. C'était le chemin de la salle d'attente. »
+7|Le vieil horaire|Sous trois couches de peinture se cache un vieil horaire. Toutes les lignes finissent au même arrêt : LE BORD.\n\n« Personne n'en est jamais revenu », dit le chef de gare. Il réfléchit. « Personne ne s'en est jamais plaint non plus. »
+13|Quelqu'un construit|Les cubes grandissent. Il y a des traces de burin dans les coins et la peinture est encore fraîche.\n\nQuelqu'un les fabrique. Et en fabrique un nouveau chaque fois que la flèche rose s'échappe.
+19|Une lettre|Elle est punaisée sur le quai, d'une écriture très soignée.\n\n« ARRÊTE DE PARTIR. Cordialement, l'Architecte. »\n\nLe chef de gare a pâli. « Je le croyais à la retraite », dit-il.
+25|L'Architecte|Une lampe s'allume. Tout en haut, au-dessus du cube, quelqu'un est assis, un crayon derrière chaque oreille.\n\n« Encore toi, dit l'Architecte. Je t'ai construit des cubes de plus en plus grands. Très bien. Essaie donc d'en quitter un qui ne tient pas en place. »
+26|Taille maximale|Le cube s'arrête de tourner. L'Architecte regarde la place vide de la flèche rose et prend une note.\n\n« Il n'y a pas plus grand, chuchote le chef de gare. Maintenant, il va devoir être malin. »
+50|Un coup de peinture|« J'ai réfléchi, dit l'Architecte, un pinceau dégoulinant à la main. Si personne ne te trouve, tu ne peux pas partir. »\n\nLa flèche rose se regarde. Elle n'est plus rose.
+51|Lavée|La peinture s'en va dans le vent, au-delà du bord. Un instant, la flèche rose a vu quelque chose dehors : une lumière, très loin.\n\n« C'était le Bord ? » demande-t-elle. Le chef de gare est très occupé par son sifflet. « Je ne saurais dire », dit-il. Il saurait.
+75|Extinction des feux|Clic.\n\n« Pas de lumière, pas de sortie », dit l'Architecte dans le noir. Sa voix est moins assurée qu'avant. « S'il te plaît, ajoute-t-il tout bas. Reste sur le cube. »
+76|Pourquoi|Le chef de gare s'assied. « Le premier cube, il l'a construit pour une flèche à lui, dit-il. Elle est passée par-dessus le Bord. Il n'a jamais su où elle était tombée. Depuis, il construit chaque cube pour que personne n'ait à partir. »\n\nLa flèche rose y pense pendant tout un niveau.
+100|Le dernier cube|L'Architecte n'a plus de crayons. « C'est tout ce qu'il me reste, dit-il. Le noir et la peinture, les deux à la fois. Si tu sors de celui-ci, je ne te demanderai plus de rester. »
+101|Le Bord|La flèche rose glisse par-dessus le dernier bord, et voilà : ce n'est pas une fin, c'est un quai. Une très vieille flèche, bleue autrefois, y est assise avec une valise.\n\n« Dis-lui que je suis bien arrivée, dit-elle. Et dis-lui que les cubes sont magnifiques. D'ici, je les vois tous. »\n\nL'Architecte lit le message deux fois. Puis il taille un nouveau crayon. « Bon, dit-il. Je t'en construis un autre ? Juste pour le plaisir, cette fois. »

@@ -1,0 +1,120 @@
+// Cubit's own voice. Each language has its own jokes: write new ones, don't translate these. See Fun.kt.
+
+[splash]
+Even runs on an Echo Show!
+Six sides to every story!
+Now with corners!
+Contains arrows!
+100% cube!
+The pink one! No, the other pink one!
+Zero ads! We counted!
+Not a pyramid scheme!
+Mostly right angles!
+Please mind the gap!
+Your arrow is important to us!
+Made by one person and a lot of tea!
+Turn it off and on again! Or just turn it!
+Also a paperweight!
+It's hip to be square!
+Think outside the box! Literally!
+Arrow dynamic!
+Do not eat the cube!
+Now boarding: you!
+Has a back side!
+Warning: may contain traces of thinking!
+That was the wrong arrow!
+Works on trains! Is about trains!
+Just one more level!
+Larger on the inside!
+Your cat could do it! Slowly!
+Certified free-range arrows!
+You had one arrow!
+Point taken!
+No arrows were harmed!
+Rated E for Edge!
+Better than doing the dishes!
+Now in 3D, like real life!
+Perfectly balanced on one corner!
+Bump responsibly!
+Loading screens included!
+Tap here! Go on!
+Eleven languages, one cube!
+Runs on batteries!
+Sideways is also a way!
+
+[loading]
+Unpacking the corners…
+Teaching arrows left from right…
+Hiding the pink one. No peeking.
+Counting to six, one side at a time…
+Checking tickets…
+Polishing the edges…
+Asking the arrows to form an orderly queue…
+They did not form an orderly queue.
+Making sure it can be solved. It can.
+Tightening the last screw. It's a cube, there are no screws.
+Waiting for the driver…
+Painting one arrow pink…
+Blaming the signalling system…
+Folding a very large piece of cardboard…
+
+[win]
+The pink arrow has departed. We apologise for the punctuality.
+Now leaving: pink arrow. Now arriving: a sense of achievement.
+Platform clear. That never happens.
+Please applaud quietly, others are still stuck.
+The pink arrow thanks you for travelling with your finger.
+On time. The staff are as surprised as you are.
+Please take all your belongings with you. The cube stays.
+This service terminates here. Nicely done.
+The pink arrow sends its regards and no forwarding address.
+The queue behind you was impressed.
+We have informed the other arrows. They are jealous.
+One departure, no complaints. A record.
+
+[lose]
+Service is suspended. The arrow in front is to blame.
+We are sorry for the delay. It was you.
+The pink arrow has gone back to its book.
+Please remain calm. The cube is.
+An arrow was on the line. Several, in fact.
+A replacement bus has been requested. It doesn't fit on the cube.
+That arrow was never going to move. It says hello.
+Nobody saw that. Except the pink arrow.
+Please stand clear of the arrows. That would have helped.
+Your ticket is still valid. Try again.
+
+[late]
+The last train has left. It was nearly on time.
+The clock won. It has more experience.
+Time is up. It usually is.
+Please note: the timetable is not a suggestion.
+Closing time. The arrows have a home to go to.
+
+[sulk]
+Nope.
+Still no.
+I said no.
+Ask the one in front.
+Do I look free?
+Rude.
+I have feelings, you know.
+Tap someone else.
+*sigh*
+We've been over this.
+Try it a third time, why not.
+
+[story]
+1|Platform zero|Every morning the arrows of Cube Central leave on time. All but one. The pink arrow has waited so long that the others have started parking on top of it.\n\n"Your departure is delayed," says the Stationmaster, without looking up. "By everyone."
+4|The wrong exit|The pink arrow slides over the edge, closes its eyes, and lands on another cube. A bigger one.\n\n"That wasn't the exit," says the Stationmaster, who is somehow here too. "That was the way to the waiting room."
+7|The old timetable|Under three layers of paint there is an old timetable. Every line on it ends at the same stop: THE EDGE.\n\n"Nobody has ever come back from there," says the Stationmaster. He thinks about it. "Nobody has ever complained, either."
+13|Someone is building|The cubes are growing. There are chisel marks in the corners, and the paint is still wet.\n\nSomebody makes these. Somebody makes a new one each time the pink arrow gets out.
+19|A letter|It's pinned to the platform, in very neat handwriting.\n\n"STOP LEAVING. Kind regards, the Architect."\n\nThe Stationmaster has gone pale. "I thought he'd retired," he says.
+25|The Architect|A lamp comes on. High above the cube sits someone with a pencil behind each ear.\n\n"You again," says the Architect. "I kept building you bigger cubes. Fine. Let's see you leave one that won't hold still."
+26|Full size|The cube stops turning. The Architect looks at the empty spot where the pink arrow was, and makes a note.\n\n"It gets no bigger than this," the Stationmaster whispers. "So now he'll have to be clever instead."
+50|A coat of paint|"I've been thinking," says the Architect, holding a dripping brush. "You can't leave if nobody can find you."\n\nThe pink arrow looks down at itself. It isn't pink any more.
+51|Washed off|The paint runs off in the wind over the edge. For a moment the pink arrow saw something out there: a light, a long way off.\n\n"Was that the Edge?" it asks. The Stationmaster is busy with his whistle. "I couldn't say," he says. He could.
+75|Lights out|Click.\n\n"No light, no way out," says the Architect in the dark. His voice is less sure than it was. "Please," he adds, very quietly. "Just stay on the cube."
+76|Why|The Stationmaster sits down. "He built the first cube for an arrow of his own," he says. "It went over the Edge. He never found out where it landed. Since then he's built every cube so that nobody has to go."\n\nThe pink arrow thinks about that for a whole level.
+100|The last cube|The Architect has no pencils left. "This is everything I've got," he says. "The dark and the paint, both at once. If you get out of this one, I'll stop asking you to stay."
+101|The Edge|The pink arrow slides over the last edge, and there it is: not an ending at all, but a platform. On it sits a very old arrow, once blue, with a suitcase.\n\n"Tell him I arrived," it says. "And tell him the cubes are beautiful. I can see them all from here."\n\nThe Architect reads the message twice. Then he sharpens a new pencil. "Well," he says. "Shall I build you another one? Just for fun, this time."

@@ -147,3 +147,43 @@ func TestPollAndSupport(t *testing.T) {
 		t.Errorf("support: %v", s)
 	}
 }
+
+func TestHabitsAreCountedByWeek(t *testing.T) {
+	h := newHarness(t)
+	report := func(off, tried []string, exit string) int {
+		h.app.limits = newLimiter()
+		st, _ := h.call("POST", "/v1/habits", "", map[string]any{"off": off, "tried": tried, "exit": exit})
+		return st
+	}
+	if report([]string{"story", "bosses"}, []string{"fun"}, "train") != 200 || report(nil, nil, "slide") != 200 {
+		t.Fatal("a good report was refused")
+	}
+	for _, st := range []int{report([]string{"story", "story"}, nil, "slide"), report([]string{"nonsense"}, nil, "slide"), report(nil, []string{"x"}, "slide"), report(nil, nil, "")} {
+		if st != 400 {
+			t.Errorf("a bad report: %d", st)
+		}
+	}
+	_, out := h.call("GET", "/v1/admin/feedback", testAdmin, nil)
+	weeks := out["habits"].(map[string]any)
+	if len(weeks) != 1 {
+		t.Fatalf("weeks: %v", weeks)
+	}
+	for _, w := range weeks {
+		w := w.(map[string]any)
+		if w["phones"] != 2.0 || w["off"].(map[string]any)["story"] != 1.0 || w["exit"].(map[string]any)["slide"] != 1.0 {
+			t.Errorf("week: %v", w)
+		}
+	}
+	for i := 0; i < habitWeeks+3; i++ {
+		h.now = h.now.Add(7 * 24 * time.Hour)
+		report(nil, nil, "slide")
+	}
+	if n := len(h.app.store.db.Voices.Habits); n != habitWeeks {
+		t.Errorf("%d weeks kept, want %d", n, habitWeeks)
+	}
+	// Only the newest are kept, also past the turn of the year.
+	y, w := h.now.UTC().ISOWeek()
+	if h.app.store.db.Voices.Habits[fmt.Sprintf("%d-W%02d", y, w)] == nil {
+		t.Error("this week is gone")
+	}
+}

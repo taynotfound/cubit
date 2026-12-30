@@ -1,0 +1,64 @@
+[splash]
+Echo Show'da bile çalışıyor!
+Her hikâyenin altı yüzü vardır!
+Artık köşeli!
+Ok içerir!
+Pembe olan! Hayır, öbür pembe!
+Sıfır reklam! Saydık!
+Lütfen kapılardan uzak durun!
+Son bir bölüm daha!
+Bir kişi ve bol çayla yapıldı!
+O ok değildi!
+Arkası da var!
+Bulaşık yıkamaktan iyidir!
+Bana dokun! Hadi!
+
+[loading]
+Köşeler paketinden çıkarılıyor…
+Pembe ok saklanıyor. Bakma.
+Oklardan sıraya girmeleri rica ediliyor…
+Sıraya girmediler.
+Çözülebiliyor mu diye bakılıyor. Çözülüyor.
+Altıya kadar sayılıyor, yüz yüz…
+
+[win]
+Pembe ok hareket etti. Dakikliğimiz için özür dileriz.
+Peron boş. Bu hiç olmaz.
+Tam vaktinde. Personel de senin kadar şaşkın.
+Pembe ok, parmağınla yolculuk ettiği için teşekkür ediyor.
+Diğer oklara haber verdik. Kıskandılar.
+
+[lose]
+Seferler durduruldu. Suç öndeki okta.
+Gecikme için özür dileriz. Sebebi sendin.
+Hatta bir ok vardı. Aslında birkaç tane.
+Kimse görmedi. Pembe ok hariç.
+Biletin hâlâ geçerli. Tekrar dene.
+
+[late]
+Son tren gitti. Neredeyse vaktinde.
+Saat kazandı. Daha tecrübeli.
+Tarife bir öneri değildir.
+
+[sulk]
+Hayır.
+Hâlâ hayır.
+Öndekine sor.
+Boş gibi mi görünüyorum?
+Ne kaba bir parmak.
+*iç çeker*
+
+[story]
+1|Sıfırıncı peron|Küp Merkez İstasyonu'nun okları her sabah vaktinde kalkar. Biri hariç hepsi. Pembe ok o kadar uzun süredir bekliyor ki diğerleri üstüne park etmeye başladı.\n\n"Seferin gecikmeli," diyor istasyon şefi başını kaldırmadan. "Herkes yüzünden."
+4|Yanlış çıkış|Pembe ok kenardan kayıyor, gözlerini kapatıyor ve başka bir küpe iniyor. Daha büyüğüne.\n\n"Çıkış orası değildi," diyor, nasıl olduysa burada da olan istasyon şefi. "Orası bekleme salonunun yoluydu."
+7|Eski tarife|Üç kat boyanın altında eski bir tarife var. Bütün hatlar aynı durakta bitiyor: KENAR.\n\n"Oradan dönen hiç olmadı," diyor istasyon şefi. Biraz düşünüyor. "Şikâyet eden de olmadı."
+13|Biri inşa ediyor|Küpler büyüyor. Köşelerde keski izleri var, boya da hâlâ ıslak.\n\nBunları biri yapıyor. Hem de pembe ok her kaçtığında bir yenisini.
+19|Bir mektup|Perona iğnelenmiş, el yazısı çok düzgün.\n\n"GİTMEYİ BIRAK. Saygılarımla, Mimar."\n\nİstasyon şefinin rengi atmış. "Emekli oldu sanıyordum," diyor.
+25|Mimar|Bir lamba yanıyor. Küpün çok yukarısında, iki kulağının arkasında birer kalem olan biri oturuyor.\n\n"Yine sen," diyor Mimar. "Sana hep daha büyük küpler yaptım. Peki. Bakalım yerinde durmayan birinden de çıkabilecek misin."
+26|Tam boy|Küp dönmeyi bırakıyor. Mimar, pembe okun durduğu boş yere bakıyor ve bir not alıyor.\n\n"Bundan büyüğü yok," diye fısıldıyor istasyon şefi. "Artık kurnaz olması gerekecek."
+50|Bir kat boya|"Düşündüm de," diyor Mimar, elinde damlayan bir fırçayla. "Seni kimse bulamazsa gidemezsin."\n\nPembe ok kendine bakıyor. Artık pembe değil.
+51|Yıkandı|Kenarın ötesindeki rüzgârda boya akıp gidiyor. Pembe ok bir an dışarıda bir şey gördü: çok uzakta bir ışık.\n\n"Kenar orası mıydı?" diye soruyor. İstasyon şefi düdüğüyle meşgul. "Bilemem," diyor. Bilirdi.
+75|Işıklar sönüyor|Tık.\n\n"Işık yoksa çıkış da yok," diyor Mimar karanlıkta. Sesi eskisi kadar emin değil. "Lütfen," diye ekliyor usulca. "Küpte kal."
+76|Neden|İstasyon şefi oturuyor. "İlk küpü kendi oku için yapmıştı," diyor. "O ok Kenar'dan gitti. Nereye indiğini hiç öğrenemedi. O günden beri her küpü, kimse gitmek zorunda kalmasın diye yapıyor."\n\nPembe ok bunu bütün bir bölüm boyunca düşünüyor.
+100|Son küp|Mimar'ın kalemi kalmadı. "Elimdekinin hepsi bu," diyor. "Karanlık ve boya, ikisi birden. Bundan da çıkarsan, bir daha kalmanı istemeyeceğim."
+101|Kenar|Pembe ok son kenardan kayıyor ve işte orada: bir son değil, bir peron. Üstünde çok yaşlı, bir zamanlar mavi olan bir ok, bavuluyla oturuyor.\n\n"Ona vardığımı söyle," diyor. "Küplerin çok güzel olduğunu da söyle. Buradan hepsini görüyorum."\n\nMimar notu iki kez okuyor. Sonra yeni bir kalem açıyor. "Eh," diyor. "Sana bir tane daha yapayım mı? Bu sefer sadece eğlencesine."

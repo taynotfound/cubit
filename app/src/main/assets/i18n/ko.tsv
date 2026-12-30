@@ -1155,3 +1155,84 @@ How hard was level {0}?	레벨 {0}은 얼마나 어려웠나요?
 Too easy	너무 쉬워요
 Too hard	너무 어려워요
 Series finished!	시리즈 완료!
+Fun	재미
+Boss	보스
+Boss cube	보스 큐브
+Boss cubes	보스 큐브
+Boss cube · level {0}	보스 큐브 · 레벨 {0}
+Boss beaten · +{0} hints	보스 격파 · 힌트 +{0}
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	큐브가 가만있지 않아요. 화살표를 길게 누르거나 큐브에 손가락을 대고 있으면 멈춰요.
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	분홍 화살표가 다른 화살표처럼 칠해져 있어요. 큐브의 절반을 비우거나 나갈 길이 열리면 페인트가 벗겨져요.
+The lights are out. Only the side facing you is lit.	불이 꺼졌어요. 이쪽을 향한 면만 밝아요.
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	불이 꺼졌고, 큐브의 절반을 비우거나 나갈 길이 열릴 때까지 분홍 화살표도 다른 화살표처럼 칠해져 있어요.
+Every 25th level someone meddles with the cube. Winning earns two hints.	25레벨마다 누군가 큐브에 장난을 쳐요. 이기면 힌트 2개를 받아요.
+Someone is meddling	누군가의 장난
+Bring it on	덤벼라
+Campaign	캠페인
+Story	이야기
+Now and then a page of it before a level.	가끔 레벨 전에 한 쪽씩 나와요.
+Read the story so far	지금까지의 이야기 읽기
+Read from the start	처음부터 읽기
+It starts with level 1.	레벨 1에서 시작해요.
+To be continued.	다음에 계속.
+Jokes	농담
+Line under the name	이름 아래 한마디
+A different one each time you open Cubit. Tap it for another.	Cubit을 열 때마다 달라져요. 누르면 다른 말이 나와요.
+Loading screens	로딩 화면
+Something to watch while a big cube is built.	큰 큐브를 만드는 동안 볼거리예요.
+Announcements	안내 방송
+A word from the stationmaster after a level.	레벨이 끝나면 역장이 한마디 해요.
+Arrows with feelings	감정이 있는 화살표
+Tap a blocked arrow twice and it takes it personally.	막힌 화살표를 두 번 누르면 삐져요.
+Silly badges	엉뚱한 배지
+For things nobody should be proud of.	자랑할 일이 아닌 것들에 주는 배지예요.
+Surprises on special days	특별한 날의 깜짝 선물
+On a few days a year. No spoilers.	1년에 며칠뿐이에요. 스포일러는 없어요.
+How arrows leave	화살표가 떠나는 방식
+Slide	미끄러지기
+Train	기차
+Paper plane	종이비행기
+Sparks	불꽃
+{0}, locked	{0}, 잠김
+{0} opens with {1} gold medals. You have {2}.	{0}: 골드 메달 {1}개가 필요해요. 지금 {2}개 있어요.
+Plain Cubit: switch it all off	기본 Cubit: 모두 끄기
+Switch it all on	모두 켜기
+Story, bosses, jokes, how arrows leave	이야기, 보스, 농담, 화살표가 떠나는 방식
+All off: plain Cubit	모두 꺼짐: 기본 Cubit
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Cubit의 농담, 이야기, 보스예요. 마음에 안 들면 꺼도 돼요. 큐브와 규칙, 랭킹은 그대로예요.
+Count what I switch off	내가 끈 항목 집계하기
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	일주일에 한 번쯤, 내 정보 → 재미에서 무엇이 꺼져 있는지 이 휴대폰을 집계에 더해요. 사람들이 무엇을 좋아하는지 알기 위해서예요. 이름도 코드도 없어요. 글로벌 랭킹이 켜져 있을 때만요.
+Shape	도형
+Shapes	도형
+Boxes, and cubes with a picture	상자와 그림이 있는 큐브
+\s· {0} of {1} tried	\s· {1}개 중 {0}개 해 봄
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	규칙은 같지만 평범한 큐브가 아니에요. 재미로만 하는 거라 랭킹에는 들어가지 않아요.
+Boxes	상자
+Pictures	그림
+Another one	하나 더
+Tile	타일
+Flat and wide. Most of it is front and back.	납작하고 넓어요. 거의 앞면과 뒷면이에요.
+Tower	탑
+Tall and thin. Up is a long way out.	높고 가늘어요. 위로 나가려면 한참이에요.
+Brick	벽돌
+Twice as long as it is high.	길이가 높이의 두 배예요.
+Plank	널빤지
+Three edges, three lengths.	세 모서리, 세 길이.
+Heart	하트
+On every side, including the bad one.	모든 면에 있어요. 까다로운 면에도요.
+Cat	고양이
+It sits where you want to go. As cats do.	가려는 곳에 앉아 있어요. 고양이니까요.
+Ghost	유령
+Boo. The arrows go around it.	부우. 화살표가 비켜 가요.
+Smile	미소
+Looks at you from all six sides.	여섯 면 모두에서 바라봐요.
+Tree	나무
+Watered daily.	매일 물을 줘요.
+Mind the gap	승강장 틈 주의
+Bump the same arrow three times. Win anyway.	같은 화살표를 세 번 부딪치고도 이기기.
+Scenic route	경치 좋은 길
+Win with at least twice the taps it takes.	필요한 횟수의 두 배 이상 누르고 이기기.
+Mind the closing doors	문이 닫힙니다
+Win with three seconds or less on the clock.	3초 이하를 남기고 이기기.
+Taking it up with management	책임자 나오세요
+Win a boss cube.	보스 큐브에서 이기기.

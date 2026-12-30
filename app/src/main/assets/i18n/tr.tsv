@@ -1155,3 +1155,84 @@ How hard was level {0}?	{0}. bölüm ne kadar zordu?
 Too easy	Çok kolay
 Too hard	Çok zor
 Series finished!	Seri tamamlandı!
+Fun	Eğlence
+Boss	Boss
+Boss cube	Boss küpü
+Boss cubes	Boss küpleri
+Boss cube · level {0}	Boss küpü · bölüm {0}
+Boss beaten · +{0} hints	Boss yenildi · +{0} ipucu
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	Küp yerinde durmuyor. Durdurmak için bir oku basılı tut ya da parmağını küpün üstünde tut.
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	Pembe ok da diğerleri gibi boyalı. Küpün yarısı boşalınca ya da çıkış yolu açılınca boya dökülür.
+The lights are out. Only the side facing you is lit.	Işıklar söndü. Yalnızca sana bakan yüz aydınlık.
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	Işıklar söndü; pembe ok da küpün yarısı boşalana ya da çıkış yolu açılana kadar diğerleri gibi boyalı.
+Every 25th level someone meddles with the cube. Winning earns two hints.	Her 25 bölümde bir biri küpü kurcalar. Kazanınca iki ipucu alırsın.
+Someone is meddling	Biri kurcalıyor
+Bring it on	Gelsin bakalım
+Campaign	Bölümler
+Story	Hikâye
+Now and then a page of it before a level.	Ara sıra bir bölümden önce bir sayfa.
+Read the story so far	Şimdiye kadarki hikâyeyi oku
+Read from the start	Baştan oku
+It starts with level 1.	1. bölümle başlar.
+To be continued.	Devamı var.
+Jokes	Şakalar
+Line under the name	Adın altındaki söz
+A different one each time you open Cubit. Tap it for another.	Cubit'i her açtığında başka bir söz. Yenisi için dokun.
+Loading screens	Yükleme ekranları
+Something to watch while a big cube is built.	Büyük bir küp kurulurken izleyecek bir şey.
+Announcements	Anonslar
+A word from the stationmaster after a level.	Bölümden sonra istasyon şefinden bir çift söz.
+Arrows with feelings	Duygusal oklar
+Tap a blocked arrow twice and it takes it personally.	Engelli bir oka iki kez dokunursan alınır.
+Silly badges	Saçma rozetler
+For things nobody should be proud of.	Kimsenin gurur duymaması gereken şeyler için.
+Surprises on special days	Özel günlerde sürprizler
+On a few days a year. No spoilers.	Yılda birkaç gün. Sürprizi bozmayalım.
+How arrows leave	Oklar nasıl gider
+Slide	Kayma
+Train	Tren
+Paper plane	Kâğıt uçak
+Sparks	Kıvılcım
+{0}, locked	{0}, kilitli
+{0} opens with {1} gold medals. You have {2}.	{0}, {1} altın madalyayla açılır. Sende {2} var.
+Plain Cubit: switch it all off	Sade Cubit: hepsini kapat
+Switch it all on	Hepsini aç
+Story, bosses, jokes, how arrows leave	Hikâye, bosslar, şakalar, okların gidişi
+All off: plain Cubit	Hepsi kapalı: sade Cubit
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Cubit'in şakaları, hikâyesi ve bossları. Beğenmediğini kapat: küpler, kurallar ve sıralamalar aynı kalır.
+Count what I switch off	Kapattıklarımı say
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	Haftada bir kadar, Sen → Eğlence altında nelerin kapalı olduğu sayımına bu telefonu ekler; böylece Cubit neyin sevildiğini öğrenir. Ad yok, kod yok. Yalnızca genel sıralama açıkken.
+Shape	Şekil
+Shapes	Şekiller
+Boxes, and cubes with a picture	Kutular ve resimli küpler
+\s· {0} of {1} tried	\s· {1} şekilden {0} tanesi denendi
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	Aynı kurallar, ama sıradan bir küpte değil. Sırf eğlence için: sıralamaya girmez.
+Boxes	Kutular
+Pictures	Resimler
+Another one	Bir tane daha
+Tile	Karo
+Flat and wide. Most of it is front and back.	Yassı ve geniş. Çoğu ön ve arka.
+Tower	Kule
+Tall and thin. Up is a long way out.	Uzun ve ince. Yukarısı epey uzak.
+Brick	Tuğla
+Twice as long as it is high.	Boyu yüksekliğinin iki katı.
+Plank	Kalas
+Three edges, three lengths.	Üç kenar, üç uzunluk.
+Heart	Kalp
+On every side, including the bad one.	Her yüzünde, kötü olanda bile.
+Cat	Kedi
+It sits where you want to go. As cats do.	Tam gitmek istediğin yerde oturur. Kedi işte.
+Ghost	Hayalet
+Boo. The arrows go around it.	Bö. Oklar etrafından dolaşır.
+Smile	Gülücük
+Looks at you from all six sides.	Altı yüzden birden sana bakar.
+Tree	Ağaç
+Watered daily.	Her gün sulanır.
+Mind the gap	Boşluğa dikkat
+Bump the same arrow three times. Win anyway.	Aynı oku üç kez çarptır. Yine de kazan.
+Scenic route	Manzaralı yol
+Win with at least twice the taps it takes.	Gerekenin en az iki katı dokunuşla kazan.
+Mind the closing doors	Kapılar kapanıyor
+Win with three seconds or less on the clock.	Saatte üç saniye ya da daha az kala kazan.
+Taking it up with management	Yetkiliyle görüşmek
+Win a boss cube.	Bir boss küpünü kazan.

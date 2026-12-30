@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.14.0
+
+Cubit gets a sense of humor. All of it can be switched off, piece by piece or in one go, under You → Fun.
+
+- **A story in the campaign**: why the pink arrow never gets to leave, told a page at a time before a level. Already further along? Read it from the start under You → Fun.
+- **Boss cubes**: every 25th campaign level someone meddles with the cube. Beating one earns two hints. Rules, times and rankings stay as they are.
+- **Shapes** (Explore → Shapes): towers, tiles, bricks and planks, and cubes with a heart, a cat, a ghost, a smile or a tree on every side. Just for fun, not ranked.
+- **Loading screens and a line under the name**: a different one each time. Even runs on an Echo Show!
+- **Announcements** from the stationmaster after a level, arrows that take it personally when you keep tapping them, four silly badges, and a surprise on a few days of the year.
+- **New ways for arrows to leave**: as a train, a paper plane or in sparks, opened with gold medals.
+- **What gets switched off is counted**, to learn what people like: about once a week, with no name or code, and only while global rankings are on. The switch is under You → Rankings and privacy.
+
 ## 1.13.0 (2026-12-30)
 
 - **Send feedback** (You → Send feedback): a bug, an idea or a question goes straight to the person who makes Cubit. Leave an email or Discord name if you want a reply. Your name, friend code and progress are not sent, and the page says what is.

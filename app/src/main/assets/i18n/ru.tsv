@@ -1155,3 +1155,84 @@ How hard was level {0}?	Насколько сложным был уровень 
 Too easy	Слишком легко
 Too hard	Слишком сложно
 Series finished!	Серия пройдена!
+Fun	Веселье
+Boss	Босс
+Boss cube	Куб-босс
+Boss cubes	Кубы-боссы
+Boss cube · level {0}	Куб-босс · уровень {0}
+Boss beaten · +{0} hints	Босс побеждён · подсказки: +{0}
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	Куб не стоит на месте. Удерживай стрелку или держи палец на кубе, чтобы остановить его.
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	Розовая стрелка покрашена, как все. Краска сойдёт, когда освободится половина куба или её путь наружу.
+The lights are out. Only the side facing you is lit.	Свет погас. Освещена только та сторона, что повёрнута к тебе.
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	Свет погас, а розовая стрелка покрашена, как все, пока не освободится половина куба или её путь наружу.
+Every 25th level someone meddles with the cube. Winning earns two hints.	Каждый 25-й уровень кто-то портит куб. За победу дают две подсказки.
+Someone is meddling	Кто-то хулиганит
+Bring it on	Давай сюда
+Campaign	Кампания
+Story	История
+Now and then a page of it before a level.	Время от времени по странице перед уровнем.
+Read the story so far	Читать историю с начала
+Read from the start	Читать сначала
+It starts with level 1.	Начинается с уровня 1.
+To be continued.	Продолжение следует.
+Jokes	Шутки
+Line under the name	Строчка под названием
+A different one each time you open Cubit. Tap it for another.	Каждый раз новая, когда открываешь Cubit. Нажми, чтобы сменить.
+Loading screens	Экраны загрузки
+Something to watch while a big cube is built.	Есть на что посмотреть, пока строится большой куб.
+Announcements	Объявления
+A word from the stationmaster after a level.	Пара слов от начальника станции после уровня.
+Arrows with feelings	Стрелки с чувствами
+Tap a blocked arrow twice and it takes it personally.	Нажми дважды на заблокированную стрелку, и она обидится.
+Silly badges	Дурацкие значки
+For things nobody should be proud of.	За то, чем не стоит гордиться.
+Surprises on special days	Сюрпризы в особые дни
+On a few days a year. No spoilers.	Несколько дней в году. Без спойлеров.
+How arrows leave	Как уходят стрелки
+Slide	Скольжение
+Train	Поезд
+Paper plane	Бумажный самолётик
+Sparks	Искры
+{0}, locked	{0}, закрыто
+{0} opens with {1} gold medals. You have {2}.	{0}: нужно золотых медалей: {1}. У тебя: {2}.
+Plain Cubit: switch it all off	Простой Cubit: выключить всё
+Switch it all on	Включить всё
+Story, bosses, jokes, how arrows leave	История, боссы, шутки, как уходят стрелки
+All off: plain Cubit	Всё выключено: простой Cubit
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Шутки, история и боссы Cubit. Выключи всё, что не нравится: кубы, правила и рейтинги останутся прежними.
+Count what I switch off	Считать, что я выключаю
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	Примерно раз в неделю этот телефон добавляется к подсчёту того, что выключено в разделе Я → Веселье, чтобы Cubit знал, что нравится людям. Без имени и кода. Только при включённом мировом рейтинге.
+Shape	Фигура
+Shapes	Фигуры
+Boxes, and cubes with a picture	Коробки и кубы с рисунком
+\s· {0} of {1} tried	\s· опробовано {0} из {1}
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	Те же правила, но не на обычном кубе. Просто для удовольствия: в рейтинг не идёт.
+Boxes	Коробки
+Pictures	Рисунки
+Another one	Ещё один
+Tile	Плитка
+Flat and wide. Most of it is front and back.	Плоская и широкая. Почти вся она спереди и сзади.
+Tower	Башня
+Tall and thin. Up is a long way out.	Высокая и тонкая. Наверх путь неблизкий.
+Brick	Кирпич
+Twice as long as it is high.	Вдвое длиннее, чем выше.
+Plank	Доска
+Three edges, three lengths.	Три ребра, три длины.
+Heart	Сердце
+On every side, including the bad one.	На каждой стороне, даже на вредной.
+Cat	Кот
+It sits where you want to go. As cats do.	Сидит там, куда тебе надо. Как все коты.
+Ghost	Привидение
+Boo. The arrows go around it.	Бу. Стрелки обходят его стороной.
+Smile	Улыбка
+Looks at you from all six sides.	Смотрит на тебя со всех шести сторон.
+Tree	Дерево
+Watered daily.	Поливаем каждый день.
+Mind the gap	Осторожно, двери
+Bump the same arrow three times. Win anyway.	Столкни одну и ту же стрелку трижды. И всё равно выиграй.
+Scenic route	Живописный маршрут
+Win with at least twice the taps it takes.	Выиграй, нажав как минимум вдвое больше раз, чем нужно.
+Mind the closing doors	Двери закрываются
+Win with three seconds or less on the clock.	Выиграй, когда на часах три секунды или меньше.
+Taking it up with management	Разговор с начальством
+Win a boss cube.	Пройди куб-босс.

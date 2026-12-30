@@ -1,0 +1,64 @@
+[splash]
+Roda até em um Echo Show!
+Seis lados para cada história!
+Agora com cantos!
+Contém setas!
+A rosa! Não, a outra rosa!
+Zero anúncios! A gente contou!
+Cuidado com o vão!
+Só mais um nível!
+Feito por uma pessoa e muito chá!
+Não era essa seta!
+Também tem parte de trás!
+Melhor que lavar a louça!
+Toque aqui! Duvido!
+
+[loading]
+Desembalando os cantos…
+Escondendo a rosa. Não olhe.
+Pedindo para as setas fazerem fila…
+Elas não fizeram fila.
+Conferindo se tem solução. Tem.
+Contando até seis, um lado de cada vez…
+
+[win]
+A seta rosa partiu. Pedimos desculpas pela pontualidade.
+Plataforma livre. Isso nunca acontece.
+Na hora. A equipe está tão surpresa quanto você.
+A seta rosa agradece por viajar com o seu dedo.
+Avisamos as outras setas. Elas estão com inveja.
+
+[lose]
+Serviço suspenso. A culpa é da seta da frente.
+Desculpe o atraso. Foi você.
+Havia uma seta na linha. Várias, na verdade.
+Ninguém viu. Só a seta rosa.
+Seu bilhete ainda vale. Tente de novo.
+
+[late]
+O último trem já foi. Quase na hora.
+O relógio venceu. Ele tem mais experiência.
+O horário não é uma sugestão.
+
+[sulk]
+Não.
+Continua sendo não.
+Pergunte para a da frente.
+Pareço livre?
+Que dedo mal-educado.
+*suspiro*
+
+[story]
+1|Plataforma zero|Toda manhã as setas da Estação Cubo Central partem na hora. Todas menos uma. A seta rosa espera há tanto tempo que as outras começaram a estacionar em cima dela.\n\n— Sua partida está atrasada — diz o chefe da estação, sem levantar os olhos. — Por causa de todo mundo.
+4|A saída errada|A seta rosa desliza pela borda, fecha os olhos e cai em outro cubo. Um maior.\n\n— Essa não era a saída — diz o chefe da estação, que de algum jeito também está aqui. — Esse era o caminho para a sala de espera.
+7|O horário antigo|Debaixo de três camadas de tinta há um horário antigo. Todas as linhas terminam na mesma parada: A BORDA.\n\n— Ninguém nunca voltou de lá — diz o chefe da estação. Ele pensa um pouco. — Também ninguém nunca reclamou.
+13|Alguém constrói|Os cubos estão crescendo. Há marcas de cinzel nos cantos, e a tinta ainda está fresca.\n\nAlguém faz esses cubos. E faz um novo cada vez que a seta rosa escapa.
+19|Uma carta|Está presa na plataforma, em uma letra muito caprichada.\n\n"PARE DE IR EMBORA. Atenciosamente, o Arquiteto."\n\nO chefe da estação ficou pálido. — Achei que ele tinha se aposentado — diz.
+25|O Arquiteto|Uma lâmpada se acende. Lá no alto, acima do cubo, está alguém com um lápis atrás de cada orelha.\n\n— Você de novo — diz o Arquiteto. — Eu fiz cubos cada vez maiores. Muito bem. Quero ver você sair de um que não para quieto.
+26|Tamanho máximo|O cubo para de girar. O Arquiteto olha o lugar vazio da seta rosa e faz uma anotação.\n\n— Maior que isso não fica — sussurra o chefe da estação. — Agora ele vai ter que ser esperto.
+50|Uma demão de tinta|— Andei pensando — diz o Arquiteto, com um pincel pingando na mão. — Se ninguém encontrar você, você não vai embora.\n\nA seta rosa olha para si mesma. Não é mais rosa.
+51|Lavada|A tinta vai embora com o vento, depois da borda. Por um instante a seta rosa viu alguma coisa lá fora: uma luz, bem longe.\n\n— Aquilo era a Borda? — pergunta. O chefe da estação está ocupado com o apito. — Não sei dizer — diz ele. Sabia, sim.
+75|Luzes apagadas|Clique.\n\n— Sem luz, sem saída — diz o Arquiteto no escuro. A voz dele já não é tão firme. — Por favor — acrescenta, bem baixinho. — Fique no cubo.
+76|Por quê|O chefe da estação se senta. — O primeiro cubo ele fez para uma seta dele — conta. — Ela passou da Borda. Ele nunca soube onde ela foi parar. Desde então, faz cada cubo para que ninguém precise ir embora.\n\nA seta rosa pensa nisso durante um nível inteiro.
+100|O último cubo|O Arquiteto não tem mais lápis. — Isto é tudo o que me resta — diz. — O escuro e a tinta, os dois juntos. Se você sair deste, nunca mais peço para você ficar.
+101|A Borda|A seta rosa desliza pela última borda, e ali está: não é um fim, é uma plataforma. Nela está sentada uma seta muito velha, que já foi azul, com uma mala.\n\n— Diga a ele que eu cheguei — diz ela. — E diga que os cubos são lindos. Daqui eu vejo todos.\n\nO Arquiteto lê o recado duas vezes. Depois aponta um lápis novo. — Bom — diz ele. — Faço mais um para você? Desta vez, só por diversão.

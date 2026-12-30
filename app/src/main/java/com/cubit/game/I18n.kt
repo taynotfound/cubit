@@ -31,7 +31,7 @@ object I18n {
 
     /** Words that reach a screen as data rather than from a tr call in the code: the fixed parts of a round's label,
      *  and the leagues as the server names them. Each has a line in every table. */
-    val WORDS = listOf("full clear", "How to play", "Playtest", "Community", "Lesson", "Your cube", "Bronze", "Silver", "Gold", "Platinum", "Diamond")
+    val WORDS = listOf("full clear", "How to play", "Playtest", "Community", "Lesson", "Shape", "Your cube", "Bronze", "Silver", "Gold", "Platinum", "Diamond")
 
     var lang = "en"; private set
     private var table: Map<String, String> = emptyMap()

@@ -1,0 +1,64 @@
+[splash]
+¡Funciona hasta en un Echo Show!
+¡Seis caras y ninguna dura!
+¡Ahora con esquinas!
+¡Contiene flechas!
+¡La rosa! ¡No, la otra rosa!
+¡Cero anuncios! ¡Los hemos contado!
+¡Cuidado con el hueco!
+¡Un nivel más y ya!
+¡Hecho por una persona y mucho té!
+¡Esa no era la flecha!
+¡También tiene lado de atrás!
+¡Mejor que fregar los platos!
+¡Tócame! ¡Atrévete!
+
+[loading]
+Desempaquetando las esquinas…
+Escondiendo la rosa. No mires.
+Pidiendo a las flechas que hagan cola…
+No han hecho cola.
+Comprobando que tiene solución. La tiene.
+Contando hasta seis, cara por cara…
+
+[win]
+La flecha rosa ha salido. Disculpen la puntualidad.
+Andén libre. Esto no pasa nunca.
+A tiempo. El personal está tan sorprendido como tú.
+La flecha rosa te agradece que viajes con tu dedo.
+Hemos informado a las demás flechas. Están celosas.
+
+[lose]
+Servicio suspendido. La culpa es de la flecha de delante.
+Sentimos el retraso. Fuiste tú.
+Había una flecha en la vía. Varias, en realidad.
+Nadie lo ha visto. Salvo la flecha rosa.
+Tu billete sigue siendo válido. Inténtalo otra vez.
+
+[late]
+El último tren ya ha salido. Casi puntual.
+Ha ganado el reloj. Tiene más experiencia.
+El horario no es una sugerencia.
+
+[sulk]
+No.
+Sigue siendo no.
+Pregúntale a la de delante.
+¿Te parezco libre?
+Qué maleducado es ese dedo.
+*suspiro*
+
+[story]
+1|Andén cero|Cada mañana las flechas de Cubo Central salen puntuales. Todas menos una. La flecha rosa lleva tanto tiempo esperando que las demás han empezado a aparcar encima.\n\n—Tu salida se retrasa —dice el jefe de estación sin levantar la vista—. Por culpa de todos.
+4|La salida equivocada|La flecha rosa cruza el borde, cierra los ojos y aterriza en otro cubo. Uno más grande.\n\n—Esa no era la salida —dice el jefe de estación, que de algún modo también está aquí—. Por ahí se iba a la sala de espera.
+7|El horario antiguo|Bajo tres capas de pintura hay un horario antiguo. Todas las líneas acaban en la misma parada: EL BORDE.\n\n—Nadie ha vuelto nunca de allí —dice el jefe de estación. Se lo piensa—. Aunque tampoco se ha quejado nadie.
+13|Alguien construye|Los cubos crecen. Hay marcas de cincel en las esquinas y la pintura sigue fresca.\n\nAlguien los hace. Y hace uno nuevo cada vez que la flecha rosa se escapa.
+19|Una carta|Está clavada en el andén, con una letra muy cuidada.\n\n«DEJA DE IRTE. Atentamente, el Arquitecto».\n\nEl jefe de estación se ha puesto pálido. —Creía que se había jubilado —dice.
+25|El Arquitecto|Se enciende una lámpara. En lo alto, sobre el cubo, hay alguien con un lápiz detrás de cada oreja.\n\n—Otra vez tú —dice el Arquitecto—. Te he hecho cubos cada vez más grandes. Muy bien. A ver si sales de uno que no se está quieto.
+26|Tamaño completo|El cubo deja de girar. El Arquitecto mira el hueco donde estaba la flecha rosa y toma nota.\n\n—Más grandes no los hay —susurra el jefe de estación—. Ahora tendrá que ser listo.
+50|Una mano de pintura|—He estado pensando —dice el Arquitecto con una brocha que gotea—. Si nadie te encuentra, no puedes irte.\n\nLa flecha rosa se mira. Ya no es rosa.
+51|Lavada|La pintura se va con el viento, más allá del borde. Por un momento la flecha rosa ha visto algo ahí fuera: una luz, muy lejos.\n\n—¿Eso era el Borde? —pregunta. El jefe de estación está ocupado con su silbato. —No sabría decirte —dice. Sí sabría.
+75|Luces fuera|Clic.\n\n—Sin luz no hay salida —dice el Arquitecto en la oscuridad. Ya no suena tan seguro. —Por favor —añade muy bajito—. Quédate en el cubo.
+76|Por qué|El jefe de estación se sienta. —El primer cubo lo hizo para una flecha suya —dice—. Se fue por el Borde y él nunca supo dónde cayó. Desde entonces hace cada cubo para que nadie tenga que irse.\n\nLa flecha rosa se pasa un nivel entero pensándolo.
+100|El último cubo|Al Arquitecto no le quedan lápices. —Esto es todo lo que tengo —dice—. La oscuridad y la pintura, las dos a la vez. Si sales de este, no volveré a pedirte que te quedes.
+101|El Borde|La flecha rosa cruza el último borde y ahí está: no es un final, sino un andén. En él espera una flecha muy vieja, que un día fue azul, con una maleta.\n\n—Dile que llegué —dice—. Y dile que los cubos son preciosos. Desde aquí los veo todos.\n\nEl Arquitecto lee el mensaje dos veces. Luego saca punta a un lápiz nuevo. —Bueno —dice—. ¿Te hago otro? Esta vez, solo por diversión.

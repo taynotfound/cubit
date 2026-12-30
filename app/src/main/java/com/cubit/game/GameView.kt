@@ -67,6 +67,32 @@ class GameView(ctx: Context) : View(ctx) {
      *  Mostly it lets the view stop redrawing once nothing moves, instead of 60 frames a second all round. */
     var lite = false
 
+    // ---- character (You → Fun). All of it is looks: the rules and what a ranked run records never change. ----
+
+    /** What a blocked arrow says when it's tapped again and again. Empty: arrows keep it to themselves. */
+    var moods: List<String> = emptyList()
+    var exitStyle = ExitStyle.SLIDE
+    /** What the boss does on this cube, or null. */
+    var boss: Boss? = null
+    /** April 1: the pink arrow has a moustache. */
+    var moustache = false
+    private var fireworksUntil = 0L
+    private var nextFirework = 0L
+    fun fireworks() { fireworksUntil = clockMs() + 1600; nextFirework = 0L; invalidate() }
+
+    /** The arrow last bumped, how often in a row, and the one that has had enough. */
+    private var bumped = -1
+    private var bumps = 0
+    private var sulking = -1
+    private var sulkAt = 0L
+    private var sulkLine = ""
+    private val sulks get() = sulking >= 0 && !removed[sulking] && clockMs() - sulkAt < SULK_MS
+
+    /** The boss has painted the pink arrow like the rest: until half the cube is clear, or its way out is. */
+    private val disguised get() = boss?.disguise == true && inputEnabled && !targetReady && remaining > total / 2
+    /** The one face with its lights on, or -1 when all of them are. */
+    private val litFace get() = if (boss?.dark == true && inputEnabled && !glass) (0 until 6).maxBy { facing(it) } else -1
+
     private lateinit var puzzle: Puzzle
     private lateinit var occ: IntArray
     private lateinit var removed: BooleanArray
@@ -79,7 +105,7 @@ class GameView(ctx: Context) : View(ctx) {
     val total get() = puzzle.paths.size
 
     /** [rev]: a two-way arrow leaving tail first, along its reversed track. */
-    private class Anim(val arrow: Int, val escape: Boolean, val start: Long, val dist: Float, val rev: Boolean = false)
+    private class Anim(val arrow: Int, val escape: Boolean, val start: Long, val dist: Float, val rev: Boolean = false, val nope: Boolean = false)
     private val anims = ArrayList<Anim>()
     private var hintArrow = -1
     /** What each tap removed, in order, for undo: the arrow, then any a bomb took with it. */
@@ -112,7 +138,9 @@ class GameView(ctx: Context) : View(ctx) {
                         val outAt: Int = 0)
 
     fun load(p: Puzzle) {
-        puzzle = p; armed = -1
+        puzzle = p; armed = -1; bumped = -1; bumps = 0; sulking = -1
+        half = FloatArray(3) { p.cube.dims[it] / p.cube.n.toFloat() }
+        roomy = kotlin.math.sqrt(3f / half.fold(0f) { a, x -> a + x * x }).coerceIn(1f, 1.35f)
         val cube = p.cube
         occ = IntArray(cube.size) { -1 }
         p.paths.forEachIndexed { i, path -> path.forEach { occ[it] = i } }
@@ -259,7 +287,10 @@ class GameView(ctx: Context) : View(ctx) {
             if (a == puzzle.target) listener?.onTargetFreed()
             else if (!targetReady && !removed[puzzle.target] && wayOf(puzzle.target) != Puzzle.STUCK) { targetReady = true; listener?.onTargetReady() }
         } else {
-            anims.add(Anim(a, false, now, bounceAt(a) + 0.12f))
+            if (a == bumped) bumps++ else { bumped = a; bumps = 1 }
+            val nope = moods.isNotEmpty() && bumps > 1
+            if (nope) { sulking = a; sulkAt = now; sulkLine = moods.random() }
+            anims.add(Anim(a, false, now, if (nope) 0f else bounceAt(a) + 0.12f, nope = nope))
             blocker = blockerOf(a); blockerAt = now
             val key = puzzle.keys[a]
             if (key >= 0 && !removed[key]) hintArrow = key // a locked arrow points out its key
@@ -368,7 +399,9 @@ class GameView(ctx: Context) : View(ctx) {
     /** Height the screen's header and footer cover where this view runs under them (the play screen); in landscape
      *  they eat enough of it that a cube sized to the full height ran under the header. */
     var chromeY = 0f
-    private val fit get() = min(width.toFloat(), height - chromeY)
+    private val fit get() = min(width.toFloat(), height - chromeY) * roomy
+    /** A box is slimmer than the cube around it, so it can come closer before its corners leave the screen. */
+    private var roomy = 1f
     private val focal get() = 1.55f * fit * zoom * introScale
     private val tmp = FloatArray(2)
 
@@ -382,11 +415,14 @@ class GameView(ctx: Context) : View(ctx) {
         return out
     }
 
-    /** Face f (plane at distance 1 along its normal) faces the camera when the camera sits beyond that plane. */
+    /** How far each pair of faces is from the middle: 1 on a cube, less on a box's shorter axes. */
+    private var half = floatArrayOf(1f, 1f, 1f)
+
+    /** Face f (plane at distance [half] along its normal) faces the camera when the camera sits beyond that plane. */
     private fun faceVisible(f: Int): Boolean = facing(f) > 0f
     private fun facing(f: Int): Float {
         val sign = if (f % 2 == 0) 1f else -1f
-        return camDist * sign * rot[6 + f / 2] - 1f
+        return camDist * sign * rot[6 + f / 2] - half[f / 2]
     }
 
     // ---- drawing ----
@@ -423,7 +459,7 @@ class GameView(ctx: Context) : View(ctx) {
         stepTurn(now)
         if (autoSpin && !dragging) {
             spinBy(0.005f)
-        }
+        } else if (boss?.restless == true && inputEnabled && !dragging && !turning && preview < 0 && previewPortal < 0 && spinX == 0f && spinY == 0f) spinBy(0.16f * dt)
 
         if (glass) { drawGlass(canvas, now, dt, shakeT); return }
         for (f in 0 until 6) if (faceVisible(f)) drawFace(canvas, f)
@@ -436,22 +472,24 @@ class GameView(ctx: Context) : View(ctx) {
         val busy = HashSet<Int>()
         anims.forEach { busy.add(it.arrow) }
         val scanning = now < scanUntil
+        val hidden = disguised; val lamp = litFace; val sulky = if (sulks) sulking else -1
         for (a in tracks.indices) {
             if (removed[a] || a in busy) continue
             val tr = tracks[a]
-            if (a == puzzle.target) continue
+            if (a == puzzle.target && !hidden) continue
             val lit = a == hintArrow || scanning && wayOf(a) != Puzzle.STUCK
             if (lit) {
                 val pulse = 0.5f + 0.5f * sin(now / 140f)
                 drawSnake(canvas, tr, 0f, tr.headT, w * (2.4f + pulse), withAlpha(theme.accent, 80), lift = 0f, shadow = false)
                 drawSnake(canvas, tr, 0f, tr.headT, w, theme.accent)
             } else if (ghosted(a)) drawSnake(canvas, tr, 0f, tr.headT, w, withAlpha(ink, 80), shadow = false)
-            else drawSnake(canvas, tr, 0f, tr.headT, w, ink)
+            else if (lamp >= 0 && faceMask[a] and (1 shl lamp) == 0) { drawSnake(canvas, tr, 0f, tr.headT, w, withAlpha(ink, 38), shadow = false); continue }
+            else drawSnake(canvas, tr, 0f, tr.headT, w, if (a == sulky) mix(ink, SULK, 0.65f) else ink)
             // A lit two-way arrow's second head is lit too.
             if (lit || !ghosted(a)) drawMarks(canvas, a, w, if (lit) theme.accent else ink, baseLift)
         }
         val tg = puzzle.target
-        if (!removed[tg] && tg !in busy) {
+        if (!removed[tg] && tg !in busy && !hidden) {
             // Once its way out is clear the pink arrow beats faster and brighter: "now!".
             val ready = inputEnabled && wayOf(tg) != Puzzle.STUCK
             val beat = if (lite) (if (ready) 1f else 0.5f) else 0.5f + 0.5f * sin(now / (if (ready) 110f else 260f))
@@ -460,6 +498,7 @@ class GameView(ctx: Context) : View(ctx) {
             drawSnake(canvas, tracks[tg], 0f, tracks[tg].headT, w * 2.3f, theme.bg)
             drawSnake(canvas, tracks[tg], 0f, tracks[tg].headT, w * 1.45f, PINK, lift = baseLift * 1.05f, shadow = false)
             if (markTarget) drawSnake(canvas, tracks[tg], 0f, tracks[tg].headT - 0.6f, w * 0.4f, Color.WHITE, lift = baseLift * 1.1f, shadow = false)
+            if (moustache) drawMoustache(canvas, tracks[tg])
         }
 
         drawBlocker(canvas, now, w)
@@ -486,31 +525,90 @@ class GameView(ctx: Context) : View(ctx) {
                 val alpha = (255 * (1f - beyond / 10f)).toInt().coerceIn(0, 255)
                 val c = if (an.arrow == puzzle.target) targetColor else if (glass) (if (arrowColor == 0) theme.ink else ARROW_COLORS[arrowColor]) else theme.accent
                 val aw = if (an.arrow == puzzle.target && !glass) w * 1.5f else w
-                if (diving) drawSnake(canvas, tr, off, off + tr.headT, aw, withAlpha(c, alpha), if (glass) 0f else baseLift, !glass)
+                if (diving) drawLeaving(canvas, tr, off, off + tr.headT, aw, withAlpha(c, alpha), beyond > 0f)
                 if (out != null && far > 0.05f) {
                     // Clean's cube is glass: an arrow coming out on the far side shows through it, fainter.
                     val behind = glass && !faceVisible(out.headFace)
                     if (behind) faceMode = HIDDEN
-                    drawSnake(canvas, out, (far - out.headT).coerceAtLeast(0f), far, aw, withAlpha(if (behind) mix(theme.bg, c, 0.4f) else c, alpha), if (glass) 0f else baseLift, !glass)
+                    drawLeaving(canvas, out, (far - out.headT).coerceAtLeast(0f), far, aw, withAlpha(if (behind) mix(theme.bg, c, 0.4f) else c, alpha), false)
                     faceMode = SEEN
                 }
             } else {
-                val dur = 0.22f + an.dist * 0.05f
+                val dur = if (an.nope) 0.5f else 0.22f + an.dist * 0.05f
                 if (e > dur) { it.remove(); continue }
-                val off = an.dist * sin(Math.PI * e / dur).toFloat()
+                // One that has had enough doesn't even try: it only shakes its head.
+                val off = if (an.nope) 0.16f * sin(e * 38f) * (1f - e / dur) else an.dist * sin(Math.PI * e / dur).toFloat()
                 drawSnake(canvas, tr, off, off + tr.headT, w, BUMP_RED, if (glass) 0f else baseLift, !glass)
             }
         }
     }
 
-    private fun finishFrame(canvas: Canvas, now: Long, dt: Float, shakeT: Long, scanning: Boolean) {
+    /** An arrow on its way off the cube, in the style the player picked. [flying]: its head has left the surface. */
+    private fun drawLeaving(canvas: Canvas, tr: Track, t0: Float, t1: Float, w: Float, color: Int, flying: Boolean) {
+        val lift = if (glass) 0f else baseLift
+        when (exitStyle) {
+            ExitStyle.TRAIN -> {
+                var front = t1
+                do { drawSnake(canvas, tr, maxOf(t0, front - 0.72f), front, w * 1.7f, color, lift, !glass, head = front == t1); front -= 1f } while (front > t0 + 0.2f)
+            }
+            ExitStyle.PLANE -> if (flying) drawSnake(canvas, tr, maxOf(t0, t1 - 0.5f), t1, w * 2.4f, mix(color, Color.WHITE, 0.6f).let { withAlpha(it, Color.alpha(color)) }, lift, false)
+                else drawSnake(canvas, tr, t0, t1, w, color, lift, !glass)
+            else -> drawSnake(canvas, tr, t0, t1, w, color, lift, !glass)
+        }
+        if (exitStyle == ExitStyle.SPARKS && faceMode == SEEN && (flying || faceVisible(tr.headFace))) { pointAt(tr, t1, p2); burst(p2[0], p2[1], LINE_COLORS.random(), if (lite) 1 else 3, 0.3f) }
+    }
+
+    private val moustachePath = Path()
+    /** Under the pink arrow's nose, always upright, whichever way the arrow points. */
+    private fun drawMoustache(canvas: Canvas, tr: Track) {
+        if (!faceVisible(tr.headFace)) return
+        pointAt(tr, tr.headT - 0.35f, p2)
+        val s = cellPx() * 0.95f
+        moustachePath.reset()
+        for (k in intArrayOf(-1, 1)) {
+            moustachePath.moveTo(0f, -0.12f * s)
+            moustachePath.cubicTo(0.25f * s * k, -0.34f * s, 0.5f * s * k, 0.1f * s, 0.85f * s * k, -0.2f * s)
+            moustachePath.cubicTo(0.7f * s * k, 0.32f * s, 0.22f * s * k, 0.3f * s, 0f, 0.06f * s)
+            moustachePath.close()
+        }
+        canvas.save(); canvas.translate(p2[0], p2[1])
+        edge.strokeWidth = maxOf(1f, s * 0.08f); edge.color = Color.WHITE; canvas.drawPath(moustachePath, edge)
+        fill.color = Color.rgb(38, 26, 20); canvas.drawPath(moustachePath, fill)
         canvas.restore()
+    }
+
+    private val sayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    /** What the sulking arrow has to say, in a bubble over its head. */
+    private fun drawSulk(canvas: Canvas, now: Long) {
+        if (!sulks) return
+        val tr = tracks[sulking]
+        if (!faceVisible(tr.headFace)) return
+        pointAt(tr, tr.headT, p2)
+        val left = SULK_MS - (now - sulkAt); val a = (255 * (left / 400f).coerceIn(0f, 1f)).toInt()
+        sayPaint.textSize = 15f * dp * resources.configuration.fontScale; sayPaint.typeface = Fonts.bodyMedium
+        val hw = sayPaint.measureText(sulkLine) / 2 + 12f * dp; val h = sayPaint.textSize + 14f * dp
+        val x = p2[0].coerceIn(hw + 4f * dp, maxOf(hw + 4f * dp, width - hw - 4f * dp)); val y = p2[1] - h - 14f * dp
+        fill.color = withAlpha(Color.WHITE, a)
+        canvas.drawRoundRect(x - hw, y, x + hw, y + h, 10f * dp, 10f * dp, fill)
+        shape.reset(); shape.moveTo(p2[0] - 6f * dp, y + h - 1f); shape.lineTo(p2[0] + 6f * dp, y + h - 1f); shape.lineTo(p2[0], y + h + 8f * dp); shape.close()
+        canvas.drawPath(shape, fill)
+        sayPaint.color = withAlpha(Color.rgb(14, 27, 61), a)
+        canvas.drawText(sulkLine, x, y + h / 2 - (sayPaint.ascent() + sayPaint.descent()) / 2, sayPaint)
+    }
+
+    private fun finishFrame(canvas: Canvas, now: Long, dt: Float, shakeT: Long, scanning: Boolean) {
+        drawSulk(canvas, now)
+        canvas.restore()
+        if (now < fireworksUntil && now >= nextFirework) {
+            nextFirework = now + 170
+            burst(width * (0.12f + 0.76f * rnd.nextFloat()), height * (0.08f + 0.5f * rnd.nextFloat()), LINE_COLORS.random(), 44, 1.5f)
+        }
         drawRing(canvas, now)
         if (shakeT < 260) canvas.drawColor(withAlpha(Color.rgb(255, 40, 60), (70 * (1f - shakeT / 260f)).toInt()))
         drawParticles(canvas, dt)
 
         val pulsing = !lite && inputEnabled && !removed[puzzle.target]
-        if (pulsing || turning || preview >= 0 || previewPortal >= 0 || showTaps && now - ringAt < 500 || particles.isNotEmpty() || shakeT < 320 || now - introStart < 700 || autoSpin || anims.isNotEmpty() || hintArrow >= 0 || scanning || blockerFlashing || spinX != 0f || spinY != 0f) postInvalidateOnAnimation()
+        if (pulsing || turning || now < fireworksUntil || sulks || boss?.restless == true && inputEnabled || preview >= 0 || previewPortal >= 0 || showTaps && now - ringAt < 500 || particles.isNotEmpty() || shakeT < 320 || now - introStart < 700 || autoSpin || anims.isNotEmpty() || hintArrow >= 0 || scanning || blockerFlashing || spinX != 0f || spinY != 0f) postInvalidateOnAnimation()
     }
 
     private val targetColor get() = PINK
@@ -526,7 +624,7 @@ class GameView(ctx: Context) : View(ctx) {
         val w = 2f / puzzle.cube.n * (0.06f + thickness * 0.018f) // same weight as the other modes
         val busy = HashSet<Int>(); anims.forEach { busy.add(it.arrow) }
         val ink = if (arrowColor == 0) theme.ink else ARROW_COLORS[arrowColor]
-        val ground = theme.bg
+        val ground = theme.bg; val hidden = disguised
         // Far faces first so near ones paint over them; facing() runs from about -(camDist+1) (away) to camDist-1 (toward us).
         val order = (0 until 6).sortedBy { facing(it) }
         for (f in order) {
@@ -537,11 +635,11 @@ class GameView(ctx: Context) : View(ctx) {
             val col = mix(ground, ink, depth)
             for (a in tracks.indices) {
                 if (removed[a] || a in busy || faceMask[a] and (1 shl f) == 0) continue
-                val tr = tracks[a]
-                val c0 = if (a == puzzle.target) mix(ground, targetColor, (depth * 1.4f).coerceAtMost(1f)) else col
+                val tr = tracks[a]; val pink = a == puzzle.target && !hidden
+                val c0 = if (pink) mix(ground, targetColor, (depth * 1.4f).coerceAtMost(1f)) else col
                 val c = if (ghosted(a)) mix(ground, c0, 0.35f) else c0
                 drawSnake(canvas, tr, 0f, tr.headT, w, c, lift = 0f, shadow = false)
-                if (markTarget && a == puzzle.target && fc > 0) drawSnake(canvas, tr, 0f, tr.headT - 0.6f, w * 0.35f, ground, lift = 0f, shadow = false)
+                if (markTarget && pink && fc > 0) drawSnake(canvas, tr, 0f, tr.headT - 0.6f, w * 0.35f, ground, lift = 0f, shadow = false)
                 drawMarks(canvas, a, w, c, 0f, ground, depth)
             }
         }
@@ -561,7 +659,7 @@ class GameView(ctx: Context) : View(ctx) {
         val c = FloatArray(3)
         shape.reset()
         arrayOf(-1f to -1f, 1f to -1f, 1f to 1f, -1f to 1f).forEachIndexed { i, (cu, cv) ->
-            c[a] = s; c[u] = cu; c[v] = cv
+            c[a] = s * half[a]; c[u] = cu * half[u]; c[v] = cv * half[v]
             project(c[0], c[1], c[2])
             if (i == 0) shape.moveTo(tmp[0], tmp[1]) else shape.lineTo(tmp[0], tmp[1])
         }
@@ -569,6 +667,7 @@ class GameView(ctx: Context) : View(ctx) {
         edge.strokeWidth = maxOf(1f, focal / camDist * 0.004f)
         edge.color = withAlpha(theme.text, 34)
         canvas.drawPath(shape, edge)
+        drawPicture(canvas, f, withAlpha(theme.accent, if (facing(f) > 0f) 90 else 26))
     }
 
     // ---- eye candy ----
@@ -643,7 +742,7 @@ class GameView(ctx: Context) : View(ctx) {
         shape.reset()
         val corners = arrayOf(-1f to -1f, 1f to -1f, 1f to 1f, -1f to 1f)
         corners.forEachIndexed { i, (cu, cv) ->
-            c[a] = s; c[u] = cu; c[v] = cv
+            c[a] = s * half[a]; c[u] = cu * half[u]; c[v] = cv * half[v]
             project(c[0], c[1], c[2])
             if (i == 0) shape.moveTo(tmp[0], tmp[1]) else shape.lineTo(tmp[0], tmp[1])
         }
@@ -653,6 +752,8 @@ class GameView(ctx: Context) : View(ctx) {
         val sg = if (f % 2 == 0) 1f else -1f
         val light = (sg * (-0.35f * rot[a] + 0.75f * rot[3 + a] + 0.56f * rot[6 + a])).coerceIn(0f, 1f)
         fill.color = mix(base, if (theme.isLight) Color.rgb(90, 105, 135) else Color.BLACK, (1f - light) * if (theme.isLight) 0.30f else 0.38f)
+        val lamp = litFace
+        if (lamp >= 0 && f != lamp) fill.color = mix(fill.color, Color.BLACK, 0.62f)
         canvas.drawPath(shape, fill)
         edge.strokeWidth = focal / camDist * 0.022f
         edge.color = withAlpha(Color.WHITE, (40 + 110 * light).toInt())
@@ -661,13 +762,15 @@ class GameView(ctx: Context) : View(ctx) {
         edge.color = withAlpha(theme.ink, 50)
         canvas.drawPath(shape, edge)
 
-        if (sideMarkers) {
+        drawPicture(canvas, f, mix(base, theme.accent, 0.75f).let { if (lamp >= 0 && f != lamp) mix(it, Color.BLACK, 0.62f) else it })
+        if (sideMarkers && puzzle.cube.blank == null) {
+            val r = 0.13f * minOf(half[u], half[v])
             fill.color = withAlpha(theme.ink, 26)
             for ((pu, pv) in PIPS[PIP_COUNT[f] - 1]) {
                 shape.reset()
                 for (k in 0 until 16) {
                     val ang = k * Math.PI.toFloat() / 8f
-                    c[a] = s; c[u] = pu + 0.13f * cos(ang); c[v] = pv + 0.13f * sin(ang)
+                    c[a] = s * half[a]; c[u] = pu * half[u] + r * cos(ang); c[v] = pv * half[v] + r * sin(ang)
                     project(c[0], c[1], c[2])
                     if (k == 0) shape.moveTo(tmp[0], tmp[1]) else shape.lineTo(tmp[0], tmp[1])
                 }
@@ -675,6 +778,23 @@ class GameView(ctx: Context) : View(ctx) {
                 canvas.drawPath(shape, fill)
             }
         }
+    }
+
+    /** The blank cells of a picture on face [f], painted as one shape. */
+    private fun drawPicture(canvas: Canvas, f: Int, color: Int) {
+        val cube = puzzle.cube; val blank = cube.blank ?: return
+        val a = f / 2; val u = (a + 1) % 3; val v = (a + 2) % 3; val n = cube.n.toFloat(); val c = FloatArray(3)
+        shape.reset()
+        for (i in blank.indices) if (blank[i] && cube.face[i] == f) for (k in 0 until 4) {
+            c[0] = cube.px[i] / n; c[1] = cube.py[i] / n; c[2] = cube.pz[i] / n
+            c[u] += (if (k == 0 || k == 3) -1.02f else 1.02f) / n; c[v] += (if (k < 2) -1.02f else 1.02f) / n
+            project(c[0], c[1], c[2])
+            if (k == 0) shape.moveTo(tmp[0], tmp[1]) else shape.lineTo(tmp[0], tmp[1])
+            if (k == 3) shape.close()
+        }
+        shape.fillType = Path.FillType.WINDING
+        fill.color = color
+        canvas.drawPath(shape, fill)
     }
 
     /** World-space point at track position [t]; returns the segment index it falls in. */
@@ -985,7 +1105,7 @@ class GameView(ctx: Context) : View(ctx) {
         val axis = f / 2; val sign = if (f % 2 == 0) 1f else -1f
         val p = FloatArray(3); val out = FloatArray(8)
         for (i in 0 until 4) {
-            p[axis] = sign; p[(axis + 1) % 3] = if (i < 2) 1f else -1f; p[(axis + 2) % 3] = if (i == 0 || i == 3) 1f else -1f
+            p[axis] = sign * half[axis]; p[(axis + 1) % 3] = half[(axis + 1) % 3] * if (i < 2) 1f else -1f; p[(axis + 2) % 3] = half[(axis + 2) % 3] * if (i == 0 || i == 3) 1f else -1f
             project(p[0], p[1], p[2]); out[2 * i] = tmp[0]; out[2 * i + 1] = tmp[1]
         }
         out
@@ -1091,7 +1211,7 @@ class GameView(ctx: Context) : View(ctx) {
         val cube = puzzle.cube
         if (dotPts.size < cube.size * 2) dotPts = FloatArray(cube.size * 2)
         var k = 0
-        eachVisibleCell { c, _, x, y -> if (occ[c] < 0 && puzzle.warp[c] < 0) { dotPts[k++] = x; dotPts[k++] = y } }
+        eachVisibleCell { c, _, x, y -> if (occ[c] < 0 && puzzle.warp[c] < 0 && cube.blank?.get(c) != true) { dotPts[k++] = x; dotPts[k++] = y } }
         dotPaint.strokeWidth = maxOf(1.5f * dp, cellPx() * 0.17f)
         dotPaint.color = withAlpha(if (glass) theme.text else theme.ink, if (glass) 60 else 64)
         canvas.drawPoints(dotPts, 0, k, dotPaint)
@@ -1112,7 +1232,7 @@ class GameView(ctx: Context) : View(ctx) {
         val opened = ready && !targetReady
         targetReady = ready
         if (show) {
-            project(DX[f].toFloat(), DY[f].toFloat(), DZ[f].toFloat(), p1)
+            project(DX[f] * half[0], DY[f] * half[1], DZ[f] * half[2], p1)
             burst(p1[0], p1[1], theme.accent, 28, 1.3f)
             if (opened) listener?.onTargetReady()
         }
@@ -1329,6 +1449,9 @@ private const val TURN_GAIN = 1.4f
 /** A bump: the arrow that bounced, and the glow on whatever stopped it. */
 private const val BUMP_RED = 0xFFEB283C.toInt()
 private const val BLOCKER_MS = 700L
+/** How long an arrow stays offended, and how blue it gets. */
+private const val SULK_MS = 2600L
+private const val SULK = 0xFF6C86B8.toInt()
 private const val SEEN = 0
 private const val HIDDEN = 1
 /** Holding an arrow: its way out in green when it's clear. */

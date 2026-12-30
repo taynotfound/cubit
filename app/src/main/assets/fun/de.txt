@@ -1,0 +1,80 @@
+[splash]
+Läuft sogar auf dem Echo Show!
+Sechs Seiten, eine Meinung!
+Jetzt mit Ecken!
+Enthält Pfeile!
+Der pinke! Nein, der andere pinke!
+Keine Werbung! Wir haben nachgezählt!
+Bitte zurückbleiben!
+Senk ju for träwelling!
+Garantiert ohne Schienenersatzverkehr!
+Quadratisch, praktisch, würfelig!
+Pünktlicher als die Bahn!
+Das war der falsche Pfeil!
+Nur noch ein Level!
+Hat auch eine Rückseite!
+Kann Spuren von Nachdenken enthalten!
+Besser als Abwaschen!
+Von einer Person und viel Tee!
+Denk mal um die Ecke!
+Bitte nicht auf den Würfel setzen!
+Tipp mich an! Trau dich!
+
+[loading]
+Ecken werden ausgepackt…
+Fahrkarten, bitte…
+Der pinke Pfeil wird versteckt. Nicht gucken.
+Die Pfeile sollen sich ordentlich anstellen…
+Sie haben sich nicht ordentlich angestellt.
+Wir warten noch auf Anschlusspfeile…
+Es wird geprüft, ob das lösbar ist. Ist es.
+Bis sechs zählen, Seite für Seite…
+
+[win]
+Der pinke Pfeil ist abgefahren. Wir entschuldigen uns für die Pünktlichkeit.
+Bitte alle aussteigen. Der Würfel bleibt hier.
+Gleis frei. Das kommt sonst nie vor.
+Pünktlich. Das Personal ist genauso überrascht wie du.
+Der pinke Pfeil bedankt sich für die Reise mit deinem Finger.
+Alle Anschlüsse wurden erreicht. Bitte nicht daran gewöhnen.
+Wir haben die anderen Pfeile informiert. Sie sind neidisch.
+
+[lose]
+Der Betrieb ist eingestellt. Grund ist ein vorausfahrender Pfeil.
+Verzögerungen im Betriebsablauf. Der Betriebsablauf warst du.
+Ersatzverkehr ist bestellt. Er passt nicht auf den Würfel.
+Pfeile auf der Strecke. Mehrere, um genau zu sein.
+Der pinke Pfeil liest solange weiter.
+Das hat niemand gesehen. Außer dem pinken Pfeil.
+Deine Fahrkarte gilt noch. Versuch's gleich noch mal.
+
+[late]
+Der letzte Zug ist weg. Fast pünktlich.
+Die Uhr hat gewonnen. Sie hat mehr Übung.
+Der Fahrplan ist kein Vorschlag.
+Feierabend. Auch Pfeile wollen nach Hause.
+
+[sulk]
+Nö.
+Immer noch nö.
+Frag den da vorne.
+Seh ich frei aus?
+Unhöflich.
+Ich hab auch Gefühle.
+Hatten wir das nicht schon?
+*seufz*
+
+[story]
+1|Gleis null|Jeden Morgen fahren die Pfeile von Würfel Hauptbahnhof pünktlich ab. Alle bis auf einen. Der pinke Pfeil wartet schon so lange, dass die anderen auf ihm parken.\n\n„Deine Abfahrt verzögert sich“, sagt der Bahnhofsvorsteher, ohne aufzusehen. „Wegen allen.“
+4|Der falsche Ausgang|Der pinke Pfeil gleitet über die Kante, macht die Augen zu und landet auf einem anderen Würfel. Einem größeren.\n\n„Das war nicht der Ausgang“, sagt der Bahnhofsvorsteher, der irgendwie auch hier ist. „Da ging es zum Warteraum.“
+7|Der alte Fahrplan|Unter drei Schichten Farbe steckt ein alter Fahrplan. Jede Linie endet an derselben Haltestelle: DIE KANTE.\n\n„Von dort ist noch nie jemand zurückgekommen“, sagt der Bahnhofsvorsteher. Er überlegt. „Beschwert hat sich allerdings auch keiner.“
+13|Jemand baut|Die Würfel werden größer. In den Ecken sind Meißelspuren, und die Farbe ist noch feucht.\n\nJemand macht die. Und zwar jedes Mal einen neuen, wenn der pinke Pfeil entkommt.
+19|Ein Brief|Er hängt am Bahnsteig, in sehr ordentlicher Handschrift.\n\n„HÖR AUF WEGZUFAHREN. Mit freundlichen Grüßen, der Architekt.“\n\nDer Bahnhofsvorsteher ist blass geworden. „Ich dachte, der ist in Rente“, sagt er.
+25|Der Architekt|Eine Lampe geht an. Hoch über dem Würfel sitzt jemand mit einem Bleistift hinter jedem Ohr.\n\n„Du schon wieder“, sagt der Architekt. „Ich habe dir immer größere Würfel gebaut. Na gut. Dann verlass mal einen, der nicht stillhält.“
+26|Volle Größe|Der Würfel bleibt stehen. Der Architekt betrachtet die leere Stelle, an der der pinke Pfeil lag, und macht sich eine Notiz.\n\n„Größer werden sie nicht“, flüstert der Bahnhofsvorsteher. „Jetzt muss er schlau werden.“
+50|Frisch gestrichen|„Ich habe nachgedacht“, sagt der Architekt mit einem tropfenden Pinsel in der Hand. „Wen keiner findet, der fährt auch nicht weg.“\n\nDer pinke Pfeil schaut an sich herunter. Er ist nicht mehr pink.
+51|Abgewaschen|Im Wind hinter der Kante läuft die Farbe ab. Einen Moment lang hat der pinke Pfeil da draußen etwas gesehen: ein Licht, weit weg.\n\n„War das die Kante?“, fragt er. Der Bahnhofsvorsteher ist mit seiner Pfeife beschäftigt. „Kann ich nicht sagen“, sagt er. Er könnte.
+75|Licht aus|Klick.\n\n„Kein Licht, kein Ausweg“, sagt der Architekt im Dunkeln. Seine Stimme klingt nicht mehr so sicher. „Bitte“, sagt er dann ganz leise. „Bleib doch einfach auf dem Würfel.“
+76|Warum|Der Bahnhofsvorsteher setzt sich. „Den ersten Würfel hat er für einen eigenen Pfeil gebaut“, sagt er. „Der ist über die Kante gefahren. Er hat nie erfahren, wo er gelandet ist. Seitdem baut er jeden Würfel so, dass niemand gehen muss.“\n\nDarüber denkt der pinke Pfeil ein ganzes Level lang nach.
+100|Der letzte Würfel|Der Architekt hat keine Bleistifte mehr. „Das ist alles, was ich habe“, sagt er. „Dunkelheit und Farbe, beides zugleich. Wenn du hier herauskommst, bitte ich dich nie wieder zu bleiben.“
+101|Die Kante|Der pinke Pfeil gleitet über die letzte Kante, und da ist es: gar kein Ende, sondern ein Bahnsteig. Darauf sitzt ein sehr alter Pfeil, früher einmal blau, mit einem Koffer.\n\n„Sag ihm, dass ich angekommen bin“, sagt er. „Und dass die Würfel wunderschön sind. Ich kann sie von hier alle sehen.“\n\nDer Architekt liest die Nachricht zweimal. Dann spitzt er einen neuen Bleistift. „Na ja“, sagt er. „Soll ich dir noch einen bauen? Diesmal nur zum Spaß.“

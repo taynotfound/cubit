@@ -1155,3 +1155,84 @@ How hard was level {0}?	Wie schwer war Level {0}?
 Too easy	Zu leicht
 Too hard	Zu schwer
 Series finished!	Serie geschafft!
+Fun	Spaß
+Boss	Boss
+Boss cube	Boss-Würfel
+Boss cubes	Boss-Würfel
+Boss cube · level {0}	Boss-Würfel · Level {0}
+Boss beaten · +{0} hints	Boss besiegt · +{0} Hinweise
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	Der Würfel hält nicht still. Halte einen Pfeil oder lass einen Finger auf dem Würfel, um ihn anzuhalten.
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	Der pinke Pfeil ist angemalt wie alle anderen. Die Farbe geht ab, sobald der halbe Würfel leer ist oder sein Weg frei.
+The lights are out. Only the side facing you is lit.	Das Licht ist aus. Nur die Seite, die zu dir zeigt, ist beleuchtet.
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	Das Licht ist aus, und der pinke Pfeil ist angemalt wie alle anderen, bis der halbe Würfel leer ist oder sein Weg frei.
+Every 25th level someone meddles with the cube. Winning earns two hints.	Alle 25 Level pfuscht jemand am Würfel herum. Ein Sieg bringt zwei Hinweise.
+Someone is meddling	Da pfuscht jemand
+Bring it on	Her damit
+Campaign	Kampagne
+Story	Geschichte
+Now and then a page of it before a level.	Ab und zu eine Seite davon vor einem Level.
+Read the story so far	Die Geschichte bis hierher lesen
+Read from the start	Von Anfang an lesen
+It starts with level 1.	Sie beginnt mit Level 1.
+To be continued.	Fortsetzung folgt.
+Jokes	Witze
+Line under the name	Spruch unter dem Namen
+A different one each time you open Cubit. Tap it for another.	Bei jedem Öffnen von Cubit ein anderer. Antippen für den nächsten.
+Loading screens	Ladebildschirme
+Something to watch while a big cube is built.	Etwas zum Anschauen, während ein großer Würfel gebaut wird.
+Announcements	Durchsagen
+A word from the stationmaster after a level.	Ein Wort vom Bahnhofsvorsteher nach einem Level.
+Arrows with feelings	Pfeile mit Gefühlen
+Tap a blocked arrow twice and it takes it personally.	Tippst du einen blockierten Pfeil zweimal an, nimmt er das persönlich.
+Silly badges	Alberne Abzeichen
+For things nobody should be proud of.	Für Dinge, auf die niemand stolz sein sollte.
+Surprises on special days	Überraschungen an besonderen Tagen
+On a few days a year. No spoilers.	An ein paar Tagen im Jahr. Mehr wird nicht verraten.
+How arrows leave	Wie Pfeile abfahren
+Slide	Gleiten
+Train	Zug
+Paper plane	Papierflieger
+Sparks	Funken
+{0}, locked	{0}, gesperrt
+{0} opens with {1} gold medals. You have {2}.	{0} gibt es ab {1} Goldmedaillen. Du hast {2}.
+Plain Cubit: switch it all off	Schlichtes Cubit: alles ausschalten
+Switch it all on	Alles einschalten
+Story, bosses, jokes, how arrows leave	Geschichte, Bosse, Witze, wie Pfeile abfahren
+All off: plain Cubit	Alles aus: schlichtes Cubit
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Die Witze, die Geschichte und die Bosse von Cubit. Schalte aus, was dir nicht gefällt: Würfel, Regeln und Bestenlisten bleiben gleich.
+Count what I switch off	Mitzählen, was ich ausschalte
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	Etwa einmal pro Woche wird dieses Handy mitgezählt: welche Teile unter Du → Spaß ausgeschaltet sind. So erfährt Cubit, was gut ankommt. Ohne Namen, ohne Code. Nur solange weltweite Bestenlisten an sind.
+Shape	Form
+Shapes	Formen
+Boxes, and cubes with a picture	Quader und Würfel mit Bild
+\s· {0} of {1} tried	\s· {0} von {1} probiert
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	Dieselben Regeln, nur nicht auf einem normalen Würfel. Nur zum Spaß: ohne Wertung.
+Boxes	Quader
+Pictures	Bilder
+Another one	Noch einer
+Tile	Fliese
+Flat and wide. Most of it is front and back.	Flach und breit. Das meiste ist vorne und hinten.
+Tower	Turm
+Tall and thin. Up is a long way out.	Hoch und schmal. Nach oben ist es weit.
+Brick	Ziegel
+Twice as long as it is high.	Doppelt so lang wie hoch.
+Plank	Brett
+Three edges, three lengths.	Drei Kanten, drei Längen.
+Heart	Herz
+On every side, including the bad one.	Auf jeder Seite, auch auf der schlechten.
+Cat	Katze
+It sits where you want to go. As cats do.	Sie sitzt da, wo du hinwillst. Wie Katzen eben so sind.
+Ghost	Geist
+Boo. The arrows go around it.	Buh. Die Pfeile gehen drum herum.
+Smile	Lächeln
+Looks at you from all six sides.	Schaut dich von allen sechs Seiten an.
+Tree	Baum
+Watered daily.	Wird täglich gegossen.
+Mind the gap	Bitte zurückbleiben
+Bump the same arrow three times. Win anyway.	Stoße dreimal mit demselben Pfeil an. Gewinne trotzdem.
+Scenic route	Mit Umweg
+Win with at least twice the taps it takes.	Gewinne mit mindestens doppelt so vielen Tipps wie nötig.
+Mind the closing doors	Türen schließen selbsttätig
+Win with three seconds or less on the clock.	Gewinne mit höchstens drei Sekunden auf der Uhr.
+Taking it up with management	Beschwerde bei der Leitung
+Win a boss cube.	Gewinne einen Boss-Würfel.

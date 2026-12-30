@@ -41,7 +41,9 @@ enum class Powerup(val label: String, val glyph: Glyph, val code: Int, val blurb
 class RunFacts(val diff: Difficulty, val perfect: Boolean, val cleared: Int, val ms: Long, val n: Int, val daily: Boolean, val usedPowerups: Boolean,
                val atPar: Boolean = false, val weekly: Boolean = false,
                /** Most arrows one tap cleared through bombs, and most bombs in one chain. [endless]: cubes so far this endless run. */
-               val maxBlast: Int = 0, val maxChain: Int = 0, val endless: Int = 0)
+               val maxBlast: Int = 0, val maxChain: Int = 0, val endless: Int = 0,
+               /** Most bumps of one and the same arrow, taps and par, seconds left on the clock (-1: no clock), and a boss cube. */
+               val sameBumps: Int = 0, val taps: Int = 0, val par: Int = 0, val secsLeft: Int = -1, val boss: Boolean = false)
 
 /** Colourways past the first six are earned: each one opens with a badge. */
 val THEME_UNLOCKS = mapOf(6 to Achievement.TEN, 7 to Achievement.PERFECT, 8 to Achievement.ARROWS_100, 9 to Achievement.DAILY, 10 to Achievement.PURIST, 11 to Achievement.PERFECT_EXPERT,
@@ -96,7 +98,14 @@ enum class Achievement(private val titleEn: String, private val blurbEn: String,
     FULL_MONTH("Every day this month", "Solve every daily cube of a month, on the day or from the archive.", { p, _ -> p.fullMonth() }),
     ADVENT("Advent calendar", "Open all 24 doors of an advent calendar.", { p, _ -> p.adventDone }),
     SERIES("Full set", "Finish all ten cubes of a monthly series.", { p, _ -> p.seriesStamps.isNotEmpty() }),
-    GOLDS("First class", "Hold 10 gold medals on campaign levels.", { p, _ -> p.medals.count { it == '0' + Medals.GOLD } >= 10 });
+    GOLDS("First class", "Hold 10 gold medals on campaign levels.", { p, _ -> p.medals.count { it == '0' + Medals.GOLD } >= 10 }),
+    // The silly ones ([silly]): You → Fun hides them.
+    MIND_THE_GAP("Mind the gap", "Bump the same arrow three times. Win anyway.", { _, r -> r.sameBumps >= 3 }),
+    SCENIC("Scenic route", "Win with at least twice the taps it takes.", { _, r -> r.par >= 5 && r.taps >= 2 * r.par }),
+    LAST_CALL("Mind the closing doors", "Win with three seconds or less on the clock.", { _, r -> r.secsLeft in 0..3 }),
+    BOSS("Taking it up with management", "Win a boss cube.", { _, r -> r.boss });
+
+    val silly get() = this >= MIND_THE_GAP
 
     val title get() = tr(titleEn)
     val blurb get() = tr(blurbEn)
@@ -334,6 +343,33 @@ class Prefs(ctx: Context) {
     var news: String? get() = sp.getString("news", null); set(v) = sp.edit().putString("news", v).apply()
     /** The day [news] was last fetched. */
     var newsDay: Int get() = sp.getInt("newsDay", -1); set(v) = sp.edit().putInt("newsDay", v).apply()
+    // You → Fun: each part of Cubit's character has its own switch.
+    var funTitle: Boolean get() = sp.getBoolean("funTitle", true); set(v) = sp.edit().putBoolean("funTitle", v).apply()
+    var funLoading: Boolean get() = sp.getBoolean("funLoading", true); set(v) = sp.edit().putBoolean("funLoading", v).apply()
+    var funNews: Boolean get() = sp.getBoolean("funNews", true); set(v) = sp.edit().putBoolean("funNews", v).apply()
+    var funMoods: Boolean get() = sp.getBoolean("funMoods", true); set(v) = sp.edit().putBoolean("funMoods", v).apply()
+    var funBadges: Boolean get() = sp.getBoolean("funBadges", true); set(v) = sp.edit().putBoolean("funBadges", v).apply()
+    var funSeasons: Boolean get() = sp.getBoolean("funSeasons", true); set(v) = sp.edit().putBoolean("funSeasons", v).apply()
+    var story: Boolean get() = sp.getBoolean("story", true); set(v) = sp.edit().putBoolean("story", v).apply()
+    var bosses: Boolean get() = sp.getBoolean("bosses", true); set(v) = sp.edit().putBoolean("bosses", v).apply()
+    var allFun: Boolean
+        get() = funTitle || funLoading || funNews || funMoods || funBadges || funSeasons || story || bosses
+        set(v) { funTitle = v; funLoading = v; funNews = v; funMoods = v; funBadges = v; funSeasons = v; story = v; bosses = v; if (!v) exitStyle = ExitStyle.SLIDE }
+    /** Whether [Habits] may be counted, and the day they last were (or that this version first ran). */
+    var countHabits: Boolean get() = sp.getBoolean("countHabits", true); set(v) = sp.edit().putBoolean("countHabits", v).apply()
+    var habitsDay: Int get() = sp.getInt("habitsDay", 0); set(v) = sp.edit().putInt("habitsDay", v).apply()
+    var funSeen: Boolean get() = sp.getBoolean("funSeen", false); set(v) = sp.edit().putBoolean("funSeen", v).apply()
+    var exitStyle: ExitStyle get() = ExitStyle.entries.getOrElse(sp.getInt("exitStyle", 0)) { ExitStyle.SLIDE }; set(v) = sp.edit().putInt("exitStyle", v.ordinal).apply()
+    val golds get() = medals.count { it == '0' + Medals.GOLD }
+    /** The badges on show, without the silly ones when they're switched off. */
+    val badges get() = Achievement.entries.filter { funBadges || !it.silly }
+    val badgesGot get() = badges.count { it.name in achievements }
+    /** The level the story was last told for, and the last boss introduced. */
+    var storySeen: Int get() = sp.getInt("storySeen", 0); set(v) = sp.edit().putInt("storySeen", v).apply()
+    var bossSeen: Int get() = sp.getInt("bossSeen", 0); set(v) = sp.edit().putInt("bossSeen", v).apply()
+    /** How many puzzles on a shape ([Form]) are done. */
+    fun formDone(key: String) = sp.getInt("form_$key", 0)
+    fun setFormDone(key: String, n: Int) = sp.edit().putInt("form_$key", n).apply()
     /** The last poll voted in. */
     var pollDone: String? get() = sp.getString("pollDone", null); set(v) = sp.edit().putString("pollDone", v).apply()
     /** The first bomb arrow explains itself once. */

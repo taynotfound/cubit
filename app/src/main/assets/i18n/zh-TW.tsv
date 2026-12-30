@@ -1155,3 +1155,84 @@ How hard was level {0}?	第 {0} 關有多難？
 Too easy	太簡單
 Too hard	太難
 Series finished!	系列完成！
+Fun	趣味
+Boss	魔王
+Boss cube	魔王方塊
+Boss cubes	魔王方塊
+Boss cube · level {0}	魔王方塊 · 第 {0} 關
+Boss beaten · +{0} hints	擊敗魔王 · 提示 +{0}
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	方塊不肯停下來。按住一支箭頭，或把手指放在方塊上，就能讓它停住。
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	粉紅箭頭被漆得和其他箭頭一樣。清空半個方塊，或它的出路暢通時，油漆就會掉落。
+The lights are out. Only the side facing you is lit.	燈熄了。只有面向你的那一面有光。
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	燈熄了，粉紅箭頭也被漆得和其他箭頭一樣，直到清空半個方塊，或它的出路暢通。
+Every 25th level someone meddles with the cube. Winning earns two hints.	每 25 關就有人對方塊動手腳。獲勝可得兩個提示。
+Someone is meddling	有人在搗亂
+Bring it on	放馬過來
+Campaign	主線關卡
+Story	故事
+Now and then a page of it before a level.	偶爾會在關卡前出現一頁。
+Read the story so far	閱讀目前的故事
+Read from the start	從頭閱讀
+It starts with level 1.	從第 1 關開始。
+To be continued.	未完待續。
+Jokes	笑話
+Line under the name	名稱下的一句話
+A different one each time you open Cubit. Tap it for another.	每次開啟 Cubit 都不一樣。點一下換一句。
+Loading screens	載入畫面
+Something to watch while a big cube is built.	建造大方塊時有東西可看。
+Announcements	廣播
+A word from the stationmaster after a level.	過關後站長會說句話。
+Arrows with feelings	有感情的箭頭
+Tap a blocked arrow twice and it takes it personally.	點兩次被擋住的箭頭，它會往心裡去。
+Silly badges	搞笑徽章
+For things nobody should be proud of.	頒給不值得驕傲的事。
+Surprises on special days	特別日子的驚喜
+On a few days a year. No spoilers.	一年只有幾天。不劇透。
+How arrows leave	箭頭的離場方式
+Slide	滑行
+Train	火車
+Paper plane	紙飛機
+Sparks	火花
+{0}, locked	{0}，未解鎖
+{0} opens with {1} gold medals. You have {2}.	「{0}」需要 {1} 枚金牌。你有 {2} 枚。
+Plain Cubit: switch it all off	純粹 Cubit：全部關閉
+Switch it all on	全部開啟
+Story, bosses, jokes, how arrows leave	故事、魔王、笑話、箭頭離場方式
+All off: plain Cubit	全部關閉：純粹 Cubit
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Cubit 的笑話、故事和魔王。不喜歡的都可以關掉：方塊、規則和排行榜都不受影響。
+Count what I switch off	統計我關閉的項目
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	大約每週一次，把這支手機計入「我的 → 趣味」中哪些項目被關閉的統計，讓 Cubit 了解大家喜歡什麼。不含名稱和代碼。僅在全球排行榜開啟時進行。
+Shape	形狀
+Shapes	形狀
+Boxes, and cubes with a picture	長方體，以及有圖案的方塊
+\s· {0} of {1} tried	\s· 已嘗試 {0}/{1}
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	同樣的規則，但不是普通的方塊。純粹好玩：不計入排名。
+Boxes	長方體
+Pictures	圖案
+Another one	再來一個
+Tile	磁磚
+Flat and wide. Most of it is front and back.	又扁又寬。大部分是正面和背面。
+Tower	高塔
+Tall and thin. Up is a long way out.	又高又細。往上出去的路很長。
+Brick	磚塊
+Twice as long as it is high.	長度是高度的兩倍。
+Plank	木板
+Three edges, three lengths.	三條邊，三種長度。
+Heart	愛心
+On every side, including the bad one.	每一面都有，包括難搞的那面。
+Cat	貓
+It sits where you want to go. As cats do.	牠就坐在你想去的地方。貓嘛。
+Ghost	幽靈
+Boo. The arrows go around it.	哇！箭頭都繞著它走。
+Smile	笑臉
+Looks at you from all six sides.	從六面看著你。
+Tree	樹
+Watered daily.	每天澆水。
+Mind the gap	小心月台間隙
+Bump the same arrow three times. Win anyway.	同一支箭頭撞三次，照樣獲勝。
+Scenic route	觀光路線
+Win with at least twice the taps it takes.	用至少兩倍於所需的點擊次數獲勝。
+Mind the closing doors	車門即將關閉
+Win with three seconds or less on the clock.	剩下三秒或更少時獲勝。
+Taking it up with management	找主管理論
+Win a boss cube.	贏下一個魔王方塊。

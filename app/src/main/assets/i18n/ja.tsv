@@ -1155,3 +1155,84 @@ How hard was level {0}?	レベル{0}の難しさはどうでしたか？
 Too easy	簡単すぎる
 Too hard	難しすぎる
 Series finished!	シリーズ達成！
+Fun	お楽しみ
+Boss	ボス
+Boss cube	ボスキューブ
+Boss cubes	ボスキューブ
+Boss cube · level {0}	ボスキューブ · レベル{0}
+Boss beaten · +{0} hints	ボス撃破 · ヒント+{0}
+The cube won't hold still. Hold an arrow, or keep a finger on the cube, to stop it.	キューブがじっとしていません。矢印を長押しするか、キューブに指を置いておくと止まります。
+The pink arrow is painted like the rest. The paint comes off once half the cube is clear, or its way out is.	ピンクの矢印がほかと同じ色に塗られています。キューブの半分が片付くか、出口が開くと、ペンキが落ちます。
+The lights are out. Only the side facing you is lit.	明かりが消えています。見えるのは、こちらを向いた面だけです。
+The lights are out, and the pink arrow is painted like the rest until half the cube is clear, or its way out is.	明かりが消え、ピンクの矢印もほかと同じ色に塗られています。キューブの半分が片付くか、出口が開くまで。
+Every 25th level someone meddles with the cube. Winning earns two hints.	25レベルごとに、誰かがキューブにいたずらします。クリアするとヒントを2つもらえます。
+Someone is meddling	誰かのいたずら
+Bring it on	受けて立つ
+Campaign	メインレベル
+Story	ストーリー
+Now and then a page of it before a level.	ときどき、レベルの前に1ページずつ。
+Read the story so far	これまでのストーリーを読む
+Read from the start	最初から読む
+It starts with level 1.	レベル1から始まります。
+To be continued.	つづく。
+Jokes	ジョーク
+Line under the name	名前の下のひとこと
+A different one each time you open Cubit. Tap it for another.	Cubitを開くたびに変わります。タップすると別のものに。
+Loading screens	ロード画面
+Something to watch while a big cube is built.	大きなキューブができるまでのお楽しみ。
+Announcements	アナウンス
+A word from the stationmaster after a level.	レベルのあとに、駅長からひとこと。
+Arrows with feelings	感情のある矢印
+Tap a blocked arrow twice and it takes it personally.	ふさがれた矢印を2回タップすると、すねます。
+Silly badges	おふざけバッジ
+For things nobody should be proud of.	自慢にならないことのために。
+Surprises on special days	特別な日のサプライズ
+On a few days a year. No spoilers.	年に数日だけ。ネタバレはなし。
+How arrows leave	矢印の出発のしかた
+Slide	スライド
+Train	電車
+Paper plane	紙飛行機
+Sparks	火花
+{0}, locked	{0}、ロック中
+{0} opens with {1} gold medals. You have {2}.	「{0}」は金メダル{1}個で使えます。今は{2}個です。
+Plain Cubit: switch it all off	シンプルなCubit：すべてオフ
+Switch it all on	すべてオン
+Story, bosses, jokes, how arrows leave	ストーリー、ボス、ジョーク、矢印の出発
+All off: plain Cubit	すべてオフ：シンプルなCubit
+Cubit's jokes, its story and its bosses. Switch off whatever you don't like: the cubes, the rules and the rankings are the same either way.	Cubitのジョーク、ストーリー、ボスです。好みでないものはオフにできます。キューブもルールもランキングも変わりません。
+Count what I switch off	オフにした項目を集計する
+About once a week, add this phone to a count of which parts of You → Fun are off, so Cubit can learn what people like. No name, no code. Only while global rankings are on.	週に1回ほど、「マイページ → お楽しみ」のどれがオフかを、この端末の分として数えます。何が好まれているかを知るためです。名前もコードも送りません。世界ランキングがオンのときだけです。
+Shape	シェイプ
+Shapes	シェイプ
+Boxes, and cubes with a picture	箱と、絵のあるキューブ
+\s· {0} of {1} tried	\s· {1}種中{0}種をクリア
+The same rules on something that isn't a cube. Just for fun: these aren't ranked.	ルールは同じ、でも普通のキューブではありません。お楽しみ用で、ランキングには入りません。
+Boxes	箱
+Pictures	絵
+Another one	もう1つ
+Tile	タイル
+Flat and wide. Most of it is front and back.	平たくて広い。ほとんどが表と裏です。
+Tower	タワー
+Tall and thin. Up is a long way out.	高くて細い。上へ出るのは遠い道のり。
+Brick	レンガ
+Twice as long as it is high.	長さは高さの2倍。
+Plank	板
+Three edges, three lengths.	3つの辺、3つの長さ。
+Heart	ハート
+On every side, including the bad one.	どの面にもあります。苦手な面にも。
+Cat	ねこ
+It sits where you want to go. As cats do.	通りたいところに座っています。ねこなので。
+Ghost	おばけ
+Boo. The arrows go around it.	ばあ。矢印はよけて通ります。
+Smile	スマイル
+Looks at you from all six sides.	6つの面すべてから見つめてきます。
+Tree	木
+Watered daily.	毎日水をやっています。
+Mind the gap	足元にご注意
+Bump the same arrow three times. Win anyway.	同じ矢印を3回ぶつけて、それでもクリアする。
+Scenic route	遠回り
+Win with at least twice the taps it takes.	必要な回数の2倍以上タップしてクリアする。
+Mind the closing doors	駆け込み乗車
+Win with three seconds or less on the clock.	残り3秒以下でクリアする。
+Taking it up with management	責任者に直談判
+Win a boss cube.	ボスキューブをクリアする。

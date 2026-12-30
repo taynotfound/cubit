@@ -1402,6 +1402,20 @@ views.feedback = async () => {
   const levels = Object.entries(f.levels).sort((a, b) => a[0] - b[0]).flatMap(([lv, [lost, won]]) =>
     [["won", won], ["lost", lost]].filter(([, v]) => sum(v)).map(([how, v]) => [`Level ${lv}, ${how}`, ...part(v)]));
 
+  // What people switch off, this week and the four before.
+  const weeks = Object.entries(f.habits).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 5);
+  const share = (n, of) => of ? `${fmt(n || 0)} (${Math.round(100 * (n || 0) / of)}%)` : "0";
+  const habitRows = (part, names) => Object.entries(names).map(([k, label]) => [label, ...weeks.map(([, h]) => share((h[part] || {})[k], h.phones))]);
+  const habitHead = what => [what, ...weeks.map(([w, h]) => `${w} · ${fmt(h.phones)}`)];
+  const habits = !weeks.length ? [el("p", { class: "count-note" }, "No reports yet. An app sends its first one a week after getting the update.")] : [
+    el("p", { class: "count-note" }, "Each phone reports about once a week, only with global rankings on. The number after each week is how many did."),
+    table(habitHead("Switched off"), habitRows("off", { story: "Story", bosses: "Boss cubes", title: "Line under the name", loading: "Loading screens", news: "Announcements", moods: "Arrows with feelings", badges: "Silly badges", seasons: "Special days" })),
+    el("div", { style: "height:12px" }),
+    table(habitHead("Tried"), habitRows("tried", { fun: "Opened the Fun page", shapes: "Won on a shape", boss: "Met a boss" })),
+    el("div", { style: "height:12px" }),
+    table(habitHead("Arrows leave as"), habitRows("exit", { slide: "Slide (the usual)", train: "Train", plane: "Paper plane", sparks: "Sparks" })),
+  ];
+
   const open = f.polls.find(p => !p.ended);
   const q = field("Question, such as: What should come next?", "", { maxlength: "120" });
   const opts = [1, 2, 3, 4].map(i => field(i < 3 ? `Choice ${i}` : `Choice ${i} (optional)`, "", { maxlength: "60" }));
@@ -1419,6 +1433,7 @@ views.feedback = async () => {
 
   return [
     messages,
+    heading("What people switch off"), ...habits,
     heading("How's Cubit so far?"),
     moods.length ? table(["Version", "Love it", "It's OK", "Not for me"], moods.map(([v, m]) => [v, ...part(m)])) : el("p", { class: "count-note" }, "No answers yet."),
     heading("How hard the early levels feel"),
