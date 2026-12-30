@@ -209,7 +209,7 @@ function setup() {
       if (n >= 2 && n <= 18 && maxLen >= 2 && maxLen <= 24 && seed !== null) {
         const name = f.slice(7).join("_").slice(0, 16) || t("aFriend"); // q.get has decoded it already
         appLink = "cubit://challenge/" + encodeURIComponent(c);
-        if (mode === 6 || mode === 7) return appOnly(mode === 6 ? "Nightmare" : "Twist", name);
+        if (mode >= 6) return appOnly(["Nightmare", "Twist", "Hydra"][mode - 6] || "Cubit", name);
         spec = { n, maxLen, seed, special: f[0] === "2" };
         full = f[4] === "1";
         // Arrows and twists count as taps, as in the app; powerups and undos (codes -1 to -9) don't.

@@ -97,15 +97,15 @@ class GameView(ctx: Context) : View(ctx) {
     private lateinit var occ: IntArray
     private lateinit var removed: BooleanArray
     private lateinit var tracks: Array<Track>
-    /** Two-way arrows' tracks run backwards too: tail first, for leaving that way and for the second arrowhead. */
+    /** Two-way arrows' and hydras' tracks run backwards too: tail first, for leaving that way and for the second arrowhead. */
     private lateinit var revTracks: Array<Track?>
     var remaining = 0; private set
     /** Whether the pink arrow's way out is clear, as last told to the listener ([Listener.onTargetReady]). */
     private var targetReady = false
     val total get() = puzzle.paths.size
 
-    /** [rev]: a two-way arrow leaving tail first, along its reversed track. */
-    private class Anim(val arrow: Int, val escape: Boolean, val start: Long, val dist: Float, val rev: Boolean = false, val nope: Boolean = false)
+    /** [rev]: leaving tail first, along the reversed track. [split]: one half of a hydra, which comes apart in the middle. */
+    private class Anim(val arrow: Int, val escape: Boolean, val start: Long, val dist: Float, val rev: Boolean = false, val nope: Boolean = false, val split: Boolean = false)
     private val anims = ArrayList<Anim>()
     private var hintArrow = -1
     /** What each tap removed, in order, for undo: the arrow, then any a bomb took with it. */
@@ -151,7 +151,7 @@ class GameView(ctx: Context) : View(ctx) {
         ghostOcc = occ.copyOf(); ghostGone = BooleanArray(p.paths.size); ghostHist.clear(); ghostOn = false; ghostLeft = p.paths.size
         wormholes = (0 until cube.size).filter { p.warp[it] > it }
         tracks = Array(p.paths.size) { buildTrack(p.paths[it], p.dirs[it], p.exit(it)) }
-        revTracks = Array(p.paths.size) { if (p.twoWay[it]) buildTrack(p.paths[it].reversedArray(), p.tailDir(it), p.tailExit(it)) else null }
+        revTracks = Array(p.paths.size) { if (p.twoWay[it] || p.hydra[it]) buildTrack(p.paths[it].reversedArray(), p.tailDir(it), p.tailExit(it)) else null }
         // The faces an arrow's body lies on (not its way out, which on Nightmare goes all round the cube).
         faceMask = IntArray(tracks.size) { a -> p.paths[a].fold(0) { m, c -> m or (1 shl cube.face[c]) } }
         inputEnabled = true
@@ -246,11 +246,15 @@ class GameView(ctx: Context) : View(ctx) {
     private fun wayOf(a: Int) =
         if (pinkLast && a == puzzle.target && remaining > 1) Puzzle.STUCK else puzzle.way(a, occ, removed)
 
+    /** Every way out arrow [a] needs clear: its head's, and a hydra's tail's too. */
+    private fun needs(a: Int) = if (puzzle.hydra[a]) listOfNotNull(tracks[a], revTracks[a]) else listOf(tracks[a])
+    private fun blockerOn(tr: Track, a: Int) = tr.rayCells.firstOrNull { occ[it] >= 0 && occ[it] != a }?.let { occ[it] } ?: -1
+
     /** How far a stuck arrow nudges before it bounces back: up to whatever blocks its head (a locked one barely moves). */
     private fun bounceAt(a: Int) = tracks[a].rayCells.indexOfFirst { occ[it] >= 0 && occ[it] != a }.coerceAtLeast(0)
 
     /** The first arrow standing in [a]'s way out, or -1 (nothing in the way: the pink arrow waiting to go last). */
-    private fun blockerOf(a: Int) = tracks[a].rayCells.firstOrNull { occ[it] >= 0 && occ[it] != a }?.let { occ[it] } ?: -1
+    private fun blockerOf(a: Int) = needs(a).firstNotNullOfOrNull { tr -> blockerOn(tr, a).takeIf { it >= 0 } } ?: -1
 
     /** After a bump, the arrow that was in the way glows red for a moment, so you see what stopped it. */
     private var blocker = -1
@@ -268,7 +272,10 @@ class GameView(ctx: Context) : View(ctx) {
             remaining -= group.size; history.add(group)
             if (hintArrow in group) hintArrow = -1
             if (preview in group) preview = -1
-            group.forEach { anims.add(Anim(it, true, now, 0f, rev = it == a && way == Puzzle.TAIL)) }
+            group.forEach {
+                anims.add(Anim(it, true, now, 0f, rev = it == a && way == Puzzle.TAIL, split = puzzle.hydra[it]))
+                if (puzzle.hydra[it]) anims.add(Anim(it, true, now, 0f, rev = true, split = true))
+            }
             // Out through a wormhole: a flash where it comes out, on the far side.
             (if (way == Puzzle.TAIL) revTracks[a]?.rayCells else tracks[a].rayCells)?.firstOrNull { puzzle.warp[it] >= 0 }?.let { pIn ->
                 val q = puzzle.warp[pIn]; val n = puzzle.cube.n.toFloat()
@@ -517,6 +524,7 @@ class GameView(ctx: Context) : View(ctx) {
                 val off = 7f * e + 40f * e * e
                 val end = tr.t.last()
                 val out = tr.out; val diving = off <= end - tr.headT - 1f
+                val len = if (an.split) tr.headT / 2 else tr.headT // what trails behind the head
                 // Through a wormhole the arrow has two parts: the one sinking into the portal and the one coming out
                 // of the far side, the way it was already going.
                 val far = if (out != null) off - tr.outAt else -1f
@@ -525,12 +533,12 @@ class GameView(ctx: Context) : View(ctx) {
                 val alpha = (255 * (1f - beyond / 10f)).toInt().coerceIn(0, 255)
                 val c = if (an.arrow == puzzle.target) targetColor else if (glass) (if (arrowColor == 0) theme.ink else ARROW_COLORS[arrowColor]) else theme.accent
                 val aw = if (an.arrow == puzzle.target && !glass) w * 1.5f else w
-                if (diving) drawLeaving(canvas, tr, off, off + tr.headT, aw, withAlpha(c, alpha), beyond > 0f)
+                if (diving) drawLeaving(canvas, tr, off + tr.headT - len, off + tr.headT, aw, withAlpha(c, alpha), beyond > 0f)
                 if (out != null && far > 0.05f) {
                     // Clean's cube is glass: an arrow coming out on the far side shows through it, fainter.
                     val behind = glass && !faceVisible(out.headFace)
                     if (behind) faceMode = HIDDEN
-                    drawLeaving(canvas, out, (far - out.headT).coerceAtLeast(0f), far, aw, withAlpha(if (behind) mix(theme.bg, c, 0.4f) else c, alpha), false)
+                    drawLeaving(canvas, out, (far - len).coerceAtLeast(0f), far, aw, withAlpha(if (behind) mix(theme.bg, c, 0.4f) else c, alpha), false)
                     faceMode = SEEN
                 }
             } else {
@@ -914,8 +922,8 @@ class GameView(ctx: Context) : View(ctx) {
      */
     /**
      * What makes a special arrow readable by shape as well as colour: a bomb's solid orange core, a locked arrow's
-     * dashed core (gone once its key has left), and a second arrowhead on a two-way arrow's tail. [ground] and [depth]
-     * fade them like the rest of the arrow in Clean's glass mode.
+     * dashed core (gone once its key has left), a second arrowhead on a two-way arrow's tail, and on a hydra that and a
+     * stripe from head to head. [ground] and [depth] fade them like the rest of the arrow in Clean's glass mode.
      */
     private fun drawMarks(canvas: Canvas, a: Int, w: Float, body: Int, lift: Float, ground: Int = 0, depth: Float = 1f) {
         val tr = tracks[a]; val core = lift * 1.1f
@@ -930,6 +938,7 @@ class GameView(ctx: Context) : View(ctx) {
             while (t < tr.headT - 0.5f) { drawSnake(canvas, tr, t, minOf(t + 0.28f, tr.headT - 0.5f), w * 0.42f, dash, lift = core, shadow = false, head = false); t += 0.55f }
         }
         revTracks[a]?.let { rv -> drawSnake(canvas, rv, rv.headT - 0.3f, rv.headT, w, body, lift = lift, shadow = false) }
+        if (puzzle.hydra[a]) drawSnake(canvas, tr, 0.15f, tr.headT - 0.15f, w * 0.45f, col(if (Color.luminance(body) > 0.5f) LOCK_DARK else LOCK), lift = core, shadow = false, head = false)
     }
 
     private fun drawSnake(canvas: Canvas, tr: Track, t0: Float, t1: Float, w: Float, color: Int, lift: Float = baseLift, shadow: Boolean = true, head: Boolean = true) {
@@ -1284,18 +1293,27 @@ class GameView(ctx: Context) : View(ctx) {
      * The held arrow's way out, the way it would really leave (a two-way arrow tail first when only that's clear): to
      * the face edge, round the cube on Nightmare, and through a wormhole out of the far side. The part on faces turned
      * away shows through the cube, fainter, so you see where it goes without turning the cube; it stays while you do.
+     * A hydra shows both its ways out, each in its own colour; a bomb that can leave also lights up what it would take.
      */
     private fun drawPreview(canvas: Canvas, w: Float) {
         val a = preview
         if (a < 0 || removed[a]) return
         val way = wayOf(a); val free = way != Puzzle.STUCK
-        val tr = (if (way == Puzzle.TAIL) revTracks[a] else null) ?: tracks[a]
-        val lift = if (glass) 0f else baseLift
         // Blocked: outline what's in the way, too.
-        if (!free) blockerOf(a).takeIf { it >= 0 }?.let { b -> drawSnake(canvas, tracks[b], 0f, tracks[b].headT, w * 2.6f, withAlpha(BUMP_RED, 120), lift = 0f, shadow = false) }
+        if (!free) needs(a).map { blockerOn(it, a) }.filter { it >= 0 }.distinct().forEach { b -> drawSnake(canvas, tracks[b], 0f, tracks[b].headT, w * 2.6f, withAlpha(BUMP_RED, 120), lift = 0f, shadow = false) }
+        else if (puzzle.bombs[a]) for (b in puzzle.cleared(a, removed)) if (b != a) for (mode in intArrayOf(HIDDEN, SEEN)) {
+            faceMode = mode
+            drawSnake(canvas, tracks[b], 0f, tracks[b].headT, w * 2.6f, withAlpha(BOMB, if (mode == SEEN) 150 else 60), lift = 0f, shadow = false)
+        }
+        faceMode = SEEN
         val c = if (free) CLEAR_GREEN else BUMP_RED
         drawSnake(canvas, tracks[a], 0f, tracks[a].headT, w * 2.6f, withAlpha(c, 70), lift = 0f, shadow = false)
-        val out = tr.out
+        if (puzzle.hydra[a]) for (tr in needs(a)) drawWayOut(canvas, tr, w, if (blockerOn(tr, a) < 0) CLEAR_GREEN else BUMP_RED)
+        else drawWayOut(canvas, (if (way == Puzzle.TAIL) revTracks[a] else null) ?: tracks[a], w, c)
+    }
+
+    private fun drawWayOut(canvas: Canvas, tr: Track, w: Float, c: Int) {
+        val out = tr.out; val lift = if (glass) 0f else baseLift
         // Up to the face edge, or to the portal it dives into.
         val end = if (out != null) tr.headT + tr.outAt - 1 else tr.headT + tr.rayCells.size + 0.5f
         for (mode in intArrayOf(HIDDEN, SEEN)) {

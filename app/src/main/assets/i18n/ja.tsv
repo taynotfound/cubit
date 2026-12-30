@@ -1236,3 +1236,9 @@ Mind the closing doors	駆け込み乗車
 Win with three seconds or less on the clock.	残り3秒以下でクリアする。
 Taking it up with management	責任者に直談判
 Win a boss cube.	ボスキューブをクリアする。
+Hydra	ヒドラ
+Striped arrows have two heads and need both ways out clear · 3 lives · relaxed timer	しま入りの矢印は先端が2つ。両方の出口が空かないと出られない · ライフ3 · ゆるめのタイマー
+Hydra arrows	ヒドラの矢印
+An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked.	まん中に線が入った矢印には先端が2つあり、どちらも外へ出ようとします。両方の出口が空いたときだけ出ていきます。\n\n長押しすると両方の道が見えます。緑は空き、赤はふさがっています。
+Hold a bomb	ボムを長押し
+When it can leave, every arrow it would take along lights up orange, chain reactions too.	出られる状態なら、巻き込まれる矢印がすべてオレンジ色に光ります。連鎖する分も表示します。

@@ -14,18 +14,20 @@ type Difficulty struct {
 	XPMult      float32
 	Nightmare   bool // arrows lap the whole cube before leaving (a lap cube), and no powerups
 	Twists      int  // Twist mode: how many face twists a run may hold (twistTap codes); 0 for none
+	Hydra       bool // some arrows have two heads and need both ways out clear (hydrasFor)
 }
 
 var difficulties = map[string]Difficulty{
-	"Zen":       {0, 0, 0.5, false, 0},
-	"Easy":      {5, 0, 1, false, 0},
-	"Normal":    {3, 4, 1.3, false, 0},
-	"Hard":      {3, 2, 1.7, false, 0},
-	"Expert":    {1, 1.2, 2.4, false, 0},
-	"Clean":     {0, 0, 0.5, false, 0}, // Zen rules with nothing on screen but the cube; tagged on the board
-	"Nightmare": {1, 2.5, 3.5, true, 0},
+	"Zen":       {0, 0, 0.5, false, 0, false},
+	"Easy":      {5, 0, 1, false, 0, false},
+	"Normal":    {3, 4, 1.3, false, 0, false},
+	"Hard":      {3, 2, 1.7, false, 0, false},
+	"Expert":    {1, 1.2, 2.4, false, 0, false},
+	"Clean":     {0, 0, 0.5, false, 0, false}, // Zen rules with nothing on screen but the cube; tagged on the board
+	"Nightmare": {1, 2.5, 3.5, true, 0, false},
 	// Twists are unlimited (any twist can be undone, so a cube never gets stuck) but each is a move against par.
-	"Twist": {3, 4, 1.5, false, 1000},
+	"Twist": {3, 4, 1.5, false, 1000, false},
+	"Hydra": {3, 4, 1.5, false, 0, true},
 }
 
 // Powerup codes a run records as a negative arrow index (Powerup.code in Prefs.kt). Each works once per run.

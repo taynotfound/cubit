@@ -32,7 +32,7 @@ object Links {
         if (spec.n !in 2..18 || spec.maxLen !in 2..24) return null
         var t = 0L
         val moves = f[6].split("~").filter { it.isNotEmpty() }.take(2000).map { m -> val (a, d) = m.split("."); t += d.toLong(36).coerceAtLeast(0); longArrayOf(a.toLong(36), t) }
-        Challenge(spec.copy(lap = mode == Difficulty.NIGHTMARE), f[4] == "1", mode, f[7].take(16).ifBlank { tr("A friend") }, moves)
+        Challenge(spec.copy(lap = mode == Difficulty.NIGHTMARE, hydra = mode == Difficulty.HYDRA), f[4] == "1", mode, f[7].take(16).ifBlank { tr("A friend") }, moves)
     }.getOrNull()
 
     /** A level is n.maxLen.seed, plus ".0" when it has no special arrows though it's big enough for them (a daily cube

@@ -225,3 +225,38 @@ class SpecialTest {
         assertTrue(!specForLevel(30).locks)
     }
 }
+
+class HydraTest {
+    private val specs = listOf(specForLevel(1), specForLevel(4), specForLevel(20), specForLevel(30), dailySpec(20394), LevelSpec(14, 20, -987654321)).map { it.copy(hydra = true) }
+
+    /** Each hydra and its tail's way out, each arrow left two-way. TestHydrasMatchApp in server/hydra_test.go pins the same. */
+    private fun print(p: Puzzle): Long {
+        var h = -3750763034362895579L
+        fun mix(v: Long) { h = (h xor v) * 1099511628211L }
+        for (a in p.paths.indices) {
+            if (p.hydra[a]) { mix(a.toLong()); p.tailExit(a).forEach { mix(10_000L + it) } }
+            if (p.twoWay[a]) mix(20_000L + a)
+        }
+        return h
+    }
+
+    @Test fun hydrasMatchServer() = assertEquals(listOf(8061858549886812865L, -3240036490479186662L, 2487668450126207194L, 2552538047903785905L, -5546016278310219372L, -4807574751162479203L), specs.map { print(generate(it)) })
+
+    @Test fun hydrasNeedBothWaysAndKeepCubesSolvable() {
+        for (s in specs + (31..60).map { specForLevel(it).copy(hydra = true) }) {
+            val p = generate(s); val plain = generate(s.copy(hydra = false))
+            assertEquals(fingerprint(plain), fingerprint(p))
+            assertTrue(p.bombs.contentEquals(plain.bombs) && p.warp.contentEquals(plain.warp))
+            assertTrue("too few hydras on $s", p.hydra.count { it } >= p.paths.size / 10)
+            assertTrue(!p.hydra[p.target] && p.paths.indices.none { p.hydra[it] && (p.bombs[it] || p.twoWay[it]) })
+            val occ = IntArray(p.cube.size) { -1 }; p.paths.forEachIndexed { i, path -> path.forEach { occ[it] = i } }
+            val gone = BooleanArray(p.paths.size)
+            while (!gone.all { it }) {
+                val free = p.paths.indices.filter { !gone[it] && p.way(it, occ, gone) != Puzzle.STUCK }
+                assertTrue("stuck on $s", free.isNotEmpty())
+                for (a in free) if (p.hydra[a]) assertTrue((p.exit(a) + p.tailExit(a)).all { occ[it] < 0 || occ[it] == a })
+                for (b in p.cleared(free.last(), gone)) { p.paths[b].forEach { occ[it] = -1 }; gone[b] = true }
+            }
+        }
+    }
+}

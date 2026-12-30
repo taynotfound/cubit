@@ -19,7 +19,10 @@ enum class Difficulty(val label: String, val lives: Int, val secPerArrow: Float,
     NIGHTMARE("Nightmare", 1, 2.5f, 3.5f, "Arrows lap the whole cube before leaving · 1 life · no help"),
     /** Twist a face to turn every arrowhead on it a quarter turn. Twists are free but count against par. Mirrors
      *  "Twist" in server/verify.go; after Nightmare so saved ordinals stay put. */
-    TWIST("Twist", 3, 4f, 1.5f, "Twist a face to turn its arrowheads · 3 lives · relaxed timer");
+    TWIST("Twist", 3, 4f, 1.5f, "Twist a face to turn its arrowheads · 3 lives · relaxed timer"),
+    /** Some arrows have two heads and only leave when both ways out are clear ([hydrasFor]). Mirrors "Hydra" in
+     *  server/verify.go. */
+    HYDRA("Hydra", 3, 4f, 1.5f, "Striped arrows have two heads and need both ways out clear · 3 lives · relaxed timer");
 
     /** [label] is the mode's name as data: the boards and saved runs know it by that. [title] is what a screen shows. */
     val title get() = tr(label)
@@ -372,6 +375,8 @@ class Prefs(ctx: Context) {
     fun setFormDone(key: String, n: Int) = sp.edit().putInt("form_$key", n).apply()
     /** The last poll voted in. */
     var pollDone: String? get() = sp.getString("pollDone", null); set(v) = sp.edit().putString("pollDone", v).apply()
+    /** The first Hydra cube explains its arrows once. */
+    var hydraSeen: Boolean get() = sp.getBoolean("hydraSeen", false); set(v) = sp.edit().putBoolean("hydraSeen", v).apply()
     /** The first bomb arrow explains itself once. */
     var bombSeen: Boolean get() = sp.getBoolean("bombSeen", false); set(v) = sp.edit().putBoolean("bombSeen", v).apply()
     var summarySeen: Int get() = sp.getInt("summarySeen", -1); set(v) = sp.edit().putInt("summarySeen", v).apply()
@@ -504,7 +509,7 @@ class Prefs(ctx: Context) {
                 o.optInt("a"), o.optLong("ms"), o.optInt("m"), o.optInt("z"), (0 until pu.length()).map { pu.getString(it) }, o.optInt("lv"),
                 // Runs kept before 1.7.4 have no "lk": their special cubes had locked arrows.
                 spec = if (o.has("sn")) LevelSpec(o.getInt("sn"), o.getInt("sl"), o.getLong("ss"), o.optBoolean("sp"), o.optBoolean("sb"),
-                    if (o.has("lk")) o.optBoolean("lk") else o.optBoolean("sb")) else null,
+                    if (o.has("lk")) o.optBoolean("lk") else o.optBoolean("sb"), hydra = o.optBoolean("hy")) else null,
                 moves = o.optJSONArray("mv")?.let { mv -> (0 until mv.length()).map { val m = mv.getJSONArray(it); longArrayOf(m.getLong(0), m.getLong(1)) } } ?: emptyList())
         }
     }
@@ -516,7 +521,7 @@ class Prefs(ctx: Context) {
         all.forEach {
             arr.put(JSONObject().put("n", it.name).put("s", it.score).put("l", it.label).put("d", it.difficulty).put("t", it.time)
                 .put("a", it.arrows).put("ms", it.ms).put("m", it.mistakes).put("z", it.size).put("p", JSONArray(it.powerups)).put("lv", it.playerLevel)
-                .apply { it.spec?.let { s -> put("sn", s.n).put("sl", s.maxLen).put("ss", s.seed).put("sp", s.lap).put("sb", s.special).put("lk", s.locks) } }
+                .apply { it.spec?.let { s -> put("sn", s.n).put("sl", s.maxLen).put("ss", s.seed).put("sp", s.lap).put("sb", s.special).put("lk", s.locks).put("hy", s.hydra) } }
                 .put("mv", JSONArray().apply { it.moves.forEach { m -> put(JSONArray().put(m[0]).put(m[1])) } }))
         }
         sp.edit().putString("scores", arr.toString()).apply()

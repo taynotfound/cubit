@@ -100,7 +100,9 @@ class Puzzle(val cube: Cube, val paths: List<IntArray>, val dirs: IntArray, val 
              /** Two-way arrows leave tail first when their head's way is blocked. */
              val twoWay: BooleanArray = BooleanArray(paths.size),
              /** Wormholes: warp[cell] is the portal on the opposite face it leads to, or -1. Portals sit on empty cells. */
-             val warp: IntArray = IntArray(cube.size) { -1 }) {
+             val warp: IntArray = IntArray(cube.size) { -1 },
+             /** Hydra mode's two-headed arrows: they only leave when both ways out, head and tail, are clear. */
+             val hydra: BooleanArray = BooleanArray(paths.size)) {
     /** The cells arrow [a] must find empty to leave: through a wormhole if its way out crosses one. */
     fun exit(a: Int) = warped(cube.exit(paths[a].last(), dirs[a], lap), dirs[a])
 
@@ -118,7 +120,7 @@ class Puzzle(val cube: Cube, val paths: List<IntArray>, val dirs: IntArray, val 
 
     private var headCache: Array<IntArray>? = null
     private val heads get() = headCache ?: Array(paths.size) { exit(it) }.also { headCache = it }
-    private val tails by lazy { Array(paths.size) { if (twoWay[it]) tailExit(it) else IntArray(0) } }
+    private val tails by lazy { Array(paths.size) { if (twoWay[it] || hydra[it]) tailExit(it) else IntArray(0) } }
 
     /** Twist mode: every arrowhead on face [f] turns a quarter turn about the face (the bodies stay put). Only on a
      *  [forPlay] copy, never a cached cube. Mirrors turn in puzzle.go. */
@@ -128,12 +130,13 @@ class Puzzle(val cube: Cube, val paths: List<IntArray>, val dirs: IntArray, val 
     }
 
     /** A copy whose arrowheads can be turned without touching the cube everyone else (and the cache) shares. */
-    fun forPlay() = Puzzle(cube, paths, dirs.copyOf(), target, lap, bombs, keys, twoWay, warp)
+    fun forPlay() = Puzzle(cube, paths, dirs.copyOf(), target, lap, bombs, keys, twoWay, warp, hydra)
 
     /** How [a] can leave the board [occ] (owners per cell, -1 empty) with arrows [gone] removed: [HEAD], [TAIL] or
      *  [STUCK]. Its own cells never block it. The full-clear rule (pink last) is the caller's. Mirrors way in puzzle.go. */
     fun way(a: Int, occ: IntArray, gone: BooleanArray): Int = when {
         keys[a] >= 0 && !gone[keys[a]] -> STUCK
+        hydra[a] && !tails[a].all { occ[it] < 0 || occ[it] == a } -> STUCK
         heads[a].all { occ[it] < 0 || occ[it] == a } -> HEAD
         twoWay[a] && tails[a].all { occ[it] < 0 || occ[it] == a } -> TAIL
         else -> STUCK
@@ -211,6 +214,41 @@ fun wormholesFor(p: Puzzle, seed: Long): IntArray {
     return warp
 }
 
+/** Hydra mode: about one arrow in this many asks for a second head. Mirrors hydraEvery in puzzle.go. */
+const val HYDRA_EVERY = 2
+
+/**
+ * Mirrors hydrasFor in puzzle.go: [p] with some plain arrows turned into hydras, everything else as it was. It plays
+ * the cube out once (the pink arrow last) and an arrow only gets its second head if both its ways out are clear when
+ * its turn comes, so that order still clears the cube, and taking arrows in any other order never blocks one. When
+ * only arrows still waiting for their tail are left, the first of them stays plain. Two-way arrows, which look alike,
+ * become plain too, except one that can only leave tail first.
+ */
+fun hydrasFor(p: Puzzle, seed: Long): Puzzle {
+    val r = Rng(seed xor 0x4879647261L); val n = p.paths.size
+    val wants = BooleanArray(n) { it > 0 && r.nextInt(HYDRA_EVERY) == 0 && !p.bombs[it] }
+    val occ = IntArray(p.cube.size) { -1 }; p.paths.forEachIndexed { i, path -> path.forEach { occ[it] = i } }
+    val gone = BooleanArray(n); val hydra = BooleanArray(n); val two = BooleanArray(n)
+    var left = n; var settle = false
+    while (left > 0) {
+        var moved = false
+        for (a in 0 until n) {
+            if (gone[a] || a == p.target && left > 1) continue
+            val way = p.way(a, occ, gone)
+            if (way == Puzzle.STUCK) continue
+            if (wants[a]) {
+                hydra[a] = way == Puzzle.HEAD && p.tailExit(a).all { occ[it] < 0 }
+                if (!hydra[a] && !settle) continue
+            }
+            two[a] = way == Puzzle.TAIL
+            gone[a] = true; left--; moved = true; settle = false
+            p.paths[a].forEach { occ[it] = -1 }
+        }
+        if (!moved) { if (settle) break; settle = true }
+    }
+    return Puzzle(p.cube, p.paths, p.dirs, p.target, p.lap, p.bombs, p.keys, two, p.warp, hydra)
+}
+
 /** A cube anyone can make from a name: everyone who types the same name (case and spaces aside) gets the same one. */
 fun nameSeed(name: String): Long {
     var h = -3750763034362895579L
@@ -272,7 +310,9 @@ data class LevelSpec(val n: Int, val maxLen: Int, val seed: Long, val lap: Boole
                       *  replay as they were played. The server keeps them for runs that don't send noLocks. */
                      val locks: Boolean = false,
                      /** The [Form] it's built on, or nothing for a cube. */
-                     val form: String = "") {
+                     val form: String = "",
+                     /** Hydra mode's cube: some arrows have two heads and need both ways out ([hydrasFor]). */
+                     val hydra: Boolean = false) {
     val hasSpecial get() = special && !lap
 }
 
@@ -316,7 +356,9 @@ fun specForLevel(level: Int) = LevelSpec(
  * Rerolls (up to 10 times) until enough arrows stand between the pink one and the edge: an eighth at first, rising
  * to over a fifth as arrows get longer with the level. Nightmare's cubes are sparse, so there it's a third.
  */
-fun generate(spec: LevelSpec): Puzzle {
+fun generate(spec: LevelSpec): Puzzle = generatePlain(spec).let { if (spec.hydra) hydrasFor(it, spec.seed) else it }
+
+private fun generatePlain(spec: LevelSpec): Puzzle {
     var best = build(spec); var bestDepth = mustClear(best)
     fun need(p: Puzzle) = if (spec.lap) p.paths.size / 3 else p.paths.size * (10 + maxOf(0, spec.maxLen - 8)) / 80
     var k = 1
@@ -341,7 +383,7 @@ fun mustClear(p: Puzzle): Int {
     val queue = ArrayDeque(listOf(0)); var n = 0
     while (queue.isNotEmpty()) {
         val a = queue.removeFirst()
-        for (c in p.exit(a)) {
+        for (c in if (p.hydra[a]) p.exit(a) + p.tailExit(a) else p.exit(a)) {
             val b = occ[c]
             if (b >= 0 && !seen[b]) { seen[b] = true; n++; queue.add(b) }
         }

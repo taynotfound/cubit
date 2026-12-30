@@ -115,7 +115,8 @@ type Puzzle struct {
 	bombs  []bool
 	keys   []int
 	twoWay []bool
-	warp   []int // wormholes: warp[cell] is the portal opposite, -1 for none; nil when the cube has none
+	warp   []int  // wormholes: warp[cell] is the portal opposite, -1 for none; nil when the cube has none
+	hydra  []bool // Hydra mode: two-headed arrows that need both ways out clear; nil in every other mode
 }
 
 // exitOf mirrors Puzzle.exit: arrow a's way out, through a wormhole if it crosses one.
@@ -252,6 +253,7 @@ type LevelSpec struct {
 	// NoLocks (app 1.7.4+): a special cube without its locks, so any arrow with a clear way out can leave. The
 	// cube is otherwise the same. Runs stored before it (and runs from older apps, which never send it) keep them.
 	NoLocks bool `json:",omitempty"`
+	Hydra   bool `json:",omitempty"` // Hydra mode: some arrows have two heads and need both ways out (hydrasFor)
 }
 
 // dailySpec mirrors dailySpec() in Puzzle.kt: one cube for everyone per UTC day (days since 1970).
@@ -307,6 +309,14 @@ func shuffle[T any](r *Rng, xs []T) {
 // generate mirrors generate() in Puzzle.kt: up to 10 rerolls until enough arrows stand between the pink one and
 // the edge (an eighth at first, over a fifth as arrows lengthen with the level; a third on Nightmare's sparse cubes).
 func generate(spec LevelSpec) *Puzzle {
+	p := generatePlain(spec)
+	if spec.Hydra {
+		hydrasFor(p, spec.Seed)
+	}
+	return p
+}
+
+func generatePlain(spec LevelSpec) *Puzzle {
 	best := build(spec)
 	bestDepth := mustClear(best)
 	need := func(p *Puzzle) int {
@@ -375,6 +385,66 @@ func specialsFor(n int, seed int64) (bombs []bool, keys []int, two []bool) {
 	return
 }
 
+const hydraEvery = 2 // mirrors HYDRA_EVERY
+
+// hydrasFor mirrors hydrasFor in Puzzle.kt: turns some of p's plain arrows into hydras. It plays the cube out once and
+// an arrow only gets its second head if both its ways out are clear when its turn comes, so the cube stays solvable.
+func hydrasFor(p *Puzzle, seed int64) {
+	n := len(p.paths)
+	r := &Rng{uint64(seed ^ 0x4879647261)}
+	wants := make([]bool, n)
+	for i := 1; i < n; i++ {
+		wants[i] = r.nextInt(hydraEvery) == 0 && (p.bombs == nil || !p.bombs[i])
+	}
+	occ := make([]int, p.cube.size)
+	for i := range occ {
+		occ[i] = -1
+	}
+	for i, path := range p.paths {
+		for _, c := range path {
+			occ[c] = i
+		}
+	}
+	clear := func(cells []int, a int) bool {
+		for _, c := range cells {
+			if occ[c] >= 0 && occ[c] != a {
+				return false
+			}
+		}
+		return true
+	}
+	gone, hydra, two := make([]bool, n), make([]bool, n), make([]bool, n)
+	left, settle := n, false
+	for left > 0 {
+		moved := false
+		for a := range p.paths {
+			if gone[a] || a == 0 && left > 1 || !p.free(a, occ, gone) {
+				continue
+			}
+			head := clear(p.exitOf(a), a)
+			if wants[a] {
+				hydra[a] = head && clear(p.tailExit(a), -1) // its own body in the way of its tail counts too
+				if !hydra[a] && !settle {
+					continue
+				}
+			}
+			two[a] = !head
+			gone[a], moved, settle = true, true, false
+			left--
+			for _, c := range p.paths[a] {
+				occ[c] = -1
+			}
+		}
+		if !moved {
+			if settle {
+				break
+			}
+			settle = true
+		}
+	}
+	p.twoWay, p.hydra = two, hydra
+}
+
 // tailExit mirrors Puzzle.tailExit: a two-way arrow's way out tail first, back against its body's first step.
 func (p *Puzzle) tailExit(a int) []int {
 	path := p.paths[a]
@@ -399,6 +469,9 @@ func (p *Puzzle) free(a int, occ []int, gone []bool) bool {
 			}
 		}
 		return true
+	}
+	if p.hydra != nil && p.hydra[a] {
+		return clear(p.exitOf(a)) && clear(p.tailExit(a))
 	}
 	return clear(p.exitOf(a)) || p.twoWay != nil && p.twoWay[a] && clear(p.tailExit(a))
 }
@@ -457,7 +530,11 @@ func mustClear(p *Puzzle) int {
 	for len(queue) > 0 {
 		a := queue[0]
 		queue = queue[1:]
-		for _, c := range p.exitOf(a) {
+		out := p.exitOf(a)
+		if p.hydra != nil && p.hydra[a] {
+			out = append(append([]int(nil), out...), p.tailExit(a)...)
+		}
+		for _, c := range out {
 			if b := occ[c]; b >= 0 && !seen[b] {
 				seen[b] = true
 				n++

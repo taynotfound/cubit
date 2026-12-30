@@ -284,7 +284,7 @@ object Net {
             val o = JSONObject(request("GET", "/v1/runs/$run/replay", null, null))
             val mv = o.getJSONArray("moves")
             Triple(LevelSpec(o.getInt("n"), o.getInt("maxLen"), o.getLong("seed"), o.optBoolean("lap"), o.optBoolean("special"),
-                locks = o.optBoolean("special") && !o.optBoolean("noLocks")), (0 until mv.length()).map { val m = mv.getJSONArray(it); longArrayOf(m.getLong(0), m.getLong(1)) }, o.optBoolean("all"))
+                locks = o.optBoolean("special") && !o.optBoolean("noLocks"), hydra = o.optBoolean("hydra")), (0 until mv.length()).map { val m = mv.getJSONArray(it); longArrayOf(m.getLong(0), m.getLong(1)) }, o.optBoolean("all"))
         }
         main.post { done(r) }
     }

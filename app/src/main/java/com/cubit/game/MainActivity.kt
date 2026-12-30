@@ -1061,7 +1061,7 @@ class MainActivity : Activity(), GameView.Listener {
         describe()
         // Big cubes take a moment to build: do it off the main thread, then hand the cube to the preview.
         bg.execute {
-            val pz = PuzzleCache.get(specForLevel(level).let { it.copy(lap = prefs.difficulty == Difficulty.NIGHTMARE, special = it.special && !prefs.plainCubes) })
+            val pz = PuzzleCache.get(specForLevel(level).let { it.copy(lap = prefs.difficulty == Difficulty.NIGHTMARE, hydra = prefs.difficulty == Difficulty.HYDRA, special = it.special && !prefs.plainCubes) })
             handler.post { puzzle = pz; demo.load(pz); demo.inputEnabled = false; demo.autoSpin = true; demo.glass = prefs.difficulty == Difficulty.CLEAN; describe() }
         }
         if (saved != null) col.add(tv(tr("Discard saved level"), 13f, Fonts.label, th.muted, caps = true, track = 0.06f).apply {
@@ -1519,7 +1519,7 @@ class MainActivity : Activity(), GameView.Listener {
         val cur = prefs.difficulty
         // Nightmare is earned: it opens with a win on Expert, and stays for anyone who already plays it.
         val nightmare = cur == Difficulty.NIGHTMARE || prefs.stats(Difficulty.NIGHTMARE)[0] > 0 || prefs.stats(Difficulty.EXPERT)[0] > 0
-        listOf(Difficulty.ZEN, Difficulty.EASY, Difficulty.NORMAL, Difficulty.HARD, Difficulty.EXPERT, Difficulty.TWIST, Difficulty.NIGHTMARE, Difficulty.CLEAN)
+        listOf(Difficulty.ZEN, Difficulty.EASY, Difficulty.NORMAL, Difficulty.HARD, Difficulty.EXPERT, Difficulty.TWIST, Difficulty.HYDRA, Difficulty.NIGHTMARE, Difficulty.CLEAN)
             .filter { it != Difficulty.NIGHTMARE || nightmare }.forEach { d ->
             val on = d == cur
             val r = column().apply {
@@ -1625,6 +1625,7 @@ class MainActivity : Activity(), GameView.Listener {
         listOf(
             tr("Tap an arrow") to tr("It slides off the cube if its way out is clear. If not, it bumps, and what stopped it glows red."),
             tr("Hold an arrow") to tr("Shows its way out without tapping it: green when it's clear, red when something is in the way. It shows through the cube, and it stays while you turn the cube, until your next tap."),
+            tr("Hold a bomb") to tr("When it can leave, every arrow it would take along lights up orange, chain reactions too."),
             tr("Hold a wormhole") to tr("Shows the ring it leads to, straight through the cube. An arrow comes out of that ring still heading the way it went in."),
             tr("Drag") to tr("Turns the cube. Let go mid-swipe and it coasts."),
             tr("Pinch") to tr("Zooms in and out. Two fingers together move the cube around."),
@@ -3825,10 +3826,10 @@ class MainActivity : Activity(), GameView.Listener {
     private fun startRound(base: LevelSpec, label: String, resume: org.json.JSONObject? = null) {
         // An endless run keeps its mode and goal from cube to cube, also once it's picked up again from the Play screen.
         val mode = if (tutorial) Difficulty.ZEN else resume?.let { Difficulty.entries.getOrNull(it.optInt("diff")) } ?: challenge?.mode ?: diff.takeIf { endless > 0 } ?: prefs.difficulty
-        // Nightmare plays the same level on a lap cube; every other mode on the normal one, whatever spec came in.
+        // Nightmare plays the same level on a lap cube and Hydra with two-headed arrows; every other mode on the normal one, whatever spec came in.
         // Plain cubes drops the special arrows and wormholes from new rounds; a saved level resumes as it was saved.
         // A friend's challenge is played on the cube they played, special arrows and all.
-        val s = base.copy(lap = mode == Difficulty.NIGHTMARE, special = base.special && (resume != null || communityRun != null || challenge != null || !prefs.plainCubes))
+        val s = base.copy(lap = mode == Difficulty.NIGHTMARE, hydra = mode == Difficulty.HYDRA, special = base.special && (resume != null || communityRun != null || challenge != null || !prefs.plainCubes))
         // A level is saved and this isn't it: starting would throw the saved one away, so ask first.
         if (resume == null && !tutorial && !demoOn && gameLayer == null && !replaceSaved && prefs.savedRun != null) {
             val saved = runCatching { org.json.JSONObject(prefs.savedRun!!) }.getOrNull()
@@ -3991,8 +3992,8 @@ class MainActivity : Activity(), GameView.Listener {
             lampsRow.space(0, 1f); lampsRow.add(g, 0, WRAP_CONTENT)
             ghostLabel = gl
             val board: (List<ScoreEntry>?) -> Unit = { b ->
-                // Race someone on the same cube: Nightmare runs are on the lap cube, every other mode on the normal one.
-                val lead = b?.firstOrNull { it.run.isNotEmpty() && it.name != prefs.name && (it.difficulty == Difficulty.NIGHTMARE.label) == s.lap }
+                // Race someone on the same cube: Nightmare and Hydra runs are on cubes of their own, every other mode on the normal one.
+                val lead = b?.firstOrNull { it.run.isNotEmpty() && it.name != prefs.name && (it.difficulty == Difficulty.NIGHTMARE.label) == s.lap && (it.difficulty == Difficulty.HYDRA.label) == s.hydra }
                 if (lead != null && serial == roundSerial) Net.replay(lead.run) { r ->
                     if (r == null || serial != roundSerial || r.first != s) return@replay
                     ghost = r.second; ghostName = lead.name; gv.ghostOn = true; g.visibility = View.VISIBLE; updateHud()
@@ -4024,18 +4025,21 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.start(); Music.game()
         handler.post(tick)
         if (demoOn) handler.postDelayed(demoStep, 1600) // the demo starts tapping once the cube has spun in
-        if (!demoOn && lesson == null && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
+        if (!demoOn && lesson == null && !prefs.hydraSeen && puzzle.hydra.any { it }) {
+            prefs.hydraSeen = true
+            newArrowsSheet(tr("Hydra arrows"), tr("An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked."))
+        } else if (!demoOn && lesson == null && diff != Difficulty.HYDRA && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
             prefs.bombSeen = true
-            newArrowsSheet()
+            newArrowsSheet(tr("New arrows"), tr("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each."))
         }
     }
 
     /** Teaches the special arrows in a sheet (a toast is cut to two lines and gone in seconds); the clock waits until it closes. */
-    private fun newArrowsSheet() {
+    private fun newArrowsSheet(title: String, text: String) {
         pauseClock(); handler.removeCallbacks(tick); tipOpen = true
         val c = openSheet()
-        c.add(display(tr("New arrows"), 30f))
-        c.add(body(tr("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each."), th.muted), 8)
+        c.add(display(title, 30f))
+        c.add(body(text, th.muted), 8)
         c.add(primary(tr("Got it")) { closeSheet() }, 20)
         // Any way out (button, tap outside, back) detaches the sheet, so restart the clock there.
         (c.parent.parent as View).addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
@@ -4432,7 +4436,7 @@ class MainActivity : Activity(), GameView.Listener {
                 add(SheetAction(tr("Share as a clip"), Glyph.REPLAY, keep = true) { shareClip(cube, taken, goal, shareLine, tr("My solve in Cubit · {0}\n{1}", shareLine, Links.WEB), cams) })
             }
             if (freeRoam && endless < 0 && packRun?.first?.name != MY_PACK && spec.form.isEmpty())
-                add(SheetAction(tr("Save cube to {0}", tr(MY_PACK)), Glyph.BADGE) { prefs.myPack = prefs.myPack.filter { it != spec.copy(lap = false) } + spec.copy(lap = false); toast(tr("Saved to {0} in Explore → Puzzle packs", tr(MY_PACK))) })
+                add(SheetAction(tr("Save cube to {0}", tr(MY_PACK)), Glyph.BADGE) { prefs.myPack = spec.copy(lap = false, hydra = false).let { s -> prefs.myPack.filter { it != s } + s }; toast(tr("Saved to {0} in Explore → Puzzle packs", tr(MY_PACK))) })
         }
         showSheet(if (endless > 0) tr("Cube {0} cleared", endless) else if (roundFull) tr("Cube cleared") else tr("Pink arrow freed"), rows, notes, nextText,
             onShare = { shareCard(shareLine, score, t, cleared, perfect, taps, mistakes) }, below = xpBox, sign = arrivalSign, more = more, news = "win",

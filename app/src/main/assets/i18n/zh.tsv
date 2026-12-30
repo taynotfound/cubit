@@ -1236,3 +1236,9 @@ Mind the closing doors	车门即将关闭
 Win with three seconds or less on the clock.	剩下三秒或更少时获胜。
 Taking it up with management	找主管理论
 Win a boss cube.	赢下一个首领方块。
+Hydra	九头蛇
+Striped arrows have two heads and need both ways out clear · 3 lives · relaxed timer	带条纹的箭头有两个头，两边出口都畅通才能离开 · 3 条命 · 宽松计时
+Hydra arrows	九头蛇箭头
+An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked.	中间有条纹的箭头有两个头，两个都想出去。只有两边出口都畅通时它才会离开。\n\n长按它可以同时看到两条路：绿色畅通，红色受阻。
+Hold a bomb	长按炸弹
+When it can leave, every arrow it would take along lights up orange, chain reactions too.	当它可以离开时，会被它一起带走的箭头都会亮起橙色，连锁反应也包括在内。
