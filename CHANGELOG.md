@@ -1,10 +1,14 @@
 # Changelog
 
+## 1.12.3 (2026-12-30)
+
+- Fixed a freeze after replaying a level: with the Levels page scrolled down, the Levels button on the win screen could leave the game stuck. It now takes you back to where you were on the page. The advent calendar, the monthly series and community cubes could freeze the same way.
+- New here if you come from 1.12.1: a backup can be restored right from the first setup, and a friend link asks before it adds someone (both from 1.12.2).
+
 ## 1.12.2 (2026-12-25)
 
 - Restore a backup right from the first setup: a new phone gets your progress and your place on the board without joining the rankings as a new player first.
 - A friend link asks before it adds someone.
-- Fixed a freeze after replaying a level: with the Levels page scrolled down, the Levels button on the win screen could leave the game stuck. It now takes you back to where you were on the page. The advent calendar, the monthly series and community cubes could freeze the same way.
 
 ## 1.12.1 (2026-12-24)
 
