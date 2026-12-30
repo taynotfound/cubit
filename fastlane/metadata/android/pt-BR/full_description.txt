@@ -10,6 +10,7 @@
 <li>Três pequenas metas por dia e uma série mensal de dez cubos</li>
 <li>Pesadelo, para quem vence no Expert: cada seta precisa dar uma volta inteira no cubo antes de sair</li>
 <li>Twist: gire uma face e todas as pontas de seta nela giram junto</li>
+<li>Hidra: setas de duas pontas que só saem quando as duas saídas estão livres</li>
 <li>O World Cube: um cubo gigante que todos os jogadores limpam juntos, ao vivo</li>
 <li>Partidas sem fim, cubo após cubo, com uma partida compartilhada do dia</li>
 <li>Um cubo diário e um desafio semanal, iguais para todos, cada um com seu ranking, e um arquivo dos cubos passados</li>

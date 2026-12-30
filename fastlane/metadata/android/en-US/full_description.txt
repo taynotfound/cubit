@@ -10,6 +10,7 @@
 <li>Three small goals a day, and a monthly series of ten cubes</li>
 <li>Nightmare, for those who win on Expert: every arrow has to run a full lap of the cube before it leaves</li>
 <li>Twist: turn a face and every arrowhead on it turns with it</li>
+<li>Hydra: two-headed arrows that only leave when both ways out are clear</li>
 <li>The World Cube: one giant cube every player clears together, live</li>
 <li>Endless runs, cube after cube, with a shared run of the day</li>
 <li>A daily cube and a weekly challenge, the same for everyone, each with its own board, and an archive of past dailies</li>

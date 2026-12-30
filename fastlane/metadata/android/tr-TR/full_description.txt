@@ -10,6 +10,7 @@
 <li>Günde üç küçük görev ve her ay on küplük bir set</li>
 <li>Kâbus, Uzman'da kazananlar için: her ok ayrılmadan önce küpün çevresinde tam bir tur atmalı</li>
 <li>Twist: bir yüzü çevir, üstündeki bütün ok başları onunla birlikte döner</li>
+<li>Hidra: iki başlı oklar ancak iki çıkış da açıkken gider</li>
 <li>Dünya Küpü: bütün oyuncuların birlikte, canlı temizlediği dev bir küp</li>
 <li>Sonsuz: art arda küpler ve herkes için ortak günün turu</li>
 <li>Herkes için aynı olan günlük küp ve haftalık mücadele, her birinin kendi sıralaması ve geçmiş günlerin arşivi</li>

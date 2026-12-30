@@ -10,6 +10,7 @@
 <li>Drei kleine Tagesziele und jeden Monat eine Serie aus zehn Würfeln</li>
 <li>Albtraum, für alle, die auf Experte gewinnen: Jeder Pfeil muss einmal ganz um den Würfel laufen, bevor er ihn verlässt</li>
 <li>Twist: Dreh eine Seite, und jede Pfeilspitze darauf dreht sich mit</li>
+<li>Hydra: Pfeile mit zwei Spitzen, die erst gehen, wenn beide Wege frei sind</li>
 <li>Der World Cube: ein riesiger Würfel, den alle Spieler gemeinsam und live abräumen</li>
 <li>Endlos-Läufe, Würfel um Würfel, mit einem gemeinsamen Lauf des Tages</li>
 <li>Ein Tageswürfel und eine Wochen-Challenge, für alle gleich, mit eigener Bestenliste und einem Archiv vergangener Tageswürfel</li>

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.15.0 (2026-12-31)
+
+Two ideas from a player, and a few more that grew out of them.
+
+- **Hydra, a mode of two-headed arrows**: a striped arrow only leaves when both its ways out are clear, then splits in the middle. Hold one to see both ways. Three lives, a relaxed timer, ranked like the other modes. <!-- cube:HYDRA -->
+- **Hold a bomb to see its blast**: every arrow it would take along lights up orange, chain reactions included, with the count over it. <!-- cube:BOMBS -->
+- **Three new shapes**: a star, a rocket and a duck (Explore → Shapes). <!-- cube:duck -->
+- **The first levels teach one arrow at a time**, each on a short practice cube: bombs before level 2, two-way arrows before level 3, wormholes before level 4, hydras before level 5. Already past that? Only what's new to you comes up, before your next level.
+- What's new fits on one screen now: headlines and little cubes, with the details a tap away.
+- Hydras have a practice cube under Explore → How to play. Your first win on it earns a hint.
+- Two new badges to win on Hydra.
+
 ## 1.14.0 (2026-12-30)
 
 Cubit gets a sense of humor. All of it can be switched off, piece by piece or in one go, under You → Fun.

@@ -10,6 +10,7 @@
 <li>Trois petits objectifs par jour et une série mensuelle de dix cubes</li>
 <li>Cauchemar, pour ceux qui gagnent en Expert : chaque flèche doit faire un tour complet du cube avant de sortir</li>
 <li>Twist : tourne une face et toutes ses pointes de flèche tournent avec elle</li>
+<li>Hydre : des flèches à deux pointes qui ne partent que si les deux sorties sont libres</li>
 <li>Le World Cube : un cube géant que tous les joueurs vident ensemble, en direct</li>
 <li>Des parties sans fin, cube après cube, avec une partie commune du jour</li>
 <li>Un cube du jour et un défi de la semaine, identiques pour tous, chacun avec son classement, et les archives des cubes passés</li>

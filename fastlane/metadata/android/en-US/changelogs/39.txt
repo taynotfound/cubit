@@ -1,0 +1,5 @@
+- Hydra, a new mode: striped arrows have two heads and need both ways out clear
+- Hold a bomb to see every arrow it would take along, and how many
+- The first levels teach one special arrow at a time, each on a short practice cube; if you're past them, you get the new one before your next level
+- Three new shapes: a star, a rocket and a duck
+- Two new badges
