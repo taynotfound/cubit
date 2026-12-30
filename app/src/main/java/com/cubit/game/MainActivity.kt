@@ -3093,7 +3093,8 @@ class MainActivity : Activity(), GameView.Listener {
     /** [since]: the version last seen, to show everything newer (from About: just this version's notes). */
     private fun whatsNewSheet(since: String? = appVersion) {
         val md = runCatching { assets.open("CHANGELOG.md").bufferedReader().use { it.readText() } }.getOrNull() ?: return
-        val sections = if (since == appVersion) listOf(appVersion to whatsNew(md, appVersion)).filter { it.second.isNotEmpty() } else whatsNewSince(md, appVersion, since)
+        val sections = (if (since == appVersion) listOf(appVersion to whatsNew(md, appVersion)) else whatsNewSince(md, appVersion, since))
+            .map { (v, notes) -> v to if (BuildConfig.DONATE) notes else withoutKoFi(notes) }.filter { it.second.isNotEmpty() }
         if (sections.isEmpty()) return
         val c = openSheet()
         c.add(label(tr("Cubit {0}", appVersion), th.accent))

@@ -48,4 +48,10 @@ class AsksTest {
     }
 
     @Test fun nothingIsSentWithRankingsOff() { assertNull(ask(online = false, solved = 12)) }
+
+    @Test fun thePlayBuildsNotesLeaveOutKoFi() {
+        val notes = whatsNew(java.io.File("../CHANGELOG.md").readText(), "1.13.0")
+        assertEquals(notes.size - 1, withoutKoFi(notes).size)
+        assertEquals(emptyList<String>(), withoutKoFi(notes).filter { "Sponsors" in it || "coffee" in it })
+    }
 }

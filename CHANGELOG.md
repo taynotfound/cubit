@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.13.0
+## 1.13.0 (2026-12-30)
 
 - **Send feedback** (You → Send feedback): a bug, an idea or a question goes straight to the person who makes Cubit. Leave an email or Discord name if you want a reply. Your name, friend code and progress are not sent, and the page says what is.
 - **A question now and then**: how you like Cubit, once, after ten wins, and sometimes how hard one of the first twelve levels felt. One tap answers, one question at most on a result, and only with global rankings on.

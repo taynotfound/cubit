@@ -105,3 +105,6 @@ fun whatsNewSince(changelog: String, current: String, seen: String?): List<Pair<
     }
     return out.filter { it.second.isNotEmpty() }
 }
+
+/** The notes without those about Ko-fi: the Play build mustn't point to outside payments. */
+fun withoutKoFi(notes: List<String>) = notes.filter { "ko-fi" !in it.lowercase() }
