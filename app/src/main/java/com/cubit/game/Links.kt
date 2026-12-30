@@ -107,4 +107,16 @@ fun whatsNewSince(changelog: String, current: String, seen: String?): List<Pair<
 }
 
 /** The notes without those about Ko-fi: the Play build mustn't point to outside payments. */
+/** A changelog line that opens with a **bold headline**: the headline, the rest, and the little cube to show beside it. */
+data class Headline(val title: String, val detail: String, val cube: String?)
+
+/** Null for a line with no headline. The cube is named by a comment GitHub doesn't show: `<!-- cube:HYDRA -->`, a
+ *  [Lesson]'s name or a [Form]'s key. */
+fun changeHeadline(line: String): Headline? {
+    val m = Regex("^\\*\\*(.+?)\\*\\*[:,.]?\\s*(.*)$").find(withoutTags(line)) ?: return null
+    return Headline(m.groupValues[1], m.groupValues[2].replace("**", "").replaceFirstChar { it.uppercase() },
+        Regex("<!-- cube:(\\w+) -->").find(line)?.groupValues?.get(1))
+}
+fun withoutTags(line: String) = line.replace(Regex("\\s*<!--.*?-->"), "")
+
 fun withoutKoFi(notes: List<String>) = notes.filter { "ko-fi" !in it.lowercase() }

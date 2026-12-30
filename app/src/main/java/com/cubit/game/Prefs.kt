@@ -379,8 +379,10 @@ class Prefs(ctx: Context) {
     var pollDone: String? get() = sp.getString("pollDone", null); set(v) = sp.edit().putString("pollDone", v).apply()
     /** The first Hydra cube explains its arrows once. */
     var hydraSeen: Boolean get() = sp.getBoolean("hydraSeen", false); set(v) = sp.edit().putBoolean("hydraSeen", v).apply()
-    /** The first bomb arrow explains itself once. */
+    /** A version before 1.15 explained bombs, two-way arrows and wormholes. No longer set: see [lessonsMet]. */
     var bombSeen: Boolean get() = sp.getBoolean("bombSeen", false); set(v) = sp.edit().putBoolean("bombSeen", v).apply()
+    /** The first special arrows met outside the campaign explain themselves once. */
+    var arrowsSeen: Boolean get() = sp.getBoolean("arrowsSeen", false); set(v) = sp.edit().putBoolean("arrowsSeen", v).apply()
     var summarySeen: Int get() = sp.getInt("summarySeen", -1); set(v) = sp.edit().putInt("summarySeen", v).apply()
     fun packSolved(p: Pack) = sp.getInt("pack_" + p.name, 0)
     fun setPackSolved(p: Pack, n: Int) = sp.edit().putInt("pack_" + p.name, n).apply()
@@ -449,6 +451,8 @@ class Prefs(ctx: Context) {
     /** The months whose series was finished, as ids. One stamp each. */
     var seriesStamps: Set<String> get() = sp.getStringSet("seriesStamps", emptySet())!!; set(v) = sp.edit().putStringSet("seriesStamps", HashSet(v)).apply()
     /** Lessons (Lessons.kt) finished, by name. */
+    /** The [Lesson]s the campaign needn't bring up: done, or explained by an older version. */
+    val lessonsMet get() = if (bombSeen) lessonsDone + listOf(Lesson.BOMBS, Lesson.TWO_WAY, Lesson.WORMHOLES).map { it.name } else lessonsDone
     var lessonsDone: Set<String> get() = sp.getStringSet("lessons", emptySet())!!; set(v) = sp.edit().putStringSet("lessons", HashSet(v)).apply()
 
     /** Which of a door's candidates won (Advent.pick), once worked out, so it's only built once. */

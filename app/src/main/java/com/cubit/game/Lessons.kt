@@ -4,6 +4,9 @@ package com.cubit.game
  * Four short practice cubes, one for each special arrow, so a bomb, a two-way arrow, a wormhole and a hydra are each met
  * alone and on a small cube before they turn up together on an 11×11. Practice like the tutorial: Zen rules, nothing
  * saved, nothing sent to the board. Each cube is an ordinary small one with only that lesson's specials laid on.
+ *
+ * The campaign plays them too, one before each level from the second on (see [due]). A new kind of arrow goes at the end:
+ * players already past its level then get its cube before their next one.
  */
 enum class Lesson(val titleEn: String, private val aboutEn: String, private val n: Int, private val seed: Long,
                   private val coachEn: String, private val afterFirstEn: String, private val learntEn: String) {
@@ -50,4 +53,15 @@ enum class Lesson(val titleEn: String, private val aboutEn: String, private val 
 
     /** The lesson after this one, or null after the last. */
     val next get() = entries.getOrNull(ordinal + 1)
+
+    /** The campaign level this lesson comes before. */
+    val level get() = ordinal + 2
+
+    companion object {
+        /** The lesson to play before campaign level [level], or null. [met]: names of the ones already known. Hydra mode
+         *  needs its own at once, whatever the level; [plain] cubes have no special arrows to learn. */
+        fun due(level: Int, met: Set<String>, plain: Boolean, hydraMode: Boolean): Lesson? = entries.firstOrNull {
+            it.name !in met && (it == HYDRA && hydraMode || !plain && level >= it.level)
+        }
+    }
 }

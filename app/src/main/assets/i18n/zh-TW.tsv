@@ -733,7 +733,6 @@ Backup saved. Keep it private: it also moves your place on the board.	備份已�
 Couldn't save the backup there. Try another place.	無法在那裡儲存備份。請換個位置試試。
 Couldn't open that file.	無法開啟該檔案。
 Cubit {0}	Cubit {0}
-In {0}	{0} 版
 Got it	知道了
 Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit 由一個人製作，永久免費，沒有廣告。如果它讓你的一天更愉快，請我喝杯咖啡就能讓排行榜持續運作。
 Check again	再次檢查
@@ -1256,3 +1255,7 @@ Rocket	火箭
 Also leaves in one direction only.	它也只往一個方向飛。
 Duck	鴨子
 Rubber. Doesn't help, but watches.	橡皮做的。幫不上忙，但會看著。
+A short practice cube first, then level {0}. No lives, no time limit.	先玩一個簡短的練習方塊，然後是第 {0} 關。沒有生命限制，也沒有時間限制。
+Play the practice cube	玩練習方塊
+Everything else	其他更新
+Small fixes	小修正

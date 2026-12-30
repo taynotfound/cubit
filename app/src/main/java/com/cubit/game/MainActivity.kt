@@ -3221,31 +3221,53 @@ class MainActivity : Activity(), GameView.Listener {
         whatsNewSheet(since)
     }
 
-    /** "What's new": the version's changelog lines with their bold headlines, and a quiet word about Ko-fi at the end. */
+    /** "What's new" at a glance: the changelog's headlines, some with a little cube, each unfolding its details on a tap.
+     *  A quiet word about Ko-fi at the end. */
     /** [since]: the version last seen, to show everything newer (from About: just this version's notes). */
     private fun whatsNewSheet(since: String? = appVersion) {
         val md = runCatching { assets.open("CHANGELOG.md").bufferedReader().use { it.readText() } }.getOrNull() ?: return
         val sections = (if (since == appVersion) listOf(appVersion to whatsNew(md, appVersion)) else whatsNewSince(md, appVersion, since))
             .map { (v, notes) -> v to if (BuildConfig.DONATE) notes else withoutKoFi(notes) }.filter { it.second.isNotEmpty() }
         if (sections.isEmpty()) return
+        val lines = sections.flatMap { it.second }
+        val heads = lines.mapNotNull { l -> changeHeadline(l)?.let { l to it } }.take(6)
+        val rest = lines - heads.map { it.first }.toSet()
         val c = openSheet()
         c.add(label(tr("Cubit {0}", appVersion), th.accent))
         c.add(display(tr("What's new"), 34f), 6)
-        sections.forEach { (v, notes) ->
-            if (sections.size > 1) c.add(label(tr("In {0}", v)), 18)
-            notes.forEach { line ->
-                val r = row().apply { gravity = Gravity.TOP }
-                r.add(View(this).apply { background = rect(th.accent, 2) }, 0, dp(8), dp(8)).let { (it.layoutParams as LinearLayout.LayoutParams).topMargin = dp(9) }
-                r.add(body("").apply { text = boldMarks(line); setPadding(dp(12), 0, 0, 0) }, 0, 0, WRAP_CONTENT, 1f)
-                c.add(r, 12)
-            }
-        }
+        var cubes = 0
+        heads.forEach { (_, h) -> newsRow(c, h.title, h.detail, h.cube?.takeIf { cubes < 3 }?.let { newsCube(it) }?.also { cubes++ }) }
+        if (rest.isNotEmpty()) newsRow(c, if (heads.isEmpty()) tr("Small fixes") else tr("Everything else"), rest.joinToString("\n\n") { withoutTags(it) }, null, open = heads.isEmpty())
         pollBox(c)
         c.add(primary(tr("Got it")) { closeSheet() }, 22)
         // The nudge: one line and a small button, at the very end, after everything new.
         if (!BuildConfig.DONATE || prefs.koFiOff) return
         c.add(body(tr("Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running."), th.muted), 22)
         c.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, 10)
+    }
+
+    /** One thing that's new: a cube if it has one, its headline, and the details once tapped. */
+    private fun newsRow(c: LinearLayout, title: String, detail: String, cube: View?, open: Boolean = false) {
+        val r = row().apply { minimumHeight = dp(48); gravity = Gravity.CENTER_VERTICAL }
+        if (cube != null) r.add(cube, 0, dp(84), dp(84))
+        r.add(tv(title, 18f, Fonts.bodyMedium), 0, 0, WRAP_CONTENT, 1f).let { if (cube != null) (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
+        c.add(r, if (cube != null) 8 else 4)
+        if (detail.isEmpty()) return
+        val more = body("", th.muted).apply { text = boldMarks(detail); visibility = if (open) View.VISIBLE else View.GONE }
+        c.add(more, 2)
+        val arrow = IconView(this, Glyph.CHEVRON, th.muted, 18).apply { rotation = if (open) 270f else 90f }
+        r.add(arrow, 0, WRAP_CONTENT)
+        r.pressable { val show = more.visibility != View.VISIBLE; more.visibility = if (show) View.VISIBLE else View.GONE; arrow.rotation = if (show) 270f else 90f }
+        cube?.setOnTouchListener { _, e -> if (e.actionMasked == MotionEvent.ACTION_UP) r.performClick(); true } // the cube takes touches itself
+    }
+
+    /** A little turning cube for [newsRow], drawn live in the player's own colours: a [Lesson]'s or a [Form]'s. */
+    private fun newsCube(key: String): View? {
+        val l = Lesson.entries.firstOrNull { it.name == key }
+        val s = l?.spec ?: Form.of(key)?.spec(0) ?: return null
+        val gv = GameView(this).apply { applyStyle(this); transparent = true; markTarget = false; inputEnabled = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        bg.execute { val p = PuzzleCache.get(s).let { l?.build(it) ?: it }; handler.post { gv.load(p); gv.inputEnabled = false; gv.autoSpin = true } }
+        return gv
     }
 
     /** **Bold** in changelog lines, as real bold. */
@@ -3590,7 +3612,7 @@ class MainActivity : Activity(), GameView.Listener {
     }
 
     /** Leaves endless and the archive behind: every way into a round but those two starts here. */
-    private fun plainRound() { replayLevel = null; endless = -1; archiveDay = null; endlessDay = null; endlessId = null; adventRun = null; seriesRun = null; lesson = null; communityRun = null }
+    private fun plainRound() { replayLevel = null; endless = -1; archiveDay = null; endlessDay = null; endlessId = null; adventRun = null; seriesRun = null; lesson = null; lessonAhead = false; communityRun = null }
 
     /** The community cube being played, and whether it's its maker's playtest. Played exactly as published (Plain
      *  cubes doesn't strip its special arrows), so the board knows which cube it was. */
@@ -3723,7 +3745,18 @@ class MainActivity : Activity(), GameView.Listener {
         startRound(dailySpec(d), "Daily ${dailyDate(d)}")
     }
 
-    private fun startCampaign() = beforeLevel { playCampaign() }
+    private fun startCampaign() {
+        val l = if (demoOn) null else Lesson.due(prefs.level, prefs.lessonsMet, prefs.plainCubes, prefs.difficulty == Difficulty.HYDRA)
+        if (l == null) { beforeLevel { playCampaign() }; return }
+        val c = openSheet().apply { tag = "ahead" }
+        c.add(label(tr("New arrows"), th.accent))
+        c.add(display(l.title, 32f), 6)
+        c.add(body(l.about), 12)
+        c.add(body(tr("A short practice cube first, then level {0}. No lives, no time limit.", prefs.level), th.muted), 12)
+        c.add(primary(tr("Play the practice cube")) { closeSheet(); startLesson(l); lessonAhead = true }, 22)
+    }
+    /** The lesson being played stands before a campaign level, which follows it. */
+    private var lessonAhead = false
     private fun playCampaign() { plainRound(); freeRoam = false; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; startRound(specForLevel(prefs.level), "Level ${prefs.level}") }
     private fun startFree(s: LevelSpec, label: String = "Free ${s.n}×${s.n}") { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; startRound(s, label) }
     private fun startDaily() { plainRound(); val d = utcDay(); freeRoam = false; dailyDay = d; weekNo = null; packRun = null; tutorial = false; challenge = null; startRound(dailySpec(d), "Daily " + dailyDate(d)) }
@@ -4025,11 +4058,11 @@ class MainActivity : Activity(), GameView.Listener {
         Sfx.start(); Music.game()
         handler.post(tick)
         if (demoOn) handler.postDelayed(demoStep, 1600) // the demo starts tapping once the cube has spun in
-        if (!demoOn && lesson == null && !prefs.hydraSeen && puzzle.hydra.any { it }) {
+        if (!demoOn && lesson == null && !prefs.hydraSeen && Lesson.HYDRA.name !in prefs.lessonsMet && puzzle.hydra.any { it }) {
             prefs.hydraSeen = true
             newArrowsSheet(tr("Hydra arrows"), tr("An arrow with a stripe down its middle has two heads, and both want to leave. It only goes when both ways out are clear.\n\nHold it to see them both: green is clear, red is blocked."))
-        } else if (!demoOn && lesson == null && diff != Difficulty.HYDRA && !prefs.bombSeen && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
-            prefs.bombSeen = true
+        } else if (!demoOn && lesson == null && diff != Difficulty.HYDRA && !prefs.arrowsSeen && !prefs.lessonsMet.containsAll(listOf(Lesson.BOMBS, Lesson.TWO_WAY, Lesson.WORMHOLES).map { it.name }) && (puzzle.bombs.any { it } || puzzle.twoWay.any { it } || puzzle.warp.any { it >= 0 })) {
+            prefs.arrowsSeen = true
             newArrowsSheet(tr("New arrows"), tr("An orange core is a bomb: it takes the arrows touching it along.\n\nTwo heads means it can leave either way.\n\nA coloured ring is a wormhole: an arrow that reaches it dives straight through the cube and comes out of the same-coloured ring on the opposite side, still heading the way it was going.\n\nHold an arrow to see its whole way out, through the cube too. Hold a ring to see where it leads.\n\nExplore → How to play has a short lesson for each."))
         }
     }
@@ -4213,7 +4246,7 @@ class MainActivity : Activity(), GameView.Listener {
             // A lesson's first win earns a hint: a small thank-you for learning a rule before it costs a life.
             val first = l.name !in prefs.lessonsDone
             if (first) { prefs.lessonsDone = prefs.lessonsDone + l.name; prefs.hints = prefs.hints + 1 }
-            val next = l.next
+            val next = if (lessonAhead) null else l.next
             showSheet(tr("Lesson done"), emptyList(), listOfNotNull(l.learnt, if (first) tr("Hint earned · you hold {0}", prefs.hints) else null),
                 if (next != null) tr("Next: {0}", next.title) else tr("Play level {0}", prefs.level)) { if (next != null) startLesson(next) else startCampaign() }
             return

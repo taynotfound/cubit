@@ -56,6 +56,16 @@ class LinksTest {
         assertEquals(emptyList<String>(), whatsNew(md, "1.7"))
     }
 
+    @Test fun headlinesSplitFromTheirDetails() {
+        assertEquals(Headline("Hydra", "A new mode: big.", "HYDRA"), changeHeadline("**Hydra**, a new mode: **big**. <!-- cube:HYDRA -->"))
+        assertEquals(Headline("Alone", "", null), changeHeadline("**Alone**"))
+        assertEquals(null, changeHeadline("A fix for **bold** things."))
+        // Every cube the changelog names has to exist, or its headline shows none.
+        Regex("<!-- cube:(\\w+) -->").findAll(java.io.File("../CHANGELOG.md").readText()).map { it.groupValues[1] }.forEach { k ->
+            assert(Lesson.entries.any { it.name == k } || Form.of(k) != null) { k }
+        }
+    }
+
     @Test fun whatsNewSinceCoversEveryVersionSkipped() {
         val md = "# Changelog\n\n## 1.7.1 (x)\n\n- A.\n\n## 1.7.0 (x)\n\n- B.\n\n## 1.6.1 (x)\n\n- C.\n"
         assertEquals(listOf("1.7.1" to listOf("A.")), whatsNewSince(md, "1.7.1", "1.7.0"))

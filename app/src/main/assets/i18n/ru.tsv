@@ -733,7 +733,6 @@ Backup saved. Keep it private: it also moves your place on the board.	Копия
 Couldn't save the backup there. Try another place.	Не удалось сохранить копию туда. Попробуй другое место.
 Couldn't open that file.	Не удалось открыть этот файл.
 Cubit {0}	Cubit {0}
-In {0}	В {0}
 Got it	Понятно
 Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit делает один человек, и игра остаётся бесплатной и без рекламы. Если она радует тебя, чашка кофе поможет таблице работать.
 Check again	Проверить снова
@@ -1256,3 +1255,7 @@ Rocket	Ракета
 Also leaves in one direction only.	Тоже улетает только в одну сторону.
 Duck	Утка
 Rubber. Doesn't help, but watches.	Резиновая. Не помогает, но смотрит.
+A short practice cube first, then level {0}. No lives, no time limit.	Сначала короткий тренировочный куб, потом уровень {0}. Без жизней и ограничения времени.
+Play the practice cube	Играть тренировочный куб
+Everything else	Всё остальное
+Small fixes	Мелкие исправления

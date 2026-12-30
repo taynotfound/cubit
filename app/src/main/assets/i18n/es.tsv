@@ -691,7 +691,6 @@ Backup saved. Keep it private: it also moves your place on the board.	Copia guar
 Couldn't save the backup there. Try another place.	No se pudo guardar la copia ahí. Prueba en otro sitio.
 Couldn't open that file.	No se pudo abrir ese archivo.
 Cubit {0}	Cubit {0}
-In {0}	En {0}
 Got it	Entendido
 Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit lo hace una sola persona y sigue siendo gratis, sin anuncios. Si te alegra el día, un café mantiene en marcha la clasificación.
 Check again	Volver a buscar
@@ -1256,3 +1255,7 @@ Rocket	Cohete
 Also leaves in one direction only.	También sale en una sola dirección.
 Duck	Pato
 Rubber. Doesn't help, but watches.	De goma. No ayuda, pero mira.
+A short practice cube first, then level {0}. No lives, no time limit.	Primero un cubo de práctica corto, luego el nivel {0}. Sin vidas ni límite de tiempo.
+Play the practice cube	Jugar el cubo de práctica
+Everything else	Todo lo demás
+Small fixes	Pequeños arreglos

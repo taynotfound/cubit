@@ -733,7 +733,6 @@ Backup saved. Keep it private: it also moves your place on the board.	백업을 
 Couldn't save the backup there. Try another place.	그곳에 백업을 저장하지 못했어요. 다른 위치를 선택해 주세요.
 Couldn't open that file.	파일을 열지 못했어요.
 Cubit {0}	Cubit {0}
-In {0}	{0} 버전
 Got it	확인
 Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running.	Cubit은 한 사람이 만들고, 광고 없이 계속 무료예요. 덕분에 하루가 조금 즐거워졌다면, 커피 한 잔이 순위표 운영에 힘이 돼요.
 Check again	다시 확인
@@ -1256,3 +1255,7 @@ Rocket	로켓
 Also leaves in one direction only.	이것도 한 방향으로만 떠나요.
 Duck	오리
 Rubber. Doesn't help, but watches.	고무예요. 돕지는 않지만 지켜봐요.
+A short practice cube first, then level {0}. No lives, no time limit.	먼저 짧은 연습 큐브를 풀고, 그다음 레벨 {0}이에요. 목숨도 시간 제한도 없어요.
+Play the practice cube	연습 큐브 플레이
+Everything else	그 밖의 변경
+Small fixes	작은 수정

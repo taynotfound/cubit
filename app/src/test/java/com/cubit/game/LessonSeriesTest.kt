@@ -37,6 +37,20 @@ class LessonSeriesTest {
         assertTrue("a half-blocked hydra stands in the pink arrow's way", hy.exit(0).map { on[it] }.any { it > 0 && hy.hydra[it] && clear(it, hy.exit(it)) != clear(it, hy.tailExit(it)) })
     }
 
+    @Test fun theCampaignTeachesOneArrowBeforeEachLevel() {
+        val met = HashSet<String>()
+        val order = (1..8).map { level -> Lesson.due(level, met, plain = false, hydraMode = false)?.also { met += it.name } }
+        assertEquals(listOf(null, Lesson.BOMBS, Lesson.TWO_WAY, Lesson.WORMHOLES, Lesson.HYDRA, null, null, null), order)
+        assertTrue("levels before the last of the three have no special arrows", (1 until Lesson.WORMHOLES.level).none { specForLevel(it).special })
+        // Someone far into the campaign gets only what is new to them.
+        val old = setOf("BOMBS", "TWO_WAY", "WORMHOLES")
+        assertEquals(Lesson.HYDRA, Lesson.due(40, old, plain = false, hydraMode = false))
+        assertNull(Lesson.due(40, old + "HYDRA", plain = false, hydraMode = true))
+        // Plain cubes have nothing to learn, unless the mode is Hydra; and Hydra teaches its arrow at any level.
+        assertNull(Lesson.due(40, emptySet(), plain = true, hydraMode = false))
+        assertEquals(Lesson.HYDRA, Lesson.due(1, emptySet(), plain = true, hydraMode = true))
+    }
+
     @Test fun aSeriesOpensACubeEveryThreeDaysAndSkipsDecember() {
         assertNull(Series.on(day(2026, 12, 24)))
         val first = Series.on(day(2027, 1, 1))!!
