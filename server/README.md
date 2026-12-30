@@ -22,6 +22,10 @@ The token is in `admin.token`, created with 0600 permissions on first start. Sen
 | `POST /v1/admin/held/{run}` | `{"action":"approve"}` or `{"action":"reject"}` |
 | `GET /v1/admin/stats` | Player counts: `registered` (turned rankings on), `ranked` (has a verified run), `banned`, `newLast7Days`, `heldRuns` |
 | `GET /v1/admin/analytics?days=30` | Anonymous totals for the admin page's Analytics tab (7, 30 or 90 days): players and runs per day, campaign levels started and won, runs by mode, difficulty and app build, sign-up weeks and how many came back. See `analytics.go` |
+| `GET /v1/admin/feedback` | Messages from the app, answers to its questions, polls and the Support page. See `feedback.go` |
+| `DELETE /v1/admin/feedback/{id}` | Delete a message that's dealt with (they go by themselves after a year) |
+| `POST /v1/admin/poll` | `{"question":"…","options":["…","…"]}` opens a poll and ends the open one; an empty question only ends it |
+| `POST /v1/admin/support` | `{"cost":"12 €","coffees":4,"supporters":["…"]}` for the app's Support page |
 | `GET /v1/admin/devices` | List all players |
 | `POST /v1/admin/devices/{id}` | `{"banned":true}` and/or `{"name":"New name"}` |
 
@@ -35,6 +39,9 @@ Public, read-only and open to other sites (CORS), for the website:
 | `GET /v1/profile/{code}` | An opt-in public profile by friend code; 404 unless the player switched it on |
 | `GET /v1/endless`, `GET /v1/endless/{day}` | Best endless runs, and one day's daily endless runs |
 | `GET /v1/world` | The World Cube: id, recipe, arrows left, players; `?id=&since=<v>` gives only what was cleared since |
+
+Feedback, all without a token: `POST /v1/feedback` (a message), `/v1/mood`, `/v1/levelvote` and `/v1/poll` (one more on a
+count), and `GET /v1/news` (the open poll and what the Support page says).
 
 Endless runs: `POST /v1/endless` (`{"daily":true}` for the day's shared seed) returns an id and seed; each cube is then a
 ranked run with `"mode":"endless"`, and the server counts a cube only once it verifies. `POST /v1/me/profile` turns the

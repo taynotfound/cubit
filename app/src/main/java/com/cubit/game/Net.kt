@@ -325,6 +325,26 @@ object Net {
     /** An anonymous crash report (CrashReports): no token, so it can't be tied to the player. */
     fun crash(body: String, done: (Boolean) -> Unit) = io.execute { done(runCatching { request("POST", "/v1/crash", body, null) }.isSuccess) }
 
+    /** What a player tells us: a message, an answer or a vote (server/feedback.go). Like a crash report it goes without
+     *  the token, so it can't be tied to the player. Done gets null, or why it didn't arrive. */
+    private fun tell(path: String, body: JSONObject, done: (String?) -> Unit) = io.execute {
+        val ok = call { request("POST", path, body.toString(), null) } != null
+        val why = lastError ?: "?"
+        main.post { done(if (ok) null else why) }
+    }
+    fun feedback(kind: String, text: String, contact: String, model: String, done: (String?) -> Unit) =
+        tell("/v1/feedback", JSONObject().put("kind", kind).put("text", text).put("contact", contact).put("version", BuildConfig.VERSION_NAME)
+            .put("android", android.os.Build.VERSION.SDK_INT).put("model", model).put("lang", I18n.lang), done)
+    fun mood(mood: Int) = tell("/v1/mood", JSONObject().put("mood", mood).put("version", BuildConfig.VERSION_NAME)) {}
+    fun levelVote(level: Int, vote: Int, won: Boolean) = tell("/v1/levelvote", JSONObject().put("level", level).put("vote", vote).put("won", won)) {}
+    fun pollVote(poll: String, choice: Int, done: (String?) -> Unit) = tell("/v1/poll", JSONObject().put("poll", poll).put("choice", choice), done)
+
+    /** The open poll and what the Support page says, as JSON. */
+    fun news(done: (String?) -> Unit) = io.execute {
+        val r = call { request("GET", "/v1/news", null, null).also { JSONObject(it) } }
+        main.post { done(r) }
+    }
+
     private fun <T> call(f: () -> T): T? = runCatching(f).onSuccess { lastError = null; noNetwork = false }
         .onFailure { lastError = it.message ?: it.javaClass.simpleName; noNetwork = it is java.net.UnknownHostException }.getOrNull()
 

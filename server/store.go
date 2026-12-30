@@ -129,6 +129,7 @@ type DB struct {
 	Cubes        map[string]*CommunityCube `json:"cubes,omitempty"`       // community cubes by id (community.go)
 	Settings     *Settings                 `json:"settings,omitempty"`    // the admin panel's switches (community.go)
 	Crashes      []Crash                   `json:"crashes,omitempty"`     // anonymous crash reports from the app (crash.go)
+	Voices       *Voices                   `json:"voices,omitempty"`      // feedback, answers and polls (feedback.go)
 	Testers      []Tester                  `json:"testers,omitempty"`     // Google Play test volunteers from the website (testers.go)
 	Stats        map[int]*DayStats         `json:"stats,omitempty"`       // anonymous totals per UTC day (analytics.go)
 }

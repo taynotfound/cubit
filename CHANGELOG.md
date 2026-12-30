@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0
+
+- **Send feedback** (You → Send feedback): a bug, an idea or a question goes straight to the person who makes Cubit. Leave an email or Discord name if you want a reply. Your name, friend code and progress are not sent, and the page says what is.
+- **A question now and then**: how you like Cubit, once, after ten wins, and sometimes how hard one of the first twelve levels felt. One tap answers, one question at most on a result, and only with global rankings on.
+- **Your vote**: when there's a poll about what comes next, it's in What's new and under Send feedback.
+- **Support Cubit** has its own page under You: what the server costs, Ko-fi and Sponsors, and the supporters who agreed to be named. Cubit may mention a coffee after a big moment (every 100 wins, a finished series, a star), at most once in 60 days and never after a loss. "Don't ask again" and "I've chipped in" end that for good. The Google Play version has none of this.
+
 ## 1.12.3 (2026-12-30)
 
 - Fixed a freeze after replaying a level: with the Levels page scrolled down, the Levels button on the win screen could leave the game stuck. It now takes you back to where you were on the page. The advent calendar, the monthly series and community cubes could freeze the same way.

@@ -523,7 +523,13 @@ class MainActivity : Activity(), GameView.Listener {
 
     // The tick stops while we're in the background, or it would count that time and could end the level.
     override fun onPause() { super.onPause(); pauseClock(); handler.removeCallbacks(tick); Music.foreground = false; Music.pause(); TodayWidget.refresh(this); if (worthSaving()) saveRun(); if (prefs.onboarded) Shortcuts.refresh(this, prefs.level, prefs.savedRun != null, prefs.dailyDone == utcDay()) }
-    override fun onResume() { super.onResume(); if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }; Music.foreground = true; Music.resume() }
+    override fun onResume() {
+        super.onResume()
+        if (running && !tipOpen) { resumedAt = SystemClock.uptimeMillis(); handler.post(tick) }
+        Music.foreground = true; Music.resume()
+        // Once a day, so a result sheet can say what the server costs.
+        if (prefs.postOnline && prefs.newsDay != utcDay()) withNews {}
+    }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() = handleBack()
@@ -2468,6 +2474,10 @@ class MainActivity : Activity(), GameView.Listener {
         boardLine(settings, Glyph.SHIELD, tr("Rankings and privacy"), if (prefs.postOnline) tr("Global rankings on") + (if (prefs.publicProfile) tr(" · public profile") else "") else tr("Rankings off · all stays on this phone")) { privacyPage() }
         boardLine(settings, Glyph.REPLAY, tr("Backup and reset"), tr("Move your progress to another phone")) { backupPage() }
         boardLine(settings, Glyph.MORE, tr("About"), tr("Version {0}, what's new, links", appVersion)) { aboutPage() }
+        col.add(label(tr("Cubit")), Gap.SECTION)
+        val cubit = board(col)
+        boardLine(cubit, Glyph.SHARE, tr("Send feedback"), tr("A bug, an idea or a question")) { feedbackPage() }
+        if (BuildConfig.DONATE) boardLine(cubit, Glyph.FLAME, tr("Support Cubit"), tr("Free with no ads. A coffee helps")) { supportPage() }
         col.add(label(tr("Cubit {0} · by Tay März · MIT", appVersion)).apply { gravity = Gravity.CENTER; minHeight = dp(48); contentDescription = tr("Cubit {0} by Tay März, taymaerz.de", appVersion); pressable { openUrl("https://taymaerz.de") } }, 14)
         return scroll
     }
@@ -2809,15 +2819,180 @@ class MainActivity : Activity(), GameView.Listener {
         // The clone build says what it is, so two Cubits on one phone can be told apart from the inside too.
         if (BuildConfig.FLAVOR == "clone") about.add(detail(tr("This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.", BuildConfig.APPLICATION_ID), 6), Gap.ITEM)
         // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
-        if (BuildConfig.DONATE) {
-            about.add(label(tr("Support Cubit")), Gap.SECTION)
-            about.add(body(tr("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running."), th.muted), 8)
-            val support = row()
-            support.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl("https://ko-fi.com/taygotkofi") }, 0, 0, WRAP_CONTENT, 1f)
-            support.add(secondary(tr("Sponsors"), glyph = Glyph.BADGE) { openUrl("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
-                .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
-            about.add(support, Gap.ITEM)
+        if (BuildConfig.DONATE) boardLine(links, null, tr("Support Cubit")) { supportPage() }
+    }
+
+    // ---------- feedback and support ----------
+
+    /** The board's news (a poll, what the Support page says) for [use]: what was fetched last at once, if anything, and
+     *  again if a fresh copy differs. With global rankings off nothing is fetched. */
+    private fun withNews(use: (org.json.JSONObject) -> Unit) {
+        val old = prefs.news
+        old?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }?.let(use)
+        if (prefs.postOnline) Net.news { s ->
+            if (s == null) return@news
+            prefs.newsDay = utcDay()
+            if (s != old) { prefs.news = s; use(org.json.JSONObject(s)) }
         }
+    }
+
+    private fun supportPage() = openPage(tr("Support Cubit")) { c ->
+        c.add(body(tr("Cubit is free with no ads. If you enjoy it, you can chip in. It keeps the leaderboard server running."), th.muted), 6)
+        val cost = column(); c.add(cost)
+        val links = row()
+        links.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, 0, 0, WRAP_CONTENT, 1f)
+        links.add(secondary(tr("Sponsors"), glyph = Glyph.BADGE) { openUrl("https://github.com/sponsors/taynotfound") }, 0, 0, WRAP_CONTENT, 1f)
+            .let { (it.layoutParams as LinearLayout.LayoutParams).marginStart = dp(12) }
+        c.add(links, Gap.BLOCK)
+        if (!prefs.koFiOff) { val stop = column(); c.add(stop, Gap.ITEM); koFiStops(stop) }
+        val names = column(); c.add(names)
+        withNews { n ->
+            cost.removeAllViews(); names.removeAllViews()
+            costLine(n)?.let { cost.add(body(it), Gap.ITEM) }
+            val who = n.optJSONObject("support")?.optJSONArray("supporters")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+            if (who.isNotEmpty()) {
+                names.add(label(tr("Supporters")), Gap.SECTION)
+                names.add(body(who.joinToString(" · ")), Gap.ITEM)
+                names.add(detail(tr("They chipped in and agreed to be named. Thank you!"), 3), Gap.ITEM)
+            }
+        }
+    }
+
+    /** What the server costs and how many coffees that is, once the admin page has both. */
+    private fun costLine(news: org.json.JSONObject?): String? {
+        val s = news?.optJSONObject("support") ?: return null
+        val cost = s.optString("cost"); val n = s.optInt("coffees")
+        return if (cost.isEmpty() || n < 2) null else tr("The server costs {0} a month. {1} coffees cover it.", cost, n)
+    }
+
+    /** "I've chipped in" and "Don't ask again" in [box]. Both end the asks; the box then says so. */
+    private fun koFiStops(box: LinearLayout) {
+        fun stop(says: String) { prefs.koFiOff = true; box.removeAllViews(); box.add(body(says, th.accent)) }
+        val r = plates()
+        r.addView(plate(tr("I've chipped in"), false) { stop(tr("Thank you! You keep Cubit running.")) })
+        r.addView(plate(tr("Don't ask again"), false) { stop(tr("OK, no more asks. It stays under You → Support Cubit.")) })
+        box.add(r)
+    }
+
+    /** The message being written, kept while the page is redrawn or left. */
+    private var draftKind = "idea"
+    private var draftText = ""
+    private var draftContact = ""
+
+    private fun feedbackPage() = openPage(tr("Send feedback")) { c ->
+        feedbackForm(c) { toast(tr("Thanks! Your message arrived.")); closePage() }
+        pollBox(c)
+    }
+
+    private fun feedbackSheet() {
+        val c = openSheet()
+        c.add(display(tr("Send feedback"), 30f))
+        feedbackForm(c) { toast(tr("Thanks! Your message arrived.")); closeSheet() }
+        c.add(secondary(tr("Cancel")) { closeSheet() }, 10)
+    }
+
+    /** What it is, the message, a contact if a reply is wanted, and exactly what else goes along. */
+    private fun feedbackForm(c: LinearLayout, sent: () -> Unit) {
+        c.add(body(tr("It goes straight to the one person who makes Cubit."), th.muted), 6)
+        val kinds = plates()
+        fun build() {
+            kinds.removeAllViews()
+            listOf("bug" to tr("Bug"), "idea" to tr("Idea"), "other" to tr("Other")).forEach { (k, name) -> kinds.addView(plate(name, draftKind == k) { draftKind = k; build() }) }
+        }
+        build()
+        c.add(kinds, Gap.BLOCK)
+        fun EditText.keep(max: Int, set: (String) -> Unit) {
+            filters = arrayOf(android.text.InputFilter.LengthFilter(max))
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun afterTextChanged(s: android.text.Editable) = set(s.toString())
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, n: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, n: Int) {}
+            })
+        }
+        val text = field(draftText, tr("What happened, or what would make Cubit better?")).apply {
+            isSingleLine = false
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            minLines = 4; maxLines = 8; gravity = Gravity.TOP or Gravity.START; setPadding(dp(14), dp(14), dp(14), dp(14))
+            keep(1000) { draftText = it }
+        }
+        c.add(text, Gap.ITEM)
+        val contact = field(draftContact, tr("Email or Discord, only if you want a reply")).apply { inputType = InputType.TYPE_CLASS_TEXT; keep(100) { draftContact = it } }
+        c.add(contact, Gap.ITEM)
+        val model = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".take(60)
+        c.add(detail(tr("Sent with it: Cubit {0}, Android {1}, {2} and your language. No name, friend code or progress.", appVersion, android.os.Build.VERSION.RELEASE, model), 6), Gap.ITEM)
+        var busy = false
+        lateinit var go: View
+        go = primary(tr("Send")) {
+            if (busy) return@primary
+            if (draftText.isBlank()) { toast(tr("Write a few words first.")); return@primary }
+            busy = true; go.alpha = 0.5f
+            val what = draftText
+            Net.feedback(draftKind, what, draftContact, model) { why ->
+                busy = false; go.alpha = 1f
+                if (why != null) longToast(tr("Couldn't send it ({0}). Your text is still here.", why))
+                else {
+                    if (draftText == what) { draftText = ""; draftContact = "" }
+                    if (go.isAttachedToWindow) sent() else toast(tr("Thanks! Your message arrived."))
+                }
+            }
+        }
+        c.add(go, Gap.BLOCK)
+    }
+
+    /** The open poll, if there is one this player hasn't answered. Its words come from the admin page as they are. */
+    private fun pollBox(c: LinearLayout) {
+        val box = column(); c.add(box)
+        withNews { n ->
+            box.removeAllViews()
+            val p = n.optJSONObject("poll") ?: return@withNews
+            val id = p.optString("id"); val opts = p.optJSONArray("options") ?: return@withNews
+            if (id == prefs.pollDone || !prefs.postOnline) return@withNews
+            box.add(label(tr("Your vote"), th.accent), Gap.SECTION)
+            box.add(body(p.optString("question")), 8)
+            for (i in 0 until opts.length()) box.add(secondary(opts.optString(i)) {
+                prefs.pollDone = id
+                box.removeAllViews(); box.add(body(tr("Thanks, that helps!"), th.accent), Gap.SECTION)
+                Net.pollVote(id, i) { why -> if (why != null) { prefs.pollDone = null; toast(tr("Couldn't reach the board ({0})", why)) } }
+            }, 10)
+        }
+    }
+
+    /** The one thing this result sheet asks, if anything (see [Asks]), as a small plate under the notes. [proud]: the
+     *  headline when the win was something special. */
+    private fun askBox(won: Boolean, level: Int?, proud: String? = null): View? {
+        if (tutorial || lesson != null) return null
+        val today = utcDay()
+        val ask = Asks.pick(prefs.askState, AskRound(won, prefs.solved, proud != null, level, prefs.postOnline, BuildConfig.DONATE), today, Random.nextFloat()) ?: return null
+        prefs.asked(ask, today, level)
+        val box = column().apply { background = rect(th.bg, stroke = th.hairline); setPadding(dp(14), dp(12), dp(14), dp(14)) }
+        fun choices(vararg names: String, pick: (Int) -> Unit) = plates().also { r -> names.forEachIndexed { i, n -> r.addView(plate(n, false) { pick(i + 1) }) } }
+        when (ask) {
+            Ask.KOFI -> {
+                box.add(label(proud ?: tr("{0} wins!", prefs.solved), th.accent))
+                box.add(tv(tr("Cubit is free with no ads. If you're enjoying it, a coffee keeps the server running."), 15f, Fonts.body).apply { setLineSpacing(0f, 1.3f) }, 6)
+                costLine(prefs.news?.let { runCatching { org.json.JSONObject(it) }.getOrNull() })?.let { box.add(detail(it, 3), 6) }
+                box.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, Gap.ITEM)
+                val stop = column(); box.add(stop, 8); koFiStops(stop)
+            }
+            Ask.MOOD -> {
+                box.add(label(tr("How's Cubit so far?"), th.accent))
+                box.add(choices(tr("Love it"), tr("It's OK"), tr("Not for me")) { m ->
+                    Net.mood(m)
+                    box.removeAllViews()
+                    box.add(label(tr("Thanks! Anything to add?"), th.accent))
+                    box.add(secondary(tr("Send feedback")) { feedbackSheet() }, 10)
+                    if (m == 1 && BuildConfig.FLAVOR != "play") box.add(secondary(tr("Star Cubit on GitHub"), glyph = Glyph.BADGE) { openUrl("https://github.com/taynotfound/cubit") }, 8)
+                }, 10)
+            }
+            Ask.LEVEL -> {
+                box.add(label(tr("How hard was level {0}?", level), th.accent))
+                box.add(choices(tr("Too easy"), tr("Just right"), tr("Too hard")) { v ->
+                    Net.levelVote(level!!, v, won)
+                    box.removeAllViews(); box.add(label(tr("Thanks, that helps!"), th.accent))
+                }, 10)
+            }
+        }
+        return box
     }
 
     /** Restore a [Prefs.backup] (another phone, or before a reinstall) from a backup file or a pasted code, and replace
@@ -2932,11 +3107,12 @@ class MainActivity : Activity(), GameView.Listener {
                 c.add(r, 12)
             }
         }
+        pollBox(c)
         c.add(primary(tr("Got it")) { closeSheet() }, 22)
         // The nudge: one line and a small button, at the very end, after everything new.
-        if (!BuildConfig.DONATE) return
+        if (!BuildConfig.DONATE || prefs.koFiOff) return
         c.add(body(tr("Cubit is made by one person and stays free, with no ads. If it brightens your day, a coffee keeps the board running."), th.muted), 22)
-        c.add(secondary("Ko-fi", glyph = Glyph.FLAME) { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://ko-fi.com/taygotkofi"))) } }, 10)
+        c.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, 10)
     }
 
     /** **Bold** in changelog lines, as real bold. */
@@ -4111,11 +4287,7 @@ class MainActivity : Activity(), GameView.Listener {
         }
         showSheet(if (endless > 0) tr("Cube {0} cleared", endless) else if (roundFull) tr("Cube cleared") else tr("Pink arrow freed"), rows, notes, nextText,
             onShare = { shareCard(shareLine, score, t, cleared, perfect, taps, mistakes) }, below = xpBox, sign = arrivalSign, more = more,
-            // Once, on the 20th win: a single line about Ko-fi. Never again after that.
-            nudge = if (BuildConfig.DONATE && prefs.solved >= 20 && !prefs.koFiNudged && !tutorial) {
-                prefs.koFiNudged = true
-                tr("20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →") to { openUrl("https://ko-fi.com/taygotkofi") }
-            } else null) {
+            ask = askBox(true, medalLevel, if (seriesStamp) tr("Series finished!") else arrived?.takeIf { it.star > 0 }?.let { "${it.name}!" })) {
             when {
                 endless > 0 -> endlessShop()
                 adventRun != null -> { leaveGame(); adventPage() }
@@ -4168,6 +4340,7 @@ class MainActivity : Activity(), GameView.Listener {
         }
         // A friend's challenge keeps its mode; everywhere else an easier one is a tap away, and Try again plays on it.
         showSheet(reason, rows, listOf((if (roundFull) tr("The cube isn't clear yet.") else tr("The pink arrow is still stuck.")) + tr(" An easier mode gives more lives and time.")) + goalLine, tr("Try again"),
+            ask = askBox(false, replayLevel ?: prefs.level.takeIf { roundKind() == RoundKind.CAMPAIGN }),
             more = if (challenge == null) listOf(SheetAction(tr("Change mode"), Glyph.SETTINGS, keep = true) { modeSheet() }) else emptyList()) { startRound(spec, baseLabel) }
     }
 
@@ -4210,7 +4383,7 @@ class MainActivity : Activity(), GameView.Listener {
      * [notes], then the buttons. The yellow one is always the way on; Menu always leaves; [more] are optional extras.
      */
     private fun showSheet(title: String, rows: List<Pair<String, Pair<FlapView, String>>>, notes: List<String>, primaryText: String, onShare: (() -> Unit)? = null,
-                          below: View? = null, sign: View? = null, more: List<SheetAction> = emptyList(), nudge: Pair<String, () -> Unit>? = null, onPrimary: () -> Unit) {
+                          below: View? = null, sign: View? = null, more: List<SheetAction> = emptyList(), ask: View? = null, onPrimary: () -> Unit) {
         val o = hud?.sheet ?: return
         o.removeAllViews()
         val c = column().apply { background = rect(th.panel, 10); setPadding(dp(24), dp(24), dp(24), dp(24)) }
@@ -4229,7 +4402,7 @@ class MainActivity : Activity(), GameView.Listener {
             val text = android.text.SpannableString(n).apply { if (cut > 0) setSpan(android.text.style.ForegroundColorSpan(th.text), 0, cut, 0) }
             c.add(tv("", 15f, Fonts.body, th.muted).apply { this.text = text; setLineSpacing(0f, 1.3f); breakStrategy = android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY }, if (i == 0) 20 else 10)
         }
-        nudge?.let { (text, act) -> c.add(tv(text, 15f, Fonts.bodyMedium, th.accent).apply { setLineSpacing(0f, 1.3f); contentDescription = text; pressable(act) }, 16) }
+        ask?.let { c.add(it, 16) }
         c.add(primary(primaryText) { onPrimary() }, 24)
         val btns = row()
         btns.add(secondary(tr("Menu")) { leaveGame() }, 0, 0, WRAP_CONTENT, 1f)
@@ -4250,6 +4423,7 @@ class MainActivity : Activity(), GameView.Listener {
 
 /** Where the invitation to the Google Play test comes from; spam filters like to catch it. */
 private const val TESTER_MAIL = "tay@taymaerz.de"
+private const val KOFI = "https://ko-fi.com/taygotkofi"
 /** startActivityForResult codes for the backup file pickers. */
 private const val REQ_SAVE_BACKUP = 41
 private const val REQ_OPEN_BACKUP = 42

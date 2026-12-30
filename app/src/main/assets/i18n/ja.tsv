@@ -925,7 +925,6 @@ Saved to {0} in Explore → Puzzle packs	探索 → パズルパックの{0}に�
 Cube {0} cleared	キューブ{0}クリア
 Cube cleared	キューブクリア
 Pink arrow freed	矢印を解放！
-20 levels won! Cubit is free and ad-free; if you're enjoying it, a coffee on Ko-fi helps →	20レベルクリア！Cubitは無料で、広告もありません。楽しんでいただけているなら、Ko-fiでコーヒー1杯分の支援をお願いします →
 HELD	保留
 Cleared	消した数
 Endless over	エンドレス終了
@@ -1121,3 +1120,38 @@ Your cube	自分のキューブ
 Platinum	プラチナ
 Diamond	ダイヤモンド
 Played on another phone? Bring your progress and your place on the board.	別のスマホで遊んでいましたか？進行状況とランキングの順位を引き継げます。
+Send feedback	フィードバックを送る
+A bug, an idea or a question	不具合、アイデア、質問など
+Free with no ads. A coffee helps	無料・広告なし。コーヒー1杯分の支援が助けになります
+Supporters	サポーター
+They chipped in and agreed to be named. Thank you!	支援してくださり、お名前の掲載に同意してくださった方々です。ありがとうございます！
+The server costs {0} a month. {1} coffees cover it.	サーバー代は月{0}です。コーヒー{1}杯分でまかなえます。
+I've chipped in	支援しました
+Don't ask again	今後は表示しない
+Thank you! You keep Cubit running.	ありがとうございます！Cubitはあなたに支えられています。
+OK, no more asks. It stays under You → Support Cubit.	今後は表示しません。マイページ → Cubitを支援 からいつでも開けます。
+Thanks! Your message arrived.	ありがとうございます！メッセージが届きました。
+It goes straight to the one person who makes Cubit.	Cubitを1人で作っている開発者に直接届きます。
+Bug	不具合
+Idea	アイデア
+Other	その他
+What happened, or what would make Cubit better?	何が起きましたか？ どうすればCubitはもっと良くなりますか？
+Email or Discord, only if you want a reply	メールかDiscord（返信が必要な場合のみ）
+Sent with it: Cubit {0}, Android {1}, {2} and your language. No name, friend code or progress.	一緒に送られる情報: Cubit {0}、Android {1}、{2}、使用言語。名前、フレンドコード、進行状況は送られません。
+Send	送信
+Write a few words first.	先に少し書いてください。
+Couldn't send it ({0}). Your text is still here.	送信できませんでした ({0})。文章は残っています。
+Your vote	投票
+Thanks, that helps!	ありがとうございます、参考になります！
+{0} wins!	{0}勝！
+Cubit is free with no ads. If you're enjoying it, a coffee keeps the server running.	Cubitは無料で、広告もありません。楽しんでいただけているなら、コーヒー1杯分の支援がサーバーの維持につながります。
+How's Cubit so far?	Cubitはいかがですか？
+Love it	大好き
+It's OK	まあまあ
+Not for me	好みではない
+Thanks! Anything to add?	ありがとうございます！ ほかに何かありますか？
+Star Cubit on GitHub	GitHubでスターを付ける
+How hard was level {0}?	レベル{0}の難しさはどうでしたか？
+Too easy	簡単すぎる
+Too hard	難しすぎる
+Series finished!	シリーズ達成！

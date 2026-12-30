@@ -316,8 +316,26 @@ class Prefs(ctx: Context) {
     /** Plain cubes: just the arrows and the cube (no bombs, locks, two-way arrows or wormholes). */
     var plainCubes: Boolean get() = sp.getBoolean("plain", false); set(v) = sp.edit().putBoolean("plain", v).apply()
     /** The one-time invitation to the online features (1.7) has been shown. */
-    /** The one-time Ko-fi line on the win sheet has been shown. */
+    /** The first Ko-fi ask on the win sheet has been shown. */
     var koFiNudged: Boolean get() = sp.getBoolean("kofi", false); set(v) = sp.edit().putBoolean("kofi", v).apply()
+    /** No more Ko-fi asks: the player said so, or has chipped in. */
+    var koFiOff: Boolean get() = sp.getBoolean("kofiOff", false); set(v) = sp.edit().putBoolean("kofiOff", v).apply()
+    /** What the result sheet has asked so far (see [Asks]). */
+    val askState get() = AskState(sp.getInt("kofiDay", AskState.NEVER), koFiOff, koFiNudged, sp.getInt("moodDay", AskState.NEVER),
+        sp.getInt("levelAskDay", AskState.NEVER), sp.getStringSet("levelsAsked", emptySet())!!)
+    fun asked(a: Ask, day: Int, level: Int?) = sp.edit().apply {
+        when (a) {
+            Ask.KOFI -> putBoolean("kofi", true).putInt("kofiDay", day)
+            Ask.MOOD -> putInt("moodDay", day)
+            Ask.LEVEL -> putInt("levelAskDay", day).putStringSet("levelsAsked", sp.getStringSet("levelsAsked", emptySet())!! + "$level")
+        }
+    }.apply()
+    /** The board's news as last fetched (GET /v1/news): the open poll and what the Support page says. */
+    var news: String? get() = sp.getString("news", null); set(v) = sp.edit().putString("news", v).apply()
+    /** The day [news] was last fetched. */
+    var newsDay: Int get() = sp.getInt("newsDay", -1); set(v) = sp.edit().putInt("newsDay", v).apply()
+    /** The last poll voted in. */
+    var pollDone: String? get() = sp.getString("pollDone", null); set(v) = sp.edit().putString("pollDone", v).apply()
     /** The first bomb arrow explains itself once. */
     var bombSeen: Boolean get() = sp.getBoolean("bombSeen", false); set(v) = sp.edit().putBoolean("bombSeen", v).apply()
     var summarySeen: Int get() = sp.getInt("summarySeen", -1); set(v) = sp.edit().putInt("summarySeen", v).apply()

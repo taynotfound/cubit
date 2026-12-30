@@ -609,6 +609,7 @@ const TABS = {
   bios: { label: "Bios" },
   clubs: { label: "Clubs" },
   players: { label: "Players" },
+  feedback: { label: "Feedback" },
   crashes: { label: "Crashes" },
   testers: { label: "Testers" },
 };
@@ -1375,6 +1376,68 @@ views.crashes = async () => {
         el("button", { class: "btn ok sm", onclick: e => act(e.currentTarget, "DELETE", "/v1/admin/crashes/" + encodeURIComponent(c.id), null, "Crash cleared") }, icon("check", 14), "Fixed, clear it")))))];
 };
 
+/* Messages, the answers the app collects, the poll, and what the app's Support page says. */
+views.feedback = async () => {
+  const f = await api("GET", "/v1/admin/feedback");
+  const dot = () => el("span", { class: "sep" }, "·");
+  const field = (label, value, attrs) => el("input", { class: "field", type: "text", value: value ?? "", placeholder: label, "aria-label": label, style: "margin-top:8px", ...attrs });
+  const table = (head, rows) => el("div", { class: "table-wrap" }, el("table", {},
+    el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { scope: "col", class: i ? "num" : "" }, h)))),
+    el("tbody", {}, rows.map(r => el("tr", {}, r.map((c, i) => el("td", { class: i ? "num" : "" }, c)))))));
+  const heading = t => el("h2", { style: "margin:28px 0 10px;font-size:18px" }, t);
+  const kinds = { bug: ["Bug", "bad"], idea: ["Idea", "pick"], other: ["Other", ""] };
+
+  const messages = f.feedback.length ? el("div", { class: "list" }, f.feedback.map(m =>
+    el("div", { class: "row" },
+      el("div", { class: "title" }, chip(...(kinds[m.kind] || [m.kind, ""])), m.contact ? el("span", { class: "nm" }, "Reply to: " + m.contact) : null),
+      el("div", { class: "quote", style: "white-space:pre-wrap;overflow-wrap:anywhere" }, m.text),
+      el("div", { class: "meta" }, "Cubit " + m.version, dot(), "Android API " + (m.android || "?"), dot(), m.model || "unknown phone", dot(), m.lang || "?", dot(), ago(m.at)),
+      el("div", { class: "acts" }, el("span", { class: "sp" }),
+        el("button", { class: "btn ok sm", onclick: e => act(e.currentTarget, "DELETE", "/v1/admin/feedback/" + encodeURIComponent(m.id), null, "Message cleared") }, icon("check", 14), "Done, delete it")))))
+    : emptyState("No messages", "What players write under You → Send feedback shows up here.", "check");
+
+  const sum = v => v.reduce((a, b) => a + b, 0);
+  const part = v => { const n = sum(v); return v.map(x => n ? `${fmt(x)} (${Math.round(100 * x / n)}%)` : "0"); };
+  const moods = Object.entries(f.moods).sort((a, b) => b[0].localeCompare(a[0], "en", { numeric: true }));
+  const levels = Object.entries(f.levels).sort((a, b) => a[0] - b[0]).flatMap(([lv, [lost, won]]) =>
+    [["won", won], ["lost", lost]].filter(([, v]) => sum(v)).map(([how, v]) => [`Level ${lv}, ${how}`, ...part(v)]));
+
+  const open = f.polls.find(p => !p.ended);
+  const q = field("Question, such as: What should come next?", "", { maxlength: "120" });
+  const opts = [1, 2, 3, 4].map(i => field(i < 3 ? `Choice ${i}` : `Choice ${i} (optional)`, "", { maxlength: "60" }));
+  const pollRow = p => el("div", { class: "row" },
+    el("div", { class: "title" }, el("span", { class: "nm" }, p.question), p.ended ? chip("ended") : chip("open", "ok")),
+    ...p.options.map((o, i) => el("div", { class: "meta" }, `${o}: ${part(p.votes)[i]}`)),
+    el("div", { class: "meta" }, `${fmt(sum(p.votes))} ${sum(p.votes) === 1 ? "vote" : "votes"}`, dot(), "started " + ago(p.started)),
+    p.ended ? null : el("div", { class: "acts" }, el("span", { class: "sp" }),
+      el("button", { class: "btn sm", onclick: e => act(e.currentTarget, "POST", "/v1/admin/poll", { question: "", options: [] }, "Poll ended") }, "End poll")));
+
+  const cost = field("Server cost a month, such as: 12 €", f.support.cost, { maxlength: "20" });
+  const coffees = field("How many coffees cover it", f.support.coffees || "", { type: "number", min: "0", max: "1000" });
+  const names = el("textarea", { class: "field", rows: "5", style: "margin-top:8px;height:auto", placeholder: "Supporters, one name a line. Only people who agreed to be named.", "aria-label": "Supporters, one name a line" });
+  names.value = (f.support.supporters || []).join("\n");
+
+  return [
+    messages,
+    heading("How's Cubit so far?"),
+    moods.length ? table(["Version", "Love it", "It's OK", "Not for me"], moods.map(([v, m]) => [v, ...part(m)])) : el("p", { class: "count-note" }, "No answers yet."),
+    heading("How hard the early levels feel"),
+    levels.length ? table(["Level", "Too easy", "Just right", "Too hard"], levels) : el("p", { class: "count-note" }, "No votes yet."),
+    heading("Poll"),
+    el("div", { class: "list" }, [...f.polls].reverse().map(pollRow)),
+    el("div", { class: "row", style: "margin-top:12px" }, el("div", { class: "title" }, "New poll"),
+      el("div", { class: "meta" }, "Shown in What's new and on the Send feedback page, as you write it here (it isn't translated)."), q, ...opts,
+      el("div", { class: "acts" }, el("span", { class: "sp" }), el("button", { class: "btn ok sm", onclick: e => {
+        if (!q.value.trim()) { toast("Write a question first", "bad"); return; }
+        act(e.currentTarget, "POST", "/v1/admin/poll", { question: q.value, options: opts.map(o => o.value) }, "Poll opened");
+      } }, open ? "End the open one and start this" : "Start poll"))),
+    heading("Support page"),
+    el("div", { class: "row" }, el("div", { class: "meta" }, "With both numbers set, the app says what the server costs and how many coffees cover it."), cost, coffees, names,
+      el("div", { class: "acts" }, el("span", { class: "sp" }), el("button", { class: "btn ok sm", onclick: e => act(e.currentTarget, "POST", "/v1/admin/support",
+        { cost: cost.value, coffees: Number(coffees.value) || 0, supporters: names.value.split("\n") }, "Support page saved") }, "Save"))),
+  ];
+};
+
 views.testers = async () => {
   const list = await api("GET", "/v1/admin/testers");
   if (!list.length) return [emptyState("No testers yet", "People who sign up on the website to test Cubit on Google Play show up here.", "users")];
@@ -1684,8 +1747,8 @@ function boot() {
       if (s) { e.preventDefault(); s.focus(); }
     } else if (e.key === "r" || e.key === "R") {
       render();
-    } else if (/^[1-8]$/.test(e.key)) {
-      const keys = ["overview", "cubes", "runs", "bios", "clubs", "players", "crashes", "testers"];
+    } else if (/^[1-9]$/.test(e.key)) {
+      const keys = ["overview", "cubes", "runs", "bios", "clubs", "players", "feedback", "crashes", "testers"];
       setTab(keys[Number(e.key) - 1]);
     }
   });
