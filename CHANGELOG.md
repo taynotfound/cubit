@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.14.0
+## 1.14.0 (2026-12-30)
 
 Cubit gets a sense of humor. All of it can be switched off, piece by piece or in one go, under You → Fun.
 
