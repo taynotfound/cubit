@@ -1,2 +1,3 @@
 - Restore a backup right from the first setup, without joining as a new player first
 - A friend link asks before it adds someone
+- Fixed a freeze when going back to Levels after replaying a level

@@ -882,9 +882,11 @@ class MainActivity : Activity(), GameView.Listener {
         content.removeAllViews()
         content.addView(page, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         if (y > 0) {
-            // Scroll after layout but before the first draw: a post could run before layout (clamped to 0) or after a frame at the top.
-            page.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
-                override fun onPreDraw(): Boolean { page.viewTreeObserver.removeOnPreDrawListener(this); page.scrollTo(0, y); return false }
+            // Scroll as part of the page's first layout: a post could run before layout (clamped to 0) or after a frame at
+            // the top. The listener sits on the page itself, so a page replaced before it was ever drawn takes it along; as
+            // a pre-draw listener on the window it stayed behind and held back every frame from then on (issue #13).
+            page.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) { v.removeOnLayoutChangeListener(this); v.scrollTo(0, y) }
             })
             return
         }
@@ -4120,7 +4122,8 @@ class MainActivity : Activity(), GameView.Listener {
                 seriesRun != null -> { leaveGame(); seriesPage() }
                 communityRun != null -> { val test = communityRun!!.second; leaveGame(); communityPage(if (test) 2 else 0) }
                 pk != null && pk.second + 1 < pk.first.levels.size -> startPack(pk.first, pk.second + 1)
-                replayLevel != null -> { leaveGame(); levelsPage() }
+                // Usually started from the Levels page, which leaveGame has just redrawn where it was scrolled to.
+                replayLevel != null -> { leaveGame(); if (pages.lastOrNull()?.name != tr("Levels")) levelsPage() }
                 pk == null && freeRoam -> startFree(LevelSpec(spec.n, spec.maxLen, Random.nextLong()))
                 else -> startCampaign()
             }
