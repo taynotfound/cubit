@@ -84,6 +84,7 @@ object I18n {
     fun text(key: String) = table[key] ?: key
 
     private val rules = listOf<Pair<Regex, (MatchResult) -> String>>(
+        Regex("Speedrun (\\d+ \\w{3})") to { m -> tr("Speedrun") + " " + date(m.groupValues[1]) },
         Regex("Level (\\d+)") to { m -> tr("Level {0}", m.groupValues[1]) },
         Regex("Daily (\\d+ \\w{3})") to { m -> tr("Daily {0}", date(m.groupValues[1])) },
         Regex("Week of (\\d+ \\w{3})") to { m -> tr("Week of {0}", date(m.groupValues[1])) },

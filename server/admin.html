@@ -1008,7 +1008,7 @@ views.overview = async () => {
 /* ---------- analytics ---------- */
 // Anonymous totals from /v1/admin/analytics. Counts by day, level, mode and app build; nothing per player.
 const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const MODE_NAMES = { campaign: "Campaign", daily: "Daily cube", weekly: "Weekly", free: "Free play", endless: "Endless", community: "Community" };
+const MODE_NAMES = { campaign: "Campaign", daily: "Daily cube", weekly: "Weekly", free: "Free play", endless: "Endless", speedrun: "Speedrun", community: "Community" };
 const appName = k => (k === "all" ? "All apps" : k === "old" ? "Before 1.12" : k === "other" ? "Other builds" : "Build " + k);
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many || one + "s"}`;
 

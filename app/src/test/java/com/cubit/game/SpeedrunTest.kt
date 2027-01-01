@@ -15,6 +15,10 @@ class SpeedrunTest {
         }
     }
 
+    /** The server builds the day's cubes itself to check a run. Pinned in speedrun_test.go as well. */
+    @Test fun cubesMatchServer() = assertEquals(listOf(-4261576538195084328, 3934454356063130242, -6903327684014224217),
+        Speedrun(20820, Speedrun.dailySeed(20820)).specs.map { fingerprint(generate(it)) })
+
     @Test fun noCubeComesTwice() {
         // generate() may reroll to a seed further on, so compare the cubes themselves.
         val cubes = (20820..20850).flatMap { d -> Speedrun(d, Speedrun.dailySeed(d)).specs.map { generate(it).paths.map(IntArray::toList) } }

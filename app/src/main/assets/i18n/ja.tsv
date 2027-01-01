@@ -1285,3 +1285,7 @@ End the run	終了する
 Cube {0} of {1} · a bump costs {2} s	キューブ {0}/{1} · 衝突で+{2}秒
 Non-stop service	ノンストップ運転
 Finish a speedrun.	スピードランを完走する。
+Today's fastest	今日の最速
+Nobody has run today's three yet. Be first.	今日の3つはまだ誰もプレイしていません。一番乗りしよう。
+Today's rank	今日の順位
+Not on today's board · it couldn't be reached when the run began	今日のランキングには未登録 · 開始時に接続できませんでした

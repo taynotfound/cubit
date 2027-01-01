@@ -1285,3 +1285,7 @@ End the run	도전 끝내기
 Cube {0} of {1} · a bump costs {2} s	큐브 {0}/{1} · 충돌 시 +{2}초
 Non-stop service	무정차 운행
 Finish a speedrun.	스피드런 완주하기
+Today's fastest	오늘의 최고 속도
+Nobody has run today's three yet. Be first.	아직 아무도 오늘의 세 개를 플레이하지 않았어요. 첫 주자가 되어 보세요.
+Today's rank	오늘 순위
+Not on today's board · it couldn't be reached when the run began	오늘 순위표에 없음 · 시작할 때 연결할 수 없었어요

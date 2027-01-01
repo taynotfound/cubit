@@ -101,9 +101,10 @@ type Score struct {
 
 // Held is a valid run that looked automated; it earns nothing until an admin approves it.
 type Held struct {
-	Score   Score    `json:"score"`
-	Reasons []string `json:"reasons"`
-	Endless string   `json:"endless,omitempty"` // the endless run this cube belongs to
+	Score   Score      `json:"score"`
+	Reasons []string   `json:"reasons"`
+	Endless string     `json:"endless,omitempty"` // the endless run this cube belongs to
+	Speed   *SpeedTime `json:"speed,omitempty"`   // a speedrun's time, for its board if it is approved
 	// What the totals need to count the run as a win if it is approved (it isn't counted while it waits).
 	Mode  string `json:"mode,omitempty"`
 	App   string `json:"app,omitempty"`
@@ -120,6 +121,7 @@ type DB struct {
 	Open         map[string]*Run        `json:"open,omitempty"` // runs in play when the server last stopped (main.go)
 	Endless      map[string]*EndlessRun `json:"endless,omitempty"`
 	EndlessDaily []EndlessScore         `json:"endlessDaily,omitempty"`
+	Speed        []SpeedTime            `json:"speed,omitempty"` // each player's best speedrun per day (speedrun.go)
 	World        *World                 `json:"world,omitempty"` // the shared World Cube
 	// WorldCounted: World Cubes won before players' counts existed (1.7.2) have been credited to their winners.
 	WorldCounted bool                      `json:"worldCounted,omitempty"`

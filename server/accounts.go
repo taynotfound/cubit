@@ -85,6 +85,7 @@ func (s *Store) dropDevices(ids []string) int {
 	s.db.Scores = slices.DeleteFunc(s.db.Scores, func(x Score) bool { return gone[x.Device] })
 	s.db.Held = slices.DeleteFunc(s.db.Held, func(x Held) bool { return gone[x.Score.Device] })
 	s.db.EndlessDaily = slices.DeleteFunc(s.db.EndlessDaily, func(x EndlessScore) bool { return gone[x.Device] })
+	s.db.Speed = slices.DeleteFunc(s.db.Speed, func(x SpeedTime) bool { return gone[x.Device] })
 	s.db.Reports = slices.DeleteFunc(s.db.Reports, func(x Report) bool { return gone[x.By] || codes[x.Code] })
 	for id, e := range s.db.Endless {
 		if gone[e.Device] {

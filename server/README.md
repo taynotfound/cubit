@@ -38,6 +38,7 @@ Public, read-only and open to other sites (CORS), for the website:
 | `GET /v1/stats` | `players` (has a verified run) and `registered` |
 | `GET /v1/profile/{code}` | An opt-in public profile by friend code; 404 unless the player switched it on |
 | `GET /v1/endless`, `GET /v1/endless/{day}` | Best endless runs, and one day's daily endless runs |
+| `GET /v1/speedrun/{day}` | One day's fastest speedruns (`ms`, bumps included), and how many players have a time |
 | `GET /v1/world` | The World Cube: id, recipe, arrows left, players; `?id=&since=<v>` gives only what was cleared since |
 
 Feedback, all without a token: `POST /v1/feedback` (a message), `/v1/mood`, `/v1/levelvote`, `/v1/poll` and `/v1/habits`
@@ -46,6 +47,10 @@ Feedback, all without a token: `POST /v1/feedback` (a message), `/v1/mood`, `/v1
 Endless runs: `POST /v1/endless` (`{"daily":true}` for the day's shared seed) returns an id and seed; each cube is then a
 ranked run with `"mode":"endless"`, and the server counts a cube only once it verifies. `POST /v1/me/profile` turns the
 caller's public page on or off.
+
+Speedruns (`speedrun.go`): a ranked run with `"mode":"speedrun"`, `"day"` and `"difficulty":"Zen"`. It is finished with
+`{"cubes":[[[arrow,ms],…],…]}`, the taps of all three cubes on one running clock without the seconds for bumps. The server
+works out the time, so the phone never sends one.
 
 The World Cube is one shared 24×24 cube: `POST /v1/world/tap` (`{"id":…,"arrow":…}`) checks the tap against the
 shared board and clears it (and anything a bomb takes) for everyone. Freeing the pink arrow wins the cube and starts the next.

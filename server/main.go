@@ -307,6 +307,16 @@ func (a *App) startRun(w http.ResponseWriter, r *http.Request) {
 		}
 		run.Spec, run.Week = weekSpec(b.Week), b.Week
 		run.Label = "Week of " + time.Unix(int64(b.Week*7-3)*86400, 0).UTC().Format("2 Jan")
+	case "speedrun":
+		if today := int(a.now().Unix() / 86400); b.Day < today-1 || b.Day > today+1 {
+			fail(w, http.StatusBadRequest, "that day's speedrun is closed")
+			return
+		}
+		if b.Difficulty != "Zen" || b.Goal == "all" {
+			fail(w, http.StatusBadRequest, "a speedrun has its own rules")
+			return
+		}
+		run.Day, run.Label = b.Day, "Speedrun "+time.Unix(int64(b.Day)*86400, 0).UTC().Format("2 Jan")
 	case "free":
 		if b.N < 2 || b.N > 18 || b.MaxLen < 2 || b.MaxLen > 24 { // 18 = replayed campaign levels
 			fail(w, http.StatusBadRequest, "bad cube size")
@@ -418,7 +428,10 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusTooManyRequests, "slow down")
 		return
 	}
-	var b struct{ Moves [][2]int64 }
+	var b struct {
+		Moves [][2]int64
+		Cubes [][][2]int64 // a speedrun's taps, cube by cube, instead of Moves (speedrun.go)
+	}
 	if !decode(w, r, 96<<10, &b) {
 		return
 	}
@@ -432,6 +445,10 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	a.mu.Unlock()
 	if run == nil {
 		fail(w, http.StatusNotFound, "run not found or already submitted")
+		return
+	}
+	if run.Mode == "speedrun" {
+		a.finishSpeedrun(w, dev, d, run, b.Cubes)
 		return
 	}
 	serverMs := a.now().Sub(run.Started).Milliseconds()
@@ -475,13 +492,7 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
-		log.Printf("reject %s run %s: %v", dev[:8], run.ID[:8], err)
-		a.store.mu.Lock()
-		ds, _ := a.store.statsFor(a.now())
-		ds.Rejected++
-		a.store.statsChanged = true
-		a.store.mu.Unlock()
-		fail(w, http.StatusUnprocessableEntity, "run did not verify: "+err.Error())
+		a.rejectRun(w, dev, run, err)
 		return
 	}
 	limit := diff.timeLimitSec(len(p.paths))
@@ -522,6 +533,17 @@ func (a *App) finishRun(w http.ResponseWriter, r *http.Request) {
 	a.store.mu.Unlock()
 	a.store.markDirty()
 	send(w, http.StatusOK, map[string]any{"status": "accepted", "score": sc, "xp": xp, "rank": rank, "totalXp": total, "level": playerLevel(total)})
+}
+
+// rejectRun answers a run whose taps can't have happened.
+func (a *App) rejectRun(w http.ResponseWriter, dev string, run *Run, err error) {
+	log.Printf("reject %s run %s: %v", dev[:8], run.ID[:8], err)
+	a.store.mu.Lock()
+	ds, _ := a.store.statsFor(a.now())
+	ds.Rejected++
+	a.store.statsChanged = true
+	a.store.mu.Unlock()
+	fail(w, http.StatusUnprocessableEntity, "run did not verify: "+err.Error())
 }
 
 // ---------- admin ----------
@@ -587,7 +609,11 @@ func (a *App) adminDecide(w http.ResponseWriter, r *http.Request) {
 				}
 				d.credit(h.Score)
 				a.store.afterRun(h.Score.Device, d, h.Score, before, a.now())
-				a.store.addScore(h.Score)
+				if h.Speed != nil {
+					a.store.addSpeed(*h.Speed) // a speedrun has a board of its own
+				} else {
+					a.store.addScore(h.Score)
+				}
 			}
 		}
 		if h.Endless != "" {
@@ -861,6 +887,7 @@ func (a *App) routes() http.Handler {
 		w.Header().Set("Cache-Control", "public, max-age=10")
 		send(w, 200, map[string]any{"day": day, "players": a.store.endlessBoard(day)})
 	})
+	m.HandleFunc("GET /v1/speedrun/{day}", a.speedDay)
 	m.HandleFunc("POST /v1/register", a.register)
 	m.HandleFunc("POST /v1/runs", a.startRun)
 	m.HandleFunc("POST /v1/runs/{id}/finish", a.finishRun)
@@ -909,6 +936,9 @@ func (a *App) janitor() {
 		}
 		a.mu.Unlock()
 		a.store.pruneEndless(a.now().Unix())
+		if a.store.pruneSpeed(a.now()) {
+			a.store.markDirty()
+		}
 		a.cleanAccounts()
 		if a.store.pruneFeedback(a.now()) {
 			a.store.markDirty()

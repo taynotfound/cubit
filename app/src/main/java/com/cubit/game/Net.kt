@@ -30,6 +30,9 @@ data class FriendRequest(val code: String, val name: String, val level: Int)
 /** What adding a friend on the board did: [name] is theirs, [mutual] when they had added you already. [error] is set
  *  (and nothing was added) when the board said no, such as for a code nobody has. */
 class FriendAdd(val name: String, val mutual: Boolean, val error: String? = null)
+/** One row of a day's speedrun board: a player and their best time, bumps included. */
+data class SpeedEntry(val name: String, val level: Int, val ms: Long, val bumps: Int, val code: String = "")
+
 /** A ranked endless run's next cube: the server's run id, the lives carried in and the seconds bought. */
 /** One cube of a ranked endless run. [k] says which (from 0): the server may be a cube behind when a result never
  *  reached it, and without [k] it checked every later cube against the wrong one. */
@@ -105,6 +108,32 @@ object Net {
             }
             main.post { done(r) }
         }
+    }
+
+    /** Opens a ranked speedrun on [day]'s three cubes. Done gets the run id. */
+    fun startSpeedrun(p: Prefs, day: Int, done: (String?) -> Unit) {
+        val body = JSONObject().put("mode", "speedrun").put("day", day).put("difficulty", Difficulty.ZEN.label).put("name", p.name).put("app", BuildConfig.VERSION_CODE).toString()
+        runs.execute { val id = call { JSONObject(authed(p, "POST", "/v1/runs", body)).getString("run") }; main.post { done(id) } }
+    }
+
+    /** Sends a speedrun's taps, cube by cube. The server works out the time; no time is sent. */
+    fun finishSpeedrun(p: Prefs, run: String, cubes: List<List<LongArray>>, done: (RunResult?) -> Unit) {
+        val arr = JSONArray()
+        cubes.forEach { c -> arr.put(JSONArray().apply { c.forEach { put(JSONArray().put(it[0]).put(it[1])) } }) }
+        val body = JSONObject().put("cubes", arr).toString()
+        runs.execute {
+            val r = call { JSONObject(authed(p, "POST", "/v1/runs/$run/finish", body)).let { RunResult(it.optString("status"), it.optInt("score"), it.optInt("xp"), it.optInt("rank")) } }
+            main.post { done(r) }
+        }
+    }
+
+    /** One day's fastest speedruns. */
+    fun speedruns(day: Int, done: (List<SpeedEntry>?) -> Unit) = io.execute {
+        val r = call {
+            val a = JSONObject(request("GET", "/v1/speedrun/$day", null, null)).getJSONArray("players")
+            (0 until a.length()).map { a.getJSONObject(it) }.map { SpeedEntry(it.optString("name"), it.optInt("level"), it.optLong("ms"), it.optInt("bumps"), it.optString("code")) }
+        }
+        main.post { done(r) }
     }
 
     /** Opens a ranked endless run (the day's shared one if [daily]). Done gets its id and seed. */

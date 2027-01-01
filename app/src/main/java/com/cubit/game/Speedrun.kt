@@ -3,7 +3,8 @@ package com.cubit.game
 /**
  * A speedrun: three 10×10 cubes in a row on one clock. The rules are the same whatever mode is set: free the pink
  * arrow, no lives, no hints, and a bump costs [BUMP_MS] instead. Today's three are the same for everyone; a run of
- * your own gets random ones.
+ * your own gets random ones. With global rankings on, today's times go to the day's board: the server builds the same cubes,
+ * replays the taps and works out the time itself (server/speedrun.go; change both together).
  */
 class Speedrun(/** Today's run: days since 1970 (UTC). Null for random cubes. */ val day: Int?, seed: Long) {
     val specs = List(CUBES) { spec(seed, it) }
@@ -12,6 +13,10 @@ class Speedrun(/** Today's run: days since 1970 (UTC). Null for random cubes. */
     /** Ended by leaving the app: nothing of it starts or counts any more. */
     var over = false
     var bumps = 0
+    /** The server's id for the run, once it knows of it (today's run, with global rankings on). */
+    var id: String? = null
+    /** Each finished cube's taps, as [arrow, ms]: the clock runs on from cube to cube, without the seconds for bumps. */
+    val taps = ArrayList<List<LongArray>>()
     /** XP from the day's goals its cubes completed, and those goals. */
     val goals = ArrayList<Goal>()
     var xp = 0

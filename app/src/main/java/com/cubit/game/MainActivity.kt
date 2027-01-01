@@ -86,7 +86,7 @@ class MainActivity : Activity(), GameView.Listener {
     private var adventRun: Pair<Int, Int>? = null
     /** The monthly series cube being played: the month's id (202701) and the cube, 1–10 (Series.kt). */
     private var seriesRun: Pair<Int, Int>? = null
-    /** The speedrun being played (Speedrun.kt): one clock over its three cubes, never saved and never ranked. */
+    /** The speedrun being played (Speedrun.kt): one clock over its three cubes, never saved. Today's has a board. */
     private var speed: Speedrun? = null
     /** The lesson being played (Lessons.kt). A lesson runs like the tutorial, so [tutorial] is on as well. */
     private var lesson: Lesson? = null
@@ -3786,6 +3786,24 @@ class MainActivity : Activity(), GameView.Listener {
         c.add(label(tr("Today's three · the same for everyone")), Gap.SECTION)
         c.add(primary(if (today > 0) tr("Today's three again") else tr("Run today's three"), Glyph.FREEZE) { startSpeedrun(daily = true) }, Gap.ITEM)
         if (today > 0) c.add(body(tr("Your best today: {0}.", Speedrun.time(today)), th.muted), 8)
+        c.add(label(tr("Today's fastest")), Gap.BLOCK)
+        val list = column(); c.add(list, 4)
+        fun say(text: String) { list.removeAllViews(); list.add(body(text, th.muted), 8) }
+        if (!prefs.postOnline) say(tr("With global rankings on (You → Rankings and privacy), today's board shows up here."))
+        else {
+            say(tr("Loading today's board…"))
+            Net.speedruns(day) { rows ->
+                if (list.parent == null) return@speedruns
+                if (rows == null) { say(tr("Can't reach the board ({0}).", Net.lastError)); return@speedruns }
+                if (rows.isEmpty()) { say(tr("Nobody has run today's three yet. Be first.")); return@speedruns }
+                list.removeAllViews()
+                rows.take(10).forEachIndexed { i, e ->
+                    val bumps = when (e.bumps) { 0 -> tr("Not a single bump"); 1 -> tr("{0} bump · +{1} s", 1, Speedrun.BUMP_MS / 1000); else -> tr("{0} bumps · +{1} s", e.bumps, e.bumps * Speedrun.BUMP_MS / 1000) }
+                    boardRow(list, i + 1, e.name, tr("Player LV {0}", e.level) + " · " + bumps, Speedrun.time(e.ms), tr("Time"), me = e.name == prefs.name,
+                        profile = e.code.isNotEmpty(), onClick = e.code.takeIf { it.isNotEmpty() }?.let { code -> { profileSheet(code) } })
+                }
+            }
+        }
         c.add(label(tr("Three random cubes")), Gap.SECTION)
         c.add(secondary(tr("New speedrun"), glyph = Glyph.DICE) { startSpeedrun(daily = false) }, Gap.ITEM)
         if (own > 0) c.add(body(tr("Your best: {0}.", Speedrun.time(own)), th.muted), 8)
@@ -3804,7 +3822,9 @@ class MainActivity : Activity(), GameView.Listener {
     /** A cube of the speedrun is done: on to the next, or the result after the last. */
     private fun speedCube(run: Speedrun) {
         val g = game ?: return
-        run.finishCube(elapsedMillis())
+        // The clock as the winning tap had it: what the server goes by as well.
+        run.finishCube(moves.lastOrNull()?.let { it[1] + run.bumps * Speedrun.BUMP_MS } ?: elapsedMillis())
+        run.taps += ArrayList(moves)
         val cleared = g.total - g.remaining
         prefs.totalArrows = prefs.totalArrows + cleared; prefs.solved = prefs.solved + 1
         val goals = countGoals(true, cleared, mistakes == 0)
@@ -3826,11 +3846,21 @@ class MainActivity : Activity(), GameView.Listener {
             when (run.bumps) { 0 -> tr("Not a single bump"); 1 -> tr("{0} bump · +{1} s", 1, Speedrun.BUMP_MS / 1000); else -> tr("{0} bumps · +{1} s", run.bumps, run.bumps * Speedrun.BUMP_MS / 1000) },
             badge?.let { tr("Badge earned · {0}", it.title) },
             goalNote(run.goals),
+            if (run.day != null && prefs.postOnline && run.id == null) tr("Not on today's board · it couldn't be reached when the run began") else null,
         )
         val daily = run.day != null
-        showSheet(tr("Speedrun done"), listOf(tr("Total time") to time(run.totalMs)) + run.splits.mapIndexed { i, ms -> tr("Cube {0}", i + 1) to time(ms) }, notes,
+        val id = run.id?.takeIf { prefs.postOnline }
+        val rankFlap = flap(4, 26f, right = true)
+        showSheet(tr("Speedrun done"), listOf(tr("Total time") to time(run.totalMs)) + run.splits.mapIndexed { i, ms -> tr("Cube {0}", i + 1) to time(ms) } +
+                listOfNotNull((tr("Today's rank") to (rankFlap to "----")).takeIf { id != null }), notes,
             if (daily) tr("Today's three again") else tr("New speedrun"), below = label(tr("+{0} XP", run.xp), th.accent),
-            more = if (daily) listOf(SheetAction(tr("Three random cubes"), Glyph.DICE) { startSpeedrun(daily = false) }) else emptyList()) { startSpeedrun(daily) }
+            more = listOfNotNull(
+                SheetAction(tr("Today's fastest"), Glyph.RANKS) { leaveGame(); speedrunPage() }.takeIf { id != null },
+                SheetAction(tr("Three random cubes"), Glyph.DICE) { startSpeedrun(daily = false) }.takeIf { daily })) { startSpeedrun(daily) }
+        if (id != null) Net.finishSpeedrun(prefs, id, run.taps) { res ->
+            // After the sheet's own clatter, as the last row to settle.
+            handler.postDelayed({ rankFlap.text = if (res?.status == "review") tr("HELD") else if (res != null && res.rank > 0) "#%d".format(res.rank.coerceAtMost(999)) else "----" }, 1400)
+        }
     }
 
     /** Leaving the app ends a speedrun: with the clock stopped, its cube could be studied for as long as you like. */
@@ -4092,6 +4122,7 @@ class MainActivity : Activity(), GameView.Listener {
         if (prefs.postOnline && !tutorial && run == null && resume == null && s.form.isEmpty() && (endless < 0 || eid != null))
             Net.startRun(prefs, s, if (freeRoam || weekNo != null) null else prefs.level, dailyDay, diff.label, roundFull, weekNo,
                 eid?.let { EndlessCube(it, if (diff.lives > 0) livesLeft else 0, bonus, endless) }) { id -> if (serial == roundSerial) { runId = id; if (worthSaving()) saveRun() } }
+        if (run?.day != null && run.cube == 0 && prefs.postOnline) Net.startSpeedrun(prefs, run.day) { run.id = it }
         timeLimit = diff.timeLimitSec(puzzle.paths.size) + (if (diff.secPerArrow > 0) bonus else 0)
         par = if (roundFull) puzzle.paths.size else mustClear(puzzle) + 1
         parBombs = puzzle.bombs.any { it }
@@ -4263,7 +4294,7 @@ class MainActivity : Activity(), GameView.Listener {
         }.start()
     }
 
-    override fun onTap(arrow: Int) { if (running) { game?.let { poses[moves.size] = it.pose() }; moves.add(longArrayOf(arrow.toLong(), elapsedMillis())) } }
+    override fun onTap(arrow: Int) { if (running) { game?.let { poses[moves.size] = it.pose() }; moves.add(longArrayOf(arrow.toLong(), elapsedMillis() - (speed?.bumps ?: 0) * Speedrun.BUMP_MS)) } }
 
     override fun onTwoFingerTap() { if (diff.lives == 0) undoTap() }
 
