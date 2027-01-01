@@ -1289,3 +1289,14 @@ Today's fastest	今日の最速
 Nobody has run today's three yet. Be first.	今日の3つはまだ誰もプレイしていません。一番乗りしよう。
 Today's rank	今日の順位
 Not on today's board · it couldn't be reached when the run began	今日のランキングには未登録 · 開始時に接続できませんでした
+{0}'s speedrun	{0}のスピードラン
+{0} ran these three cubes in {1}. Same cubes, one clock. Every bump adds {2} seconds, and leaving Cubit ends the run.	{0}はこの3つのキューブを{1}でクリアしました。同じキューブ、ひとつの時計。衝突するたびに{2}秒加算され、Cubitを離れると終了します。
+Race {0}	{0}と競争
+That speedrun link is broken	このスピードランリンクは壊れています
+Share a finished run and a friend gets the same three cubes, with your times to beat.	完走した記録を共有すると、フレンドが同じ3つのキューブであなたのタイムに挑戦できます。
+You beat {0} · {1} s faster	{0}に勝利 · {1}秒速い
+{0} stays ahead · by {1} s	{0}がリード · {1}秒差
+A tie with {0} · to the tenth	{0}と同タイム · 0.1秒まで同じ
+I ran three Cubit cubes in {0}. Same cubes, one clock: can you beat me?	Cubitのキューブ3つを{0}でクリアしました。同じキューブ、ひとつの時計。私に勝てる？
+Rate Cubit on Google Play	Google PlayでCubitを評価
+A rating on Google Play helps other people find Cubit.	Google Playでの評価は、ほかの人がCubitを見つける助けになります。

@@ -321,7 +321,7 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
-    /** cubit://daily/<day>, week/<week>, challenge/<run>, pack/<pack>, friend/<code>, name/<name> and world, from shared links and the streak reminder. */
+    /** cubit://daily/<day>, week/<week>, challenge/<run>, speedrun/<run>, pack/<pack>, friend/<code>, name/<name> and world, from shared links and the streak reminder. */
     private fun handleLink(i: android.content.Intent?) {
         val u = i?.data ?: return
         if (u.scheme != "cubit" || gameLayer != null || !prefs.onboarded) return
@@ -335,6 +335,14 @@ class MainActivity : Activity(), GameView.Listener {
             // The home-screen shortcut: the level that was left half done, or else the next one.
             "play" -> prefs.savedRun?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }?.let { resumeRun(it) } ?: startCampaign()
             "challenge" -> Links.parseChallenge(arg)?.let { startChallenge(it) } ?: toast(tr("That challenge link is broken"))
+            // The clock starts with the first cube, so say what's coming before it does.
+            "speedrun" -> Links.parseSpeedrun(arg)?.let { r ->
+                val c = openSheet()
+                c.add(display(tr("{0}'s speedrun", r.name), 30f))
+                c.add(body(tr("{0} ran these three cubes in {1}. Same cubes, one clock. Every bump adds {2} seconds, and leaving Cubit ends the run.", r.name, Speedrun.time(r.splits.sum()), Speedrun.BUMP_MS / 1000), th.muted), 8)
+                c.add(primary(tr("Race {0}", r.name), Glyph.FREEZE) { closeSheet(); startSpeedrun(rival = r) }, 20)
+                c.add(secondary(tr("Not now")) { closeSheet() }, 10)
+            } ?: toast(tr("That speedrun link is broken"))
             "pack" -> {
                 val pk = Links.parsePack(arg) ?: run { toast(tr("That pack link is broken")); return }
                 when {
@@ -2953,7 +2961,8 @@ class MainActivity : Activity(), GameView.Listener {
         boardLine(links, null, tr("Changelog")) { openUrl("https://github.com/taynotfound/cubit/blob/main/CHANGELOG.md") }
         boardLine(links, null, tr("Privacy policy")) { openUrl("https://taynotfound.github.io/cubit/privacy.html") }
         // A store listing doesn't point at another store, so the Play build leaves F-Droid out.
-        if (BuildConfig.FLAVOR != "play") boardLine(links, null, tr("Cubit on F-Droid")) { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }
+        if (BuildConfig.FLAVOR == "play") boardLine(links, null, tr("Rate Cubit on Google Play")) { ratePage() }
+        else boardLine(links, null, tr("Cubit on F-Droid")) { openUrl("https://f-droid.org/en/packages/de.taymaerz.cubit/") }
         // The clone build says what it is, so two Cubits on one phone can be told apart from the inside too.
         if (BuildConfig.FLAVOR == "clone") about.add(detail(tr("This is the clone build ({0}). It keeps its own progress next to another Cubit on this phone; Backup and reset moves progress between the two.", BuildConfig.APPLICATION_ID), 6), Gap.ITEM)
         // Google Play doesn't allow links to outside payments (tips included), so the Play build leaves this out.
@@ -3095,12 +3104,14 @@ class MainActivity : Activity(), GameView.Listener {
         }
     }
 
+    private fun ratePage() = openUrl("https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}")
+
     /** The one thing this result sheet asks, if anything (see [Asks]), as a small plate under the notes. [proud]: the
      *  headline when the win was something special. */
     private fun askBox(won: Boolean, level: Int?, proud: String? = null): View? {
         if (tutorial || lesson != null) return null
         val today = utcDay()
-        val ask = Asks.pick(prefs.askState, AskRound(won, prefs.solved, proud != null, level, prefs.postOnline, BuildConfig.DONATE), today, Random.nextFloat()) ?: return null
+        val ask = Asks.pick(prefs.askState, AskRound(won, prefs.solved, proud != null, level, prefs.postOnline, BuildConfig.DONATE, rate = BuildConfig.FLAVOR == "play"), today, Random.nextFloat()) ?: return null
         prefs.asked(ask, today, level)
         val box = column().apply { background = rect(th.bg, stroke = th.hairline); setPadding(dp(14), dp(12), dp(14), dp(14)) }
         fun choices(vararg names: String, pick: (Int) -> Unit) = plates().also { r -> names.forEachIndexed { i, n -> r.addView(plate(n, false) { pick(i + 1) }) } }
@@ -3111,6 +3122,12 @@ class MainActivity : Activity(), GameView.Listener {
                 costLine(prefs.news?.let { runCatching { org.json.JSONObject(it) }.getOrNull() })?.let { box.add(detail(it, 3), 6) }
                 box.add(secondary("Ko-fi", glyph = Glyph.FLAME) { openUrl(KOFI) }, Gap.ITEM)
                 val stop = column(); box.add(stop, 8); koFiStops(stop)
+            }
+            Ask.RATE -> {
+                box.add(label(proud ?: tr("{0} wins!", prefs.solved), th.accent))
+                box.add(tv(tr("A rating on Google Play helps other people find Cubit."), 15f, Fonts.body).apply { setLineSpacing(0f, 1.3f) }, 6)
+                box.add(secondary(tr("Rate Cubit on Google Play"), glyph = Glyph.BADGE) { prefs.koFiOff = true; ratePage() }, Gap.ITEM)
+                box.add(secondary(tr("Don't ask again")) { prefs.koFiOff = true; box.visibility = View.GONE }, 8)
             }
             Ask.MOOD -> {
                 box.add(label(tr("How's Cubit so far?"), th.accent))
@@ -3781,6 +3798,7 @@ class MainActivity : Activity(), GameView.Listener {
     /** Speedrun: today's three cubes, the same for everyone, or three random ones. */
     private fun speedrunPage() = openPage(tr("Speedrun")) { c ->
         c.add(body(tr("Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.", Speedrun.SIZE, Speedrun.BUMP_MS / 1000), th.muted), 6)
+        c.add(body(tr("Share a finished run and a friend gets the same three cubes, with your times to beat."), th.muted), 8)
         val day = utcDay()
         val today = prefs.speedBestFor(day); val own = prefs.speedBestFor(null)
         c.add(label(tr("Today's three · the same for everyone")), Gap.SECTION)
@@ -3809,10 +3827,11 @@ class MainActivity : Activity(), GameView.Listener {
         if (own > 0) c.add(body(tr("Your best: {0}.", Speedrun.time(own)), th.muted), 8)
     }
 
-    private fun startSpeedrun(daily: Boolean) {
+    /** [rival]: race a friend's shared run on its cubes. If those are today's three, it counts as today's run too. */
+    private fun startSpeedrun(daily: Boolean = false, rival: SpeedrunLink? = null) {
         plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null
-        val day = if (daily) utcDay() else null
-        val run = Speedrun(day, day?.let { Speedrun.dailySeed(it) } ?: Random.nextLong())
+        val day = if (rival != null) rival.day?.takeIf { it == utcDay() } else if (daily) utcDay() else null
+        val run = Speedrun(day, rival?.seed ?: day?.let { Speedrun.dailySeed(it) } ?: Random.nextLong(), rival)
         speed = run
         startRound(run.specs[0], "Speedrun")
         // The other two are built while the first is played, so one cube follows the other without a wait.
@@ -3836,13 +3855,19 @@ class MainActivity : Activity(), GameView.Listener {
         if (!run.done) { closeSheet(); startRound(run.specs[run.cube], "Speedrun"); return }
 
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // A friend's cubes can be raced again and again, so their times stay out of the best for random ones.
+        val counts = run.rival == null || run.day != null
         val old = prefs.speedBestFor(run.day)
-        val best = prefs.addSpeedrun(run.day, run.totalMs)
+        val best = counts && prefs.addSpeedrun(run.day, run.totalMs)
         val badge = Achievement.SPEEDRUN.takeIf { it.name !in prefs.achievements }
         if (badge != null) { prefs.achievements = prefs.achievements + badge.name; handler.postDelayed({ Sfx.hint(); Haptics.double() }, 1400) }
         fun time(ms: Long) = flap(7, 26f, right = true) to Speedrun.time(ms)
         val notes = listOfNotNull(
-            if (old == 0L) tr("Your first time · now beat it") else if (best) tr("New best · {0} s faster", Speedrun.gap(old - run.totalMs)) else tr("{0} s off your best · {1}", Speedrun.gap(run.totalMs - old), Speedrun.time(old)),
+            run.behind(Speedrun.CUBES - 1, run.totalMs)?.let { d ->
+                val who = run.rival!!.name
+                if (d < 0) tr("You beat {0} · {1} s faster", who, Speedrun.gap(-d)) else if (d > 0) tr("{0} stays ahead · by {1} s", who, Speedrun.gap(d)) else tr("A tie with {0} · to the tenth", who)
+            },
+            if (!counts) null else if (old == 0L) tr("Your first time · now beat it") else if (best) tr("New best · {0} s faster", Speedrun.gap(old - run.totalMs)) else tr("{0} s off your best · {1}", Speedrun.gap(run.totalMs - old), Speedrun.time(old)),
             when (run.bumps) { 0 -> tr("Not a single bump"); 1 -> tr("{0} bump · +{1} s", 1, Speedrun.BUMP_MS / 1000); else -> tr("{0} bumps · +{1} s", run.bumps, run.bumps * Speedrun.BUMP_MS / 1000) },
             badge?.let { tr("Badge earned · {0}", it.title) },
             goalNote(run.goals),
@@ -3852,16 +3877,21 @@ class MainActivity : Activity(), GameView.Listener {
         val id = run.id?.takeIf { prefs.postOnline }
         val rankFlap = flap(4, 26f, right = true)
         showSheet(tr("Speedrun done"), listOf(tr("Total time") to time(run.totalMs)) + run.splits.mapIndexed { i, ms -> tr("Cube {0}", i + 1) to time(ms) } +
-                listOfNotNull((tr("Today's rank") to (rankFlap to "----")).takeIf { id != null }), notes,
-            if (daily) tr("Today's three again") else tr("New speedrun"), below = label(tr("+{0} XP", run.xp), th.accent),
+                listOfNotNull(run.rival?.let { it.name to time(it.splits.sum()) }, (tr("Today's rank") to (rankFlap to "----")).takeIf { id != null }), notes,
+            if (run.rival != null) tr("Try again") else if (daily) tr("Today's three again") else tr("New speedrun"), onShare = { shareSpeedrun(run) }, below = label(tr("+{0} XP", run.xp), th.accent),
             more = listOfNotNull(
                 SheetAction(tr("Today's fastest"), Glyph.RANKS) { leaveGame(); speedrunPage() }.takeIf { id != null },
-                SheetAction(tr("Three random cubes"), Glyph.DICE) { startSpeedrun(daily = false) }.takeIf { daily })) { startSpeedrun(daily) }
+                SheetAction(tr("Three random cubes"), Glyph.DICE) { startSpeedrun(daily = false) }.takeIf { daily })) { startSpeedrun(daily, run.rival) }
         if (id != null) Net.finishSpeedrun(prefs, id, run.taps) { res ->
             // After the sheet's own clatter, as the last row to settle.
             handler.postDelayed({ rankFlap.text = if (res?.status == "review") tr("HELD") else if (res != null && res.rank > 0) "#%d".format(res.rank.coerceAtMost(999)) else "----" }, 1400)
         }
     }
+
+    /** The three cubes and the times on them, as a link a friend can race. */
+    private fun shareSpeedrun(run: Speedrun) = shareText(withFriendCode(
+        tr("I ran three Cubit cubes in {0}. Same cubes, one clock: can you beat me?", Speedrun.time(run.totalMs)) +
+            "\n${Links.WEB}?s=" + Links.speedrunPayload(SpeedrunLink(run.day, run.seed, run.splits, prefs.name)), prefs.friendCode?.let { fmtCode(it) }), tr("Share your run"))
 
     /** Leaving the app ends a speedrun: with the clock stopped, its cube could be studied for as long as you like. */
     private fun stopSpeedrun() {
@@ -3872,7 +3902,7 @@ class MainActivity : Activity(), GameView.Listener {
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         closeSheet()
         showSheet(tr("Speedrun over"), emptyList(), listOf(tr("Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.")),
-            if (run.day != null) tr("Today's three again") else tr("New speedrun")) { startSpeedrun(run.day != null) }
+            if (run.rival != null) tr("Try again") else if (run.day != null) tr("Today's three again") else tr("New speedrun")) { startSpeedrun(run.day != null, run.rival) }
     }
 
     private fun startLevelAgain(level: Int) { plainRound(); freeRoam = true; dailyDay = null; weekNo = null; packRun = null; tutorial = false; challenge = null; replayLevel = level; startRound(specForLevel(level), "Level $level") }
@@ -4043,7 +4073,9 @@ class MainActivity : Activity(), GameView.Listener {
 
         val lampsRow = row().apply { setPadding(dp(16), dp(12), dp(16), 0) }
         val lamps = if (diff.lives > 0) LampsView(this, PINK, th.hairline).apply { total = diff.lives; on = diff.lives; contentDescription = tr("Lives") } else null
-        if (lamps != null) lampsRow.add(lamps, 0, WRAP_CONTENT) else lampsRow.add(label(if (run != null) tr("Cube {0} of {1} · a bump costs {2} s", run.cube + 1, Speedrun.CUBES, Speedrun.BUMP_MS / 1000) else tr("Zen · no lives")), 0, WRAP_CONTENT)
+        if (lamps != null) lampsRow.add(lamps, 0, WRAP_CONTENT) else lampsRow.add(label(if (run?.rival != null) tr("Cube {0}", "${run.cube + 1}/${Speedrun.CUBES}") else if (run != null) tr("Cube {0} of {1} · a bump costs {2} s", run.cube + 1, Speedrun.CUBES, Speedrun.BUMP_MS / 1000) else tr("Zen · no lives")), 0, WRAP_CONTENT)
+        // The friend's clock at the end of this cube: the time to beat.
+        run?.rivalMs(run.cube)?.let { lampsRow.space(0, 1f); lampsRow.add(label("${run.rival!!.name} · ${Speedrun.time(it)}", th.accent), 0, WRAP_CONTENT) }
         ui.add(lampsRow)
         usedPowerups.clear(); shield = false; hinted = false
 
@@ -4284,7 +4316,7 @@ class MainActivity : Activity(), GameView.Listener {
     private fun floatUp(text: String, sp: Float, color: Int, spoken: String) {
         val layer = gameLayer ?: return
         val t = display(text, sp, color).apply {
-            gravity = Gravity.CENTER; contentDescription = spoken; setShadowLayer(dp(6).toFloat(), 0f, dp(2).toFloat(), withAlpha(Color.BLACK, 140))
+            tag = "float"; gravity = Gravity.CENTER; contentDescription = spoken; setShadowLayer(dp(6).toFloat(), 0f, dp(2).toFloat(), withAlpha(Color.BLACK, 140))
         }
         layer.addView(t, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = (layer.height * 0.22f).toInt() })
         if (!motionEnabled()) { handler.postDelayed({ layer.removeView(t) }, 700); return }
@@ -4340,7 +4372,12 @@ class MainActivity : Activity(), GameView.Listener {
         winPending = true
         // Between a speedrun's cubes there's only time to read the clock, which waits.
         val next = speed?.let { it.cube < Speedrun.CUBES - 1 } == true
-        if (next) Speedrun.time(elapsedMillis()).let { floatUp(it, 44f, th.accent, it) }
+        if (next) speed!!.let { s ->
+            val ms = elapsedMillis(); val d = s.behind(s.cube, ms)
+            val t = Speedrun.time(ms) + (d?.let { (if (it < 0) "  −" else "  +") + Speedrun.gap(kotlin.math.abs(it)) } ?: "")
+            gameLayer?.let { l -> generateSequence { l.findViewWithTag<View>("float") }.forEach { l.removeView(it) } } // the combo would lie over it
+            floatUp(t, 44f, if (d != null && d > 0) Color.rgb(255, 107, 94) else th.accent, t)
+        }
         handler.postDelayed({ if (serial == roundSerial && winPending) { winPending = false; win() } }, if (next) 1000 else 1700) // let the pink arrow fly and the cube turn before the sheet
     }
 

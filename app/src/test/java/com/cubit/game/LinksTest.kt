@@ -27,6 +27,21 @@ class LinksTest {
         moves.zip(back.moves).forEach { (a, b) -> assertArrayEquals(a, b) }
     }
 
+    @Test fun speedrunRoundTrips() {
+        for (day in listOf(null, 20820)) {
+            val seed = day?.let { Speedrun.dailySeed(it) } ?: -987654321012L
+            val p = Links.speedrunPayload(SpeedrunLink(day, seed, listOf(40_000, 25_500, 36_890), "Tay_M é"))
+            assert(p.all { it.isLetterOrDigit() || it in "-._~%" }) { "not URL-safe: $p" }
+            val back = Links.parseSpeedrun(decoded(p))!!
+            assertEquals(day, back.day); assertEquals(seed, back.seed)
+            assertEquals(listOf(40_000L, 25_500L, 36_890L), back.splits); assertEquals("Tay_M é", back.name)
+        }
+    }
+
+    @Test fun badSpeedrunsAreRejected() {
+        for (p in listOf("", "2__a_1~1~1_X", "1__a_1~1_X", "1__a_1~1~0_X", "1__a_1~1~-5_X", "1___1~1~1_X", "1_x__1~1~1_X", "1__a_1~1~zzzzzz_X")) assertNull(p, Links.parseSpeedrun(p))
+    }
+
     @Test fun badChallengesAreRejected() {
         assertNull(Links.parseChallenge(""))
         assertNull(Links.parseChallenge("1_99_10_a_0_1_1.a_X")) // cube too big

@@ -7,15 +7,15 @@ import org.junit.Test
 
 class AsksTest {
     private val day = 20_818
-    private fun ask(s: AskState = AskState(), won: Boolean = true, solved: Int = 57, moment: Boolean = false, level: Int? = null, online: Boolean = true, donate: Boolean = true, roll: Float = 0f) =
-        Asks.pick(s, AskRound(won, solved, moment, level, online, donate), day, roll)
+    private fun ask(s: AskState = AskState(), won: Boolean = true, solved: Int = 57, moment: Boolean = false, level: Int? = null, online: Boolean = true, donate: Boolean = true, roll: Float = 0f, rate: Boolean = false) =
+        Asks.pick(s, AskRound(won, solved, moment, level, online, donate, rate), day, roll)
     private val asked = AskState(koFiFirst = true, moodDay = day - 30)
 
     @Test fun aCoffeeAtProudMoments() {
         assertNull(ask(asked))
         assertEquals(Ask.KOFI, ask(asked, moment = true))
         assertEquals(Ask.KOFI, ask(asked, solved = 200))
-        assertNull(ask(asked, moment = true, donate = false)) // the Play build
+        assertNull(ask(asked, moment = true, donate = false))
         assertNull(ask(asked, moment = true, won = false))
         assertNull(ask(AskState(koFiOff = true, moodDay = day - 30), moment = true))
         assertNull(ask(AskState(koFiDay = day - 59, koFiFirst = true, moodDay = day - 90), moment = true))
@@ -27,6 +27,16 @@ class AsksTest {
         assertNull(ask(AskState(moodDay = day - 6), solved = 20))
         assertEquals(Ask.KOFI, ask(AskState(moodDay = day - 7), solved = 23))
         assertEquals(Ask.KOFI, ask(solved = 20, online = false))
+    }
+
+    /** The Play build asks for a rating where the others ask for a coffee, and as seldom. */
+    @Test fun thePlayBuildAsksForARating() {
+        fun play(s: AskState, won: Boolean = true, solved: Int = 57, moment: Boolean = false) = ask(s, won = won, solved = solved, moment = moment, donate = false, rate = true)
+        assertEquals(Ask.RATE, play(asked, moment = true))
+        assertEquals(Ask.RATE, play(AskState(moodDay = day - 7), solved = 23))
+        assertNull(play(asked, won = false, moment = true))
+        assertNull(play(AskState(koFiOff = true, moodDay = day - 30), moment = true))
+        assertNull(play(AskState(koFiDay = day - 59, koFiFirst = true, moodDay = day - 90), moment = true))
     }
 
     @Test fun moneyAndFeedbackNeverInOneWeek() {

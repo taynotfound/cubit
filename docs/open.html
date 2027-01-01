@@ -53,12 +53,14 @@
     // Try the app straight away; if it isn't installed, the page simply stays.
     if (isAndroid) setTimeout(() => { location.href = link; }, 300);
   }
-  // ?c=<run>, ?pack=<pack>, ?f=<code>: passed through re-encoded; the app checks them. Codes are 8 hex digits.
+  // ?c=<run>, ?s=<speedrun>, ?pack=<pack>, ?f=<code>: passed through re-encoded; the app checks them. Codes are 8 hex digits.
   // ?look=<code>: a player's own look. Only a code of exactly the right shape gets through, since it is drawn here.
-  const c = q.get("c"), pack = q.get("pack"), f = q.get("f"), nm = (q.get("n") || "").trim().slice(0, 32);
-  const look = /^1[0-9A-Fa-f]{36}[0-2][0-3]$/.test(q.get("look") || "") && !c && !pack && !f ? q.get("look") : null;
+  const c = q.get("c"), s = q.get("s"), pack = q.get("pack"), f = q.get("f"), nm = (q.get("n") || "").trim().slice(0, 32);
+  const look = /^1[0-9A-Fa-f]{36}[0-2][0-3]$/.test(q.get("look") || "") && !c && !s && !pack && !f ? q.get("look") : null;
   if (c && c.length < 8000) {
     go("cubit://challenge/" + encodeURIComponent(c), "A challenge for you", "Someone shared their run. Play the same cube and race their ghost.");
+  } else if (s && s.length < 400) {
+    go("cubit://speedrun/" + encodeURIComponent(s), "A speedrun for you", "Someone shared their speedrun: three cubes, one clock. Race them on the same cubes. Needs Cubit 1.18 or newer.");
   } else if (pack && pack.length < 4000) {
     go("cubit://pack/" + encodeURIComponent(pack), "A puzzle pack for you", "Someone shared a set of Cubit cubes. Open it and the pack lands in Explore → Puzzle packs.");
   } else if (f && /^[0-9A-Fa-f]{8}$/.test(f)) {
@@ -99,11 +101,11 @@
     if (!isAndroid) { b.className = "btn primary"; b.textContent = "Play it now in your browser"; const o = document.getElementById("open"); o.className = "btn secondary"; o.parentNode.insertBefore(b, o); }
   }
   if (c && c.length < 8000) web("c=" + encodeURIComponent(c));
-  else if (!pack && !f && !look && nm) web("n=" + encodeURIComponent(nm));
+  else if (!s && !pack && !f && !look && nm) web("n=" + encodeURIComponent(nm));
   // ?daily=<day> or ?week=<week> → cubit://daily/<day> or cubit://week/<week>. Only whole numbers get through.
   const kind = q.has("week") ? "week" : "daily";
   const n = parseInt(q.get(kind), 10);
-  if (!c && !pack && !f && !look && !nm && !q.has("world") && Number.isInteger(n) && n > 0 && n < 1e6) {
+  if (!c && !s && !pack && !f && !look && !nm && !q.has("world") && Number.isInteger(n) && n > 0 && n < 1e6) {
     const link = `cubit://${kind}/${n}`;
     const first = kind === "week" ? (n * 7 - 3) : n;
     const date = new Date(first * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });

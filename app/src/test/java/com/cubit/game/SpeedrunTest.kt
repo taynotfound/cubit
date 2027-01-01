@@ -36,6 +36,14 @@ class SpeedrunTest {
         assertEquals(102_390L, r.totalMs)
     }
 
+    @Test fun aFriendsRunIsComparedCubeByCube() {
+        val r = Speedrun(null, 1, SpeedrunLink(null, 1, listOf(40_050, 20_000, 30_000), "Mia"))
+        assertEquals(60_050L, r.rivalMs(1))
+        assertEquals(-3_200L, r.behind(0, 36_899)) // 0:36.8 against 0:40.0
+        assertEquals(0L, r.behind(0, 40_001)); assertEquals(1_000L, r.behind(2, 91_099))
+        assertEquals(null, Speedrun(null, 1).behind(0, 5))
+    }
+
     @Test fun timesReadLikeAStopwatch() {
         assertEquals("1:42.3", Speedrun.time(102_390)); assertEquals("0:05.0", Speedrun.time(5_000)); assertEquals("12:00.9", Speedrun.time(720_999))
         assertEquals("3.2", Speedrun.gap(3_299))

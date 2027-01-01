@@ -1,13 +1,14 @@
 package com.cubit.game
 
-// When the result sheet may ask for something: a coffee, how Cubit is so far, or how hard a level felt. Kept apart
+// When the result sheet may ask for something: a coffee (in the Play build, a rating instead), how Cubit is so far, or how hard a level felt. Kept apart
 // from the screens so the tests can run it on a plain JVM.
 
-enum class Ask { KOFI, MOOD, LEVEL }
+enum class Ask { KOFI, RATE, MOOD, LEVEL }
 
 /** What has been asked so far. Days are UTC days; [NEVER] for never. */
 class AskState(
-    /** The last day a coffee was asked for, and whether the player said not to (or that they've chipped in). */
+    /** The last day a coffee was asked for, and whether the player said not to (or that they've chipped in). No build
+     *  asks for both, so a rating goes by the same three. */
     val koFiDay: Int = NEVER, val koFiOff: Boolean = false,
     /** The first ask, at [Asks.FIRST_KOFI] wins, has been. */
     val koFiFirst: Boolean = false,
@@ -17,7 +18,7 @@ class AskState(
 
 /** The round that just ended. [moment]: something to be proud of (a finished series, a full-size star). [level]: the
  *  campaign level it was, if any. [online]: global rankings are on; with them off nothing is asked that would be sent. */
-class AskRound(val won: Boolean, val solved: Int, val moment: Boolean, val level: Int?, val online: Boolean, val donate: Boolean)
+class AskRound(val won: Boolean, val solved: Int, val moment: Boolean, val level: Int?, val online: Boolean, val donate: Boolean, val rate: Boolean = false)
 
 object Asks {
     const val FIRST_KOFI = 20
@@ -33,11 +34,12 @@ object Asks {
     /** What to ask on this result sheet, or null: one thing at most, and never money after a loss. [roll] is 0 to 1. */
     fun pick(s: AskState, r: AskRound, today: Int, roll: Float): Ask? {
         val asked = maxOf(s.moodDay, s.levelDay)
-        val koFi = r.donate && r.won && !s.koFiOff && today - s.koFiDay >= KOFI_GAP && today - asked >= APART
-        if (koFi && (r.moment || r.solved % 100 == 0 && r.solved > 0)) return Ask.KOFI
+        val favour = if (r.rate) Ask.RATE else Ask.KOFI
+        val koFi = (r.donate || r.rate) && r.won && !s.koFiOff && today - s.koFiDay >= KOFI_GAP && today - asked >= APART
+        if (koFi && (r.moment || r.solved % 100 == 0 && r.solved > 0)) return favour
         val quiet = r.online && today - s.koFiDay >= APART && asked != today
         if (quiet && r.won && s.moodDay == AskState.NEVER && r.solved >= MOOD_AT) return Ask.MOOD
-        if (koFi && !s.koFiFirst && r.solved >= FIRST_KOFI) return Ask.KOFI
+        if (koFi && !s.koFiFirst && r.solved >= FIRST_KOFI) return favour
         if (quiet && r.level != null && r.level in LEVELS && "${r.level}" !in s.levelsAsked && roll < LEVEL_CHANCE) return Ask.LEVEL
         return null
     }

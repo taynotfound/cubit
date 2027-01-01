@@ -6,8 +6,8 @@ import java.net.URLEncoder
 class Challenge(val spec: LevelSpec, val full: Boolean, val mode: Difficulty, val name: String, val moves: List<LongArray>)
 
 /**
- * Shareable links, with no server needed: cubit://challenge/<payload>, cubit://pack/<payload> and cubit://friend/<code>,
- * or the same through open.html (?c=, ?pack=, ?f=, and ?look= for cubit://look/<code>, see Looks) for chat apps that
+ * Shareable links, with no server needed: cubit://challenge/<payload>, cubit://speedrun/<payload>, cubit://pack/<payload>
+ * and cubit://friend/<code>, or the same through open.html (?c=, ?s=, ?pack=, ?f=, and ?look= for cubit://look/<code>, see Looks) for chat apps that
  * don't linkify custom schemes.
  * Payloads are fields joined by "_", lists by "~", numbers in base 36, and the free-text name always last, so it may
  * hold anything. [parseChallenge] and [parsePack] take the payload already URL-decoded (as Uri.lastPathSegment gives it).
@@ -33,6 +33,19 @@ object Links {
         var t = 0L
         val moves = f[6].split("~").filter { it.isNotEmpty() }.take(2000).map { m -> val (a, d) = m.split("."); t += d.toLong(36).coerceAtLeast(0); longArrayOf(a.toLong(36), t) }
         Challenge(spec.copy(lap = mode == Difficulty.NIGHTMARE, hydra = mode == Difficulty.HYDRA), f[4] == "1", mode, f[7].take(16).ifBlank { tr("A friend") }, moves)
+    }.getOrNull()
+
+    /** version_day_seed_split~split~split_name. The day's run leaves the seed out and any other leaves the day out. */
+    fun speedrunPayload(r: SpeedrunLink) = listOf("1", r.day ?: "", if (r.day == null) r.seed.toString(36) else "",
+        r.splits.joinToString("~") { it.toString(36) }, enc(r.name)).joinToString("_")
+
+    fun parseSpeedrun(p: String): SpeedrunLink? = runCatching {
+        val f = p.split("_", limit = 5)
+        if (f.size != 5 || f[0] != "1") return null
+        val day = f[1].takeIf { it.isNotEmpty() }?.toInt()
+        val splits = f[3].split("~").map { it.toLong(36) }
+        if (splits.size != Speedrun.CUBES || splits.any { it !in 1..3_600_000L }) return null
+        SpeedrunLink(day, day?.let { Speedrun.dailySeed(it) } ?: f[2].toLong(36), splits, f[4].take(16).ifBlank { tr("A friend") })
     }.getOrNull()
 
     /** A level is n.maxLen.seed, plus ".0" when it has no special arrows though it's big enough for them (a daily cube

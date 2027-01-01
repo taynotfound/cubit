@@ -355,7 +355,7 @@ class Prefs(ctx: Context) {
         sp.getInt("levelAskDay", AskState.NEVER), sp.getStringSet("levelsAsked", emptySet())!!)
     fun asked(a: Ask, day: Int, level: Int?) = sp.edit().apply {
         when (a) {
-            Ask.KOFI -> putBoolean("kofi", true).putInt("kofiDay", day)
+            Ask.KOFI, Ask.RATE -> putBoolean("kofi", true).putInt("kofiDay", day)
             Ask.MOOD -> putInt("moodDay", day)
             Ask.LEVEL -> putInt("levelAskDay", day).putStringSet("levelsAsked", sp.getStringSet("levelsAsked", emptySet())!! + "$level")
         }
