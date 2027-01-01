@@ -23,7 +23,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release (defaults to the one in the latest commit message)"
+        description: "Version to release (defaults to the one in the latest commit message). One already released only goes to Google Play again."
         required: false
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     outputs:
-      release: ${{ steps.ver.outputs.release }}
+      play: ${{ steps.ver.outputs.play }}
       version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +60,9 @@ jobs:
           fi
           if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then
             echo "Tag v$v already exists; skipping."
+            if [ -n "$INPUT_VERSION" ]; then
+              echo "version=$v" >> "$GITHUB_OUTPUT"; echo "play=true" >> "$GITHUB_OUTPUT"
+            fi
             echo "release=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           app="$(sed -nE 's/^ *versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)"
@@ -69,6 +72,7 @@ jobs:
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "release=true" >> "$GITHUB_OUTPUT"
+          echo "play=true" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         if: steps.ver.outputs.release == 'true'
@@ -156,12 +160,14 @@ jobs:
   # Its own job, so a failed upload can be re-run alone ("Re-run failed jobs") after the GitHub release is out.
   play:
     needs: release
-    if: needs.release.outputs.release == 'true'
-    runs-on: ubuntu-latest
+    if: needs.release.outputs.play == 'true'
+    runs-on: ubuntu-24.04 # comes with fastlane; 26.04 doesn't
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
 
       - name: Upload to Google Play
         env:
