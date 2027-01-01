@@ -1,0 +1,4 @@
+- Speedrun (Explore): three 10×10 cubes in a row on one clock. Today's three are the same for everyone, or play three random ones
+- No lives and no hints in a speedrun: a bump adds five seconds
+- A new badge for your first finished speedrun
+- A safeguard for a crash at the start on an older phone

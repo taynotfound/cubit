@@ -13,6 +13,7 @@
 <li>Hidra: iki başlı oklar ancak iki çıkış da açıkken gider</li>
 <li>Dünya Küpü: bütün oyuncuların birlikte, canlı temizlediği dev bir küp</li>
 <li>Sonsuz: art arda küpler ve herkes için ortak günün turu</li>
+<li>Hız koşusu: tek saatle art arda üç küp, her gün herkese aynı üçlü</li>
 <li>Herkes için aynı olan günlük küp ve haftalık mücadele, her birinin kendi sıralaması ve geçmiş günlerin arşivi</li>
 <li>Clean modu: yalnızca senin renklerinde, içi görünen cam bir küp</li>
 <li>Bulmaca paketleri, isim küpleri ve serbest oyun: 2×2'den 18×18'e her küp</li>

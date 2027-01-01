@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.16.0 (2027-01-01)
+
+Another idea from a player.
+
+- **Speedrun, three cubes on one clock**: three 10×10 cubes in a row (Explore → Speedrun). Today's three are the same for everyone, or play three random ones. No lives and no hints: a bump adds five seconds instead. Leaving Cubit ends the run. Your best times stay on your phone; there's no board for them yet.
+- **A new badge** for finishing your first speedrun.
+- If the cube on the opening screen can't be built, which may be why Cubit didn't start on one older phone, the app now opens without it.
+
 ## 1.15.0 (2026-12-31)
 
 Two ideas from a player, and a few more that grew out of them.

@@ -13,6 +13,7 @@
 <li>Hydre : des flèches à deux pointes qui ne partent que si les deux sorties sont libres</li>
 <li>Le World Cube : un cube géant que tous les joueurs vident ensemble, en direct</li>
 <li>Des parties sans fin, cube après cube, avec une partie commune du jour</li>
+<li>Speedrun : trois cubes à la suite sur un seul chrono, les mêmes pour tous chaque jour</li>
 <li>Un cube du jour et un défi de la semaine, identiques pour tous, chacun avec son classement, et les archives des cubes passés</li>
 <li>Mode Clean : juste un cube de verre transparent à tes couleurs</li>
 <li>Packs de puzzles, cubes nommés et jeu libre : n'importe quel cube de 2×2 à 18×18</li>

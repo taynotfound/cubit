@@ -48,6 +48,7 @@ Levels start at 10×10 per side with about a hundred winding arrows and grow to 
 - **Hydra.** Striped arrows have two heads and only leave when both ways out are clear, then split in the middle. Hold one to see both ways.
 - **Full clear.** An optional goal: clear every arrow, and the pink one has to leave last.
 - **Endless campaign, a daily cube and a weekly challenge**, the same cube for everyone, each with its own board. Share a link and a friend gets the same cube.
+- **Speedrun.** Three 10×10 cubes in a row on one clock. The same three for everyone each day, or random ones.
 - **Play in the browser:** [today's cube](https://taynotfound.github.io/cubit/play.html) (and any shared daily, weekly, name or challenge cube) plays right in the browser, so friends without Android can still take you on. Results share as text, Wordle style.
 - **Puzzle packs:** forty picked cubes in four packs, from tiny 5×5 puzzles to 18×18 monsters. Plus free roam (any size from 2×2 to 18×18) and replays of any level.
 - **Par for every cube:** the fewest taps that can win. Hit it for a star.

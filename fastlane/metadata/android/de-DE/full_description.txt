@@ -13,6 +13,7 @@
 <li>Hydra: Pfeile mit zwei Spitzen, die erst gehen, wenn beide Wege frei sind</li>
 <li>Der World Cube: ein riesiger Würfel, den alle Spieler gemeinsam und live abräumen</li>
 <li>Endlos-Läufe, Würfel um Würfel, mit einem gemeinsamen Lauf des Tages</li>
+<li>Speedrun: drei Würfel hintereinander auf Zeit, täglich dieselben drei für alle</li>
 <li>Ein Tageswürfel und eine Wochen-Challenge, für alle gleich, mit eigener Bestenliste und einem Archiv vergangener Tageswürfel</li>
 <li>Clean-Modus: nur ein durchsichtiger Glaswürfel in deinen Farben</li>
 <li>Rätselpakete, Namenswürfel und freies Spiel: jeder Würfel von 2×2 bis 18×18</li>

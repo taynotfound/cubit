@@ -13,6 +13,7 @@
 <li>Hidra: setas de duas pontas que só saem quando as duas saídas estão livres</li>
 <li>O World Cube: um cubo gigante que todos os jogadores limpam juntos, ao vivo</li>
 <li>Partidas sem fim, cubo após cubo, com uma partida compartilhada do dia</li>
+<li>Speedrun: três cubos seguidos em um só relógio, todo dia os mesmos três para todos</li>
 <li>Um cubo diário e um desafio semanal, iguais para todos, cada um com seu ranking, e um arquivo dos cubos passados</li>
 <li>Modo Clean: só um cubo de vidro transparente nas suas cores</li>
 <li>Pacotes de quebra-cabeças, cubos de nome e jogo livre: qualquer cubo de 2×2 a 18×18</li>

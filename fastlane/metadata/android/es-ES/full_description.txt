@@ -13,6 +13,7 @@
 <li>Hidra: flechas de dos puntas que solo salen cuando ambas salidas están libres</li>
 <li>El World Cube: un cubo gigante que todos los jugadores despejan juntos, en directo</li>
 <li>Partidas sin fin, cubo tras cubo, con una partida compartida del día</li>
+<li>Speedrun: tres cubos seguidos contra el reloj, cada día los mismos tres para todos</li>
 <li>Un cubo diario y un reto semanal, iguales para todos, con su propia clasificación y un archivo de cubos pasados</li>
 <li>Modo Clean: solo un cubo de cristal transparente en tus colores</li>
 <li>Paquetes de puzles, cubos con nombre y juego libre: cualquier cubo de 2×2 a 18×18</li>

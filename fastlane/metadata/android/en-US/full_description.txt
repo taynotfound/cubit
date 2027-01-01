@@ -13,6 +13,7 @@
 <li>Hydra: two-headed arrows that only leave when both ways out are clear</li>
 <li>The World Cube: one giant cube every player clears together, live</li>
 <li>Endless runs, cube after cube, with a shared run of the day</li>
+<li>Speedrun: three cubes in a row on one clock, with the same three for everyone each day</li>
 <li>A daily cube and a weekly challenge, the same for everyone, each with its own board, and an archive of past dailies</li>
 <li>Clean mode: just a see-through glass cube in your colours</li>
 <li>Puzzle packs, name cubes and free roam: any cube from 2×2 to 18×18</li>
