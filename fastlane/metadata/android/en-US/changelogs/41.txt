@@ -1,0 +1,3 @@
+- The daily speedrun has a board: see today's fastest on the Speedrun page, and your rank when you finish
+- Your best time of the day counts. Turn on global rankings to take part
+- The server replays your taps and works out every time itself

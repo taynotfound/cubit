@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0 (2027-01-01)
+
+- **A board for the daily speedrun**: with global rankings on, your time on today's three cubes goes on the day's board. The fastest ten show on the Speedrun page (Explore → Speedrun), and the result tells you your rank. Your best time of the day counts, so run them as often as you like.
+- The server replays your taps and works out the time itself, five seconds per bump included. A run that looks off waits for a check and shows as HELD until then.
+
 ## 1.16.0 (2027-01-01)
 
 Another idea from a player.
