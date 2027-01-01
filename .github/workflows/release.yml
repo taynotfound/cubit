@@ -10,6 +10,10 @@
 #   KEY_ALIAS          key alias
 #   KEY_PASSWORD       key password
 # The release key must be the same one as before, or the APK won't install over existing copies.
+#
+# The release then goes to every Google Play track open to Cubit, with fastlane's changelogs/<versionCode>.txt (or,
+# without one, the start of the CHANGELOG.md section) as "What's new". That needs one more secret; without it, the upload is skipped with a warning:
+#   PLAY_SERVICE_ACCOUNT_JSON  key of a Google Cloud service account that may release Cubit in the Play Console
 
 name: Release
 
@@ -32,6 +36,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.ver.outputs.release }}
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -101,7 +108,7 @@ jobs:
           # The same build under a second package name, to install next to a Cubit from a store.
           cp app/build/outputs/apk/clone/release/app-clone-release.apk Cubit-clone.apk
           cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk Cubit-fdroid.apk
-          # The Google Play build, signed with the same key (Play's upload key): upload it in the Play Console.
+          # The Google Play build, signed with the same key (Play's upload key). The play job below uploads it.
           cp app/build/outputs/bundle/playRelease/app-play-release.aab Cubit-play.aab
 
       - name: Write release notes
@@ -145,3 +152,49 @@ jobs:
       - name: Clean up keystore
         if: always()
         run: rm -f keystore.properties "$RUNNER_TEMP/release.jks"
+
+  # Its own job, so a failed upload can be re-run alone ("Re-run failed jobs") after the GitHub release is out.
+  play:
+    needs: release
+    if: needs.release.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload to Google Play
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPPLY_JSON_KEY_DATA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          V: ${{ needs.release.outputs.version }}
+        run: |
+          if [ -z "$SUPPLY_JSON_KEY_DATA" ]; then
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set. Upload Cubit-play.aab in the Play Console by hand."
+            exit 0
+          fi
+          gh release download "v$V" --pattern Cubit-play.aab
+          code="$(sed -nE 's/^ *versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)"
+          notes="fastlane/metadata/android/en-US/changelogs/$code.txt"
+          if [ ! -s "$notes" ]; then
+            # No short changelog: take this version's CHANGELOG.md section, whole lines up to Play's 500 characters.
+            awk -v v="$V" '
+              /^## / { if (on) exit; split($0, a, " "); if (a[2] == v) on = 1; next }
+              on && NF { gsub(/\*\*|`/, ""); n += length($0) + 1; if (n > 500) exit; print }
+            ' CHANGELOG.md > "$notes"
+          fi
+          # Only the build and its "What's new": the listing's texts and pictures stay as they are in the Play Console.
+          play="fastlane supply --package_name de.taymaerz.cubit --skip_upload_metadata true --skip_upload_images true --skip_upload_screenshots true"
+          set -o pipefail
+          # A build can be uploaded only once, so a re-run carries on with the one already there.
+          $play --track internal --aab Cubit-play.aab --metadata_path fastlane/metadata/android 2>&1 | tee upload.log \
+            || grep -q "already been used" upload.log
+          promote() {
+            $play --track internal --track_promote_to "$1" --version_code "$code" \
+              --skip_upload_apk true --skip_upload_aab true --skip_upload_changelogs true
+          }
+          promote alpha # closed testing
+          # Open testing and production stay shut until Play grants production access, so these two may fail.
+          for track in beta production; do
+            promote "$track" || echo "::warning::Version $V did not reach Play's $track track. Expected until Play grants production access."
+          done
