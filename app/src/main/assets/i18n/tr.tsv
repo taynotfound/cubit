@@ -1259,3 +1259,29 @@ A short practice cube first, then level {0}. No lives, no time limit.	Önce kıs
 Play the practice cube	Alıştırma küpünü oyna
 Everything else	Diğer her şey
 Small fixes	Küçük düzeltmeler
+Speedrun	Hız koşusu
+Three cubes, one clock	Üç küp, tek saat
+Three cubes, one clock · best {0}	Üç küp, tek saat · en iyi {0}
+Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.	Art arda üç {0}×{0} küp, tek saat. Her birinde pembe oku kurtar. İpucu yok, can yok: her çarpma {1} saniye ekler. Cubit'ten çıkmak turu bitirir.
+Today's three · the same for everyone	Bugünün üçlüsü · herkese aynı
+Today's three again	Bugünün üçlüsü, yeniden
+Run today's three	Bugünün üçlüsünü oyna
+Three random cubes	Üç rastgele küp
+New speedrun	Yeni hız koşusu
+Your first time · now beat it	İlk süren · şimdi onu geç
+New best · {0} s faster	Yeni rekor · {0} sn daha hızlı
+{0} s off your best · {1}	Rekorundan {0} sn geride · {1}
+Not a single bump	Tek bir çarpma bile yok
+{0} bump · +{1} s	{0} çarpma · +{1} sn
+{0} bumps · +{1} s	{0} çarpma · +{1} sn
+Speedrun done	Hız koşusu tamam
+Total time	Toplam süre
+Cube {0}	Küp {0}
+Speedrun over	Hız koşusu bitti
+Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.	Cubit'ten çıkmak turu bitirir; böylece kimse saat dururken küpü inceleyemez.
+End the speedrun?	Hız koşusu bitirilsin mi?
+It can't be saved, and the clock is still running.	Kaydedilemez ve saat hâlâ işliyor.
+End the run	Turu bitir
+Cube {0} of {1} · a bump costs {2} s	Küp {0}/{1} · çarpma {2} sn ekler
+Non-stop service	Aktarmasız sefer
+Finish a speedrun.	Bir hız koşusunu tamamla.

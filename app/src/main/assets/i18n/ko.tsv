@@ -1259,3 +1259,29 @@ A short practice cube first, then level {0}. No lives, no time limit.	먼저 짧
 Play the practice cube	연습 큐브 플레이
 Everything else	그 밖의 변경
 Small fixes	작은 수정
+Speedrun	스피드런
+Three cubes, one clock	큐브 세 개, 시계 하나
+Three cubes, one clock · best {0}	큐브 세 개, 시계 하나 · 최고 {0}
+Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.	{0}×{0} 큐브 세 개를 연달아, 시계 하나로 플레이해요. 큐브마다 분홍 화살표를 탈출시키세요. 힌트도 목숨도 없고, 충돌할 때마다 {1}초가 더해져요. Cubit을 벗어나면 도전이 끝나요.
+Today's three · the same for everyone	오늘의 세 개 · 모두에게 같은 큐브
+Today's three again	오늘의 세 개 다시 하기
+Run today's three	오늘의 세 개 플레이
+Three random cubes	랜덤 큐브 세 개
+New speedrun	새 스피드런
+Your first time · now beat it	첫 기록 · 이제 깨 보세요
+New best · {0} s faster	최고 기록 경신 · {0}초 단축
+{0} s off your best · {1}	최고 기록보다 {0}초 느림 · {1}
+Not a single bump	충돌 없음
+{0} bump · +{1} s	충돌 {0}번 · +{1}초
+{0} bumps · +{1} s	충돌 {0}번 · +{1}초
+Speedrun done	스피드런 완주
+Total time	총 시간
+Cube {0}	큐브 {0}
+Speedrun over	스피드런 종료
+Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.	시계를 멈춘 채 큐브를 연구할 수 없도록, Cubit을 벗어나면 도전이 끝나요.
+End the speedrun?	스피드런을 끝낼까요?
+It can't be saved, and the clock is still running.	저장할 수 없고, 시계는 계속 가고 있어요.
+End the run	도전 끝내기
+Cube {0} of {1} · a bump costs {2} s	큐브 {0}/{1} · 충돌 시 +{2}초
+Non-stop service	무정차 운행
+Finish a speedrun.	스피드런 완주하기

@@ -108,7 +108,8 @@ enum class Achievement(private val titleEn: String, private val blurbEn: String,
     LAST_CALL("Mind the closing doors", "Win with three seconds or less on the clock.", { _, r -> r.secsLeft in 0..3 }),
     BOSS("Taking it up with management", "Win a boss cube.", { _, r -> r.boss }),
     HYDRA("Two heads, one plan", "Win a level on Hydra.", { _, r -> r.diff == Difficulty.HYDRA }),
-    HERCULES("Hercules", "A perfect run on Hydra.", { _, r -> r.perfect && r.diff == Difficulty.HYDRA });
+    HERCULES("Hercules", "A perfect run on Hydra.", { _, r -> r.perfect && r.diff == Difficulty.HYDRA }),
+    SPEEDRUN("Non-stop service", "Finish a speedrun.", { p, _ -> p.speedrunDone });
 
     val silly get() = this in MIND_THE_GAP..BOSS
 
@@ -263,6 +264,21 @@ class Prefs(ctx: Context) {
     /** Best daily endless run, and the day it was on (only today's counts as "today's best"). */
     var dailyEndlessBest: Int get() = sp.getInt("dEndBest", 0); set(v) = sp.edit().putInt("dEndBest", v).apply()
     var dailyEndlessDay: Int get() = sp.getInt("dEndDay", -1); set(v) = sp.edit().putInt("dEndDay", v).apply()
+    /** Fastest speedrun on random cubes, in ms (0: none yet). */
+    var speedBest: Long get() = sp.getLong("speedBest", 0); set(v) = sp.edit().putLong("speedBest", v).apply()
+    /** Fastest time on a day's own three cubes, and the day it was on (only today's counts). */
+    var speedDayBest: Long get() = sp.getLong("speedDayBest", 0); set(v) = sp.edit().putLong("speedDayBest", v).apply()
+    var speedDay: Int get() = sp.getInt("speedDay", -1); set(v) = sp.edit().putInt("speedDay", v).apply()
+    val speedrunDone get() = speedBest > 0 || speedDayBest > 0
+    /** The time to beat: today's ([day]) or on random cubes (null). 0 if there's none yet. */
+    fun speedBestFor(day: Int?) = if (day == null) speedBest else if (speedDay == day) speedDayBest else 0L
+    /** Keeps [ms] if it's the fastest yet; true if it is. */
+    fun addSpeedrun(day: Int?, ms: Long): Boolean {
+        val best = speedBestFor(day)
+        if (best in 1..ms) return false
+        if (day == null) speedBest = ms else { speedDay = day; speedDayBest = ms }
+        return true
+    }
     /** Music loudness, 0 to 100. */
     var musicVolume: Int get() = sp.getInt("musicVol", 100); set(v) = sp.edit().putInt("musicVol", v.coerceIn(0, 100)).apply()
     /** Opt-in public profile page, tied to the friend code. */

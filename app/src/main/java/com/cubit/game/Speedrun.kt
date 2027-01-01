@@ -1,0 +1,42 @@
+package com.cubit.game
+
+/**
+ * A speedrun: three 10×10 cubes in a row on one clock. The rules are the same whatever mode is set: free the pink
+ * arrow, no lives, no hints, and a bump costs [BUMP_MS] instead. Today's three are the same for everyone; a run of
+ * your own gets random ones.
+ */
+class Speedrun(/** Today's run: days since 1970 (UTC). Null for random cubes. */ val day: Int?, seed: Long) {
+    val specs = List(CUBES) { spec(seed, it) }
+    /** What the clock read as each cube was done, bumps included. */
+    private val marks = ArrayList<Long>()
+    /** Ended by leaving the app: nothing of it starts or counts any more. */
+    var over = false
+    var bumps = 0
+    /** XP from the day's goals its cubes completed, and those goals. */
+    val goals = ArrayList<Goal>()
+    var xp = 0
+
+    /** The cube being played, from 0. */
+    val cube get() = marks.size
+    val done get() = marks.size == CUBES
+    val totalMs get() = marks.lastOrNull() ?: 0L
+    /** How long each finished cube took. */
+    val splits get() = marks.mapIndexed { i, m -> m - (if (i == 0) 0L else marks[i - 1]) }
+
+    fun finishCube(clockMs: Long) { if (!done) marks.add(clockMs) }
+
+    companion object {
+        const val CUBES = 3
+        const val SIZE = 10
+        const val BUMP_MS = 5_000L
+
+        /** Like level 1's cubes: short arrows and nothing special on them. */
+        fun spec(seed: Long, k: Int) = LevelSpec(SIZE, 8, seed + k * 7_777L, special = false)
+        fun dailySeed(day: Int) = day * 4_000_037L + 11
+
+        /** "1:42.3": tenths cut off, not rounded, as a stopwatch shows them. */
+        fun time(ms: Long) = "${ms / 60_000}:%02d.%d".format(ms / 1000 % 60, ms / 100 % 10)
+        /** A gap in seconds: "3.2". */
+        fun gap(ms: Long) = "${ms / 1000}.${ms / 100 % 10}"
+    }
+}

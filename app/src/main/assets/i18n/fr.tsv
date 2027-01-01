@@ -1259,3 +1259,29 @@ A short practice cube first, then level {0}. No lives, no time limit.	D'abord un
 Play the practice cube	Jouer le cube d'entraînement
 Everything else	Tout le reste
 Small fixes	Petites corrections
+Speedrun	Speedrun
+Three cubes, one clock	Trois cubes, un chrono
+Three cubes, one clock · best {0}	Trois cubes, un chrono · record {0}
+Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.	Trois cubes {0}×{0} à la suite, un seul chrono. Libère la flèche rose sur chacun. Ni indices ni vies : chaque choc ajoute {1} secondes. Quitter Cubit met fin à la partie.
+Today's three · the same for everyone	Les trois du jour · les mêmes pour tous
+Today's three again	Rejouer les trois du jour
+Run today's three	Jouer les trois du jour
+Three random cubes	Trois cubes au hasard
+New speedrun	Nouveau speedrun
+Your first time · now beat it	Ton premier temps · à battre maintenant
+New best · {0} s faster	Nouveau record · {0} s de mieux
+{0} s off your best · {1}	À {0} s de ton record · {1}
+Not a single bump	Pas un seul choc
+{0} bump · +{1} s	{0} choc · +{1} s
+{0} bumps · +{1} s	{0} chocs · +{1} s
+Speedrun done	Speedrun réussi
+Total time	Temps total
+Cube {0}	Cube {0}
+Speedrun over	Speedrun terminé
+Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.	Quitter Cubit met fin à la partie, pour que personne n'étudie un cube chrono arrêté.
+End the speedrun?	Arrêter le speedrun ?
+It can't be saved, and the clock is still running.	Il ne peut pas être sauvegardé, et le chrono tourne toujours.
+End the run	Arrêter la partie
+Cube {0} of {1} · a bump costs {2} s	Cube {0} sur {1} · un choc coûte {2} s
+Non-stop service	Service sans arrêt
+Finish a speedrun.	Termine un speedrun.

@@ -1259,3 +1259,29 @@ A short practice cube first, then level {0}. No lives, no time limit.	Снача
 Play the practice cube	Играть тренировочный куб
 Everything else	Всё остальное
 Small fixes	Мелкие исправления
+Speedrun	Спидран
+Three cubes, one clock	Три куба, одни часы
+Three cubes, one clock · best {0}	Три куба, одни часы · рекорд: {0}
+Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.	Три куба {0}×{0} подряд, одни часы. Освободи розовую стрелку на каждом. Без подсказок и жизней: каждый удар добавляет {1} секунд. Выход из Cubit завершает забег.
+Today's three · the same for everyone	Тройка дня · одна для всех
+Today's three again	Тройка дня снова
+Run today's three	Начать тройку дня
+Three random cubes	Три случайных куба
+New speedrun	Новый спидран
+Your first time · now beat it	Твоё первое время · теперь побей его
+New best · {0} s faster	Новый рекорд · быстрее на {0} с
+{0} s off your best · {1}	До рекорда {0} с · {1}
+Not a single bump	Ни одного удара
+{0} bump · +{1} s	Ударов: {0} · +{1} с
+{0} bumps · +{1} s	Ударов: {0} · +{1} с
+Speedrun done	Спидран пройден
+Total time	Общее время
+Cube {0}	Куб {0}
+Speedrun over	Спидран окончен
+Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.	Выход из Cubit завершает забег, чтобы никто не изучал куб при остановленных часах.
+End the speedrun?	Завершить спидран?
+It can't be saved, and the clock is still running.	Его нельзя сохранить, а часы всё ещё идут.
+End the run	Завершить забег
+Cube {0} of {1} · a bump costs {2} s	Куб {0} из {1} · удар стоит {2} с
+Non-stop service	Без остановок
+Finish a speedrun.	Пройди спидран.

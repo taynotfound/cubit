@@ -1259,3 +1259,29 @@ A short practice cube first, then level {0}. No lives, no time limit.	まず短�
 Play the practice cube	練習キューブをプレイ
 Everything else	その他
 Small fixes	細かな修正
+Speedrun	スピードラン
+Three cubes, one clock	3つのキューブを通しで計測
+Three cubes, one clock · best {0}	3つのキューブを通しで計測 · ベスト{0}
+Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.	{0}×{0}のキューブを3つ続けて、通しのタイムで競います。それぞれでピンクの矢印を解放しましょう。ヒントもライフもなく、衝突のたびに{1}秒加算されます。Cubitを離れるとそこで終了です。
+Today's three · the same for everyone	今日の3つ · 全員同じキューブ
+Today's three again	今日の3つをもう一度
+Run today's three	今日の3つをプレイ
+Three random cubes	ランダムな3つ
+New speedrun	新しいスピードラン
+Your first time · now beat it	初めての記録 · 次はこれを超えよう
+New best · {0} s faster	自己ベスト更新 · {0}秒短縮
+{0} s off your best · {1}	自己ベストまで{0}秒 · {1}
+Not a single bump	衝突なし
+{0} bump · +{1} s	衝突{0}回 · +{1}秒
+{0} bumps · +{1} s	衝突{0}回 · +{1}秒
+Speedrun done	スピードラン完走
+Total time	合計タイム
+Cube {0}	キューブ{0}
+Speedrun over	スピードラン終了
+Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.	時計を止めたままキューブを研究できないように、Cubitを離れるとスピードランは終了します。
+End the speedrun?	スピードランを終了しますか？
+It can't be saved, and the clock is still running.	保存はできません。時計はまだ動いています。
+End the run	終了する
+Cube {0} of {1} · a bump costs {2} s	キューブ {0}/{1} · 衝突で+{2}秒
+Non-stop service	ノンストップ運転
+Finish a speedrun.	スピードランを完走する。

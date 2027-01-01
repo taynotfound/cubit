@@ -1259,3 +1259,29 @@ A short practice cube first, then level {0}. No lives, no time limit.	先玩一�
 Play the practice cube	玩練習方塊
 Everything else	其他更新
 Small fixes	小修正
+Speedrun	競速
+Three cubes, one clock	三個方塊，一個計時
+Three cubes, one clock · best {0}	三個方塊，一個計時 · 最佳 {0}
+Three {0}×{0} cubes in a row, one clock. Free the pink arrow on each. No hints, no lives: every bump adds {1} seconds. Leaving Cubit ends the run.	連續三個 {0}×{0} 方塊，共用一個計時。在每個方塊上解救粉紅箭頭。沒有提示，也沒有生命：每次碰撞加 {1} 秒。離開 Cubit 即結束。
+Today's three · the same for everyone	今日三連 · 所有人方塊相同
+Today's three again	再玩今日三連
+Run today's three	開始今日三連
+Three random cubes	三個隨機方塊
+New speedrun	新的競速
+Your first time · now beat it	你的首個成績 · 現在超越它
+New best · {0} s faster	新紀錄 · 快了 {0} 秒
+{0} s off your best · {1}	比最佳慢 {0} 秒 · {1}
+Not a single bump	零碰撞
+{0} bump · +{1} s	{0} 次碰撞 · +{1} 秒
+{0} bumps · +{1} s	{0} 次碰撞 · +{1} 秒
+Speedrun done	競速完成
+Total time	總時間
+Cube {0}	方塊 {0}
+Speedrun over	競速結束
+Leaving Cubit ends the run, so nobody can study a cube with the clock stopped.	離開 Cubit 會結束競速，這樣就沒人能停著計時研究方塊。
+End the speedrun?	結束競速？
+It can't be saved, and the clock is still running.	競速無法儲存，計時仍在繼續。
+End the run	結束
+Cube {0} of {1} · a bump costs {2} s	方塊 {0}/{1} · 碰撞加 {2} 秒
+Non-stop service	直達列車
+Finish a speedrun.	完成一次競速。
