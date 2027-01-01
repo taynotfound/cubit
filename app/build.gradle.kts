@@ -16,8 +16,8 @@ android {
         applicationId = "de.taymaerz.cubit"
         minSdk = 24
         targetSdk = 36
-        versionCode = 42
-        versionName = "1.17.1"
+        versionCode = 43
+        versionName = "1.18.0"
         manifestPlaceholders["appLabel"] = "Cubit"
     }
     buildFeatures { buildConfig = true }

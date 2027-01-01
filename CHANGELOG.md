@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.0 (2027-01-01)
+
+- **Race a friend's speedrun**: Share on a finished speedrun sends a link with your three cubes and your times. Your friend gets the same cubes and sees your clock to beat on each one, how far ahead or behind they are after it, and who won. Sharing theirs sends the race back.
+- If the link is from today's three, the race counts as today's run too, board included. Times on any other friend's cubes stay out of your own best.
+- On Google Play, Cubit may ask for a rating after a win: at most once in 60 days, and never again after "Don't ask again". You → About has a link for it too.
+
 ## 1.17.1 (2027-01-01)
 
 - **Google Play gets new versions by itself**: each release now goes to Play as soon as it's out. The game is the same as in 1.17.0.

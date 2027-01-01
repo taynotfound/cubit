@@ -1,0 +1,3 @@
+- Race a friend's speedrun: Share sends a link with your three cubes and your times to beat
+- See how far ahead or behind you are after each cube, and who won
+- Sharing your run sends the race back
