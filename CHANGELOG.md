@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.1 (2027-01-01)
+
+- **Google Play gets new versions by itself**: each release now goes to Play as soon as it's out. The game is the same as in 1.17.0.
+
 ## 1.17.0 (2027-01-01)
 
 - **A board for the daily speedrun**: with global rankings on, your time on today's three cubes goes on the day's board. The fastest ten show on the Speedrun page (Explore → Speedrun), and the result tells you your rank. Your best time of the day counts, so run them as often as you like.
