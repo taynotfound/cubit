@@ -467,11 +467,12 @@ class MainActivity : Activity(), GameView.Listener {
         if (!motionEnabled()) { then(); return }
         val layer = FrameLayout(this).apply { tag = "intro"; setBackgroundColor(th.bg); isClickable = true }
         val col = column().apply { gravity = Gravity.CENTER_HORIZONTAL }
-        val cube = GameView(this).apply {
+        // Only decoration: if the cube can't be built, the app opens without it rather than not at all.
+        val cube = runCatching { GameView(this).apply {
             applyStyle(this); markTarget = prefs.markTarget
             load(PuzzleCache.get(LevelSpec(4, 3, 2026))); inputEnabled = false; autoSpin = true
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
+        } }.getOrElse { CrashReports.keep(this, it); then(); return }
         col.add(cube, 0, dp(280), dp(280))
         val sign = FlapView(this, 5, 46f, th.tile, th.text, false).apply { haptics = prefs.haptics; setInstant("     "); contentDescription = tr("Cubit") }
         col.add(sign, 18, WRAP_CONTENT)

@@ -17,13 +17,18 @@ object CrashReports {
         val app = ctx.applicationContext
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, e ->
-            runCatching {
-                val trace = android.util.Log.getStackTraceString(e).take(16_000)
-                val o = JSONObject().put("version", BuildConfig.VERSION_NAME).put("android", Build.VERSION.SDK_INT)
-                    .put("model", "${Build.MANUFACTURER} ${Build.MODEL}".take(60)).put("trace", trace)
-                File(app.filesDir, FILE).writeText(o.toString())
-            }
+            keep(app, e)
             previous?.uncaughtException(thread, e)
+        }
+    }
+
+    /** Writes [e] down for the next start to send. Also for a failure Cubit carried on from, so it isn't lost. */
+    fun keep(ctx: Context, e: Throwable) {
+        runCatching {
+            val trace = android.util.Log.getStackTraceString(e).take(16_000)
+            val o = JSONObject().put("version", BuildConfig.VERSION_NAME).put("android", Build.VERSION.SDK_INT)
+                .put("model", "${Build.MANUFACTURER} ${Build.MODEL}".take(60)).put("trace", trace)
+            File(ctx.filesDir, FILE).writeText(o.toString())
         }
     }
 
